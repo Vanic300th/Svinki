@@ -118,6 +118,9 @@ InitTestScene*.unity*
 /Assets/StreamingAssets/svinki-eos.json.meta
 /Assets/StreamingAssets/EOS/
 
+# macOS Finder metadata
+.DS_Store
+
 # Local tool output and editor settings
 .state
 .state.tmp
