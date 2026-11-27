@@ -15,6 +15,14 @@ public class GrayboxPlayerController : MonoBehaviour
 
     private CharacterController characterController;
     private float verticalSpeed;
+    internal float PigClassSpeedMultiplier { get; set; } = 1f;
+    internal float FoodSpeedMultiplier { get; set; } = 1f;
+    private const float FoodCarryDistance = 10f;
+    private const float FoodRecoverySeconds = 6.5f;
+    private float foodDistanceLeft = FoodCarryDistance;
+    private float foodRecoveryEnds;
+    internal bool FoodExhausted => foodDistanceLeft <= 0f && Time.time < foodRecoveryEnds;
+    internal float FoodRecoveryProgress => Mathf.Clamp01(1f - (foodRecoveryEnds - Time.time) / FoodRecoverySeconds);
     private float standingHeight;
     private Vector3 standingCenter;
     private bool isCrouching;
@@ -25,6 +33,7 @@ public class GrayboxPlayerController : MonoBehaviour
     public float MotionSpeed => characterController != null
         ? new Vector2(characterController.velocity.x, characterController.velocity.z).magnitude : 0;
 
+    public bool IsCrouching => isCrouching;
     public float CrouchAmount => standingHeight > crouchHeight
         ? Mathf.Clamp01((standingHeight - characterController.height) / (standingHeight - crouchHeight))
         : 0f;
@@ -87,6 +96,21 @@ public class GrayboxPlayerController : MonoBehaviour
             return;
         }
         input = Vector2.ClampMagnitude(input, 1f);
+        bool carryingFood = FoodSpeedMultiplier < 1f;
+        if (foodRecoveryEnds > 0f && Time.time >= foodRecoveryEnds)
+        {
+            foodDistanceLeft = FoodCarryDistance;
+            foodRecoveryEnds = 0f;
+        }
+        if (!carryingFood && foodDistanceLeft < FoodCarryDistance && foodRecoveryEnds == 0f)
+            foodRecoveryEnds = Time.time + FoodRecoverySeconds;
+        else if (carryingFood && foodDistanceLeft > 0f)
+            foodRecoveryEnds = 0f;
+        if (carryingFood && FoodExhausted)
+        {
+            input = Vector2.zero;
+            jump = false;
+        }
         isCrouching = wantsCrouch || (isCrouching && !CanStandUp());
         float targetHeight = isCrouching ? Mathf.Min(crouchHeight, standingHeight) : standingHeight;
         characterController.height = Mathf.MoveTowards(characterController.height, targetHeight,
@@ -106,7 +130,20 @@ public class GrayboxPlayerController : MonoBehaviour
         verticalSpeed += gravity * deltaTime;
         bool sprinting = !isCrouching && sprint;
         float speed = isCrouching ? crouchSpeed : sprinting ? sprintSpeed : moveSpeed;
-        characterController.Move((movement * speed + Vector3.up * verticalSpeed) * deltaTime);
+        Vector3 step = movement * (speed * PigClassSpeedMultiplier * FoodSpeedMultiplier * deltaTime);
+        if (carryingFood) step = Vector3.ClampMagnitude(step, foodDistanceLeft);
+        Vector3 start = transform.position;
+        characterController.Move(step + Vector3.up * (verticalSpeed * deltaTime));
+        if (carryingFood && step.sqrMagnitude > 0f)
+        {
+            Vector3 travel = transform.position - start;
+            foodDistanceLeft -= new Vector2(travel.x, travel.z).magnitude;
+            if (foodDistanceLeft <= .001f)
+            {
+                foodDistanceLeft = 0f;
+                foodRecoveryEnds = Time.time + FoodRecoverySeconds;
+            }
+        }
     }
 
     public void SetRemoteStance(float amount)

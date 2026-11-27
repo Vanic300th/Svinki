@@ -102,7 +102,11 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         foreach (string id in ids) { var item = FindInCatalog(id); if (item != null) items.Add(item); }
         GetComponent<PlayerOutfit>().SetItems(items);
     }
-    public void FreezeDisconnected() { StowCamera(); GetComponent<PlayerMonkeyCarry>()?.Release(); move = Vector2.zero; sprint = false; GetComponent<PlayerLobbyHands>()?.Release(false); GetComponent<PlayerMannequinCarry>()?.Release(false); ShoppingCart.For(GetComponent<PlayerAvatar>())?.Release(GetComponent<PlayerAvatar>(), false); }
+    public void FreezeDisconnected()
+    {
+        ReleaseGrandpaFood();
+        StowCamera(); GetComponent<PlayerMonkeyCarry>()?.Release(); move = Vector2.zero; sprint = false; GetComponent<PlayerLobbyHands>()?.Release(false); GetComponent<PlayerMannequinCarry>()?.Release(false); ShoppingCart.For(GetComponent<PlayerAvatar>())?.Release(GetComponent<PlayerAvatar>(), false);
+    }
     public override void OnOwnershipClient(NetworkConnection previousOwner)
     {
         base.OnOwnershipClient(previousOwner);
@@ -124,6 +128,8 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     private void Awake()
     {
         motor = GetComponent<GrayboxPlayerController>();
+        grandpaProfile.OnChange += OnGrandpaProfileChanged;
+        grandpaFood.OnChange += OnGrandpaFoodChanged;
         knockdown = GetComponent<PlayerKnockdown>();
         knockdownPose.OnChange += OnKnockdownChanged;
         hitsTaken.OnChange += (previous, next, asServer) => knockdown?.ApplyHit(next);
@@ -155,6 +161,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
 
     public override void OnStopServer()
     {
+        ReleaseGrandpaFood();
         outfit.Changed -= ServerSyncOutfit;
         outfit.Removed -= ServerOutfitRemoved;
         base.OnStopServer();
@@ -162,6 +169,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
 
     public override void OnStartClient()
     {
+        ApplyGrandpaProfile(grandpaProfile.Value);
         base.OnStartClient();
         if (worldOutfit != null) worldOutfit.SetFirstPersonHidden(IsOwner && !IsDead);
         ApplyWornClothing();
@@ -194,6 +202,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     public override void OnStopClient()
     {
         UnbindLocalView();
+        if (!IsServerInitialized) ApplyHeldGrandpaFood(null);
         CleanupMechanics();
         base.OnStopClient();
     }
@@ -201,6 +210,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     private void Update()
     {
         TickMechanics();
+        if (IsServerInitialized) TickGrandpaEating();
         if (NetworkObject != null && IsServerInitialized && (emote.Value & 7u) != 0 &&
             (Time.time >= emoteUntil || MotionSpeed > .3f || !PigMotion.CanEmote(GetComponent<PlayerAvatar>()) || NetworkLobby.Instance?.CanCommunicate(this) != true))
             emote.Value &= ~7u;
@@ -220,7 +230,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
                 var cart = ShoppingCart.For(GetComponent<PlayerAvatar>());
                 if (cart != null && cart.Driver == GetComponent<PlayerAvatar>()) CartControlServerRpc(cart.GetComponent<NetworkObject>(), move, sprint);
                 bool lightOn = !IsDead && (view.GetComponentInChildren<FlashlightController>()?.IsOn ?? false);
-                SubmitPoseServerRpc(new PlayerPose { Yaw = yaw, Pitch = pitch, Crouch = motor.CrouchAmount, Flashlight = lightOn,
+                SubmitPoseServerRpc(new PlayerPose { Yaw = yaw, Pitch = pitch, Crouch = motor.CrouchAmount, IsCrouching = motor.IsCrouching, Flashlight = lightOn,
                     Speed = motor.MotionSpeed, VerticalSpeed = motor.VerticalVelocity, Grounded = motor.Grounded });
             }
             Camera camera = view.GetComponent<Camera>();
@@ -562,6 +572,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
 
 public struct PlayerPose
 {
+    public bool IsCrouching;
     public float Yaw, Pitch, Crouch, Speed, VerticalSpeed;
     public bool Flashlight, Grounded;
 }

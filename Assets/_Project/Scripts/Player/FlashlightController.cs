@@ -103,6 +103,7 @@ public sealed class FlashlightController : MonoBehaviour
     {
         if (EmoteWheel.BlocksInput || PlayerChat.BlocksInput || NetworkLobby.Instance != null && !NetworkLobby.Instance.InputAllowed) return;
         if (Keyboard.current == null || !Keyboard.current.fKey.wasPressedThisFrame) return;
+        if (GetComponentInParent<PlayerPickupInteractor>()?.FoodUsesF == true) return;
 
         isOn = !isOn;
         if (flashlight != null) flashlight.enabled = isOn;

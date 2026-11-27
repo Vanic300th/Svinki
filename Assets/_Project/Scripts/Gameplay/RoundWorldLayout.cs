@@ -83,9 +83,9 @@ public sealed class RoundWorldLayout : MonoBehaviour
             foreach (var f in floors) { floor = f; pick -= f.size.x * f.size.y; if (pick <= 0) break; }
             var offset = Quaternion.Euler(0, -floor.angle, 0) * new Vector3(((float)random.NextDouble() - .5f) * floor.size.x, 0, ((float)random.NextDouble() - .5f) * floor.size.y);
             var candidate = new Vector3(floor.center.x, 0, floor.center.y) + offset;
-            if (candidate.z < 9 || !NavMesh.SamplePosition(candidate, out var hit, .6f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y) > .3f) continue;
+            if (candidate.z < map.MinimumSpawnDepth || !NavMesh.SamplePosition(candidate, out var hit, .6f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y) > .3f) continue;
             candidate = hit.position;
-            if (placements.Any(p => Vector3.Distance(p.Position, candidate) < p.Radius + radius + 2f)) continue;
+            if (placements.Any(p => Vector3.Distance(p.Position, candidate) < p.Radius + radius + map.SpawnSeparation)) continue;
             if (!NavMesh.CalculatePath(entrance, candidate, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
             int count = gameObject.scene.GetPhysicsScene().OverlapBox(candidate + Vector3.up * 1.2f,
                 new Vector3(radius, 1.1f, radius), overlaps, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);

@@ -31,8 +31,9 @@ public static class ProjectSvinMenuRevision
             l.playBackButton.name="Back to main menu";SetRect(l.playBackButton.transform,0,315,255,55);
             ButtonLabel(l.playBackButton,22,55);HideIcon(l.playBackButton);
             GameLanguage.SetLiteral(l.playBackButton.GetComponentInChildren<TMP_Text>(),theme.Label("Back"));
-            foreach(var t in new[]{l.nickname.transform,l.joinCode.transform,l.continueButton.transform})t.SetParent(l.playOptionsPanel.transform,false);
+            foreach(var t in new[]{l.nickname.transform,l.joinCode.transform})t.SetParent(l.playOptionsPanel.transform,false);
             SetRect(l.nickname.transform,0,385,355,80);SetRect(l.joinCode.transform,385,385,355,80);
+            l.joinCode.gameObject.SetActive(false);
             foreach(var input in new[]{l.nickname,l.joinCode})
             {
                 SetRect(input.textViewport,16,4,323,72);input.pointSize=32;
@@ -49,7 +50,6 @@ public static class ProjectSvinMenuRevision
             }
             SetRect(l.mainButtons[4].transform,0,550,740,104);ButtonLabel(l.mainButtons[4],34,104);SetButtonIcon(l.mainButtons[4],theme.actionIcons[4],false);
             SetRect(l.mainButtons[5].transform,0,680,740,104);ButtonLabel(l.mainButtons[5],34,104);SetButtonIcon(l.mainButtons[5],theme.actionIcons[5],false);
-            SetRect(l.continueButton.transform,0,945,740,48);ButtonLabel(l.continueButton,19,48);HideIcon(l.continueButton);
             SetRect(l.roster.transform,0,400,740,250);SetRect(l.sessionActions,0,670,740,300);
             SetRect(l.actionTemplate.transform,0,0,740,72);ButtonLabel(l.actionTemplate,25,72);
             SetRect(l.appearancePanel.transform,1030,70,820,940);
@@ -114,7 +114,6 @@ public static class ProjectSvinMenuRevision
             FitLabel(l.playBackButton.GetComponentInChildren<TMP_Text>(true),22);
             float[] sizes={30,30,30,21,34,34};
             for(int i=0;i<l.mainButtons.Length;i++)FitLabel(l.mainButtons[i].GetComponentInChildren<TMP_Text>(true),sizes[i]);
-            FitLabel(l.continueButton.GetComponentInChildren<TMP_Text>(true),19);
             FitLabel(l.actionTemplate.GetComponentInChildren<TMP_Text>(true),25);
             foreach(var b in new[]{l.rotateLeft,l.rotateRight})FitLabel(b.GetComponentInChildren<TMP_Text>(true),38);
             foreach(var b in l.appearancePresets)FitLabel(b.GetComponentInChildren<TMP_Text>(true),24);
