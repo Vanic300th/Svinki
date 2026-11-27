@@ -92,7 +92,7 @@ public sealed partial class NetworkLobby
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var component in root.GetComponentsInChildren<NetworkObject>(true))
                 { component.SetIsNetworked(false); component.gameObject.SetActive(true); }
-            if (sceneName == "SampleScene")
+            if (SessionGameModes.IsModelScene(sceneName))
             {
                 PhotoAlbum.Instance?.ResetRound();
                 RoundClothingLayout.Begin(scene); RoundWorldLayout.Begin(scene);
@@ -108,7 +108,7 @@ public sealed partial class NetworkLobby
             }
 
             SpawnOfflineAvatar(scene, new Vector3(0, .05f, sceneName == FriendslopSceneName ? -22 : -3));
-            if (sceneName == "SampleScene") RoundMonkeySpawner.Begin(scene, 1);
+            if (SessionGameModes.IsModelScene(sceneName)) RoundMonkeySpawner.Begin(scene, 1);
             MenuVisible = false;
             if (sceneName == FriendslopSceneName) RestoreOfflineLockerPhotos();
             Report(sceneName == FriendslopSceneName ? "Friendslop lobby. Enter the freight lift to begin a run." : SessionGameModes.Title(SelectedGame) + ". Esc — menu.");

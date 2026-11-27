@@ -68,7 +68,7 @@ public sealed class PlayerRoundHud : MonoBehaviour
         GameLanguage.Set(spectating, lobby.Offline ? "ELIMINATED\nStart the next round to play again" :
             "Ghost flight · WASD — move · Space / Ctrl — up / down · Shift — faster");
         if (lobby.Offline && lobby.IsEliminated && !lobby.MenuVisible) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
-        var reference = target != null ? target.gameObject.scene : local != null ? local.gameObject.scene : UnityEngine.SceneManagement.SceneManager.GetSceneByName("SampleScene");
+        var reference = target != null ? target.gameObject.scene : local != null ? local.gameObject.scene : SceneManager.GetSceneByName(lobby.SelectedGameScene);
         if (!reference.IsValid() || !reference.isLoaded) return;
         bool house = reference.name == SessionGameModes.GrandpaScene;
         bool sceneChanged = mapScene != reference;

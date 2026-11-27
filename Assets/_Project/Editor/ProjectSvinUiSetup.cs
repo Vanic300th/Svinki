@@ -42,6 +42,7 @@ public static class ProjectSvinUiSetup
         layout.gameTitle = Text("S.V.I.N. — editable text", "S.V.I.N.", menu, 0, 52, 650, 132, 108, ProjectSvinRole.Accent, true);
         layout.nickname = Input("Nickname", menu, 0, 205, 315, "Игрок");
         layout.joinCode = Input("Friend's Code", menu, 335, 205, 315, "");
+        layout.joinCode.gameObject.SetActive(false);
         layout.status = Text("Connection status", "", menu, 0, 276, 650, 45, 21, ProjectSvinRole.MutedText);
         layout.roster = Text("Lobby participants", "", menu, 0, 330, 650, 280, 25, ProjectSvinRole.Text);
         string[] keys = { "Create Lobby", "Join by Code", "Play Solo", "How to Play", "Settings", "Exit" };
@@ -56,8 +57,6 @@ public static class ProjectSvinUiSetup
             var image = icon.gameObject.AddComponent<UnityEngine.UI.Image>(); image.sprite = theme.actionIcons[i]; image.preserveAspect = true; image.raycastTarget = false;
             Bind(image, i == 0 ? ProjectSvinRole.PrimaryText : ProjectSvinRole.Accent, false);
         }
-        layout.continueButton = Button("Continue from Checkpoint", menu, 0, 881, 650, 46);
-        Text("Label", "Continue from Checkpoint", layout.continueButton.transform, 14, 0, 622, 46, 20, ProjectSvinRole.MutedText);
         layout.sessionActions = Rect("Session actions", menu, 0, 620, 650, 360);
         layout.actionTemplate = Button("Session Action Template — edit to change generated actions", layout.sessionActions, 0, 0, 650, 62);
         Text("Label", "Session action", layout.actionTemplate.transform, 14, 0, 622, 62, 26, ProjectSvinRole.Text);

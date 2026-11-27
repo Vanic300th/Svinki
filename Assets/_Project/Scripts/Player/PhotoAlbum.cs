@@ -87,7 +87,7 @@ public sealed partial class PhotoAlbum : MonoBehaviour
     private void Update()
     {
         if(panel==null)return;var lobby=NetworkLobby.Instance;var keys=Keyboard.current;
-        var local=LocalPlayer();var scene=local!=null?local.gameObject.scene:default;if(scene.IsValid() && scene!=roundScene){if(scene.name=="SampleScene")ResetRound();roundScene=scene;}
+        var local=LocalPlayer();var scene=local!=null?local.gameObject.scene:default;if(scene.IsValid() && scene!=roundScene){if(SessionGameModes.IsModelScene(scene.name))ResetRound();roundScene=scene;}
         if(IsOpen)
         {
             if(LocalPlayer()==null||lobby!=null&&(lobby.MenuVisible||lobby.Results!=null)){Close();return;}

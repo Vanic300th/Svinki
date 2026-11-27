@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -12,6 +13,46 @@ public sealed partial class NetworkLobby
     private double grandpaSelectionDeadline;
     private double grandpaLoadDeadline;
     private bool grandpaSoloChoice;
+    private int eatenGrandpaFood;
+    private readonly Dictionary<int, Vector3> grandpaFoodDrops = new Dictionary<int, Vector3>();
+
+    public int EatenGrandpaFood => Offline ? 0 : hosting ? eatenGrandpaFood : Snapshot.eatenGrandpaFood;
+
+    internal bool TryGetGrandpaFoodDrop(int id, out Vector3 position)
+    {
+        if (hosting && phase == SessionPhase.Round && selectedGame == SessionGameMode.GrandpasFridge)
+            return grandpaFoodDrops.TryGetValue(id, out position);
+        var drops = Snapshot.grandpaFoodDrops;
+        if (!hosting && !Offline && Snapshot.phase == SessionPhase.Round && drops != null)
+        {
+            foreach (var drop in drops)
+            {
+                if (drop.id != id) continue;
+                position = drop.position;
+                return true;
+            }
+        }
+        position = default;
+        return false;
+    }
+
+    internal void PublishGrandpaFoodDrop(GrandpaFood food)
+    {
+        grandpaFoodDrops[food.Id] = food.transform.position;
+        Publish();
+    }
+
+    internal bool CanEatGrandpaFood(NetworkPlayer player) =>
+        selectedGame == SessionGameMode.GrandpasFridge && player.HouseRole == GrandpaRole.Pig &&
+        player.gameObject.scene == roundScene && CanEditOutfit(player);
+
+    internal void FinishGrandpaFood(NetworkPlayer player, GrandpaFood food)
+    {
+        if (!CanEatGrandpaFood(player) || food.gameObject.scene != roundScene || food.IsEaten) return;
+        eatenGrandpaFood |= food.Mask;
+        grandpaFoodDrops.Remove(food.Id);
+        Publish();
+    }
     private Scene offlineGrandpaClassScene;
 
     private const string DefaultHunterClassId = "grandpa-standard";
@@ -58,6 +99,8 @@ public sealed partial class NetworkLobby
 
     private void BeginGrandpaSelection()
     {
+        eatenGrandpaFood = 0;
+        grandpaFoodDrops.Clear();
         grandpaSoloChoice = members.Count == 1;
         phase = grandpaSoloChoice ? SessionPhase.ChoosingGrandpaClasses : SessionPhase.ChoosingGrandpaRoles;
         grandpaSelectionDeadline = 0;

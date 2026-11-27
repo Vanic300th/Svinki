@@ -23,12 +23,13 @@ public sealed partial class SessionMenu : MonoBehaviour
     private ProjectSvinMenuLayout editableMenu;
     private int themeRevision = -1;
     private bool choosingPlay;
+    private bool enteringJoinCode;
     private bool appearanceOpen;
     private TMP_Text lobbyCode;
     private static SessionMenu activeMenu;
     private static int escapeFrame = -1;
     public static bool ConsumedEscape => escapeFrame == Time.frameCount || activeMenu != null && activeMenu.panel != null && activeMenu.panel.activeInHierarchy &&
-        (activeMenu.appearanceOpen || activeMenu.choosingPlay || activeMenu.settingsPanel != null && activeMenu.settingsPanel.activeSelf) &&
+        (activeMenu.appearanceOpen || activeMenu.choosingPlay || activeMenu.enteringJoinCode || activeMenu.settingsPanel != null && activeMenu.settingsPanel.activeSelf) &&
         UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true;
     private void Start()
     {
@@ -64,18 +65,17 @@ public sealed partial class SessionMenu : MonoBehaviour
             nickname = editableMenu.nickname; code = editableMenu.joinCode; nickname.text = lobby.Nickname;
             var main = editableMenu.mainButtons;
             if (editableMenu.playButton != null) editableMenu.playButton.onClick.AddListener(() => { choosingPlay = true; Refresh(); });
-            if (editableMenu.playBackButton != null) editableMenu.playBackButton.onClick.AddListener(() => { choosingPlay = false; Refresh(); });
+            if (editableMenu.playBackButton != null) editableMenu.playBackButton.onClick.AddListener(() => { choosingPlay = false; enteringJoinCode = false; Refresh(); });
             if (editableMenu.customizeButton != null) editableMenu.customizeButton.onClick.AddListener(() => { appearanceOpen = true; Refresh(); });
             if (editableMenu.appearanceClose != null) editableMenu.appearanceClose.onClick.AddListener(CloseAppearance);
             if (editableMenu.russianLanguageButton != null) editableMenu.russianLanguageButton.onClick.AddListener(() => GameLanguage.Select("ru"));
             if (editableMenu.englishLanguageButton != null) editableMenu.englishLanguageButton.onClick.AddListener(() => GameLanguage.Select("en"));
             main[0].onClick.AddListener(() => guide.BeforeStart(() => { lobby.Nickname = nickname.text; lobby.CreateOnline(); }));
-            main[1].onClick.AddListener(() => guide.BeforeStart(() => { lobby.Nickname = nickname.text; lobby.JoinOnline(code.text); }));
+            main[1].onClick.AddListener(OpenOrSubmitJoinCode);
             main[2].onClick.AddListener(() => guide.BeforeStart(lobby.StartOffline));
             main[3].onClick.AddListener(() => guide.Show());
             main[4].onClick.AddListener(ShowSettings);
             main[5].onClick.AddListener(QuitGame);
-            editableMenu.continueButton.onClick.AddListener(() => guide.BeforeStart(() => { lobby.Nickname = nickname.text; lobby.CreateOnline(true); }));
             foreach (var label in editableMenu.GetComponentsInChildren<TMP_Text>(true))
                 if (GameLanguage.HasSource(label.text)) GameLanguage.Set(label, label.text);
         }
@@ -102,6 +102,7 @@ public sealed partial class SessionMenu : MonoBehaviour
             nickname.onEndEdit.AddListener(value => lobby.Nickname = value);
             code.onValueChanged.AddListener(value => { if (value != value.ToUpperInvariant()) code.SetTextWithoutNotify(value.ToUpperInvariant()); });
         }
+        code.onSubmit.AddListener(_ => SubmitJoinCode());
         appearanceMenu = gameObject.AddComponent<PigAppearanceMenu>();
         appearanceMenu.Build(canvasObject.transform, font, lobby, editableMenu);
         BuildSettings();
@@ -137,6 +138,7 @@ public sealed partial class SessionMenu : MonoBehaviour
             escapeFrame = Time.frameCount;
             if (appearanceOpen) CloseAppearance();
             else if (settingsPanel.activeSelf) settingsPanel.SetActive(false);
+            else if (enteringJoinCode) { enteringJoinCode = false; Refresh(); }
             else { choosingPlay = false; Refresh(); }
         }
         bool choosingGrandpaRole = UpdateGrandpaRoleMenu();
@@ -173,18 +175,45 @@ public sealed partial class SessionMenu : MonoBehaviour
             if (panel.activeSelf && (lobby.Offline || lobby.Snapshot.phase == SessionPhase.Round)) Refresh();
         }
     }
+    private void OpenOrSubmitJoinCode()
+    {
+        if (enteringJoinCode)
+        {
+            SubmitJoinCode();
+            return;
+        }
+
+        enteringJoinCode = true;
+        Refresh();
+        code.Select();
+        code.ActivateInputField();
+    }
+
+    private void SubmitJoinCode()
+    {
+        string roomCode = code.text.Trim();
+        if (!enteringJoinCode || lobby.Busy || string.IsNullOrEmpty(roomCode)) return;
+
+        guide.BeforeStart(() =>
+        {
+            lobby.Nickname = nickname.text;
+            lobby.JoinOnline(roomCode);
+        });
+    }
+
     private void Refresh()
     {
         if (panel == null) return;
         var snapshot = lobby.Snapshot;
+        bool home = !lobby.InSession && !lobby.Offline && !lobby.Busy;
+        if (!home) enteringJoinCode = false;
         if (editableMenu == null) GameLanguage.Set(title, lobby.Offline ? "Project S.V.I.N. — Single Player" : lobby.InSession ? "LOBBY  " + snapshot.code : "Project S.V.I.N.");
         else RefreshMenuText();
         GameLanguage.Set(status, lobby.Status);
-        nickname.gameObject.SetActive(!lobby.InSession && !lobby.Offline && !lobby.Busy);
-        code.gameObject.SetActive(nickname.gameObject.activeSelf);
+        nickname.gameObject.SetActive(home);
+        code.gameObject.SetActive(home && enteringJoinCode);
         if (editableMenu != null)
         {
-            bool home = !lobby.InSession && !lobby.Offline && !lobby.Busy;
             if (!home) choosingPlay = false;
             bool compactMenu = editableMenu.playButton != null;
             bool modes = home && (!compactMenu || choosingPlay);
@@ -196,13 +225,12 @@ public sealed partial class SessionMenu : MonoBehaviour
                 editableMenu.playButton.gameObject.SetActive(home && !choosingPlay);
                 editableMenu.playBackButton.gameObject.SetActive(modes);
                 editableMenu.playOptionsPanel.SetActive(modes);
-                nickname.gameObject.SetActive(modes); code.gameObject.SetActive(modes);
+                nickname.gameObject.SetActive(modes); code.gameObject.SetActive(modes && enteringJoinCode);
                 status.gameObject.SetActive(!home || modes);
             }
 #if UNITY_WEBGL
             editableMenu.mainButtons[0].interactable = editableMenu.mainButtons[1].interactable = false;
 #endif
-            editableMenu.continueButton.gameObject.SetActive(modes && System.IO.File.Exists(CheckpointStore.DefaultPath));
             editableMenu.sessionActions.gameObject.SetActive(!home);
             roster.gameObject.SetActive(lobby.InSession);
             if (home)
@@ -247,8 +275,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         {
 #if !UNITY_WEBGL
             Add("Create Lobby", () => guide.BeforeStart(() => { lobby.Nickname = nickname.text; lobby.CreateOnline(); }));
-            Add("Continue from Checkpoint", () => guide.BeforeStart(() => { lobby.Nickname = nickname.text; lobby.CreateOnline(true); }));
-            Add("Join by Code", () => guide.BeforeStart(() => { lobby.Nickname = nickname.text; lobby.JoinOnline(code.text); }));
+            Add("Join by Code", OpenOrSubmitJoinCode);
 #endif
             Add("Play Solo", () => guide.BeforeStart(lobby.StartOffline));
 #if UNITY_EDITOR || DEBUG
@@ -391,19 +418,19 @@ public sealed partial class SessionMenu : MonoBehaviour
         GameLanguage.SetLiteral(editableMenu.projectTitle, theme.projectName);
         GameLanguage.SetLiteral(title, theme.gameName);
         GameLanguage.SetLiteral(editableMenu.appearanceTitle, theme.Label("YOUR PIG"));
-        if (editableMenu.playButton != null) GameLanguage.SetLiteral(editableMenu.playButton.GetComponentInChildren<TMP_Text>(), theme.Label("Play"));
-        if (editableMenu.playBackButton != null) GameLanguage.SetLiteral(editableMenu.playBackButton.GetComponentInChildren<TMP_Text>(), theme.Label("Back"));
-        if (editableMenu.customizeButton != null) GameLanguage.SetLiteral(editableMenu.customizeButton.GetComponentInChildren<TMP_Text>(), theme.Label("Customize"));
-        if (editableMenu.appearanceClose != null) GameLanguage.SetLiteral(editableMenu.appearanceClose.GetComponentInChildren<TMP_Text>(), "×");
+        if (editableMenu.playButton != null) GameLanguage.SetLiteral(editableMenu.playButton.GetComponentInChildren<TMP_Text>(true), theme.Label("Play"));
+        if (editableMenu.playBackButton != null) GameLanguage.SetLiteral(editableMenu.playBackButton.GetComponentInChildren<TMP_Text>(true), theme.Label("Back"));
+        if (editableMenu.customizeButton != null) GameLanguage.SetLiteral(editableMenu.customizeButton.GetComponentInChildren<TMP_Text>(true), theme.Label("Customize"));
+        if (editableMenu.appearanceClose != null) GameLanguage.SetLiteral(editableMenu.appearanceClose.GetComponentInChildren<TMP_Text>(true), "×");
         string[] keys = { "Create Lobby", "Join by Code", "Play Solo", "How to Play", "Settings", "Exit" };
-        for (int i = 0; i < keys.Length; i++) GameLanguage.SetLiteral(editableMenu.mainButtons[i].GetComponentInChildren<TMP_Text>(), theme.Label(keys[i]));
+        for (int i = 0; i < keys.Length; i++) GameLanguage.SetLiteral(editableMenu.mainButtons[i].GetComponentInChildren<TMP_Text>(true), theme.Label(keys[i]));
         RefreshLanguageButton(editableMenu.russianLanguageButton, "ru", theme);
         RefreshLanguageButton(editableMenu.englishLanguageButton, "en", theme);
     }
     private static void RefreshLanguageButton(UnityEngine.UI.Button button, string code, ProjectSvinTheme theme)
     {
         if (button == null) return;
-        var label = button.GetComponentInChildren<TMP_Text>();
+        var label = button.GetComponentInChildren<TMP_Text>(true);
         if (label == null) return;
         bool selected = GameLanguage.Code == code;
         label.color = selected ? theme.primary : theme.muted;

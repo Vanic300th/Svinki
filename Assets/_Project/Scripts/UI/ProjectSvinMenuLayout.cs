@@ -8,7 +8,6 @@ public sealed class ProjectSvinMenuLayout : MonoBehaviour
     public TMP_Text projectTitle, gameTitle, status, roster, appearanceTitle;
     public TMP_InputField nickname, joinCode;
     public UnityEngine.UI.Button[] mainButtons;
-    public UnityEngine.UI.Button continueButton;
     public RectTransform sessionActions, appearanceChoices, previewRect;
     public UnityEngine.UI.Button rotateLeft, rotateRight;
     public UnityEngine.UI.Button[] appearancePresets;

@@ -19,6 +19,19 @@ public class PlayerPickupInteractor : MonoBehaviour
     private PlayerBodyCarry bodyTarget;
     private PlayerBallForm ballTarget;
     private LockerPhotoSlot lockerPhotoTarget;
+    private GrandpaFood foodTarget;
+    private GrandpaFood offlineHeldFood;
+    private GrandpaFood eatingFood;
+    private GrayboxPlayerController foodMotor;
+    private int foodDropFrame = -1;
+    private float offlineEatingProgress;
+    private const float CarryFoodSpeed = .75f;
+    private const float EatFoodSpeed = .45f;
+    private GrandpaFood HeldFood => localPlayer != null ? localPlayer.HeldGrandpaFood : offlineHeldFood;
+    // Dropping can empty both hands before the flashlight reads F in this frame.
+    internal bool FoodUsesF => HeldFood != null || foodDropFrame == Time.frameCount;
+    private bool InputBlocked => EmoteWheel.BlocksInput || PlayerChat.BlocksInput ||
+        NetworkLobby.Instance != null && !NetworkLobby.Instance.InputAllowed;
     private PlayerMonkeyCarry MonkeyHands => LocalAvatar != null ? LocalAvatar.GetComponent<PlayerMonkeyCarry>() : null;
     private PlayerPhotoCamera PhotoCamera => LocalAvatar?.GetComponent<PlayerPhotoCamera>();
     private PlayerAvatar LocalAvatar => localPlayer != null ? localPlayer.GetComponent<PlayerAvatar>() : Hands?.GetComponent<PlayerAvatar>();
@@ -34,16 +47,88 @@ public class PlayerPickupInteractor : MonoBehaviour
         }
     }
 
-    public void SetLocalPlayer(NetworkPlayer player) => localPlayer = player;
+    public void SetLocalPlayer(NetworkPlayer player)
+    {
+        ResetFoodInteraction();
+        localPlayer = player;
+    }
 
     private void Awake() => playerCamera = GetComponent<Camera>();
 
     private void Update()
     {
+        foodTarget = null;
+        var avatar = LocalAvatar;
+        bool canCarry = CanCarryFood(avatar);
+        if (offlineHeldFood != null && (!offlineHeldFood.isActiveAndEnabled || !canCarry || offlineHeldFood.Holder != avatar))
+            ReleaseOfflineFood();
+
+        UpdateTargets();
+        var held = HeldFood;
+        var motor = held != null && canCarry ? avatar.GetComponent<GrayboxPlayerController>() : null;
+        bool canUseFood = held != null && canCarry && !InputBlocked;
+        bool dropping = canUseFood && Keyboard.current?.fKey.wasPressedThisFrame == true;
+        bool eating = canUseFood && !dropping && motor?.FoodExhausted != true && Mouse.current?.leftButton.isPressed == true;
+        SetEatingFood(eating ? held : null);
+        if (dropping)
+        {
+            foodDropFrame = Time.frameCount;
+            if (localPlayer != null) localPlayer.RequestGrandpaFoodDrop(held);
+            else if (held.TryDrop(avatar)) offlineHeldFood = null;
+            if (HeldFood == null) motor = null;
+        }
+        if (eating && localPlayer == null)
+        {
+            offlineEatingProgress = held.Advance(offlineEatingProgress, Time.deltaTime, motor?.IsCrouching == true);
+            if (offlineEatingProgress >= 1f)
+            {
+                held.EatOffline();
+                offlineHeldFood = null;
+                SetEatingFood(null);
+                motor = null;
+            }
+        }
+        SetFoodMovement(motor, eating ? EatFoodSpeed : CarryFoodSpeed);
+    }
+
+    private static bool CanCarryFood(PlayerAvatar avatar) => avatar != null && avatar.isActiveAndEnabled && avatar.IsAlive &&
+        avatar.GetComponent<PlayerKnockdown>()?.IsDown != true && avatar.GetComponent<PlayerBallForm>()?.IsBall != true;
+
+    private void SetEatingFood(GrandpaFood food)
+    {
+        if (ReferenceEquals(food, eatingFood)) return;
+        if (eatingFood != null) localPlayer?.RequestGrandpaEating(eatingFood, false);
+        eatingFood = food;
+        offlineEatingProgress = 0f;
+        if (food != null) localPlayer?.RequestGrandpaEating(food, true);
+    }
+
+    private void ReleaseOfflineFood()
+    {
+        if (offlineHeldFood != null) offlineHeldFood.SetHolder(null);
+        offlineHeldFood = null;
+    }
+
+    private void SetFoodMovement(GrayboxPlayerController motor, float multiplier)
+    {
+        if (foodMotor != null && foodMotor != motor) foodMotor.FoodSpeedMultiplier = 1f;
+        foodMotor = motor;
+        if (motor != null) motor.FoodSpeedMultiplier = multiplier;
+    }
+
+    private void ResetFoodInteraction()
+    {
+        SetEatingFood(null);
+        ReleaseOfflineFood();
+        SetFoodMovement(null, 1f);
+    }
+
+    private void UpdateTargets()
+    {
         monkeyTarget = null;
         lobbyTarget = null;
         bodyTarget = null; ballTarget = null; lockerPhotoTarget = null;
-        if (EmoteWheel.BlocksInput || PlayerChat.BlocksInput || NetworkLobby.Instance != null && !NetworkLobby.Instance.InputAllowed) { if (target != null) target.SetTargeted(false); target = null; mannequinTarget = null; finishTarget = null; cartTarget = null; return; }
+        if (InputBlocked || HeldFood != null) { ClearPickup(); return; }
         var hands = Hands;
         if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) { ClearPickup(); return; }
         if (hands != null && hands.GetComponent<PlayerKnockdown>()?.IsDown == true)
@@ -124,10 +209,34 @@ public class PlayerPickupInteractor : MonoBehaviour
         mannequinTarget = null;
         finishTarget = null; cartTarget = null;
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        var physicsScene = localPlayer != null ? localPlayer.gameObject.scene.GetPhysicsScene() : gameObject.scene.GetPhysicsScene();
+        var avatar = LocalAvatar;
+        var scene = avatar != null ? avatar.gameObject.scene : gameObject.scene;
+        bool canPickUpFood = scene.name == SessionGameModes.GrandpaScene && avatar != null &&
+            (localPlayer != null ? localPlayer.HouseRole == GrandpaRole.Pig : NetworkLobby.Instance?.Offline == true);
+
+        var physicsScene = scene.GetPhysicsScene();
         if (physicsScene.Raycast(ray.origin, ray.direction, out RaycastHit hit, pickupDistance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
+            if (canPickUpFood)
+            {
+                var food = hit.collider.GetComponentInParent<GrandpaFood>();
+                if (food != null && CarryRules.FreeHands(avatar) && food.CanPickUpFrom(ray))
+                {
+                    foodTarget = food;
+                    ClearPickup();
+                    if (Keyboard.current?.eKey.wasPressedThisFrame == true)
+                    {
+                        if (localPlayer != null) localPlayer.RequestGrandpaFoodPickup(food);
+                        else
+                        {
+                            offlineHeldFood = food;
+                            food.SetHolder(avatar);
+                        }
+                    }
+                    return;
+                }
+            }
             next = hit.collider.GetComponentInParent<PickupItem>();
             mannequinTarget = hit.collider.GetComponentInParent<ThrowableMannequin>();
             finishTarget = hit.collider.GetComponentInParent<RoundFinishStation>();
@@ -215,7 +324,7 @@ public class PlayerPickupInteractor : MonoBehaviour
     {
         if (hud == null) hud = GameHud.Find(this);
         if (hud == null) return;
-        if (EmoteWheel.BlocksInput || PlayerChat.BlocksInput || NetworkLobby.Instance != null && !NetworkLobby.Instance.InputAllowed)
+        if (InputBlocked)
         {
             hud.SetCrosshair(false);
             hud.HidePrompt();
@@ -236,6 +345,29 @@ public class PlayerPickupInteractor : MonoBehaviour
             return;
         }
         if(PhotoCamera?.Equipped==true){hud.HidePrompt();return;}
+        var heldFood = HeldFood;
+        if (heldFood != null)
+        {
+            bool russian = GameLanguage.Code == "ru";
+            string drop = russian ? "F — выбросить" : "F — drop";
+            string title = heldFood.DisplayName + "\n";
+            if (foodMotor?.FoodExhausted == true)
+                hud.ShowPrompt(title + (russian ? "Восстановление выносливости" : "Recovering stamina") + " · " + drop,
+                    foodMotor.FoodRecoveryProgress);
+            else if (eatingFood == heldFood)
+            {
+                float progress = localPlayer != null ? localPlayer.GrandpaFoodProgress : offlineEatingProgress;
+                hud.ShowPrompt(title + drop, progress);
+            }
+            else
+                hud.ShowPrompt(title + (russian ? "Удерживайте ЛКМ — съесть" : "Hold LMB to eat") + " · " + drop);
+            return;
+        }
+        if (foodTarget != null && !foodTarget.IsEaten)
+        {
+            hud.ShowPrompt(foodTarget.DisplayName + (GameLanguage.Code == "ru" ? "\nE — подобрать" : "\nE — pick up"));
+            return;
+        }
         string text = null;
         if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) text = "Space / Ctrl — leave ball form";
         else if (PlayerBodyCarry.ForHolder(LocalAvatar) != null) text = cartTarget != null ? "E — place body in cart" : "E / RMB — put down body";
@@ -274,6 +406,8 @@ public class PlayerPickupInteractor : MonoBehaviour
 
     private void OnDisable()
     {
+        foodTarget = null;
+        ResetFoodInteraction();
         if (target != null) target.SetTargeted(false);
         target = null;
         mannequinTarget = null;

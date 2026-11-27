@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Gameplay/GrandpasHouse.unity
     guid: 308c04fe019754387810af657ce96687
+  - enabled: 1
+    path: Assets/_Project/Scenes/Gameplay/Foundry.unity
+    guid: 5301e7335f6e54d29ba98b80fd46beca
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: df2df86733de042fb9f35cded993bd8e, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

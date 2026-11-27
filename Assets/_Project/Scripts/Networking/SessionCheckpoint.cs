@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class SessionCheckpoint
 {
     public int version = 1;
-    public string scene = "SampleScene";
+    public string scene = SessionGameModes.ModelScene;
     public int round = 1;
     public CheckpointPlayer[] players = Array.Empty<CheckpointPlayer>();
     public void Validate()
