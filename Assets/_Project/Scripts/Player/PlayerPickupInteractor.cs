@@ -19,6 +19,7 @@ public class PlayerPickupInteractor : MonoBehaviour
     private PlayerBodyCarry bodyTarget;
     private PlayerBallForm ballTarget;
     private LockerPhotoSlot lockerPhotoTarget;
+    private HouseDoor doorTarget;
     private GrandpaFood foodTarget;
     private GrandpaFood offlineHeldFood;
     private GrandpaFood eatingFood;
@@ -127,7 +128,7 @@ public class PlayerPickupInteractor : MonoBehaviour
     {
         monkeyTarget = null;
         lobbyTarget = null;
-        bodyTarget = null; ballTarget = null; lockerPhotoTarget = null;
+        bodyTarget = null; ballTarget = null; lockerPhotoTarget = null; doorTarget = null;
         if (InputBlocked || HeldFood != null) { ClearPickup(); return; }
         var hands = Hands;
         if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) { ClearPickup(); return; }
@@ -249,6 +250,7 @@ public class PlayerPickupInteractor : MonoBehaviour
             if (bodyTarget != null && !bodyTarget.IsDead) bodyTarget = null;
             ballTarget = hit.collider.GetComponent<PlayerBallCollision>()?.Owner;
             lockerPhotoTarget = hit.collider.GetComponentInParent<LockerPhotoSlot>();
+            doorTarget = hit.collider.GetComponentInParent<HouseDoor>();
             if (monkeyTarget == null && proxyOwner?.Owner != null) monkeyTarget = proxyOwner.Owner.GetComponent<MonkeyToy>();
             targetPoint = hit.point;
         }
@@ -270,6 +272,8 @@ public class PlayerPickupInteractor : MonoBehaviour
         { finishTarget.Press(); return; }
         if (lobbyTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
         { lobbyTarget.Interact(LocalAvatar); return; }
+        if (doorTarget != null && LocalAvatar != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
+        { HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Use(doorTarget, LocalAvatar); return; }
 
         if (monkeyTarget != null && !monkeyTarget.IsHeld && Keyboard.current?.eKey.wasPressedThisFrame == true)
         {
@@ -391,6 +395,8 @@ public class PlayerPickupInteractor : MonoBehaviour
             text = "E — grab mannequin";
         else if (finishTarget != null)
             text = "Enter the freight lift together to finish the run";
+        else if (doorTarget != null && LocalAvatar != null)
+            text = HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget);
         if (target != null)
         {
             ClothingPickup clothing = target.GetComponent<ClothingPickup>();

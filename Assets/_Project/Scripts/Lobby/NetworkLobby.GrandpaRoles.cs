@@ -85,7 +85,7 @@ public sealed partial class NetworkLobby
         offlineGrandpaClassScene = default;
         try
         {
-            var player = SpawnOfflineAvatar(scene, new Vector3(0, .05f, -3));
+            var player = SpawnOfflineAvatar(scene, HouseLayout.PigSpawn(scene, 1));
             player.GetComponent<GrayboxPlayerController>().PigClassSpeedMultiplier =
                 PigClassPreset.Find(PigClassPreset.DefaultId)?.MovementMultiplier ?? 1f;
             MenuVisible = false;
@@ -102,13 +102,13 @@ public sealed partial class NetworkLobby
         eatenGrandpaFood = 0;
         grandpaFoodDrops.Clear();
         grandpaSoloChoice = members.Count == 1;
-        phase = grandpaSoloChoice ? SessionPhase.ChoosingGrandpaClasses : SessionPhase.ChoosingGrandpaRoles;
+        phase = SessionPhase.ChoosingGrandpaClasses;
         grandpaSelectionDeadline = 0;
         grandpaLoadDeadline = GrandpaClock + GrandpaLoadTimeout;
         foreach (var member in members.Values)
         {
             member.WantsGrandpa = false;
-            member.GrandpaRole = grandpaSoloChoice ? GrandpaRole.Pig : GrandpaRole.None;
+            member.GrandpaRole = GrandpaRole.Pig;
             member.GrandpaClassReady = false;
             member.PigClassId = PigClassPreset.DefaultId;
         }
@@ -172,13 +172,17 @@ public sealed partial class NetworkLobby
     private void TickGrandpaClasses()
     {
         var loadedPlayers = members.Values.Where(InGrandpaHouse).ToArray();
-        if (!grandpaSoloChoice && (loadedPlayers.Length < 2 ||
-            !loadedPlayers.Any(player => player.GrandpaRole == GrandpaRole.Hunter)))
+        if (loadedPlayers.Length == 0) return;
+
+        if (!grandpaSoloChoice && grandpaSelectionDeadline == 0)
         {
-            ReturnToLobby();
+            double now = GrandpaClock;
+            if (now < grandpaLoadDeadline && members.Values.Any(member =>
+                member.Connection?.IsActive == true && !InGrandpaHouse(member))) return;
+            grandpaSelectionDeadline = now + GrandpaClassSeconds;
+            Publish();
             return;
         }
-        if (loadedPlayers.Length == 0) return;
 
         bool allReady = loadedPlayers.All(player => player.GrandpaClassReady);
         bool timedOut = grandpaSelectionDeadline > 0 && GrandpaClock >= grandpaSelectionDeadline;
@@ -204,6 +208,6 @@ public sealed partial class NetworkLobby
         // Keep all pigs in one starting group, including when the hunter's lobby slot is in the middle.
         int slot = members.Values.Where(player => player.GrandpaRole == GrandpaRole.Pig)
             .OrderBy(player => player.ColorSlot).ToList().IndexOf(member);
-        return new Vector3((slot % 3 - 1) * 1.5f, .05f, -3 + slot / 3 * 1.5f);
+        return HouseLayout.PigSpawn(roundScene, slot);
     }
 }

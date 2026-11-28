@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GrandpaUpperBody
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+  m_Elements:
+  - m_Path: Grandpa_Mesh
+    m_Weight: 0
+  - m_Path: Grandpa_Rig
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/Hips
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/Hips/Spine
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Brow_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Brow_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Dentures
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/EarHair_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/EarHair_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_L/LidLow_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_L/LidUp_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_L/Pupil_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_R/LidLow_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_R/LidUp_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Eye_R/Pupil_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Glasses
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Hair_Back
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Hair_Crown_sweep
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Hair_Lower_tuft_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Hair_Lower_tuft_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Hair_Side_sweep_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Hair_Side_sweep_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Jaw
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Jaw/Goatee
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/MouthCorner_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/MouthCorner_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/Neck/Head/Nose
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger1_a_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger1_a_L/Finger1_b_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger2_a_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger2_a_L/Finger2_b_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger3_a_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger3_a_L/Finger3_b_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger4_a_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Finger4_a_L/Finger4_b_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Thumb_a_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/Thumb_a_L/Thumb_b_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_L/Forearm_L/Hand_L/WeaponSocket_L
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger1_a_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger1_a_R/Finger1_b_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger2_a_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger2_a_R/Finger2_b_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger3_a_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger3_a_R/Finger3_b_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger4_a_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Finger4_a_R/Finger4_b_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Thumb_a_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/Thumb_a_R/Thumb_b_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Spine/Chest/UpperArm_R/Forearm_R/Hand_R/WeaponSocket_R
+    m_Weight: 1
+  - m_Path: Grandpa_Rig/Root/Hips/Thigh_L
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/Hips/Thigh_L/Shin_L
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/Hips/Thigh_R
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/Hips/Thigh_R/Shin_R
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    m_Weight: 0
+  - m_Path: Grandpa_Rig/Root/PigSocket
+    m_Weight: 0

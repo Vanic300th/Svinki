@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(1300)]
 public sealed class PlayerRoundHud : MonoBehaviour
 {
+    private const float HouseFloorMargin = 1.25f;
     private NetworkLobby lobby;
     private TMP_FontAsset font;
     private GameObject minimap, statusRoot, spectatorRoot;
@@ -14,7 +15,10 @@ public sealed class PlayerRoundHud : MonoBehaviour
     private Scene mapScene;
     private StoreMap[] sceneMaps = System.Array.Empty<StoreMap>();
     private StoreMinimapGraphic graphic;
-    private TMP_Text status, spectating, mapTitle, mapLegend;
+    private TMP_Text status, spectating, mapTitle, mapLegend, grandpaStatus;
+    private GameObject grandpaRoot;
+    private NetworkGrandpa grandpa;
+    private float nextGrandpaLookup;
     private UnityEngine.UI.Button restart;
     private readonly Dictionary<Object, TMP_Text> markers = new Dictionary<Object, TMP_Text>();
     public void Build(Transform canvas, TMP_FontAsset textFont, NetworkLobby session)
@@ -32,6 +36,11 @@ public sealed class PlayerRoundHud : MonoBehaviour
         statusRoot.AddComponent<UnityEngine.UI.Image>().color = new Color(.025f, .045f, .06f, .94f);
         status = Text(Rect("Hits remaining", statusRoot.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(365, 40)), "HITS LEFT  2 / 2", 23);
         status.textWrappingMode = TextWrappingModes.NoWrap;
+        grandpaRoot = Rect("Grandpa status", canvas, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -137), new Vector2(390, 42)).gameObject;
+        grandpaRoot.AddComponent<UnityEngine.UI.Image>().color = new Color(.025f, .045f, .06f, .94f);
+        grandpaStatus = Text(Rect("Grandpa state", grandpaRoot.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(365, 34)), "", 20);
+        grandpaStatus.textWrappingMode = TextWrappingModes.NoWrap;
+        grandpaRoot.SetActive(false);
         spectatorRoot = Rect("Spectator banner", canvas, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 95), new Vector2(880, 95)).gameObject;
         spectatorRoot.AddComponent<UnityEngine.UI.Image>().color = new Color(.025f, .045f, .06f, .94f);
         spectating = Text(Rect("Spectator status", spectatorRoot.transform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(850, 85)), "", 24);
@@ -41,12 +50,45 @@ public sealed class PlayerRoundHud : MonoBehaviour
         Text(Rect("Label", rect, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(280, 48)), "NEXT ROUND", 24);
         restart.onClick.AddListener(() => lobby.RestartOfflineRound());
     }
+    private void ShowGrandpa(PlayerAvatar local)
+    {
+        bool house = local != null && local.gameObject.scene.name == SessionGameModes.GrandpaScene;
+        if (house && grandpa == null && Time.unscaledTime >= nextGrandpaLookup)
+        {
+            nextGrandpaLookup = Time.unscaledTime + .5f;
+            grandpa = FindObjectsByType<NetworkGrandpa>().FirstOrDefault(g => g.gameObject.scene == local.gameObject.scene);
+        }
+        var houseRound = house ? HouseRound.ForScene(local.gameObject.scene) : null;
+        bool show = house && grandpa != null && houseRound != null && houseRound.Running;
+        if (grandpaRoot.activeSelf != show) grandpaRoot.SetActive(show);
+        if (!show) return;
+        bool ru = GameLanguage.Code == "ru";
+        string text; Color colour;
+        switch (grandpa.State)
+        {
+            case GrandpaState.Waiting:
+            case GrandpaState.Doze: text = ru ? "ДЕД ДРЕМЛЕТ" : "GRANDPA DOZES"; colour = new Color(.62f, .78f, 1f); break;
+            case GrandpaState.Patrol: text = ru ? "ДЕД БРОДИТ ПО ДОМУ" : "GRANDPA WANDERS"; colour = Color.white; break;
+            case GrandpaState.Listen:
+            case GrandpaState.CheckNoise:
+            case GrandpaState.Inspect: text = ru ? "ДЕД НАСТОРОЖИЛСЯ" : "GRANDPA IS ALERT"; colour = new Color(1f, .9f, .35f); break;
+            case GrandpaState.Investigate:
+            case GrandpaState.Search:
+            case GrandpaState.CheckHide:
+            case GrandpaState.GiveUp: text = ru ? "ДЕД ИЩЕТ" : "GRANDPA SEARCHES"; colour = new Color(1f, .65f, .3f); break;
+            case GrandpaState.Carry:
+            case GrandpaState.Release: text = ru ? "ДЕД НЕСЁТ СВИНЬЮ" : "GRANDPA CARRIES A PIG"; colour = new Color(1f, .42f, .38f); break;
+            default: text = ru ? "ДЕД ГОНИТСЯ!" : "GRANDPA CHASES!"; colour = new Color(1f, .42f, .38f); break;
+        }
+        if (grandpaStatus.text != text) GameLanguage.SetLiteral(grandpaStatus, text);
+        grandpaStatus.color = colour;
+    }
     private void LateUpdate()
     {
         if (lobby == null || minimap == null) return;
         minimap.transform.localScale = Vector3.one * HudDisplaySettings.MinimapScale;
         bool playing = lobby.Results == null && (lobby.Offline || lobby.Snapshot.phase == SessionPhase.Round || lobby.Snapshot.phase == SessionPhase.Lobby) && !lobby.MenuVisible;
-        minimap.SetActive(playing); statusRoot.SetActive(playing); spectatorRoot.SetActive(playing && lobby.IsSpectator);
+        minimap.SetActive(playing); statusRoot.SetActive(playing); spectatorRoot.SetActive(playing && lobby.IsSpectator); if (!playing && grandpaRoot.activeSelf) grandpaRoot.SetActive(false);
         restart.gameObject.SetActive(playing && lobby.Offline && lobby.IsEliminated);
         if (!playing) return;
         var local = PlayerRegistry.Players.FirstOrDefault(p => p != null && p.IsLocal);
@@ -60,10 +102,19 @@ public sealed class PlayerRoundHud : MonoBehaviour
             string role = housePlayer?.HouseRole == GrandpaRole.Hunter
                 ? ru ? "РОЛЬ · ДЕД" : "ROLE · GRANDPA"
                 : PigClassPreset.Find(soloHouse ? PigClassPreset.DefaultId : housePlayer.PigClassId)?.DisplayName ?? (ru ? "СВИНЬЯ" : "PIG");
+            var houseRound = HouseRound.ForScene(local.gameObject.scene);
+            if (local.GetComponent<PigCapture>()?.IsHeld == true) role = ru ? "ДЕД ТЕБЯ ПОЙМАЛ!" : "GRANDPA GOT YOU!";
+            else if (houseRound != null && houseRound.Running)
+            {
+                if (HidingSpot.Hiding(local) != null) role = ru ? "В УКРЫТИИ" : "HIDDEN";
+                int left = Mathf.CeilToInt(houseRound.Remaining);
+                role += "  ·  " + left / 60 + ":" + (left % 60).ToString("00");
+            }
             if (status.text != role) GameLanguage.SetLiteral(status, role);
         }
         else GameLanguage.Set(status, safeRoom ? "SAFE ROOM" : lobby.IsEliminated ? "ELIMINATED" : life != null ? "HITS LEFT  " + life.HitsRemaining + " / 2" : "SPECTATOR");
         status.color = life != null && life.Hits == 1 ? new Color(1, .65f, .3f) : Color.white;
+        ShowGrandpa(local);
         var target = SpectatorCamera.CurrentTarget;
         GameLanguage.Set(spectating, lobby.Offline ? "ELIMINATED\nStart the next round to play again" :
             "Ghost flight · WASD — move · Space / Ctrl — up / down · Shift — faster");
@@ -89,7 +140,9 @@ public sealed class PlayerRoundHud : MonoBehaviour
         if (house)
         {
             bool ru = GameLanguage.Code == "ru";
-            string title = ru ? $"ДОМ ДЕДА · ЭТАЖ {floor + 1}" : $"HOUSE MAP · FLOOR {floor + 1}";
+            int storey = floor - HouseGroundIndex();
+            string title = storey < 0 ? (ru ? "ДОМ ДЕДА · ПОДВАЛ" : "HOUSE MAP · BASEMENT")
+                : ru ? $"ДОМ ДЕДА · ЭТАЖ {storey + 1}" : $"HOUSE MAP · FLOOR {storey + 1}";
             string legend = ru ? "Игроки на этаже ▲" : "Players on this floor ▲";
             if (mapTitle.text != title) GameLanguage.SetLiteral(mapTitle, title);
             if (mapLegend.text != legend) GameLanguage.SetLiteral(mapLegend, legend);
@@ -113,8 +166,18 @@ public sealed class PlayerRoundHud : MonoBehaviour
         if (lift != null) Mark(lift, lift.transform.position, "L", new Color(.4f, 1, .58f), 0, 18);
         foreach (var key in markers.Keys.Where(k => k == null).ToArray()) { if (markers[key] != null) Destroy(markers[key].gameObject); markers.Remove(key); }
     }
-    private int HouseFloorIndex(float height) =>
-        sceneMaps.Length > 1 && height >= sceneMaps[1].transform.position.y - .45f ? 1 : 0;
+    private int HouseFloorIndex(float height)
+    {
+        int floor = 0;
+        for (int i = 1; i < sceneMaps.Length; i++) if (height >= sceneMaps[i].transform.position.y - HouseFloorMargin) floor = i;
+        return floor;
+    }
+    private int HouseGroundIndex()
+    {
+        int ground = 0;
+        for (int i = 1; i < sceneMaps.Length; i++) if (sceneMaps[i].transform.position.y < .5f) ground = i;
+        return ground;
+    }
 
     private void Mark(Object key, Vector3 position, string symbol, Color color, float angle, float size)
     {

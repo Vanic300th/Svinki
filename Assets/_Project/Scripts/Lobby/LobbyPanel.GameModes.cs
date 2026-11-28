@@ -57,8 +57,6 @@ public sealed partial class LobbyPanel
         GameLanguage.SetLiteral(gameSelectionHelp, (canChoose
             ? ru ? "Выберите игру, затем соберитесь в лифте." : "Choose a game, then gather everyone in the lift."
             : ru ? "Игру выбирает хост. Выбор общий для всей группы." : "The host chooses the game for the whole group.") + "\n" +
-            (!lobby.Offline && lobby.Snapshot.players.Count(p => p.connected) > 1
-                ? ru ? "Роли выбираются после загрузки дома." : "Choose roles after the house loads."
-                : ru ? "В одиночку ты начнёшь за свинью." : "When playing alone, you start as a pig."));
+            (ru ? "Все играют за свиней. Дед бродит по дому сам." : "Everyone plays a pig. Grandpa roams the house on his own."));
     }
 }

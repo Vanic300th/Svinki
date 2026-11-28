@@ -493,6 +493,7 @@ GameObject:
   - component: {fileID: 3005653165059835547}
   - component: {fileID: 5109756373995449406}
   - component: {fileID: 8185749594323633689}
+  - component: {fileID: 1041306219454897759}
   m_Layer: 2
   m_Name: NetworkPlayer
   m_TagString: Untagged
@@ -876,6 +877,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd1e2cc62e3834d67977d90dcab9e165, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMonkeyCarry
+--- !u!114 &1041306219454897759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355753730630067540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 729bc6ac818bf2b44875d8408b264a30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PigCapture
 --- !u!1 &1411126447533659758
 GameObject:
   m_ObjectHideFlags: 0

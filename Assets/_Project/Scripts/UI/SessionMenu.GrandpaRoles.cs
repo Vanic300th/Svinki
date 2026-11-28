@@ -136,8 +136,10 @@ public sealed partial class SessionMenu
             SetRoleText(lockedClassHints[i], ru ? "Требуется разблокировка" : "Unlock required");
         }
 
-        SetRoleText(classTimer, solo ? "" :
-            (ru ? "До начала " : "Round starts in ") + remaining + (ru ? " с" : " s"));
+        bool ticking = lobby.Offline || lobby.Snapshot.grandpaSelectionDeadline > 0;
+        SetRoleText(classTimer, solo ? "" : !ticking
+            ? ru ? "Ждём загрузки игроков…" : "Waiting for players to load…"
+            : (ru ? "До начала " : "Round starts in ") + remaining + (ru ? " с" : " s"));
         SetRoleText(confirmClassLabel, solo ? (ru ? "Начать" : "Start") : ready
             ? (ru ? "Ждём остальных…" : "Waiting for the others…")
             : (ru ? "Подтвердить класс" : "Confirm class"));

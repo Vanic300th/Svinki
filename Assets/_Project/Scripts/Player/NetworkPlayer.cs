@@ -149,6 +149,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         wornClothing.OnChange += OnWornClothingChanged;
         SetupPhotoCamera();
         SetupMechanics();
+        SetupCapture();
     }
 
     public override void OnStartServer()
@@ -179,6 +180,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         knockdown?.ApplyHit(hitsTaken.Value);
         knockdown?.ApplyNetworkPose(knockdownPose.Value);
         bodyCarry.Apply(bodyAttachment.Value.Holder, bodyAttachment.Value.Cart);
+        ApplyCapture(captureState.Value);
         if (!IsServerInitialized) ball.Apply(ballPose.Value);
         if (IsOwner) StartCoroutine(BindLocalView());
     }

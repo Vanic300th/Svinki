@@ -47,7 +47,9 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
             pitch = Mathf.Clamp(pitch - delta.y * MouseSensitivity, -85f, 85f);
         }
 
-        if (target.GetComponent<NetworkPlayer>() == null)
+        var capture = target.GetComponent<PigCapture>();
+        bool held = capture != null && capture.IsHeld;
+        if (target.GetComponent<NetworkPlayer>() == null && !held)
             target.rotation = Quaternion.Euler(0f, yaw, 0f);
         float crouchAmount = playerController != null ? playerController.CrouchAmount : 0f;
         // Place the eyes in front of the torso so looking down shows its outer surface.
@@ -58,6 +60,7 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
         transform.rotation = Quaternion.Euler(pitch, yaw, knockdown != null ? 28 * knockdown.VisualAmount : 0);
         var ball = target.GetComponent<PlayerBallForm>();
         if (ball?.IsBall == true) transform.position = ball.Position + Vector3.up * 1.1f;
+        if (held) transform.position = capture.EyePosition;
     }
 
     public void SetSpectatorMode() { target = null; playerController = null; }
