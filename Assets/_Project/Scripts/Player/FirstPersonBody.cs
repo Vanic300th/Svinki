@@ -10,16 +10,18 @@ public sealed class FirstPersonBody : MonoBehaviour
     [SerializeField] private Mesh bodyMesh;
     [SerializeField] private SkinnedMeshRenderer[] additionalSources;
     private NetworkPlayer player;
+    private PigCapture capture;
     private SkinnedMeshRenderer body;
     private readonly List<SkinnedMeshRenderer> additionalBodies = new List<SkinnedMeshRenderer>();
     private MaterialPropertyBlock appearanceColors;
 
-    private void Awake() { player = GetComponent<NetworkPlayer>(); }
+    private void Awake() { player = GetComponent<NetworkPlayer>(); capture = GetComponent<PigCapture>(); }
 
     private void LateUpdate()
     {
         bool local = (player == null || player.IsOwner) && GetComponent<PlayerAvatar>()?.IsAlive != false;
-        if (!local || source == null || bodyMesh == null || GetComponent<PlayerBallForm>()?.IsBall == true)
+        bool carried = capture != null && capture.IsHeld;
+        if (!local || source == null || bodyMesh == null || GetComponent<PlayerBallForm>()?.IsBall == true || carried)
         {
             if (body != null) body.enabled = false;
             foreach (var part in additionalBodies) part.enabled = false;

@@ -17,24 +17,17 @@ public sealed class ProximityVoice : MonoBehaviour
     private float lastAdvance,lastPump;private int lastPosition;private bool requesting;
     private float[] captured;private int captureFrames;
     private readonly float[] frame=new float[VoiceCodec.FrameSamples];
-    private TMP_Text label;private NetworkPlayer speaker;
+    [SerializeField,Tooltip("Push-to-talk status in the corner of the screen.")]private TMP_Text label;
+    [SerializeField]private Color idleColor=new Color(.76f,.85f,.89f);
+    [SerializeField]private Color liveColor=new Color(.4f,1,.73f);
+    private NetworkPlayer speaker;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]private static void ResetStatics()=>Instance=null;
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]private static void Bootstrap(){if(Instance==null)new GameObject("Proximity voice").AddComponent<ProximityVoice>();}
-    private void Awake(){if(Instance!=null&&Instance!=this){Destroy(gameObject);return;}Instance=this;DontDestroyOnLoad(gameObject);}
+    private void Awake(){if(Instance!=null&&Instance!=this){Destroy(gameObject);return;}Instance=this;}
     public static bool CanTransmit(NetworkPlayer player)
     {
         var lobby=NetworkLobby.Instance;
         return player!=null&&player.IsOwner&&player.IsClientStarted&&!player.IsDead&&lobby!=null&&!lobby.Offline&&
             (lobby.Snapshot.phase==SessionPhase.Round||lobby.Snapshot.phase==SessionPhase.Lobby)&&lobby.Results==null&&!HowToPlay.BlocksInput && !PhotoAlbum.BlocksInput&&!lobby.IsSpectator&&!lobby.MenuVisible&&!PlayerChat.BlocksInput&&!EmoteWheel.BlocksInput;
-    }
-    private void Start()
-    {
-        var canvas=new GameObject("Voice HUD",typeof(RectTransform),typeof(Canvas),typeof(UnityEngine.UI.CanvasScaler));canvas.transform.SetParent(transform,false);
-        canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;canvas.GetComponent<Canvas>().sortingOrder=105;
-        var scale=canvas.GetComponent<UnityEngine.UI.CanvasScaler>();scale.uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;scale.referenceResolution=new Vector2(1920,1080);scale.matchWidthOrHeight=.5f;
-        var go=new GameObject("Push to talk status",typeof(RectTransform),typeof(TextMeshProUGUI));go.transform.SetParent(canvas.transform,false);label=go.GetComponent<TextMeshProUGUI>();
-        var rect=label.rectTransform;rect.anchorMin=rect.anchorMax=Vector2.zero;rect.pivot=Vector2.zero;rect.anchoredPosition=new Vector2(24,26);rect.sizeDelta=new Vector2(620,36);
-        label.font=PlayerChat.Instance.Font;label.fontSize=20;label.alignment=TextAlignmentOptions.MidlineLeft;label.richText=false;label.raycastTarget=false;
     }
     private void Update()
     {
@@ -48,7 +41,8 @@ public sealed class ProximityVoice : MonoBehaviour
         else if(microphone==null&&!requesting&&Keyboard.current.bKey.wasPressedThisFrame)StartCoroutine(BeginCapture());
         if(held&&microphone!=null)Pump();
         bool visible=local!=null&&NetworkLobby.Instance!=null&&NetworkLobby.Instance.Results==null&&!NetworkLobby.Instance.MenuVisible&&!PlayerChat.IsOpen&&!EmoteWheel.IsOpen;
-        if(label!=null){label.gameObject.SetActive(visible);GameLanguage.Set(label, local!=null&&local.IsDead?"VOICE MUTED · SPECTATING":Status);label.color=IsTransmitting?new Color(.4f,1,.73f):new Color(.76f,.85f,.89f);}
+        if(label.gameObject.activeSelf!=visible)label.gameObject.SetActive(visible);
+        GameLanguage.Set(label, local!=null&&local.IsDead?"VOICE MUTED · SPECTATING":Status);label.color=IsTransmitting?liveColor:idleColor;
     }
     private IEnumerator BeginCapture()
     {

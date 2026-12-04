@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -8,96 +9,139 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(-400)]
 public sealed partial class LobbyPanel : MonoBehaviour
 {
+    [Serializable] private sealed class MediaView
+    {
+        public GameObject root;
+        public TMP_Text title, status;
+        [Tooltip("Local volume and attribution line under the controls.")] public TMP_Text help;
+        public TMP_InputField url;
+        public Button load, playPause, stop, volumeDown, mute, volumeUp, close;
+        [Tooltip("Television only.")] public Button seek;
+        [Tooltip("Television only: the picture of the video.")] public RawImage player;
+    }
+
+    [Serializable] private sealed class DrawingView
+    {
+        public GameObject root;
+        public TMP_Text title, status;
+        public RawImage surface;
+        public Button draw, erase, clear, close;
+    }
+
     private static LobbyPanel instance;
     private static int escapeFrame = -1;
     public static bool ConsumedEscape => escapeFrame == Time.frameCount;
+
+    [SerializeField, Tooltip("Shown while any social object window is open.")] private GameObject panel;
+    [SerializeField] private MediaView jukebox;
+    [SerializeField] private MediaView television;
+    [SerializeField] private DrawingView drawing;
+
     private LobbyInteractable target;
     private PlayerAvatar player;
-    private GameObject panel;
-    private RectTransform content, drawingArea;
+    private GameObject window;
     private TMP_Text status;
-    private TMP_InputField url;
     private RawImage preview;
+    private RectTransform drawingArea;
     private CursorLockMode oldLock;
     private bool oldVisible, erase;
     private int photo;
     private float nextSend;
     private readonly List<Vector2> pending = new List<Vector2>();
-    public static bool IsViewing(LobbyTelevision television) => instance != null && instance.panel != null && instance.target == television;
-    public static void Open(LobbyInteractable item, PlayerAvatar owner)
-    {
-        if (instance == null) { var root = new GameObject("Lobby controls"); instance = root.AddComponent<LobbyPanel>(); DontDestroyOnLoad(root); }
-        instance.Show(item, owner);
-    }
+
+    public static bool IsViewing(LobbyTelevision television) => instance != null && instance.window != null && instance.target == television;
+    public static void Open(LobbyInteractable item, PlayerAvatar owner) { if (instance != null) instance.Show(item, owner); }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() { instance = null; escapeFrame = -1; }
+
+    private void Awake()
+    {
+        if (instance != null && instance != this) { Destroy(gameObject); return; }
+        instance = this;
+        panel.SetActive(false);
+        WireGameSelection();
+        WireMedia(jukebox, true);
+        WireMedia(television, false);
+        WireLocker();
+        WireMusicSearch();
+        drawing.close.onClick.AddListener(Close);
+        drawing.draw.onClick.AddListener(() => erase = false);
+        drawing.erase.onClick.AddListener(() => erase = true);
+        drawing.clear.onClick.AddListener(() => target?.Request(player, LobbyAction.ClearBoard));
+    }
+
     private void Show(LobbyInteractable item, PlayerAvatar owner)
     {
         Close(); target = item; player = owner; photo = 0; erase = false;
         oldLock = Cursor.lockState; oldVisible = Cursor.visible;
         if (NetworkLobby.Instance != null) NetworkLobby.Instance.CargoOpen = true;
         Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-        panel = new GameObject("Social object panel", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        panel.transform.SetParent(transform, false);
-        var canvas = panel.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 165;
-        var scaler = panel.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
-        content = Rect("Window", panel.transform, new Vector2(1080, 850), Vector2.zero);
-        content.gameObject.AddComponent<Image>().color = new Color(.035f, .055f, .055f, .98f);
-        Label(item.name.ToUpperInvariant(), new Vector2(900, 65), new Vector2(0, 375), 32);
-        Button("CLOSE · ESC", new Vector2(0, -370), Close);
-        status = Label("", new Vector2(1000, 160), new Vector2(0, 200), 23);
-        if (item is LobbyGameSelector selector)
-        {
-            BuildGameSelection(selector);
-        }
-        else if (item is LobbyMediaPlayer media)
-        {
-            if (media is LobbyJukebox) BuildMusicSearch();
-            bool tv = media is LobbyTelevision;
-            if (tv)
-            {
-                content.sizeDelta = new Vector2(1080, 1000);
-                panel.GetComponentsInChildren<Button>().First(b => b.name == "CLOSE · ESC").GetComponent<RectTransform>().anchoredPosition = new Vector2(0,-435);
-                status.rectTransform.anchoredPosition = new Vector2(0,310); status.rectTransform.sizeDelta = new Vector2(1000,80);
-                preview = Rect("TV player",content,new Vector2(480,270),new Vector2(0,125)).gameObject.AddComponent<RawImage>();preview.texture = media.LocalPreview;
-                preview.raycastTarget=true;preview.gameObject.AddComponent<YouTubePlayerInput>().Television=(LobbyTelevision)media;
-            }
-            url = Input(tv ? "YouTube link or direct video URL" : "ccMixter track link or direct audio URL", new Vector2(0, tv ? -55 : 50));
-            Button(media is LobbyJukebox ? "ADD TO QUEUE" : "PLAY URL", new Vector2(0, tv ? -130 : -25), () =>
-            {
-                if (!MediaSourceProvider.TryResolve(url.text, media.Kind, out _)) { mediaInputError = tv ? "Use a YouTube or compatible HTTP/HTTPS video URL" : "Use a ccMixter track page or direct HTTP/HTTPS audio URL"; return; }
-                mediaInputError = null;
-                item.Request(player, LobbyAction.Load, url.text);
-            });
-            Button("PLAY / PAUSE", new Vector2(-280, tv ? -210 : -105), () => item.Request(player, LobbyAction.PlayPause));
-            Button(media is LobbyJukebox ? "SKIP" : "STOP", new Vector2(0, tv ? -210 : -105), () => item.Request(player, media is LobbyJukebox ? LobbyAction.Skip : LobbyAction.Stop));
-            if (media is LobbyTelevision)
-                Button("SEEK +10s", new Vector2(280, -210), () => item.Request(player, LobbyAction.Seek, index: Mathf.FloorToInt((float)media.Position) + 10));
-            Button("VOLUME −", new Vector2(-280, tv ? -295 : -210), () => media.LocalVolume -= .1f);
-            Button("MUTE", new Vector2(0, tv ? -295 : -210), () => media.LocalVolume = 0);
-            Button("VOLUME +", new Vector2(280, tv ? -295 : -210), () => media.LocalVolume += .1f);
-            var help = Label(tv ? "YouTube plays while the screen is visible · local volume" : "Music continues after closing this menu · local volume", new Vector2(950, 40), new Vector2(0, tv ? -365 : -275), 20);
-            if(media is LobbyJukebox)musicAttribution=help;
-        }
-        else if (item is PlayerLocker locker)
-        {
-            BuildLocker(locker);
-        }
-        else if (item is DrawingBoard board)
-        {
-            status.rectTransform.anchoredPosition = new Vector2(0, 290); status.rectTransform.sizeDelta = new Vector2(950, 45);
-            drawingArea = Rect("Drawing surface", content, new Vector2(840, 480), new Vector2(0, 10));
-            preview = drawingArea.gameObject.AddComponent<RawImage>(); preview.texture = board.Texture; preview.raycastTarget = true;
-            Button("DRAW", new Vector2(-280, -280), () => erase = false);
-            Button("ERASE", new Vector2(0, -280), () => erase = true);
-            var clear = Button("CLEAR · HOST", new Vector2(280, -280), () => item.Request(player, LobbyAction.ClearBoard));
-            clear.interactable = NetworkLobby.Instance?.Offline == true || NetworkLobby.Instance?.IsHost == true;
-        }
-
+        panel.SetActive(true);
+        if (item is LobbyGameSelector) OpenGameSelection();
+        else if (item is LobbyJukebox box) OpenMedia(jukebox, box);
+        else if (item is LobbyMediaPlayer media) OpenMedia(television, media);
+        else if (item is PlayerLocker locker) OpenLocker(locker);
+        else if (item is DrawingBoard board) OpenDrawing(board);
     }
+
+    private void Activate(GameObject view, TMP_Text title, TMP_Text viewStatus)
+    {
+        window = view;
+        window.SetActive(true);
+        status = viewStatus;
+        GameLanguage.Set(title, target.name.ToUpperInvariant());
+        GameLanguage.Set(status, "");
+    }
+
+    private void WireMedia(MediaView view, bool music)
+    {
+        view.close.onClick.AddListener(Close);
+        view.load.onClick.AddListener(() => LoadUrl(view));
+        view.playPause.onClick.AddListener(() => target?.Request(player, LobbyAction.PlayPause));
+        view.stop.onClick.AddListener(() => target?.Request(player, music ? LobbyAction.Skip : LobbyAction.Stop));
+        if (view.seek != null) view.seek.onClick.AddListener(() => { if (target is LobbyMediaPlayer media) target.Request(player, LobbyAction.Seek, index: Mathf.FloorToInt((float)media.Position) + 10); });
+        view.volumeDown.onClick.AddListener(() => { if (target is LobbyMediaPlayer media) media.LocalVolume -= .1f; });
+        view.mute.onClick.AddListener(() => { if (target is LobbyMediaPlayer media) media.LocalVolume = 0; });
+        view.volumeUp.onClick.AddListener(() => { if (target is LobbyMediaPlayer media) media.LocalVolume += .1f; });
+    }
+
+    private void OpenMedia(MediaView view, LobbyMediaPlayer media)
+    {
+        Activate(view.root, view.title, view.status);
+        view.url.SetTextWithoutNotify("");
+        preview = view.player;
+        if (preview != null)
+        {
+            preview.texture = media.LocalPreview;
+            var input = preview.GetComponent<YouTubePlayerInput>();
+            if (input != null) input.Television = media as LobbyTelevision;
+        }
+        if (media is LobbyJukebox) { musicAttribution = view.help; OpenMusicSearch(); }
+        else GameLanguage.Set(view.help, "YouTube plays while the screen is visible · local volume");
+    }
+
+    private void LoadUrl(MediaView view)
+    {
+        if (!(target is LobbyMediaPlayer media)) return;
+        bool tv = media is LobbyTelevision;
+        if (!MediaSourceProvider.TryResolve(view.url.text, media.Kind, out _)) { mediaInputError = tv ? "Use a YouTube or compatible HTTP/HTTPS video URL" : "Use a ccMixter track page or direct HTTP/HTTPS audio URL"; return; }
+        mediaInputError = null;
+        target.Request(player, LobbyAction.Load, view.url.text);
+    }
+
+    private void OpenDrawing(DrawingBoard board)
+    {
+        Activate(drawing.root, drawing.title, drawing.status);
+        preview = drawing.surface;
+        preview.texture = board.Texture;
+        drawingArea = preview.rectTransform;
+        drawing.clear.interactable = NetworkLobby.Instance?.Offline == true || NetworkLobby.Instance?.IsHost == true;
+    }
+
     private void Update()
     {
-        if (panel == null) return;
+        if (window == null) return;
         if (LockerPhotoViewer.IsOpen || LockerPhotoViewer.ConsumedEscape) return;
         var lobby = NetworkLobby.Instance;
         if (target == null || player == null || !player.IsAlive || lobby != null && (lobby.Results != null || lobby.MenuVisible) ||
@@ -109,11 +153,12 @@ public sealed partial class LobbyPanel : MonoBehaviour
         }
         else if (target is LobbyMediaPlayer media)
         {
-            string queue = media is LobbyJukebox box ? "\nQUEUE\n" + string.Join("\n", box.Queue.Take(3).Select((t, i) => (i + 1) + ". " + t.Title + " — " + t.Player)) + (box.Queue.Count() > 3 ? "\n… " + (box.Queue.Count() - 3) + " more queued" : "") : "";
-            status.text = (media.State.Title ?? "No media") + " — " + (media.State.AddedBy ?? "") + "\n" + FormatTime(media.Position) + " / " + FormatTime(media.State.Duration) +
-                " · volume " + Mathf.RoundToInt(media.LocalVolume * 100) + "%" + (media.IsPreparing ? " · buffering…" : "") + (mediaInputError != null ? "\n" + mediaInputError : media.LocalError != null ? "\n" + media.LocalError : queue);
+            string queue = media is LobbyJukebox box ? "\n" + GameLanguage.Text("QUEUE") + "\n" + string.Join("\n", box.Queue.Take(3).Select((t, i) => (i + 1) + ". " + t.Title + " — " + t.Player)) + (box.Queue.Count() > 3 ? "\n" + GameLanguage.Text("… " + (box.Queue.Count() - 3) + " more queued") : "") : "";
+            string problem = GameLanguage.Text(mediaInputError ?? media.LocalError);
+            GameLanguage.SetLiteral(status, (media.State.Title ?? GameLanguage.Text("No media")) + " — " + (media.State.AddedBy ?? "") + "\n" + FormatTime(media.Position) + " / " + FormatTime(media.State.Duration) +
+                " · " + GameLanguage.Text("volume " + Mathf.RoundToInt(media.LocalVolume * 100) + "%") + (media.IsPreparing ? " · " + GameLanguage.Text("buffering…") : "") + (problem.Length > 0 ? "\n" + problem : queue));
             if (preview != null) preview.texture = media.LocalPreview;
-            if(musicAttribution!=null)musicAttribution.text=media.LocalCatalogTrack!=null ? "ccMixter · "+media.LocalCatalogTrack.Credit+" · "+media.LocalCatalogTrack.LicenseName : "Music continues after closing this menu · local volume";
+            if (musicAttribution != null) GameLanguage.Set(musicAttribution, media.LocalCatalogTrack != null ? "ccMixter · " + media.LocalCatalogTrack.Credit + " · " + media.LocalCatalogTrack.LicenseName : "Music continues after closing this menu · local volume");
         }
         else if (target is PlayerLocker locker)
         {
@@ -124,11 +169,11 @@ public sealed partial class LobbyPanel : MonoBehaviour
         }
         else if (target is DrawingBoard board)
         {
-            status.text = (erase ? "ERASE" : "DRAW") + " · " + board.CommandCount + " commands · hold LMB";
+            GameLanguage.SetLiteral(status, GameLanguage.Text(erase ? "ERASE" : "DRAW") + " · " + GameLanguage.Text(board.CommandCount + " commands · hold LMB"));
             ReadPointer();
         }
-
     }
+
     private void ReadPointer()
     {
         if (Mouse.current == null || drawingArea == null) return;
@@ -142,44 +187,25 @@ public sealed partial class LobbyPanel : MonoBehaviour
         }
         else if (Time.unscaledTime >= nextSend) FlushPoints();
     }
+
     private void FlushPoints()
     {
         if (pending.Count == 0) return;
         target.Request(player, LobbyAction.Stroke, erase ? "erase" : "draw", erase ? 10 : 3, pending.ToArray());
         pending.Clear(); nextSend = Time.unscaledTime + .12f;
     }
+
     private void Close()
     {
-        if (panel == null) return;
-        Destroy(panel); panel = null; target = null; player = null; preview = null; drawingArea = null; pending.Clear();
-        CancelMusicSearch(); mediaInputError = null;
+        if (window == null) return;
+        CancelMusicSearch();
+        window.SetActive(false); panel.SetActive(false); window = null;
+        target = null; player = null; preview = null; drawingArea = null; pending.Clear(); mediaInputError = null;
         if (NetworkLobby.Instance != null) NetworkLobby.Instance.CargoOpen = false;
         Cursor.lockState = oldLock; Cursor.visible = oldVisible;
     }
+
     private static string FormatTime(double value) => !double.IsFinite(value) || value < 0 ? "00:00" : ((int)value / 60).ToString("00") + ":" + ((int)value % 60).ToString("00");
-    private RectTransform Rect(string name, Transform parent, Vector2 size, Vector2 position)
-    {
-        var go = new GameObject(name, typeof(RectTransform)); var rect = go.GetComponent<RectTransform>(); rect.SetParent(parent, false); rect.sizeDelta = size; rect.anchoredPosition = position; return rect;
-    }
-    private TMP_Text Label(string text, Vector2 size, Vector2 position, int points)
-    {
-        var rect = Rect(text, content, size, position); var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = PlayerChat.Instance != null ? PlayerChat.Instance.Font : TMP_Settings.defaultFontAsset;
-        label.richText = false; GameLanguage.Set(label, text); label.fontSize = points; label.color = Color.white; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false; return label;
-    }
-    private Button Button(string title, Vector2 position, UnityEngine.Events.UnityAction action)
-    {
-        var rect = Rect(title, content, new Vector2(275, 58), position); var background = rect.gameObject.AddComponent<Image>(); background.color = new Color(.15f, .32f, .3f);
-        var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = background; button.onClick.AddListener(action);
-        var label = Label(title, new Vector2(265, 52), Vector2.zero, 20); label.transform.SetParent(rect, false); return button;
-    }
-    private TMP_InputField Input(string placeholder, Vector2 position)
-    {
-        var rect = Rect("URL", content, new Vector2(950, 58), position); rect.gameObject.AddComponent<Image>().color = new Color(.12f, .17f, .17f);
-        var input = rect.gameObject.AddComponent<TMP_InputField>(); input.characterLimit = 2048;
-        var text = Label("", new Vector2(910, 50), Vector2.zero, 23); text.transform.SetParent(rect, false); text.alignment = TextAlignmentOptions.MidlineLeft;
-        var hint = Label(placeholder, new Vector2(910, 50), Vector2.zero, 23); hint.transform.SetParent(rect, false); hint.color = Color.gray;
-        input.textViewport = rect; input.textComponent = (TextMeshProUGUI)text; input.placeholder = hint; return input;
-    }
+
     private void OnDestroy() { Close(); if (instance == this) instance = null; }
 }

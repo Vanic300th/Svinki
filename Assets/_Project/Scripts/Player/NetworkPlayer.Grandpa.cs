@@ -76,7 +76,8 @@ public sealed partial class NetworkPlayer
             !CarryRules.FreeHands(GetComponent<PlayerAvatar>())) return;
 
         var food = GrandpaFood.Find(gameObject.scene, foodId);
-        if (food == null || !food.CanPickUpFrom(new Ray(EyePosition, EyeRotation * Vector3.forward))) return;
+        if (food == null || !food.LiftableBy(GetComponent<PlayerAvatar>()) ||
+            !food.CanPickUpFrom(new Ray(EyePosition, EyeRotation * Vector3.forward))) return;
         ApplyHeldGrandpaFood(food);
         grandpaFood.Value = new GrandpaFoodState { HeldIdPlusOne = food.Id + 1 };
     }
@@ -95,11 +96,9 @@ public sealed partial class NetworkPlayer
     private void DropGrandpaFoodServerRpc(int foodId)
     {
         var food = HeldGrandpaFood;
-        var lobby = NetworkLobby.Instance;
-        if (food == null || food.Id != foodId || lobby?.CanEatGrandpaFood(this) != true ||
+        if (food == null || food.Id != foodId || NetworkLobby.Instance?.CanEatGrandpaFood(this) != true ||
             !food.TryDrop(GetComponent<PlayerAvatar>())) return;
 
-        lobby.PublishGrandpaFoodDrop(food);
         ReleaseGrandpaFood();
     }
 
@@ -116,7 +115,7 @@ public sealed partial class NetworkPlayer
         if (heldGrandpaFood == null) return;
         var lobby = NetworkLobby.Instance;
         if (!heldGrandpaFood.isActiveAndEnabled || heldGrandpaFood.IsEaten || lobby == null || !lobby.CanEatGrandpaFood(this) ||
-            knockdown?.IsDown == true || ball?.IsBall == true)
+            knockdown?.IsDown == true || ball?.IsBall == true || IsHeldByGrandpa)
         {
             ReleaseGrandpaFood();
             return;
@@ -125,14 +124,27 @@ public sealed partial class NetworkPlayer
 
         bool crouching = IsOwner ? motor.IsCrouching : pose.Value.IsCrouching;
         var state = grandpaFood.Value;
-        state.Progress = heldGrandpaFood.Advance(state.Progress, Time.deltaTime, crouching);
+        state.Progress = heldGrandpaFood.Advance(state.Progress, Time.deltaTime, crouching, PigClassPreset.For(GetComponent<PlayerAvatar>()).EatingSpeed);
         if (state.Progress < 1f)
         {
             grandpaFood.Value = state;
             return;
         }
 
-        lobby.FinishGrandpaFood(this, heldGrandpaFood);
+        if (!heldGrandpaFood.EatStage(GetComponent<PlayerAvatar>()))
+        {
+            grandpaFood.Value = new GrandpaFoodState { HeldIdPlusOne = state.HeldIdPlusOne };
+            return;
+        }
+        heldGrandpaFood.TryDrop(GetComponent<PlayerAvatar>());
+        ReleaseGrandpaFood();
+    }
+
+    private void DropGrandpaFoodWhenCaught()
+    {
+        var food = HeldGrandpaFood;
+        if (food == null) return;
+        food.TryDrop(GetComponent<PlayerAvatar>());
         ReleaseGrandpaFood();
     }
 

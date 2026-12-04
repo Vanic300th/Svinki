@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>A local stage driven by the shared server result snapshot; inventories stay untouched.</summary>
 public sealed class FinalRunwayView : MonoBehaviour
@@ -11,7 +11,6 @@ public sealed class FinalRunwayView : MonoBehaviour
     public bool OwnControl => Showing && results != null && index >= 0 && index < results.entries.Length && (lobby.Offline || results.entries[index].id == lobby.Identity);
     private RunwayMovement localMovement;
     private float jumpVelocity, nextMovementSend;
-    private TMP_Text controlHint;
     public void Emote(PigEmote kind)
     {
         if (!OwnControl) return;
@@ -19,52 +18,36 @@ public sealed class FinalRunwayView : MonoBehaviour
         lobby.SubmitRunwayMovement(localMovement);
     }
 
+    [SerializeField, Tooltip("Shown while the pigs walk the runway.")] private GameObject panel;
+    [SerializeField] private TMP_Text nameLabel, progress, reaction, poseLabel, controlHint;
+    [SerializeField] private Button poseButton, applaud, heart, oink, viewScores;
+    [SerializeField, Tooltip("Catwalk, backdrop, lights and camera, far away from the game world.")] private GameObject stagePrefab;
+    [SerializeField, Tooltip("Layer only the runway camera and lights see.")] private int stageLayer = 30;
+    [SerializeField, Tooltip("Pictures per second while the runway is on screen.")] private float renderRate = 25;
+
     private NetworkLobby lobby;
-    private GameObject panel, stage, pig;
-    private TMP_FontAsset font;
-    private TMP_Text nameLabel, progress, reaction, poseLabel;
-    private UnityEngine.UI.Button poseButton;
-    private RenderTexture texture;
+    private GameObject stage, pig;
     private Camera cameraStage;
     private OutfitRoundResults results;
     private int index = -1, localPose, seenReaction;
     private float start, nextRender, reactionUntil, poseUntil;
     private readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
     private readonly Dictionary<Transform, Quaternion> rest = new Dictionary<Transform, Quaternion>();
-    private readonly List<Material> materials = new List<Material>();
     public bool Showing => panel != null && panel.activeSelf;
     public int PresentedIndex => index;
 
-    public void Build(Transform parent, TMP_FontAsset menuFont, NetworkLobby session)
+    public void Bind(NetworkLobby session)
     {
-        lobby = session; font = menuFont; Active = this;
-        panel = new GameObject("Final Runway", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-        panel.transform.SetParent(parent, false);
-        var root = (RectTransform)panel.transform; root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one;
-        root.offsetMin = root.offsetMax = Vector2.zero;
-        panel.GetComponent<UnityEngine.UI.Image>().color = new Color(.025f, .03f, .055f, 1);
-        Label("PIGS ON THE RUNWAY", 60, 24, 1440, 60, 40).alignment = TextAlignmentOptions.Center;
-        nameLabel = Label("", 80, 96, 1400, 42, 29); nameLabel.alignment = TextAlignmentOptions.Center;
-        var portrait = Rect("Runway stage", 70, 157, 1420, 570);
-        var raw = portrait.gameObject.AddComponent<UnityEngine.UI.RawImage>(); raw.raycastTarget = false;
-        CreateStage(raw);
-        progress = Label("", 90, 735, 1000, 30, 23);
-        reaction = Label("", 90, 775, 1000, 26, 20); reaction.color = new Color(1, .72f, .46f);
-        poseButton = Button("SAVE OUTFIT", 90, 841, 220, () =>
-        {
-            if (OwnControl && !results.entries[index].eliminated)
-            {
-                bool saved = OutfitMemoryStore.Save(results.entries[index], results.round);
-                GameLanguage.Set(reaction, saved ? "Outfit saved to your locker" : OutfitMemoryStore.Error ?? "Could not save outfit");
-                reactionUntil = Time.unscaledTime + 3;
-            }
-        });
-        poseLabel = poseButton.GetComponentInChildren<TMP_Text>();
-        Button("Applaud", 330, 841, 270, () => React("clap"));
-        Button("Heart", 620, 841, 230, () => React("heart"));
-        Button("Oink!", 870, 841, 190, () => React("oink"));
-        Button("View Scores →", 1120, 841, 360, Skip);
-        controlHint = Label("WASD — walk · Space — jump · Ctrl — crouch · V — emotes", 90, 810, 1370, 28, 19);
+        lobby = session; Active = this;
+        poseButton.onClick.AddListener(SaveOutfit);
+        applaud.onClick.AddListener(() => React("clap"));
+        heart.onClick.AddListener(() => React("heart"));
+        oink.onClick.AddListener(() => React("oink"));
+        viewScores.onClick.AddListener(Skip);
+        stage = Instantiate(stagePrefab);
+        stage.name = stagePrefab.name;
+        DontDestroyOnLoad(stage);
+        cameraStage = stage.GetComponentInChildren<Camera>(true);
         panel.SetActive(false);
     }
     public void Begin(OutfitRoundResults snapshot)
@@ -98,8 +81,15 @@ public sealed class FinalRunwayView : MonoBehaviour
         }
         if (Time.unscaledTime > reactionUntil) GameLanguage.Set(reaction, "");
         Animate(elapsed % SecondsPerPlayer, Time.unscaledTime < poseUntil && own ? localPose : entry.presentationPose);
-        if (Time.unscaledTime >= nextRender)
-        { nextRender = Time.unscaledTime + 1f / 25; cameraStage.Render(); }
+        if (Time.unscaledTime >= nextRender && cameraStage != null)
+        { nextRender = Time.unscaledTime + 1f / renderRate; cameraStage.Render(); }
+    }
+    private void SaveOutfit()
+    {
+        if (!OwnControl || results.entries[index].eliminated) return;
+        bool saved = OutfitMemoryStore.Save(results.entries[index], results.round);
+        GameLanguage.Set(reaction, saved ? "Outfit saved to your locker" : OutfitMemoryStore.Error ?? "Could not save outfit");
+        reactionUntil = Time.unscaledTime + 3;
     }
     private void React(string kind)
     {
@@ -123,7 +113,7 @@ public sealed class FinalRunwayView : MonoBehaviour
             var holder = new GameObject(definition.DisplayName);
             if (!PigClothingBinding.TryAttach(definition, appearance.ModelRoot, holder.transform)) Destroy(holder);
         }
-        foreach (Transform part in pig.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = 30;
+        foreach (Transform part in pig.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = stageLayer;
         if (entry.eliminated) { pig.name = "Runway Ghost Pig"; pig.AddComponent<RunwayGhost>().Apply(); }
     }
     private void ReadMovement()
@@ -166,79 +156,9 @@ public sealed class FinalRunwayView : MonoBehaviour
     { if (bones.TryGetValue(name, out var bone)) bone.localRotation = rest[bone] * Quaternion.Euler(rotation); }
     private void ClearPig()
     { bones.Clear(); rest.Clear(); if (pig != null) { pig.SetActive(false); Destroy(pig); pig = null; } }
-    private void CreateStage(UnityEngine.UI.RawImage image)
-    {
-        stage = new GameObject("Final Runway Studio"); stage.transform.SetParent(transform, false);
-        stage.transform.position = new Vector3(21000, 10000, 10000);
-        texture = new RenderTexture(1420, 570, 24) { name = "Runway Preview" }; texture.Create(); image.texture = texture;
-        var cameraObject = new GameObject("Runway Camera"); cameraObject.transform.SetParent(stage.transform, false);
-        cameraStage = cameraObject.AddComponent<Camera>(); cameraStage.enabled = false; cameraStage.cullingMask = 1 << 30;
-        cameraStage.targetTexture = texture; cameraStage.clearFlags = CameraClearFlags.SolidColor;
-        cameraStage.backgroundColor = new Color(.035f, .04f, .07f); cameraStage.nearClipPlane = .05f; cameraStage.farClipPlane = 20;
-        cameraStage.fieldOfView = 29; cameraStage.transform.localPosition = new Vector3(2.5f, 1.85f, 5.2f);
-        cameraStage.transform.LookAt(stage.transform.position + new Vector3(0, .85f, -.3f));
-        var floor = Material(new Color(.14f, .16f, .20f)); var gold = Material(new Color(1, .64f, .22f), true);
-        var pink = Material(new Color(.85f, .25f, .48f), true);
-        Part("Catwalk", new Vector3(0, -.12f, -.9f), new Vector3(2.4f, .22f, 6), floor);
-        Part("Backdrop", new Vector3(0, 1.4f, -4), new Vector3(6, 3, .15f), Material(new Color(.075f, .055f, .105f)));
-        Part("Left strip", new Vector3(-1.16f, .005f, -.9f), new Vector3(.045f, .035f, 6), gold);
-        Part("Right strip", new Vector3(1.16f, .005f, -.9f), new Vector3(.045f, .035f, 6), pink);
-        for (int i = 0; i < 7; i++)
-        {
-            Part("Backdrop bar " + i, new Vector3((i - 3) * .7f, 1.4f, -3.9f), new Vector3(.06f, 1.7f + .4f * (i % 2), .05f), i % 2 == 0 ? pink : gold);
-        }
-        Light("Stage key", new Vector3(-2, 3.7f, 3.8f), 18, new Color(1, .86f, .73f));
-        Light("Stage fill", new Vector3(2.5f, 3, 2), 10, new Color(.72f, .83f, 1));
-        Light("Stage rim", new Vector3(0, 3, -3), 13, new Color(1, .28f, .49f));
-    }
-    private Material Material(Color color, bool glowing = false)
-    {
-        var material = new Material(Shader.Find("Universal Render Pipeline/Lit")); material.color = color;
-        if (glowing) { material.EnableKeyword("_EMISSION"); material.SetColor("_EmissionColor", color * 2); }
-        materials.Add(material); return material;
-    }
-    private void Part(string name, Vector3 position, Vector3 size, Material material)
-    {
-        var obj = GameObject.CreatePrimitive(PrimitiveType.Cube); obj.name = name; obj.transform.SetParent(stage.transform, false);
-        obj.transform.localPosition = position; obj.transform.localScale = size; obj.layer = 30;
-        Destroy(obj.GetComponent<Collider>()); obj.GetComponent<Renderer>().sharedMaterial = material;
-    }
-    private void Light(string name, Vector3 position, float intensity, Color color)
-    {
-        var obj = new GameObject(name); obj.transform.SetParent(stage.transform, false); obj.transform.localPosition = position;
-        obj.transform.LookAt(stage.transform.position + new Vector3(0, .8f, -.5f));
-        var light = obj.AddComponent<UnityEngine.Light>(); light.type = LightType.Spot; light.spotAngle = 90;
-        light.range = 12; light.intensity = intensity; light.color = color; light.cullingMask = 1 << 30;
-    }
-    private RectTransform Rect(string name, float x, float y, float width, float height)
-    {
-        var obj = new GameObject(name, typeof(RectTransform)); obj.transform.SetParent(panel.transform, false);
-        var rect = (RectTransform)obj.transform; rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
-        rect.anchoredPosition = new Vector2(x, -y); rect.sizeDelta = new Vector2(width, height); return rect;
-    }
-    private TMP_Text Label(string text, float x, float y, float width, float height, float size)
-    {
-        var rect = Rect(string.IsNullOrEmpty(text) ? "Runway text" : text, x, y, width, height);
-        var label = rect.gameObject.AddComponent<TextMeshProUGUI>(); label.font = font; label.fontSize = size;
-        GameLanguage.Set(label, text); label.color = Color.white; label.richText = false; label.raycastTarget = false;
-        label.enableAutoSizing = true; label.fontSizeMin = size * .8f; label.fontSizeMax = size; return label;
-    }
-    private UnityEngine.UI.Button Button(string text, float x, float y, float width, Action action)
-    {
-        var rect = Rect(text, x, y, width, 50); var image = rect.gameObject.AddComponent<UnityEngine.UI.Image>();
-        image.color = new Color(.24f, .16f, .29f); var button = rect.gameObject.AddComponent<UnityEngine.UI.Button>(); button.targetGraphic = image;
-        var obj = new GameObject("Label", typeof(RectTransform)); obj.transform.SetParent(rect, false);
-        var tr = (RectTransform)obj.transform; tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one;
-        tr.offsetMin = new Vector2(8, 3); tr.offsetMax = new Vector2(-8, -3);
-        var label = obj.AddComponent<TextMeshProUGUI>(); label.font = font; label.fontSize = 23; GameLanguage.Set(label, text);
-        label.alignment = TextAlignmentOptions.Center; label.color = Color.white; label.raycastTarget = false;
-        button.onClick.AddListener(() => action()); return button;
-    }
     private void OnDestroy()
     {
         if (Active == this) Active = null;
         if (stage != null) Destroy(stage);
-        if (texture != null) { texture.Release(); Destroy(texture); }
-        foreach (var material in materials) if (material != null) Destroy(material);
     }
 }

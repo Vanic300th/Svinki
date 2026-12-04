@@ -1,0 +1,122 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+public enum HouseThingWeight : byte { Light = 0, Heavy = 1 }
+
+[DisallowMultipleComponent]
+public sealed class HouseThing : MonoBehaviour
+{
+    private const string WholeMark = "_Whole_";
+    private const float LightestCore = 0.3f;
+
+    [Tooltip("Light things fly from under the feet. Heavy things stand in the way and only sway or fall when run into.")]
+    [SerializeField] private HouseThingWeight weight;
+    [Tooltip("Loses its pieces when hit hard enough.")]
+    [SerializeField] private bool breakable;
+    [Tooltip("A piece of the thing above it. It becomes a thing of its own only when it breaks off.")]
+    [SerializeField] private bool piece;
+    [SerializeField, Min(0.05f)] private float mass = 1f;
+    [Tooltip("How loud its hits are compared with a hard thing of the same mass. Soft things are quiet.")]
+    [SerializeField, Range(0f, 2f)] private float loudness = 1f;
+    [Tooltip("Shatters on a much softer hit than furniture: china, glass, mirrors.")]
+    [SerializeField] private bool fragile;
+    [Tooltip("A shard lies unseen inside its whole thing and shows up only when the thing shatters.")]
+    [SerializeField] private bool shard;
+    [Tooltip("Hangs on a wall and never moves as a whole. Its pieces still fall off.")]
+    [SerializeField] private bool hung;
+
+    private HouseThings registry;
+
+    public HouseThingWeight Weight => weight;
+    public bool Breakable => breakable;
+    public bool Piece => piece;
+    public float Mass => mass;
+    public float Loudness => loudness;
+    public bool Fragile => fragile;
+    public bool Shard => shard;
+    public bool Hung => hung;
+    public bool Attached { get; private set; }
+    public HouseThing Core { get; private set; }
+    public NavMeshObstacle Obstacle { get; private set; }
+    public int Index { get; private set; } = -1;
+    public Rigidbody Body { get; private set; }
+    public Collider[] Shapes { get; private set; }
+    public Collider[] WholeShapes { get; private set; }
+    public Vector3 HomePosition { get; private set; }
+    public Quaternion HomeRotation { get; private set; }
+
+    public Vector3 Centre
+    {
+        get
+        {
+            if (Shapes.Length == 0) return transform.position;
+            Bounds bounds = Shapes[0].bounds;
+            for (int i = 1; i < Shapes.Length; i++) bounds.Encapsulate(Shapes[i].bounds);
+            return bounds.center;
+        }
+    }
+
+    internal void Bind(HouseThings things, int index)
+    {
+        registry = things;
+        Index = index;
+        HomePosition = transform.position;
+        HomeRotation = transform.rotation;
+        Shapes = System.Array.FindAll(GetComponentsInChildren<Collider>(true),
+            shape => !shape.isTrigger && shape.GetComponentInParent<HouseThing>(true) == this);
+        WholeShapes = System.Array.FindAll(Shapes, shape => shape.name.Contains(WholeMark));
+        Obstacle = GetComponent<NavMeshObstacle>();
+        if (piece)
+        {
+            Attached = true;
+            Core = transform.parent != null ? transform.parent.GetComponentInParent<HouseThing>(true) : null;
+            if (shard) Show(false);
+            return;
+        }
+        Body = GetComponent<Rigidbody>();
+        if (Body == null) Body = gameObject.AddComponent<Rigidbody>();
+        Body.mass = mass;
+        Body.isKinematic = true;
+        Body.interpolation = RigidbodyInterpolation.None;
+        Body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+    }
+
+    internal void BreakOff(bool simulated)
+    {
+        if (!Attached || Core == null) return;
+        Attached = false;
+        if (shard) Show(true);
+        transform.SetParent(Core.transform.parent, true);
+        Body = gameObject.AddComponent<Rigidbody>();
+        Body.mass = mass;
+        Body.isKinematic = !simulated;
+        Body.interpolation = simulated ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
+        Body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+        foreach (Collider shape in Shapes)
+            foreach (Collider other in Core.Shapes)
+                Physics.IgnoreCollision(shape, other, true);
+        foreach (Collider whole in Core.WholeShapes) whole.enabled = false;
+        Core.Lost(this);
+    }
+
+    private void Lost(HouseThing lost)
+    {
+        if (Body == null) return;
+        Body.mass = Mathf.Max(LightestCore, Body.mass - lost.mass);
+        foreach (Collider shape in Shapes)
+            if (shape.enabled) return;
+        Body.isKinematic = true;
+        foreach (Renderer look in GetComponents<Renderer>()) look.enabled = false;
+    }
+
+    private void Show(bool visible)
+    {
+        foreach (Renderer look in GetComponentsInChildren<Renderer>(true)) look.enabled = visible;
+        foreach (Collider shape in Shapes) shape.enabled = visible;
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (registry != null && !Attached) registry.Struck(this, collision);
+    }
+}

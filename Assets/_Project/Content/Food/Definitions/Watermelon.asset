@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Watermelon
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Watermelon
+  russianName: "\u0410\u0440\u0431\u0443\u0437"
+  stages:
+  - model: {fileID: 7346867973219663513, guid: 49a5a8b78a41b744ca5a587e3c3913c4, type: 3}
+    seconds: 2
+    satiety: 14
+  - model: {fileID: 3855014343720640065, guid: 7ae2d888417c4424faf16209ee67a67c, type: 3}
+    seconds: 2
+    satiety: 14
+  - model: {fileID: 2846048648190561136, guid: d8bd793e3c7f16749bf709d8d4b939d9, type: 3}
+    seconds: 2
+    satiety: 14
+  - model: {fileID: 1090970394289344552, guid: c40bdacc29afc1c46ad19d9a42b9b06c, type: 3}
+    seconds: 2
+    satiety: 14
+  - model: {fileID: 8259052634487621776, guid: e69f4fa6b7f108c4eb10e820a88123f3, type: 3}
+    seconds: 2
+    satiety: 14
+  leftover: {fileID: 4064769140975725118, guid: b806d53d298e92c4e83988d1e5be6504, type: 3}
+  heavy: 1
+  places: 774
+  shape: 0
+  size: {x: 0.59, y: 0.45, z: 0.45}
+  colour: {r: 0.22, g: 0.5, b: 0.2, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

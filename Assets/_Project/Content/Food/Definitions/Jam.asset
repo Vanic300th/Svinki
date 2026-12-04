@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Jam
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Jam
+  russianName: "\u0412\u0430\u0440\u0435\u043D\u044C\u0435"
+  stages:
+  - model: {fileID: 7876124616875202146, guid: 03ccaca0bc0b5c3498089aa47bf60df3, type: 3}
+    seconds: 1.3333334
+    satiety: 6.6666665
+  - model: {fileID: 8229087946366136539, guid: c52250ed41c3ed54289600ec382de910, type: 3}
+    seconds: 1.3333334
+    satiety: 6.6666665
+  - model: {fileID: 7251349253800699855, guid: 27354eaa93b691e4a9a4c42177686076, type: 3}
+    seconds: 1.3333334
+    satiety: 6.6666665
+  leftover: {fileID: 8912590843688280908, guid: cfc9638eb68ae48409e09e8465dfeeb0, type: 3}
+  heavy: 0
+  places: 36
+  shape: 2
+  size: {x: 0.23, y: 0.14, z: 0.23}
+  colour: {r: 0.66, g: 0.19, b: 0.36, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Profile;
@@ -7,19 +9,26 @@ using UnityEngine;
 
 public static class SvinWebBuild
 {
+    static PropertyInfo FindWebGLCodeOptimization() =>
+        UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies()
+            .Select(a => a.GetType("UnityEditor.WebGL.UserBuildSettings", false))
+            .FirstOrDefault(t => t != null)
+            ?.GetProperty("codeOptimization", BindingFlags.Public | BindingFlags.Static);
+
     public static void Build()
     {
         var originalProfile = BuildProfile.GetActiveBuildProfile();
         BuildProfile.SetActiveBuildProfile(null);
         var compression = PlayerSettings.WebGL.compressionFormat;
         bool fallback = PlayerSettings.WebGL.decompressionFallback;
-        var optimization = UnityEditor.WebGL.UserBuildSettings.codeOptimization;
+        var codeOptimization = FindWebGLCodeOptimization();
+        object optimization = codeOptimization?.GetValue(null);
         try
         {
             // Gzip avoids the lengthy Brotli pass and can run on ordinary static hosts.
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
-            UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.BuildTimes;
+            codeOptimization?.SetValue(null, Enum.Parse(codeOptimization.PropertyType, "BuildTimes"));
             var args = Environment.GetCommandLineArgs();
             int at = Array.IndexOf(args, "-buildOutput");
             string output = at >= 0 && at + 1 < args.Length ? args[at + 1] : "Builds/Web";
@@ -36,7 +45,7 @@ public static class SvinWebBuild
         {
             PlayerSettings.WebGL.compressionFormat = compression;
             PlayerSettings.WebGL.decompressionFallback = fallback;
-            UnityEditor.WebGL.UserBuildSettings.codeOptimization = optimization;
+            codeOptimization?.SetValue(null, optimization);
             BuildProfile.SetActiveBuildProfile(originalProfile);
         }
     }

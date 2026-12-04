@@ -258,7 +258,7 @@ public static class GameplayPresentationSetup
         RenderSettings.fogColor = new Color(.009f, .013f, .018f); RenderSettings.fogDensity = .018f;
         foreach (Light light in InScene<Light>(scene))
         {
-            if (light.GetComponent<FlashlightController>() != null) { FlashlightController.ConfigureLight(light); continue; }
+            if (light.GetComponent<FlashlightController>() != null) continue;
             if (light.type == LightType.Directional) { light.gameObject.SetActive(false); continue; }
             if (light.name != "Light source") continue;
             light.intensity = light.type == LightType.Spot ? 10f : 4f;

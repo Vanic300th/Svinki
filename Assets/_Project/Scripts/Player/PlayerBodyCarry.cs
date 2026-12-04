@@ -58,7 +58,9 @@ public sealed class PlayerBodyCarry : MonoBehaviour
             ragdoll?.SetCartCollision(ignoredCart, false);
             ignoredCart = Cart; ragdoll?.SetCartCollision(ignoredCart, true);
         }
-        if (pickupShape != null) pickupShape.enabled = IsDead && Holder == null;
+        bool executed = GetComponent<PigCapture>()?.IsExecuted == true;
+        if (pickupShape != null) pickupShape.enabled = IsDead && Holder == null && !executed;
+        if (executed) return;
         if (!IsDead)
         {
             if (wasCarried) ragdoll?.ReleaseCarry(); wasCarried = false; return;
@@ -104,6 +106,6 @@ public static class CarryRules
         ShoppingCart.For(player) == null && player.GetComponent<PlayerLobbyHands>()?.Held == null && player.GetComponent<PlayerMonkeyCarry>()?.Held == null &&
         player.GetComponent<PlayerMannequinCarry>()?.Held == null && player.GetComponent<PlayerPhotoCamera>()?.Equipped != true &&
         PlayerBodyCarry.ForHolder(player) == null && PlayerBallForm.ForHolder(player) == null && player.GetComponent<PlayerBallForm>()?.IsBall != true &&
-        GrandpaFood.HeldBy(player) == null;
+        GrandpaFood.HeldBy(player) == null && player.GetComponent<PigCapture>()?.IsHeld != true;
     public static Quaternion EyeRotation(this PlayerAvatar player) => player.TryGetView(out var view) ? view.Rotation : player.transform.rotation;
 }

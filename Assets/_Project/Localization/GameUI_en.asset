@@ -2821,6 +2821,400 @@ MonoBehaviour:
     m_Localized: 'Pig portrait size: {0}%'
     m_Metadata:
       m_Items: []
+  - m_Id: 19872884835999744
+    m_Localized: Enter Friendslop Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525696
+    m_Localized: Customize Avatar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525697
+    m_Localized: Return to Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525698
+    m_Localized: Players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525699
+    m_Localized: Host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525700
+    m_Localized: Kick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525701
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525702
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525703
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525704
+    m_Localized: Music volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525705
+    m_Localized: Minimap size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525706
+    m_Localized: Pig portrait size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525707
+    m_Localized: "25% \u2014 slow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525708
+    m_Localized: "300% \u2014 fast"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525709
+    m_Localized: Choose your role
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525710
+    m_Localized: Play as a pig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525711
+    m_Localized: Volunteer for Grandpa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525712
+    m_Localized: 'A draw picks one volunteer.
+
+      With no volunteers, anyone can become Grandpa.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525713
+    m_Localized: Roles assigned in {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525714
+    m_Localized: "Waiting for players to load\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525715
+    m_Localized: Choose your class
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525716
+    m_Localized: "Role \xB7 Pig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525717
+    m_Localized: "Role \xB7 Grandpa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525718
+    m_Localized: Standard Grandpa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525719
+    m_Localized: Selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525720
+    m_Localized: Already {0} in the team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525721
+    m_Localized: Round starts in {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525722
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525723
+    m_Localized: "Waiting for the others\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525724
+    m_Localized: Confirm class
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525725
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525726
+    m_Localized: Stealth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525727
+    m_Localized: Appetite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19872884890525728
+    m_Localized: Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484722573312
+    m_Localized: SAFE ROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933440
+    m_Localized: "LOBBY MAP \xB7 NORTH"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933441
+    m_Localized: "Players \u25B2 \xB7 Freight lift L\nEnter the lift together to start"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933442
+    m_Localized: "Players \u25B2 \xB7 Carts \u25A0 \xB7 Return lift L\nNames match player colours"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933443
+    m_Localized: "ROLE \xB7 GRANDPA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933444
+    m_Localized: PIG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933445
+    m_Localized: GRANDPA GOT YOU!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933446
+    m_Localized: CAPTURE {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933447
+    m_Localized: HIDDEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933448
+    m_Localized: "HOUSE MAP \xB7 BASEMENT"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933449
+    m_Localized: "HOUSE MAP \xB7 FLOOR {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19878484751933450
+    m_Localized: "Players on this floor \u25B2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19886009387835392
+    m_Localized: Reset appearance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877953134592
+    m_Localized: CHOOSE GAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494720
+    m_Localized: FACTORY JUKEBOX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494721
+    m_Localized: WORKER TV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494722
+    m_Localized: SHARED DRAWING BOARD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494723
+    m_Localized: ADD TO QUEUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494724
+    m_Localized: PLAY / PAUSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494725
+    m_Localized: SKIP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494726
+    m_Localized: "VOLUME \u2212"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494727
+    m_Localized: MUTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494728
+    m_Localized: VOLUME +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494729
+    m_Localized: PLAY URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494730
+    m_Localized: STOP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494731
+    m_Localized: SEEK +10s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494732
+    m_Localized: TRACK SOURCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494733
+    m_Localized: CC BY LICENSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494734
+    m_Localized: DRAW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494735
+    m_Localized: ERASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494736
+    m_Localized: "CLEAR \xB7 HOST"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494737
+    m_Localized: YouTube link or direct video URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494738
+    m_Localized: ccMixter track link or direct audio URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494739
+    m_Localized: "YouTube plays while the screen is visible \xB7 local volume"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494740
+    m_Localized: "Music continues after closing this menu \xB7 local volume"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494741
+    m_Localized: Use a YouTube or compatible HTTP/HTTPS video URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494742
+    m_Localized: Use a ccMixter track page or direct HTTP/HTTPS audio URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494743
+    m_Localized: No media
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494744
+    m_Localized: QUEUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494745
+    m_Localized: "\u2026 {0} more queued"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494746
+    m_Localized: volume {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494747
+    m_Localized: "buffering\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494748
+    m_Localized: "{0} commands \xB7 hold LMB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19891877982494749
+    m_Localized: "No saved photos yet. K \u2014 camera \xB7 LMB \u2014 shutter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989175259136
+    m_Localized: Unsupported audio URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619264
+    m_Localized: Queue or player track limit reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619265
+    m_Localized: "Checking music source\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619266
+    m_Localized: Track unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619267
+    m_Localized: Unsupported catalog stream
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619268
+    m_Localized: This track is already queued
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619269
+    m_Localized: Unsupported direct media URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619270
+    m_Localized: Video timed out or the codec is unsupported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619271
+    m_Localized: Audio exceeds size limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619272
+    m_Localized: The audio format could not be decoded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619273
+    m_Localized: 'Video could not load: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19892989204619274
+    m_Localized: 'Audio could not load (HTTP {0}): {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19896424251514880
+    m_Localized: Could not save outfit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20125628599623680
+    m_Localized: Stay in the lift to finish the run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20125628628983808
+    m_Localized: 'In return lift: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20125628628983809
+    m_Localized: "Stay inside \xB7 Leaving cancels departure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20128438548422656
+    m_Localized: PHOTO ALBUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20128438577782784
+    m_Localized: ROUND / SAVED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20128438577782785
+    m_Localized: "SAVED PHOTO {0} / {1} \xB7 Saved on this computer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20128438577782786
+    m_Localized: "ROUND PHOTO {0} / {1} \xB7 Latest {2} this round"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -6,11 +6,14 @@ using UnityEngine.Localization.Components;
 [DisallowMultipleComponent]
 public sealed class GameLocalizedText : MonoBehaviour
 {
+    [SerializeField, Tooltip("English source text, translated through the GameUI table. Leave empty when a script sets the text.")]
+    private string source;
+    [SerializeField, Tooltip("Show the source exactly as written, without translation.")]
+    private bool literal;
     private TMP_Text label;
     private LocalizeStringEvent localize;
-    private string source;
     private bool direct;
-    private bool literal;
+    private bool assigned;
     private void Awake() => Initialize();
     private void Initialize()
     {
@@ -18,18 +21,19 @@ public sealed class GameLocalizedText : MonoBehaviour
         label = GetComponent<TMP_Text>();
         localize = GetComponent<LocalizeStringEvent>() ?? gameObject.AddComponent<LocalizeStringEvent>();
         localize.OnUpdateString.AddListener(Apply);
+        if (!string.IsNullOrEmpty(source)) assigned = true;
     }
     private void Start()
     {
         if (label.GetComponent<ProjectSvinElement>()?.preserveFontSize == true) return;
         label.fontSizeMax = label.fontSize; label.fontSizeMin = label.fontSize * .7f; label.enableAutoSizing = true;
     }
-    private void OnEnable() { GameLanguage.Changed += Refresh; if (source != null) Refresh(); }
+    private void OnEnable() { Initialize(); GameLanguage.Changed += Refresh; if (assigned) Refresh(); }
     private void OnDisable() => GameLanguage.Changed -= Refresh;
-    public void Set(string value, bool keepLiteral = false) { Initialize(); if (source == value && literal == keepLiteral) return; source = value; literal = keepLiteral; Refresh(); }
+    public void Set(string value, bool keepLiteral = false) { Initialize(); if (assigned && source == value && literal == keepLiteral) return; source = value; literal = keepLiteral; assigned = true; Refresh(); }
     private void Refresh()
     {
-        if (source == null) return;
+        if (!assigned || source == null) return;
         localize.enabled = false;
         if (!GameLanguage.Ready || source.Length == 0) { label.text = source; return; }
         var skin = label.GetComponent<ProjectSvinElement>();

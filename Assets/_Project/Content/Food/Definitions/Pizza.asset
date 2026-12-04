@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Pizza
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Pizza
+  russianName: "\u041F\u0438\u0446\u0446\u0430"
+  stages:
+  - model: {fileID: 6321582713912280788, guid: c87e338ca42b4e44790ae0f01a27feca, type: 3}
+    seconds: 1.6
+    satiety: 10
+  - model: {fileID: 4877876045435774076, guid: f3ce82284e615d74ea5d7556d9991c6c, type: 3}
+    seconds: 1.6
+    satiety: 10
+  - model: {fileID: 8806850356256851443, guid: b5db2a38938923a48ae3932b9f8346f8, type: 3}
+    seconds: 1.6
+    satiety: 10
+  - model: {fileID: 3769851560848479017, guid: f03dbbfbd80155645b8875ad55eab8c9, type: 3}
+    seconds: 1.6
+    satiety: 10
+  - model: {fileID: 8361455744297168217, guid: 6722d58dc300e214892443d8abbae749, type: 3}
+    seconds: 1.6
+    satiety: 10
+  leftover: {fileID: 6783942752060956097, guid: 9542573f0adc6f746bff5ed2620ad804, type: 3}
+  heavy: 0
+  places: 146
+  shape: 2
+  size: {x: 0.56, y: 0.02, z: 0.56}
+  colour: {r: 0.95, g: 0.62, b: 0.25, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

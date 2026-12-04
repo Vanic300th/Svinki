@@ -14,6 +14,7 @@ public sealed class SessionDevelopmentDriver : MonoBehaviour
     {
         public LobbyProbeState social;
         public MechanicsProbeState mechanics;
+        public GrandpaProbeState grandpa;
         public PhotoState photo;public MusicState music;public PickupState[] cameraPickups;public PickupState[] npcs;
         public SharedAlbumState[] sharedAlbums;public bool resultsAlbums;public string albumPlayer;public int albumPhoto,aggressors;
         public SessionSnapshot snapshot; public string status; public string identity;
@@ -126,6 +127,8 @@ public sealed class SessionDevelopmentDriver : MonoBehaviour
             {
                 case var mechanicsAction when mechanicsAction.StartsWith("mechanics-"):
                     MechanicsDevelopmentProbe.Command(command.action, command.target, command.index); break;
+                case var grandpaAction when grandpaAction.StartsWith("grandpa-"):
+                    GrandpaDevelopmentProbe.Command(command.action, command.target, command.index); break;
                 case var socialAction when socialAction.StartsWith("social-"):
                     LobbyDevelopmentProbe.Command(command.action,command.target,command.index); break;
                 case "results-albums":
@@ -318,7 +321,7 @@ public sealed class SessionDevelopmentDriver : MonoBehaviour
         foreach (PlayerAvatar player in PlayerRegistry.Players) if (player != null && player.IsLocal) { local = player; break; }
         Camera eye = local != null ? local.EyeCamera : null;
         var albumsView=FindFirstObjectByType<ResultsPhotoAlbumsView>();
-        string json = JsonUtility.ToJson(new State { mechanics=MechanicsDevelopmentProbe.Read(),social=LobbyDevelopmentProbe.Read(),sharedAlbums=ReadSharedAlbums(),resultsAlbums=albumsView?.Showing==true,albumPlayer=albumsView?.SelectedPlayer,albumPhoto=albumsView?.SelectedPhoto??0,aggressors=FindObjectsByType<MannequinBrain>(FindObjectsInactive.Include).Length,mapMarkers=ReadMapMarkers(),mapSize=UnityEngine.Object.FindAnyObjectByType<StoreMinimapGraphic>()?.rectTransform.rect.width??0,snapshot = lobby.Snapshot, status = lobby.Status, identity = lobby.Identity,
+        string json = JsonUtility.ToJson(new State { mechanics=MechanicsDevelopmentProbe.Read(),grandpa=GrandpaDevelopmentProbe.Read(),social=LobbyDevelopmentProbe.Read(),sharedAlbums=ReadSharedAlbums(),resultsAlbums=albumsView?.Showing==true,albumPlayer=albumsView?.SelectedPlayer,albumPhoto=albumsView?.SelectedPhoto??0,aggressors=FindObjectsByType<MannequinBrain>(FindObjectsInactive.Include).Length,mapMarkers=ReadMapMarkers(),mapSize=UnityEngine.Object.FindAnyObjectByType<StoreMinimapGraphic>()?.rectTransform.rect.width??0,snapshot = lobby.Snapshot, status = lobby.Status, identity = lobby.Identity,
             monkeys=MonkeyToy.All.Select(t=>new MonkeyState{id=t.GetComponent<NetworkMonkeyToy>().ObjectId,holder=t.Holder?.GetComponent<NetworkPlayer>()?.ParticipantName,consumed=t.Consumed,bodies=t.GetComponent<ArticulatedRagdoll>().BodyCount,center=t.GetComponent<ArticulatedRagdoll>().Center,leftHand=t.GetComponent<ArticulatedRagdoll>().BonePosition("Hand_L"),rightHand=t.GetComponent<ArticulatedRagdoll>().BonePosition("Hand_R")}).ToArray(),
             stuns=FindObjectsByType<MannequinStun>().Select(s=>new StunState{name=s.name,down=s.IsStunned,brain=s.GetComponent<MannequinBrain>().enabled,remaining=s.Remaining,head=s.GetComponent<ArticulatedRagdoll>().BonePosition("Head")}).ToArray(),
             chat=PlayerChat.Instance?.GetComponent<PlayerChatHistory>()?.Messages,

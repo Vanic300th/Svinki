@@ -15,9 +15,7 @@ public sealed class PigMotion : MonoBehaviour
     private GrayboxPlayerController motor;
     private NetworkPlayer network;
     private PlayerKnockdown knockdown;
-    private Transform visual, lamp;
-    private Transform[] lampParts;
-    private int lampLayer = -1;
+    private Transform visual;
     private Vector3 basePosition, baseScale;
     private Transform leftFoot, rightFoot;
     private float standingFootHeight;
@@ -151,7 +149,7 @@ public sealed class PigMotion : MonoBehaviour
         if (UsesLegacyClips && bones.TryGetValue("Head", out Transform head))
             head.rotation = Quaternion.AngleAxis(headPitch, visual.right) * head.rotation;
         else Swing("Head", headPitch);
-        bool lit = motor != null && (local ? Camera.main?.GetComponentInChildren<FlashlightController>()?.IsOn ?? false : network.FlashlightOn);
+        bool lit = motor != null && !local && network.FlashlightOn;
         torchWeight = Mathf.MoveTowards(torchWeight, lit ? 1 : 0, Time.deltaTime * 5);
         if (!UsesLegacyClips)
         {
@@ -167,23 +165,6 @@ public sealed class PigMotion : MonoBehaviour
             Gesture("Forearm_R", new Vector3(-30, 0, 0), 1);
         }
         ApplyEmote(speed);
-        if (motor != null && lamp == null && bones.TryGetValue("Hand_L", out Transform hand))
-        {
-            lamp = FlashlightController.CreateModel(hand, "Pig Held Flashlight");
-            lamp.localPosition = Vector3.zero;
-            lampParts = lamp.GetComponentsInChildren<Transform>(true);
-        }
-        if (lamp != null)
-        {
-            lamp.gameObject.SetActive(lit);
-            lamp.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(pitch, motor.transform.right) * motor.transform.forward, Vector3.up);
-            int layer = Mathf.Max(0, local ? LayerMask.NameToLayer("LocalPlayerMirror") : 0);
-            if (lampLayer != layer)
-            {
-                foreach (Transform part in lampParts) part.gameObject.layer = layer;
-                lampLayer = layer;
-            }
-        }
     }
 
     public void ResetPose()

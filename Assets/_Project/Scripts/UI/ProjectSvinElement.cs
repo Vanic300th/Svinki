@@ -16,6 +16,10 @@ public sealed class ProjectSvinElement : MonoBehaviour
     public ProjectSvinFontRole fontRole;
     public bool preserveFontSize;
     [Range(0, 1)] public float opacity = 1;
+    [Tooltip("The theme does not rescale this button or its text: the size set in the prefab is final.")]
+    public bool keepAuthoredSize;
+    [Tooltip("Stays opaque during a session, like the main menu, instead of the translucent in-game style.")]
+    public bool menuSurface;
     private int revision = -1;
     private UnityEngine.UI.Image surface;
     private bool inMainMenu, translucent;
@@ -26,7 +30,7 @@ public sealed class ProjectSvinElement : MonoBehaviour
     private void CacheSurface()
     {
         surface = GetComponent<UnityEngine.UI.Image>();
-        inMainMenu = surface != null && GetComponentInParent<ProjectSvinMenuLayout>(true) != null;
+        inMainMenu = surface != null && (menuSurface || GetComponentInParent<ProjectSvinMenuLayout>(true) != null);
     }
     private bool IsGameSurface => surface != null && !inMainMenu && surface.canvas != null &&
         surface.canvas.renderMode != RenderMode.WorldSpace && ProjectSvinSkin.InGame;

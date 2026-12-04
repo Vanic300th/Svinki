@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c783a6e6d1e712d46a93f43fdf3f383e, type: 3}
+  m_Name: FlashlightTuning
+  m_EditorClassIdentifier: Assembly-CSharp::FlashlightTuning
+  color: {r: 1, g: 0.93, b: 0.8, a: 1}
+  intensity: 40
+  range: 16
+  spotAngle: 55
+  innerSpotAngle: 26
+  cookie: {fileID: 2800000, guid: f21f73284b60d7c4a9547ceb0ae722f1, type: 3}
+  shadows: 2
+  shadowStrength: 0.85
+  comfortDistance: 3
+  minimumBrightness: 0.06
+  dimSpeed: 14
+  brightenSpeed: 5
+  probeRadius: 0.06
+  carriedBrightness: 0.55
+  bulbGlow: {r: 4, g: 3.3, b: 2.3, a: 1}
+  lensGlow: {r: 2.6, g: 2.2, b: 1.6, a: 1}
+  firstPersonGrip: {x: -0.26, y: -0.28, z: 0.32}
+  aimMinimumDistance: 4
+  aimSmoothing: 10
+  limpBlendSeconds: 0.25
+  model: {fileID: 5282985832778684816, guid: 3b9fa166f46155c4bb04ad574f92561a, type: 3}
