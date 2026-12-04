@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Pear
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Pear
+  russianName: "\u0413\u0440\u0443\u0448\u0430"
+  stages:
+  - model: {fileID: 5982168202708611291, guid: 4a59fda3fad08214cab45f23868f2a46, type: 3}
+    seconds: 0.6666667
+    satiety: 3.3333333
+  - model: {fileID: 3159472942884272743, guid: b82f679b67dde9441a4484aac1941927, type: 3}
+    seconds: 0.6666667
+    satiety: 3.3333333
+  - model: {fileID: 4195289299631291511, guid: 1712002aeb111544082722ebf3e84624, type: 3}
+    seconds: 0.6666667
+    satiety: 3.3333333
+  leftover: {fileID: 6492976731565266515, guid: b9d235bfbb1047142944561d627cbd86, type: 3}
+  heavy: 0
+  places: 270
+  shape: 0
+  size: {x: 0.21, y: 0.27, z: 0.21}
+  colour: {r: 0.67, g: 0.78, b: 0.23, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

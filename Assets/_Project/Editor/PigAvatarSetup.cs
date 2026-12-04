@@ -10,6 +10,23 @@ public static class PigAvatarSetup
     private const string Model = SvinkiAssetPaths.Characters + "/Pigs/Pig_Modular.fbx";
     private const string Prefab = "Assets/Resources/Pigs/PigAvatar.prefab";
     private const string Headless = SvinkiAssetPaths.Characters + "/Pigs/Pig_FirstPersonBody.asset";
+    private const float FirstPersonBodyTop = 1.45f;
+
+    [MenuItem("Svinki/Свиньи/Обновить тело от первого лица")]
+    public static void RebuildFirstPersonBody()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
+        GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(Model);
+        if (model == null) throw new InvalidOperationException("Pig model is missing.");
+        UnityEngine.SceneManagement.Scene workspace = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, workspace);
+            MakeHeadlessMesh(visual.transform);
+            AssetDatabase.SaveAssets();
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(workspace); }
+    }
 
     [MenuItem("Svinki/Свиньи/Подключить модульного игрока")]
     public static void Apply()
@@ -88,7 +105,7 @@ public static class PigAvatarSetup
         Vector3[] vertices = mesh.vertices;
         var triangles = mesh.triangles;
         var kept = Enumerable.Range(0, triangles.Length / 3).Where(t =>
-            Enumerable.Range(0, 3).All(i => visual.InverseTransformPoint(source.transform.TransformPoint(vertices[triangles[t * 3 + i]])).y < 1.05f))
+            Enumerable.Range(0, 3).All(i => visual.InverseTransformPoint(source.transform.TransformPoint(vertices[triangles[t * 3 + i]])).y < FirstPersonBodyTop))
             .SelectMany(t => new[] { triangles[t * 3], triangles[t * 3 + 1], triangles[t * 3 + 2] }).ToArray();
         if (kept.Length == 0) throw new InvalidOperationException("Empty first-person pig mesh.");
         mesh.triangles = kept; mesh.RecalculateBounds();

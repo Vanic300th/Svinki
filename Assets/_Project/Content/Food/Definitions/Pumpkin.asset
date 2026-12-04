@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Pumpkin
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Pumpkin
+  russianName: "\u0422\u044B\u043A\u0432\u0430"
+  stages:
+  - model: {fileID: 4619398406891439494, guid: fc86e27f3970ca64fb4d5078ecd90080, type: 3}
+    seconds: 2
+    satiety: 12
+  - model: {fileID: 2702860344077286142, guid: cd02203acde8cf24d90d2eef683bf530, type: 3}
+    seconds: 2
+    satiety: 12
+  - model: {fileID: 350806091377722903, guid: 0fe731db55699d94aacd27942070c0f7, type: 3}
+    seconds: 2
+    satiety: 12
+  - model: {fileID: 6094002209080935335, guid: 4df647b691860ab4b9c6179dc5466df7, type: 3}
+    seconds: 2
+    satiety: 12
+  - model: {fileID: 2044134864514169730, guid: 32607181e86fb7c419be2678e69de6d0, type: 3}
+    seconds: 2
+    satiety: 12
+  leftover: {fileID: 4573216365654025017, guid: c4ebae3dc1481d144a601cfbf0c9aae8, type: 3}
+  heavy: 1
+  places: 512
+  shape: 0
+  size: {x: 0.52, y: 0.33, z: 0.52}
+  colour: {r: 0.93, g: 0.5, b: 0.15, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

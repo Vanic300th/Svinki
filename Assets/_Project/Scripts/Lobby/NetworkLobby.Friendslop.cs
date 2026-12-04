@@ -88,7 +88,7 @@ public sealed partial class NetworkLobby
             SceneManager.SetActiveScene(scene);
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var component in root.GetComponentsInChildren<NetworkBehaviour>(true))
-                    component.enabled = component is LobbyInteractable || component is LobbyFreightElevator || component is LobbyAnomalyManager || component is HouseRound || component is HouseThings || component is HouseDoors;
+                    component.enabled = component is LobbyInteractable || component is LobbyFreightElevator || component is LobbyAnomalyManager || component is HouseRound || component is HouseThings || component is HouseDoors || component is HouseExecutions || component is HouseFood;
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var component in root.GetComponentsInChildren<NetworkObject>(true))
                 { component.SetIsNetworked(false); component.gameObject.SetActive(true); }

@@ -10,13 +10,10 @@ public sealed class HouseLayout : MonoBehaviour
     [SerializeField] private Transform[] pigSpawns = new Transform[0];
     [SerializeField] private Transform grandpaSpawn;
     [SerializeField] private Transform[] patrolPoints = new Transform[0];
-    [Tooltip("Where Grandpa carries a caught pig. Stage 1 uses plain floor points; execution places replace them later.")]
-    [SerializeField] private Transform[] dropPoints = new Transform[0];
     [Tooltip("Where Grandpa naps. He faces the way the point looks.")]
     [SerializeField] private Transform[] dozePoints = new Transform[0];
 
     public IReadOnlyList<Transform> PatrolPoints => patrolPoints;
-    public IReadOnlyList<Transform> DropPoints => dropPoints;
     public IReadOnlyList<Transform> DozePoints => dozePoints;
     public Transform GrandpaSpawn => grandpaSpawn;
 

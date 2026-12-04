@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Beans
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Beans
+  russianName: "\u0424\u0430\u0441\u043E\u043B\u044C"
+  stages:
+  - model: {fileID: 3255317308606007232, guid: 4d13d073953264742bd41a32be9160c2, type: 3}
+    seconds: 1.3333334
+    satiety: 8.333333
+  - model: {fileID: 8277728006681041546, guid: 72b2774b829b86648b18a76a68970cb8, type: 3}
+    seconds: 1.3333334
+    satiety: 8.333333
+  - model: {fileID: 7264666888544269660, guid: 4e46f03507afbbe4680a71a3a0e2be0f, type: 3}
+    seconds: 1.3333334
+    satiety: 8.333333
+  leftover: {fileID: 7668949948667188609, guid: a0a82331ef608e64396d097dae317d33, type: 3}
+  heavy: 0
+  places: 38
+  shape: 2
+  size: {x: 0.2, y: 0.14, z: 0.2}
+  colour: {r: 0.8, g: 0.3, b: 0.2, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

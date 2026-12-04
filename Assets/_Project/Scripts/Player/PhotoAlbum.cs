@@ -19,17 +19,27 @@ public sealed partial class PhotoAlbum : MonoBehaviour
     [SerializeField,HideInInspector] private List<Texture2D> photos=new List<Texture2D>();
     public int Count=>photos.Count;
     public IReadOnlyList<Texture2D> Photos=>photos;
-    private Canvas cameraCanvas;private RectTransform finderFrame;
-    private GameObject panel,viewfinder;private TMP_Text caption,hint;private RawImage preview;
+    [SerializeField,Tooltip("Canvas of the album and the viewfinder; its scale sizes the viewfinder frame.")] private Canvas cameraCanvas;
+    [SerializeField,Tooltip("Shown while the album is open.")] private GameObject panel;
+    [SerializeField] private TMP_Text caption;
+    [SerializeField] private RawImage preview;
+    [SerializeField] private Button roundOrSaved,previous,next,close;
+    [SerializeField,Tooltip("Shown while the photo camera is in hand.")] private GameObject viewfinder;
+    [SerializeField,Tooltip("Frame resized to what the photo will contain.")] private RectTransform finderFrame;
+    [SerializeField] private TMP_Text hint;
     private UnityEngine.SceneManagement.Scene roundScene;
     private int selected;private CursorLockMode oldLock;private bool oldVisible;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Reset(){Instance=null;dismissedFrame=escapeFrame=-1;}
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap(){if(Instance==null)new GameObject("Round Photo Album").AddComponent<PhotoAlbum>();}
-    private void Awake(){Instance=this;DontDestroyOnLoad(gameObject);}
-    private void OnEnable()=>Instance=this;
-    private void Start()=>Build();
+    private static void ResetStatics(){Instance=null;dismissedFrame=escapeFrame=-1;}
+    private void Awake()
+    {
+        if(Instance!=null&&Instance!=this){Destroy(gameObject);return;}
+        Instance=this;
+        roundOrSaved.onClick.AddListener(ToggleArchive);previous.onClick.AddListener(()=>Select(-1));next.onClick.AddListener(()=>Select(1));close.onClick.AddListener(Close);
+        panel.SetActive(false);viewfinder.SetActive(false);
+    }
+    private void OnEnable(){if(Instance==null)Instance=this;}
+    private void Start()=>Refresh();
     public void Capture(Camera source,Transform heldModel)
     {
         var go=new GameObject("Photo capture camera");var camera=go.AddComponent<Camera>();camera.CopyFrom(source);camera.enabled=false;
@@ -114,24 +124,4 @@ public sealed partial class PhotoAlbum : MonoBehaviour
     private void Refresh(){if(caption==null)return;int count=archive?SavedCount:photos.Count;selected=Mathf.Clamp(selected,0,Mathf.Max(0,count-1));GameLanguage.Set(caption,PersistenceError??(count==0?"No photos yet. Press K to equip your camera, then LMB.":(archive?"SAVED PHOTO ":"ROUND PHOTO ")+(selected+1)+" / "+count+(archive?" · Saved on this computer":" · Latest "+Capacity+" this round")));preview.texture=count==0?null:archive?SavedPhoto(selected):photos[selected];preview.gameObject.SetActive(count>0);}
     public void ResetRound(){if(IsOpen)Close();if(preview!=null)preview.texture=null;foreach(var image in photos)if(image!=null)Destroy(image);photos.Clear();selected=0;Refresh();}
     private void OnDestroy(){ResetRound();DisposeArchive();if(Instance==this)Instance=null;}
-    private RectTransform Rect(string name,Transform parent,Vector2 size,Vector2 pos)
-    {var go=new GameObject(name,typeof(RectTransform));var r=go.GetComponent<RectTransform>();r.SetParent(parent,false);r.sizeDelta=size;r.anchoredPosition=pos;return r;}
-    private TMP_Text Text(string text,Transform parent,Vector2 size,Vector2 pos,int points)
-    {var r=Rect(text,parent,size,pos);var t=r.gameObject.AddComponent<TextMeshProUGUI>();t.font=PlayerChat.Instance!=null?PlayerChat.Instance.Font:TMP_Settings.defaultFontAsset;GameLanguage.Set(t, text);t.fontSize=points;t.alignment=TextAlignmentOptions.Center;t.raycastTarget=false;t.color=Color.white;return t;}
-    private void Button(string title,Transform parent,Vector2 pos,UnityEngine.Events.UnityAction action)
-    {var r=Rect(title,parent,new Vector2(230,52),pos);var image=r.gameObject.AddComponent<Image>();image.color=new Color(.12f,.3f,.32f);var button=r.gameObject.AddComponent<Button>();button.targetGraphic=image;button.onClick.AddListener(action);Text(title,r,new Vector2(220,46),Vector2.zero,24);}
-    private void Build()
-    {
-        var root=Rect("Camera Canvas",transform,Vector2.zero,Vector2.zero);var canvas=root.gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=150;cameraCanvas=canvas;
-        root.gameObject.AddComponent<GraphicRaycaster>();var scaler=root.gameObject.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
-        var album=Rect("Photo Album",root,Vector2.zero,Vector2.zero);album.anchorMin=Vector2.zero;album.anchorMax=Vector2.one;album.offsetMin=album.offsetMax=Vector2.zero;album.gameObject.AddComponent<Image>().color=new Color(.015f,.035f,.045f,.96f);panel=album.gameObject;
-        Text("PHOTO ALBUM",album,new Vector2(1300,65),new Vector2(0,410),36);
-        Button("ROUND / SAVED",album,new Vector2(710,410),ToggleArchive);
-        var frame=Rect("Photo",album,new Vector2(1050,700),new Vector2(0,20));preview=frame.gameObject.AddComponent<RawImage>();preview.raycastTarget=false;
-        caption=Text("",album,new Vector2(1550,52),new Vector2(0,-365),24);
-        Button("← Previous",album,new Vector2(-310,-440),()=>Select(-1));Button("Next →",album,new Vector2(0,-440),()=>Select(1));Button("Close · P / Esc",album,new Vector2(310,-440),Close);panel.SetActive(false);Refresh();
-        var finder=Rect("Camera Viewfinder",root,new Vector2(900,600),Vector2.zero);viewfinder=finder.gameObject;finderFrame=finder;
-        for(int i=0;i<4;i++){var line=Rect("Frame",finder,i<2?new Vector2(900,2):new Vector2(2,600),i<2?new Vector2(0,i==0?300:-300):new Vector2(i==2?-450:450,0));var image=line.gameObject.AddComponent<Image>();image.color=new Color(.7f,1,.85f,.65f);image.raycastTarget=false;line.anchorMin=line.anchorMax=i<2?new Vector2(.5f,i==0?1:0):new Vector2(i==2?0:1,.5f);line.anchoredPosition=Vector2.zero;if(i<2){line.anchorMin=new Vector2(0,i==0?1:0);line.anchorMax=new Vector2(1,i==0?1:0);line.sizeDelta=new Vector2(0,2);}else{line.anchorMin=new Vector2(i==2?0:1,0);line.anchorMax=new Vector2(i==2?0:1,1);line.sizeDelta=new Vector2(2,0);}}
-        hint=Text("",finder,new Vector2(1050,45),new Vector2(0,-330),22);hint.rectTransform.anchorMin=hint.rectTransform.anchorMax=new Vector2(.5f,0);hint.rectTransform.anchoredPosition=new Vector2(0,-30);viewfinder.SetActive(false);
-    }
 }

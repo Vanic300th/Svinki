@@ -5,34 +5,76 @@ using FishNet.Object.Synchronizing;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+public enum HouseRoundEnd : byte { None, Escaped, TimeUp, Caught }
+
 [Serializable]
 public struct HouseRoundState
 {
     public bool Running;
     public double EndsAt;
+    public HouseRoundEnd End;
+    public double ResultsUntil;
+    public float Quota;
+    public float Eaten;
+    public double LeavesAt;
+    public byte AtBurrow;
+    public byte Living;
+}
+
+public struct HouseEater
+{
+    public string Id;
+    public string Name;
+    public float Eaten;
 }
 
 public sealed class HouseRound : NetworkBehaviour
 {
+    private const string SoloEater = "solo";
+    private const float RosterSeconds = 1f;
     private static readonly List<HouseRound> rounds = new List<HouseRound>();
 
     private readonly SyncVar<HouseRoundState> state = new SyncVar<HouseRoundState>();
+    private readonly SyncList<HouseEater> eaters = new SyncList<HouseEater>();
+    private readonly List<HouseEater> offlineEaters = new List<HouseEater>();
+    private readonly List<PlayerAvatar> present = new List<PlayerAvatar>();
     private HouseRoundState offlineState;
     private bool finished;
-    private float nextReturnRequest;
+    private float nextReturnRequest, nextRoster;
+    private int mostPigs;
 
     private bool OfflineMode => NetworkLobby.Instance == null || NetworkLobby.Instance.Offline;
     private bool Driving => OfflineMode || NetworkObject != null && IsServerInitialized;
     public HouseRoundState State => OfflineMode ? offlineState : state.Value;
     public double Clock => NetworkObject != null && IsSpawned ? TimeManager.TicksToTime(TimeManager.Tick) : Time.timeAsDouble;
     public bool Running => State.Running;
-    public float Remaining => Running ? Mathf.Max(0f, (float)(State.EndsAt - Clock)) : GrandpaTuning.Current.levelSeconds;
+    public HouseRoundEnd End => State.End;
+    public bool Ended => State.End != HouseRoundEnd.None;
+    public float Quota => State.Quota;
+    public float Eaten => State.Eaten;
+    public bool QuotaMet => State.Quota > 0f && State.Eaten >= State.Quota;
+    public bool Failed => State.End == HouseRoundEnd.Caught || State.End == HouseRoundEnd.TimeUp && !QuotaMet;
+    public bool Succeeded => State.End == HouseRoundEnd.Escaped || State.End == HouseRoundEnd.TimeUp && QuotaMet;
+    public int Level => 1;
+    public int AtBurrow => State.AtBurrow;
+    public int Living => State.Living;
+    public bool Leaving => Running && State.LeavesAt > 0d;
+    public float LeavingRemaining => Leaving ? Mathf.Max(0f, (float)(State.LeavesAt - Clock)) : 0f;
+    public float Remaining => Running ? Mathf.Max(0f, (float)(State.EndsAt - Clock)) : Ended ? 0f : GrandpaTuning.Current.levelSeconds;
+    public float ResultsRemaining => Ended ? Mathf.Max(0f, (float)(State.ResultsUntil - Clock)) : 0f;
+    public int EaterCount => OfflineMode ? offlineEaters.Count : eaters.Count;
 
     public static HouseRound ForScene(Scene scene)
     {
         foreach (HouseRound round in rounds)
             if (round != null && round.gameObject.scene == scene) return round;
         return null;
+    }
+
+    public HouseEater Eater(int index)
+    {
+        if (OfflineMode) return index >= 0 && index < offlineEaters.Count ? offlineEaters[index] : default;
+        return index >= 0 && index < eaters.Count ? eaters[index] : default;
     }
 
     private void OnEnable() { if (!rounds.Contains(this)) rounds.Add(this); }
@@ -44,17 +86,92 @@ public sealed class HouseRound : NetworkBehaviour
         else state.Value = next;
     }
 
+    private void Store(int index, HouseEater eater)
+    {
+        if (OfflineMode) offlineEaters[index] = eater;
+        else eaters[index] = eater;
+    }
+
+    public void Credit(PlayerAvatar pig, float fullness)
+    {
+        if (!Driving || !Running || pig == null || fullness <= 0f) return;
+        HouseRoundState next = State;
+        next.Eaten += fullness;
+        Set(next);
+        int index = Entry(pig);
+        HouseEater eater = Eater(index);
+        eater.Eaten += fullness;
+        Store(index, eater);
+    }
+
+    private int Entry(PlayerAvatar pig)
+    {
+        var network = pig.GetComponent<NetworkPlayer>();
+        bool named = network != null && !string.IsNullOrEmpty(network.ParticipantId);
+        string id = named ? network.ParticipantId : SoloEater;
+        string label = named && !string.IsNullOrEmpty(network.ParticipantName) ? network.ParticipantName
+            : OfflineMode && NetworkLobby.Instance != null ? NetworkLobby.Instance.Nickname : pig.name;
+        for (int i = 0; i < EaterCount; i++)
+        {
+            HouseEater known = Eater(i);
+            if (known.Id != id) continue;
+            if (known.Name != label)
+            {
+                known.Name = label;
+                Store(i, known);
+            }
+            return i;
+        }
+        var fresh = new HouseEater { Id = id, Name = label };
+        if (OfflineMode) offlineEaters.Add(fresh);
+        else eaters.Add(fresh);
+        return EaterCount - 1;
+    }
+
+    private void Roster()
+    {
+        foreach (PlayerAvatar pig in present)
+        {
+            if (pig == null) continue;
+            var network = pig.GetComponent<NetworkPlayer>();
+            if (OfflineMode || network != null && !string.IsNullOrEmpty(network.ParticipantId)) Entry(pig);
+        }
+    }
+
+    public void Fail() => Finish(HouseRoundEnd.Caught);
+
+    private void Finish(HouseRoundEnd end)
+    {
+        if (!Driving || finished || !Running) return;
+        finished = true;
+        float seconds = GrandpaTuning.Current.resultsSeconds;
+        HouseRoundState next = State;
+        next.Running = false;
+        next.End = end;
+        next.LeavesAt = 0d;
+        next.ResultsUntil = Clock + seconds;
+        Set(next);
+        nextReturnRequest = Time.unscaledTime + seconds;
+    }
+
     private void Update()
     {
         if (!Driving) return;
         NetworkLobby lobby = NetworkLobby.Instance;
         bool playing = lobby == null || lobby.InGrandpaPrototype;
-        if (!Running && !finished && playing && PigsPresent())
-            Set(new HouseRoundState { Running = true, EndsAt = Clock + GrandpaTuning.Current.levelSeconds });
-        if (Running && Clock >= State.EndsAt)
+        PlayerRegistry.GetPlayers(gameObject.scene, present);
+        int pigs = present.Count;
+        if (!Running && !finished && playing && pigs > 0) Begin(pigs);
+        if (Running)
         {
-            finished = true;
-            Set(default);
+            if (pigs > mostPigs) Raise(pigs);
+            if (Time.unscaledTime >= nextRoster)
+            {
+                nextRoster = Time.unscaledTime + RosterSeconds;
+                Roster();
+            }
+            if (Clock >= State.EndsAt) Finish(HouseRoundEnd.TimeUp);
+            else Gather();
         }
         if (finished && lobby != null && lobby.InGrandpaPrototype && Time.unscaledTime >= nextReturnRequest)
         {
@@ -63,12 +180,64 @@ public sealed class HouseRound : NetworkBehaviour
         }
     }
 
-    private bool PigsPresent()
+    private void Gather()
     {
-        foreach (PlayerAvatar player in PlayerRegistry.Players)
-            if (player != null && player.gameObject.scene == gameObject.scene) return true;
-        return false;
+        HouseBurrow burrow = QuotaMet ? HouseBurrow.ForScene(gameObject.scene) : null;
+        int living = 0;
+        int inside = burrow != null ? burrow.Gather(out living) : 0;
+        bool gathered = living > 0 && inside >= living;
+        HouseRoundState current = State;
+        HouseRoundState next = current;
+        next.AtBurrow = (byte)Mathf.Min(inside, byte.MaxValue);
+        next.Living = (byte)Mathf.Min(living, byte.MaxValue);
+        if (!gathered) next.LeavesAt = 0d;
+        else if (next.LeavesAt <= 0d) next.LeavesAt = Clock + GrandpaTuning.Current.escapeHoldSeconds;
+        if (next.AtBurrow != current.AtBurrow || next.Living != current.Living || next.LeavesAt != current.LeavesAt) Set(next);
+        if (gathered && Clock >= next.LeavesAt) Finish(HouseRoundEnd.Escaped);
     }
+
+    private void Begin(int pigs)
+    {
+        mostPigs = pigs;
+        Set(new HouseRoundState { Running = true, EndsAt = Clock + GrandpaTuning.Current.levelSeconds, Quota = QuotaFor(pigs) });
+        Roster();
+    }
+
+    private void Raise(int pigs)
+    {
+        mostPigs = pigs;
+        HouseRoundState next = State;
+        next.Quota = Mathf.Max(next.Quota, QuotaFor(pigs));
+        Set(next);
+    }
+
+    private float QuotaFor(int pigs)
+    {
+        GrandpaTuning tuning = GrandpaTuning.Current;
+        HouseFood food = HouseFood.ForScene(gameObject.scene);
+        float laid = food != null ? food.LaidFullness : 0f;
+        float share = Mathf.Min(tuning.quotaShareMost, tuning.quotaShareSolo + tuning.quotaSharePerPig * Mathf.Max(0, pigs - 1));
+        float step = Mathf.Max(1f, tuning.quotaStep);
+        return Mathf.Max(step, Mathf.Round(laid * share / step) * step);
+    }
+
+#if UNITY_EDITOR || DEBUG
+    public void ForceQuota(float quota)
+    {
+        if (!Driving || !Running) return;
+        HouseRoundState next = State;
+        next.Quota = Mathf.Max(1f, quota);
+        Set(next);
+    }
+
+    public void ForceRemaining(float seconds)
+    {
+        if (!Driving || !Running) return;
+        HouseRoundState next = State;
+        next.EndsAt = Clock + Mathf.Max(0f, seconds);
+        Set(next);
+    }
+#endif
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => rounds.Clear();

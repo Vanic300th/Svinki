@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Orange
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Orange
+  russianName: "\u0410\u043F\u0435\u043B\u044C\u0441\u0438\u043D"
+  stages:
+  - model: {fileID: 7055478144236419187, guid: 527070b92d4feb340bed688892fcfe7c, type: 3}
+    seconds: 0.6666667
+    satiety: 4
+  - model: {fileID: 3464123271856157827, guid: d8e08998d94be994ab426867ed5f63d7, type: 3}
+    seconds: 0.6666667
+    satiety: 4
+  - model: {fileID: 7847360252327382404, guid: a5ddefc40672e6143b9f48fdb604d37d, type: 3}
+    seconds: 0.6666667
+    satiety: 4
+  leftover: {fileID: 6612576853746091825, guid: 6e3a3ef735be60542a3fe6e48d8b7e10, type: 3}
+  heavy: 0
+  places: 30
+  shape: 0
+  size: {x: 0.33, y: 0.3, z: 0.33}
+  colour: {r: 1, g: 0.48, b: 0.075, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

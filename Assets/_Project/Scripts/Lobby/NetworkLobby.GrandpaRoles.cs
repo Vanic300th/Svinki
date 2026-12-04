@@ -13,47 +13,14 @@ public sealed partial class NetworkLobby
     private double grandpaSelectionDeadline;
     private double grandpaLoadDeadline;
     private bool grandpaSoloChoice;
-    private int eatenGrandpaFood;
-    private readonly Dictionary<int, Vector3> grandpaFoodDrops = new Dictionary<int, Vector3>();
-
-    public int EatenGrandpaFood => Offline ? 0 : hosting ? eatenGrandpaFood : Snapshot.eatenGrandpaFood;
-
-    internal bool TryGetGrandpaFoodDrop(int id, out Vector3 position)
-    {
-        if (hosting && phase == SessionPhase.Round && selectedGame == SessionGameMode.GrandpasFridge)
-            return grandpaFoodDrops.TryGetValue(id, out position);
-        var drops = Snapshot.grandpaFoodDrops;
-        if (!hosting && !Offline && Snapshot.phase == SessionPhase.Round && drops != null)
-        {
-            foreach (var drop in drops)
-            {
-                if (drop.id != id) continue;
-                position = drop.position;
-                return true;
-            }
-        }
-        position = default;
-        return false;
-    }
-
-    internal void PublishGrandpaFoodDrop(GrandpaFood food)
-    {
-        grandpaFoodDrops[food.Id] = food.transform.position;
-        Publish();
-    }
-
     internal bool CanEatGrandpaFood(NetworkPlayer player) =>
         selectedGame == SessionGameMode.GrandpasFridge && player.HouseRole == GrandpaRole.Pig &&
         player.gameObject.scene == roundScene && CanEditOutfit(player);
-
-    internal void FinishGrandpaFood(NetworkPlayer player, GrandpaFood food)
-    {
-        if (!CanEatGrandpaFood(player) || food.gameObject.scene != roundScene || food.IsEaten) return;
-        eatenGrandpaFood |= food.Mask;
-        grandpaFoodDrops.Remove(food.Id);
-        Publish();
-    }
     private Scene offlineGrandpaClassScene;
+    private string chosenPigClassId = PigClassPreset.DefaultId;
+
+    public string ChosenPigClassId => chosenPigClassId;
+    public string OfflinePigClassId { get; private set; } = PigClassPreset.DefaultId;
 
     private const string DefaultHunterClassId = "grandpa-standard";
     private static bool IsGrandpaSelection(SessionPhase state) =>
@@ -70,13 +37,29 @@ public sealed partial class NetworkLobby
     private double GrandpaClock => manager.TimeManager.TicksToTime(manager.TimeManager.Tick);
 
     public void VolunteerForGrandpa(bool volunteer) => Send(SessionAction.GrandpaVolunteer, volunteer);
+
+    public void ChoosePigClass(string id)
+    {
+        if (PigClassPreset.Find(id) == null || !ChoosingGrandpaClass || LocalGrandpaChoice?.grandpaClassReady == true) return;
+        chosenPigClassId = id;
+        Changed?.Invoke();
+    }
+
+    public bool PigClassFull(string id)
+    {
+        var preset = PigClassPreset.Find(id);
+        if (Offline || preset == null || preset.MaxPerTeam <= 0) return false;
+        return Snapshot.players.Count(player => player.id != identity && player.grandpaClassReady && player.pigClassId == id) >= preset.MaxPerTeam;
+    }
+
     public async void ConfirmGrandpaClass()
     {
         var role = AssignedGrandpaRole;
         if (!ChoosingGrandpaClass || role == GrandpaRole.None) return;
+        if (PigClassPreset.Find(chosenPigClassId) == null) chosenPigClassId = PigClassPreset.DefaultId;
         if (!Offline)
         {
-            Send(SessionAction.GrandpaConfirmClass, target: DefaultClassId(role));
+            Send(SessionAction.GrandpaConfirmClass, target: role == GrandpaRole.Hunter ? DefaultHunterClassId : chosenPigClassId);
             return;
         }
         if (Busy) return;
@@ -85,22 +68,18 @@ public sealed partial class NetworkLobby
         offlineGrandpaClassScene = default;
         try
         {
+            OfflinePigClassId = chosenPigClassId;
             var player = SpawnOfflineAvatar(scene, HouseLayout.PigSpawn(scene, 1));
             player.GetComponent<GrayboxPlayerController>().PigClassSpeedMultiplier =
-                PigClassPreset.Find(PigClassPreset.DefaultId)?.MovementMultiplier ?? 1f;
+                PigClassPreset.Find(OfflinePigClassId)?.MovementMultiplier ?? 1f;
             MenuVisible = false;
             Report(SessionGameModes.Title(SelectedGame) + ". Esc — menu.");
         }
         catch (System.Exception error) { await StopSession(); Report(error.Message); }
     }
 
-    private static string DefaultClassId(GrandpaRole role) =>
-        role == GrandpaRole.Hunter ? DefaultHunterClassId : PigClassPreset.DefaultId;
-
     private void BeginGrandpaSelection()
     {
-        eatenGrandpaFood = 0;
-        grandpaFoodDrops.Clear();
         grandpaSoloChoice = members.Count == 1;
         phase = SessionPhase.ChoosingGrandpaClasses;
         grandpaSelectionDeadline = 0;
@@ -122,8 +101,16 @@ public sealed partial class NetworkLobby
 
     private bool CanConfirmGrandpaClass(Member member, string id) => phase == SessionPhase.ChoosingGrandpaClasses &&
         member.GrandpaRole != GrandpaRole.None && !member.GrandpaClassReady && InGrandpaHouse(member) &&
-        id == DefaultClassId(member.GrandpaRole) &&
+        (member.GrandpaRole == GrandpaRole.Hunter ? id == DefaultHunterClassId : PigClassAvailable(member, id)) &&
         (grandpaSelectionDeadline == 0 || GrandpaClock < grandpaSelectionDeadline);
+
+    private bool PigClassAvailable(Member member, string id)
+    {
+        var preset = PigClassPreset.Find(id);
+        if (preset == null) return false;
+        return preset.MaxPerTeam <= 0 ||
+            members.Values.Count(other => other != member && other.GrandpaClassReady && other.PigClassId == id) < preset.MaxPerTeam;
+    }
 
     private void TickGrandpaSelection()
     {

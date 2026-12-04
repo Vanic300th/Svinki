@@ -49,7 +49,7 @@ public sealed class PlayerAnimation : MonoBehaviour
         animator.SetFloat(Crouch, pig != null ? 0 : motor.CrouchAmount);
         animator.SetFloat(Vertical, vertical);
         animator.SetBool(Grounded, grounded);
-        bool lit = local ? Camera.main?.GetComponentInChildren<FlashlightController>()?.IsOn ?? false : network.FlashlightOn;
+        bool lit = !local && network.FlashlightOn;
         torchWeight = Mathf.MoveTowards(torchWeight, lit ? 1 : 0, Time.deltaTime * 5);
         if (animator.layerCount > 1) animator.SetLayerWeight(1, torchWeight);
         if (pig != null) return;

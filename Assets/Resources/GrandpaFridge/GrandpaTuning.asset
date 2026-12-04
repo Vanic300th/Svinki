@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: GrandpaTuning
   m_EditorClassIdentifier: Assembly-CSharp::GrandpaTuning
   levelSeconds: 600
+  quotaShareSolo: 0.25
+  quotaSharePerPig: 0.05
+  quotaShareMost: 0.6
+  quotaStep: 5
+  escapeHoldSeconds: 3
+  resultsSeconds: 9
   patrolSpeed: 1.6
   investigateSpeed: 3.5
   chaseSpeed: 8
@@ -54,8 +60,35 @@ MonoBehaviour:
   executionSeconds:
   - 60
   - 30
+  executionMinimumSeconds:
+  - 30
+  - 15
+  executionLevelShare: 0.9
+  releaseFireTime: 1.1
+  releaseTableTime: 1.3
+  executionWatchSeconds: 2.5
+  executionSettleSeconds: 0.35
+  captiveStruggleRate: 0.45
   rescueHoldSeconds: 3
   rescueImmunitySeconds: 5
+  rescueReach: 4.5
+  rescueLoudness: 8
+  rescueNoiseInterval: 1
+  arrowHitsNeeded: 4
+  arrowZoneShare: 0.15
+  angryArrowZoneShare: 0.09
+  arrowSweepSeconds: 1
+  mashFillPerPress: 0.03
+  mashDrainPerSecond: 0.12
+  rockBeatsNeeded: 8
+  rockBeatSeconds: 0.5
+  rockWindowShare: 0.35
+  escapeMissPenaltySeconds: 4
+  escapeMinimumSeconds: 2.5
+  fumbleSeconds: 1.2
+  leftoverLimit: 30
+  pepperStunSeconds: 3.5
+  pepperReach: 3.5
   angerPerBreak: 8
   angerPerAnomaly: 4
   angerPerSighting: 3
@@ -119,6 +152,11 @@ MonoBehaviour:
   doorSeconds: 0.3
   doorReach: 4.5
   doorLoudness: 3
+  heavyDoorStiffness: 20
+  heavyDoorDamping: 6.7
+  heavyDoorBounce: 0.25
+  heavyDoorSeconds: 0.6
+  heavyDoorLoudness: 6
   clothReach: 0.45
   clothPush: 3
   clothDrag: 0.7

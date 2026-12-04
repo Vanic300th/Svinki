@@ -128,6 +128,7 @@ public sealed class ProjectSvinSkin : MonoBehaviour
         {
             // The text-only menu owns its authored size and hover animation.
             if (button.GetComponent<ProjectSvinMenuHover>() != null) continue;
+            if (button.GetComponent<ProjectSvinElement>()?.keepAuthoredSize == true) continue;
             // Templates stay at their authored size so new clones receive the scale exactly once.
             if (!button.gameObject.scene.IsValid() || button.name.IndexOf("template", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
             bool added = !buttonScales.TryGetValue(button, out var originalScale);

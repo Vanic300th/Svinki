@@ -37,7 +37,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     public int LastLobbyAnomalyRound { get; set; }
     public int LobbyAnomalyChoice { get; set; }
     public const float ReconnectGrace = 60f;
-    public const int ProtocolVersion = 36;
+    public const int ProtocolVersion = 40;
     public static NetworkLobby Instance { get; private set; }
     [SerializeField] private NetworkObject playerPrefab;
     [SerializeField] private GameObject offlinePlayerPrefab;
@@ -125,7 +125,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
         manager.SceneManager.OnLoadEnd += OnLoadEnd;
         manager.SceneManager.OnUnloadEnd += OnUnloadEnd;
         manager.SceneManager.OnClientPresenceChangeEnd += OnPresence;
-        gameObject.AddComponent<SessionMenu>();
         gameObject.AddComponent<SpectatorCamera>();
 #if UNITY_EDITOR || DEBUG
         gameObject.AddComponent<SessionDevelopmentDriver>();
@@ -404,6 +403,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
             case SessionAction.GrandpaConfirmClass:
                 if (!CanConfirmGrandpaClass(caller, request.Target)) return;
                 caller.GrandpaClassReady = true;
+                if (caller.GrandpaRole == GrandpaRole.Pig) caller.PigClassId = request.Target;
                 break;
             case SessionAction.ReturnToLobby:
                 if (caller.Id == hostIdentity && phase == SessionPhase.Round && selectedGame == SessionGameMode.GrandpasFridge) ReturnToLobby();
@@ -622,10 +622,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
         var snapshot = new SessionSnapshot
         {
             phase = phase, code = code, host = hostIdentity, round = round, closed = admissionClosed, gameMode = selectedGame, gameSelected = gameSelected, grandpaSelectionDeadline = grandpaSelectionDeadline, grandpaSoloChoice = phase == SessionPhase.ChoosingGrandpaClasses && grandpaSoloChoice, results = roundResults, runwayReaction = runwayReaction, runwayReactionSequence = runwayReactionSequence, runwayElapsed = phase == SessionPhase.Results ? ServerRunwayElapsed : 0,
-            eatenGrandpaFood = phase == SessionPhase.Round && selectedGame == SessionGameMode.GrandpasFridge ? eatenGrandpaFood : 0,
-            grandpaFoodDrops = phase == SessionPhase.Round && selectedGame == SessionGameMode.GrandpasFridge
-                ? grandpaFoodDrops.Select(drop => new GrandpaFoodDrop { id = drop.Key, position = drop.Value }).ToArray()
-                : Array.Empty<GrandpaFoodDrop>(),
             players = members.Values.Select(p => new ParticipantSnapshot { id = p.Id, nickname = p.Name,
                 colorSlot = p.ColorSlot,
                 wantsGrandpa = p.WantsGrandpa, grandpaClassReady = p.GrandpaClassReady, grandpaRole = p.GrandpaRole, pigClassId = p.PigClassId,

@@ -51,7 +51,8 @@ public static class GrandpaHouseKit
         new Plain("M_Glass_Oven", new Color(0.2f, 0.16f, 0.12f, 0.24f), 0.95f, 0f, Color.black),
         new Plain("M_Light_Oven", new Color(1f, 0.72f, 0.4f, 1f), 0.5f, 0f, new Color(1f, 0.6f, 0.25f) * 7f),
         new Plain("M_Glow_Heater", new Color(0.16f, 0.03f, 0.01f, 1f), 0.4f, 0f, new Color(1f, 0.15f, 0.02f) * 1.7f),
-        new Plain("M_Hole_Black", new Color(0.012f, 0.01f, 0.01f, 1f), 0f, 0f, Color.black)
+        new Plain("M_Hole_Black", new Color(0.012f, 0.01f, 0.01f, 1f), 0f, 0f, Color.black),
+        new Plain("M_Hole_Glow", new Color(1f, 0.62f, 0.3f, 1f), 0.2f, 0f, new Color(1f, 0.52f, 0.18f) * 3f)
     };
 
     [MenuItem("Svinki/Grandpa's Fridge/Import house kit")]
@@ -82,7 +83,17 @@ public static class GrandpaHouseKit
 
     private static readonly Shell[] FurnitureShells =
     {
-        new Shell("Furniture", "Fridge"),
+        new Shell("Furniture", "Fridge", new[]
+        {
+            Box(-1.1f, -1.4f, 0f, -0.81f, 0f, 3.92f),
+            Box(0.81f, -1.4f, 0f, 1.1f, 0f, 3.92f),
+            Box(-0.81f, -0.15f, 0f, 0.81f, 0f, 3.92f),
+            Box(-0.81f, -1.4f, 0f, 0.81f, -0.15f, 0.56f),
+            Box(-0.81f, -1.4f, 2.86f, 0.81f, -0.15f, 3.04f),
+            Box(-0.81f, -1.4f, 3.44f, 0.81f, -0.15f, 3.92f),
+            Box(-0.81f, -1.1f, 1.95f, 0.81f, -0.15f, 1.98f),
+            Box(-0.81f, -1.1f, 2.42f, 0.81f, -0.15f, 2.45f)
+        }),
         new Shell("Furniture", "Stove"),
         new Shell("Furniture", "Counter_Filler"),
         new Shell("Furniture", "Countertop_Oak_2m"),
@@ -266,9 +277,11 @@ public static class GrandpaHouseKit
         AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
     }
 
-    private static int ConfigureTextures()
+    private static int ConfigureTextures() => ConfigureTextures(TextureFolder);
+
+    internal static int ConfigureTextures(string folder)
     {
-        string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { TextureFolder });
+        string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { folder });
         foreach (string guid in guids)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -313,14 +326,16 @@ public static class GrandpaHouseKit
         return count;
     }
 
-    private static Texture2D Map(string id, string suffix)
+    private static Texture2D Map(string folder, string id, string suffix)
     {
-        return AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/T_{id}_{suffix}.png");
+        return AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/T_{id}_{suffix}.png");
     }
 
-    private static Material Textured(string id)
+    private static Material Textured(string id) => Textured(TextureFolder, MaterialFolder, id);
+
+    internal static Material Textured(string textureFolder, string materialFolder, string id)
     {
-        string path = $"{MaterialFolder}/M_{id}.mat";
+        string path = $"{materialFolder}/M_{id}.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null)
         {
@@ -332,10 +347,10 @@ public static class GrandpaHouseKit
             if (id.StartsWith("Fabric_")) material.SetFloat("_Cull", (float)CullMode.Off);
             AssetDatabase.CreateAsset(material, path);
         }
-        Texture2D normal = Map(id, "N");
-        Texture2D mask = Map(id, "M");
-        Texture2D emission = Map(id, "E");
-        material.SetTexture("_BaseMap", Map(id, "BC"));
+        Texture2D normal = Map(textureFolder, id, "N");
+        Texture2D mask = Map(textureFolder, id, "M");
+        Texture2D emission = Map(textureFolder, id, "E");
+        material.SetTexture("_BaseMap", Map(textureFolder, id, "BC"));
         material.SetTexture("_BumpMap", normal);
         material.SetTexture("_MetallicGlossMap", mask);
         material.SetTexture("_OcclusionMap", mask);
@@ -351,6 +366,13 @@ public static class GrandpaHouseKit
         Keyword(material, "_EMISSION", emission != null);
         EditorUtility.SetDirty(material);
         return material;
+    }
+
+    internal static Material PlainMaterial(string name)
+    {
+        foreach (Plain plain in PlainMaterials)
+            if (plain.Name == name) EnsurePlain(plain);
+        return AssetDatabase.LoadAssetAtPath<Material>($"{MaterialFolder}/{name}.mat");
     }
 
     private static void EnsurePlain(Plain plain)
@@ -393,11 +415,23 @@ public static class GrandpaHouseKit
 
     private static int ConfigureModels()
     {
-        Dictionary<string, Material> kit = AssetDatabase.FindAssets("t:Material", new[] { MaterialFolder })
+        Dictionary<string, Material> kit = Materials(MaterialFolder);
+        var missing = new SortedSet<string>();
+        int count = ConfigureModels(MeshFolder, kit, missing);
+        if (missing.Count > 0) Debug.LogWarning("House kit: no material for " + string.Join(", ", missing));
+        return count;
+    }
+
+    internal static Dictionary<string, Material> Materials(string folder)
+    {
+        return AssetDatabase.FindAssets("t:Material", new[] { folder })
             .Select(AssetDatabase.GUIDToAssetPath)
             .ToDictionary(Path.GetFileNameWithoutExtension, AssetDatabase.LoadAssetAtPath<Material>);
-        string[] guids = AssetDatabase.FindAssets("t:Model", new[] { MeshFolder });
-        var missing = new SortedSet<string>();
+    }
+
+    internal static int ConfigureModels(string folder, Dictionary<string, Material> kit, ISet<string> missing)
+    {
+        string[] guids = AssetDatabase.FindAssets("t:Model", new[] { folder });
         foreach (string guid in guids)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
@@ -435,7 +469,6 @@ public static class GrandpaHouseKit
             }
             if (changed) importer.SaveAndReimport();
         }
-        if (missing.Count > 0) Debug.LogWarning("House kit: no material for " + string.Join(", ", missing));
         return guids.Length;
     }
 }

@@ -13,25 +13,26 @@ public sealed class FlashlightControllerEditor : Editor
             new GUIContent("HUD", "HUD этой сцены (префаб GameHUD). Пусто — найдётся сам"));
         serializedObject.ApplyModifiedProperties();
 
-        FlashlightController controller = (FlashlightController)target;
-        Light light = controller.GetComponent<Light>() ?? controller.GetComponentInChildren<Light>();
-        if (light == null)
+        var tuning = Resources.Load<FlashlightTuning>(FlashlightTuning.ResourcePath);
+        if (tuning == null)
         {
-            EditorGUILayout.HelpBox("Добавьте компонент Light на объект фонарика.", MessageType.Warning);
+            EditorGUILayout.HelpBox("Нет настроек фонарика. Запустите Svinki/Свиньи/Настроить фонарик.", MessageType.Warning);
             return;
         }
 
         EditorGUI.BeginChangeCheck();
         float brightness = EditorGUILayout.Slider(
-            new GUIContent("Яркость", "Меняется до запуска игры и сразу видна в Scene View."),
-            light.intensity, 0f, 30f);
+            new GUIContent("Яркость", "Общая для всех фонариков: своего и других свиней."),
+            tuning.intensity, 0f, 120f);
         if (EditorGUI.EndChangeCheck())
         {
-            Undo.RecordObject(light, "Change flashlight brightness");
-            light.intensity = brightness;
-            EditorUtility.SetDirty(light);
+            Undo.RecordObject(tuning, "Change flashlight brightness");
+            tuning.intensity = brightness;
+            EditorUtility.SetDirty(tuning);
         }
+        if (GUILayout.Button("Все настройки фонарика")) Selection.activeObject = tuning;
 
-        EditorGUILayout.HelpBox("В игре клавиша F включает и выключает фонарик.", MessageType.Info);
+        EditorGUILayout.HelpBox("В игре клавиша F включает и выключает фонарик. Свет идёт из фонарика в лапе свиньи, " +
+            "а свет этого объекта в игре выключен.", MessageType.Info);
     }
 }

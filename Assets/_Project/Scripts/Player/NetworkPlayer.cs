@@ -82,7 +82,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     private readonly SyncVar<KnockdownPose> knockdownPose = new SyncVar<KnockdownPose>();
     private PlayerKnockdown knockdown;
     private PigAppearance pigAppearance;
-    private Light remoteFlashlight;
     public string ParticipantId => participantId.Value;
     public string ParticipantName => participantName.Value;
     public bool FlashlightOn => pose.Value.Flashlight;
@@ -133,13 +132,8 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         knockdown = GetComponent<PlayerKnockdown>();
         knockdownPose.OnChange += OnKnockdownChanged;
         hitsTaken.OnChange += (previous, next, asServer) => knockdown?.ApplyHit(next);
-        GameObject lamp = new GameObject("Remote flashlight"); lamp.transform.SetParent(transform, false);
-        remoteFlashlight = lamp.AddComponent<Light>(); remoteFlashlight.type = LightType.Spot;
-        FlashlightController.ConfigureLight(remoteFlashlight);
-        remoteFlashlight.enabled = false;
         // Игрок для манекенов (PlayerAvatar) и его комплект (PlayerOutfit) — обычные компоненты, добавляем сами
         if (GetComponent<PlayerAvatar>() == null) gameObject.AddComponent<PlayerAvatar>();
-        if (GetComponent<PlayerNameplate>() == null) gameObject.AddComponent<PlayerNameplate>();
         outfit = GetComponent<PlayerOutfit>();
         worldOutfit = GetComponent<WorldOutfitRenderer>();
         pigAppearance = GetComponentInChildren<PigAppearance>(true);
@@ -247,12 +241,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
             yaw = pose.Value.Yaw; pitch = pose.Value.Pitch;
             motor.SetRemoteStance(pose.Value.Crouch);
         }
-        if (remoteFlashlight != null)
-        {
-            remoteFlashlight.enabled = !IsOwner && !IsDead && pose.Value.Flashlight;
-            remoteFlashlight.transform.position = EyePosition;
-            remoteFlashlight.transform.rotation = EyeRotation;
-        }
     }
 
     [ServerRpc(RequireOwnership = true)]
@@ -296,7 +284,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     }
 
     [TargetRpc]
-    private void MannequinScareTargetRpc(NetworkConnection connection, Vector3 direction) => Camera.main?.GetComponent<PlayerFearEffects>()?.Hit(direction);
+    private void MannequinScareTargetRpc(NetworkConnection connection, Vector3 direction) => PlayerFearEffects.Instance?.Hit(direction);
 
     public void RestoreEliminated()
     {

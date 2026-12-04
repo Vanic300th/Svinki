@@ -10,6 +10,8 @@ public sealed class HouseDoors : NetworkBehaviour
     private const float BumpInterval = 0.2f;
     private const float BumpReach = 0.35f;
     private const float BumpHeight = 2.5f;
+    private const float SwingStep = 0.01f;
+    private const float SwingRest = 0.001f;
 
     private static readonly List<HouseDoors> instances = new List<HouseDoors>();
 
@@ -21,6 +23,8 @@ public sealed class HouseDoors : NetworkBehaviour
     private int[][] members = new int[0][];
     private bool[] open = new bool[0];
     private float[] shares = new float[0];
+    private float[] speeds = new float[0];
+    private bool[] heavy = new bool[0];
     private float[] busyUntil = new float[0];
     private float nextGrandpaSearch;
     private float nextBump;
@@ -46,12 +50,15 @@ public sealed class HouseDoors : NetworkBehaviour
     {
         bool russian = GameLanguage.Code == "ru";
         bool lid = leaf != null && leaf.Lid;
+        bool house = leaf != null && leaf.Heavy;
         if (IsOpen(leaf))
         {
             if (lid) return russian ? "E — закрыть крышку" : "E — close the lid";
+            if (house) return russian ? "E — закрыть дверь" : "E — close the door";
             return russian ? "E — закрыть дверцу" : "E — close the door";
         }
         if (lid) return russian ? "E — открыть крышку" : "E — open the lid";
+        if (house) return russian ? "E — открыть дверь" : "E — open the door";
         return russian ? "E — открыть дверцу" : "E — open the door";
     }
 
@@ -86,11 +93,17 @@ public sealed class HouseDoors : NetworkBehaviour
         members = new int[count][];
         open = new bool[count];
         shares = new float[count];
+        speeds = new float[count];
+        heavy = new bool[count];
         busyUntil = new float[count];
         for (int set = 0; set < count; set++)
         {
             members[set] = groups[set] != null ? groups[set].ToArray() : new int[0];
-            foreach (int index in members[set]) open[set] |= leaves[index].StartsOpen;
+            foreach (int index in members[set])
+            {
+                open[set] |= leaves[index].StartsOpen;
+                heavy[set] |= leaves[index].Heavy;
+            }
             shares[set] = open[set] ? 1f : 0f;
             Turn(set);
         }
@@ -111,6 +124,11 @@ public sealed class HouseDoors : NetworkBehaviour
         for (int set = 0; set < open.Length; set++)
         {
             float wanted = open[set] ? 1f : 0f;
+            if (heavy[set])
+            {
+                if (Swing(set, wanted)) Turn(set);
+                continue;
+            }
             if (Mathf.Approximately(shares[set], wanted)) continue;
             shares[set] = Mathf.MoveTowards(shares[set], wanted, step);
             Turn(set);
@@ -122,9 +140,37 @@ public sealed class HouseDoors : NetworkBehaviour
         }
     }
 
+    private bool Swing(int set, float wanted)
+    {
+        float share = shares[set];
+        float speed = speeds[set];
+        if (Mathf.Abs(share - wanted) < SwingRest && Mathf.Abs(speed) < SwingRest)
+        {
+            if (share == wanted && speed == 0f) return false;
+            shares[set] = wanted;
+            speeds[set] = 0f;
+            return true;
+        }
+        int steps = Mathf.Max(1, Mathf.CeilToInt(Time.deltaTime / SwingStep));
+        float delta = Time.deltaTime / steps;
+        for (int i = 0; i < steps; i++)
+        {
+            speed += (tuning.heavyDoorStiffness * (wanted - share) - tuning.heavyDoorDamping * speed) * delta;
+            share += speed * delta;
+            if (share < 0f)
+            {
+                share = 0f;
+                speed = -speed * tuning.heavyDoorBounce;
+            }
+        }
+        shares[set] = share;
+        speeds[set] = speed;
+        return true;
+    }
+
     private void Turn(int set)
     {
-        float eased = Mathf.SmoothStep(0f, 1f, shares[set]);
+        float eased = heavy[set] ? shares[set] : Mathf.SmoothStep(0f, 1f, shares[set]);
         foreach (int index in members[set]) leaves[index].Turn(eased);
     }
 
@@ -187,11 +233,12 @@ public sealed class HouseDoors : NetworkBehaviour
     {
         if (set < 0 || set >= open.Length || open[set] == value) return;
         open[set] = value;
-        busyUntil[set] = Time.time + tuning.doorSeconds;
+        busyUntil[set] = Time.time + (heavy[set] ? tuning.heavyDoorSeconds : tuning.doorSeconds);
         if (source != null && members[set].Length > 0)
         {
             HouseNoise noise = HouseNoise.ForScene(gameObject.scene);
-            if (noise != null) noise.Emit(leaves[members[set][0]].transform.position, tuning.doorLoudness, NoiseKind.Other, source);
+            float loudness = heavy[set] ? tuning.heavyDoorLoudness : tuning.doorLoudness;
+            if (noise != null) noise.Emit(leaves[members[set][0]].transform.position, loudness, NoiseKind.Other, source);
         }
         if (Networked) StateObserversRpc((ushort)set, value);
     }
@@ -230,6 +277,7 @@ public sealed class HouseDoors : NetworkBehaviour
         {
             open[set] = states[set];
             shares[set] = open[set] ? 1f : 0f;
+            speeds[set] = 0f;
             Turn(set);
         }
     }

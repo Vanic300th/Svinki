@@ -14,8 +14,9 @@ public sealed class GrandpaHouseKitColliders : AssetPostprocessor
     private const float SlantedLeafThickness = 0.3f;
 
     private static readonly Quaternion[] NestedTurns = { Quaternion.Euler(270f, 180f, 0f), Quaternion.Euler(90f, 0f, 0f) };
+    private static readonly string[] BoxedLeaves = { "Fridge_Door_Main_Leaf", "Fridge_Door_Top_Leaf" };
 
-    public override uint GetVersion() => 3;
+    public override uint GetVersion() => 4;
 
     private void OnPostprocessModel(GameObject root)
     {
@@ -59,7 +60,7 @@ public sealed class GrandpaHouseKitColliders : AssetPostprocessor
             var filter = leaf.GetComponent<MeshFilter>();
             if (filter == null || filter.sharedMesh == null) continue;
             Bounds bounds = filter.sharedMesh.bounds;
-            if (Mathf.Min(bounds.size.x, bounds.size.z) > SlantedLeafThickness)
+            if (Mathf.Min(bounds.size.x, bounds.size.z) > SlantedLeafThickness && !BoxedLeaves.Contains(leaf.name))
             {
                 var hull = leaf.gameObject.AddComponent<MeshCollider>();
                 hull.sharedMesh = filter.sharedMesh;

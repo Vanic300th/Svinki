@@ -53,6 +53,9 @@ public static class GrandpaHouseBuilder
     private const string ShardMark = "_Part_Shard";
     private const string GlassMark = "_Part_Glass";
     private const float DoorDegrees = 105f;
+    private const float HouseDoorDegrees = 95f;
+    private const string HouseDoorAsset = "Door_Exterior";
+    private const string RoomShellPrefix = "Room_";
     private const float LidDegrees = 100f;
     private const string LidSuffix = "_Lid_Leaf";
     private const float ClothTouchMargin = 0.5f;
@@ -61,7 +64,9 @@ public static class GrandpaHouseBuilder
     private const string DaysSignAsset = "Sign_Days";
     private const string BoilerValveMark = "Boiler_Spin_Valve";
     private const float OrreryDegrees = 14f;
+    private const string NotWalkableArea = "Not Walkable";
 
+    private static readonly string[] GrandpaNeverStepsIn = { "Bin_Potato" };
     private static readonly Vector2 LightMassLimits = new Vector2(0.3f, 25f);
     private static readonly Vector2 HeavyMassLimits = new Vector2(60f, 400f);
     private static readonly string[] SoftThings =
@@ -159,13 +164,15 @@ public static class GrandpaHouseBuilder
                 float scale = Number(row[7]);
                 if (Mathf.Abs(scale - 1f) > 0.0001f) instance.transform.localScale = Vector3.one * scale;
                 string poses = row.Length > 8 ? row[8] : "";
-                if (CupboardFolders.Any(assetPath.Contains)) Doors(instance, poses, ref doorSets);
+                if (CupboardFolders.Any(assetPath.Contains)) Doors(instance, poses, ref doorSets, null);
+                else if (row[2] == HouseDoorAsset && poses.Length == 0) Doors(instance, poses, ref doorSets, RoomCentre(instance.transform.parent));
                 if (poses.Length > 0) Pose(instance.transform, poses);
                 foreach (MeshFilter cloth in instance.GetComponentsInChildren<MeshFilter>(true))
                     if (cloth.name.Contains(GrandpaHouseKitColliders.ClothMark)) cloths.Add(new KeyValuePair<MeshFilter, string>(cloth, row[2]));
                 bool rustling = RustlingPieces.Any(row[2].StartsWith);
                 bool loose = rustling || LooseProps.Any(row[2].StartsWith) || IsLoose(row);
                 Settle(instance, TwoSidedShadowFolders.Any(assetPath.Contains), loose);
+                if (GrandpaNeverStepsIn.Contains(row[2])) KeepGrandpaOut(instance);
                 if (IsLoose(row)) Loosen(instance, row[2], row[BehaviourColumn], levels.Values.Any(height => Mathf.Abs(height - Number(row[4])) < FloorTolerance));
                 if (rustling) bushes.Add(instance.transform);
                 if (IsLoose(row) && (row[BehaviourColumn][0] == HookBehaviour || row[BehaviourColumn][0] == NailBehaviour))
@@ -278,6 +285,13 @@ public static class GrandpaHouseBuilder
         }
     }
 
+    private static void KeepGrandpaOut(GameObject instance)
+    {
+        var modifier = instance.AddComponent<NavMeshModifier>();
+        modifier.overrideArea = true;
+        modifier.area = NavMesh.GetAreaFromName(NotWalkableArea);
+    }
+
     private static void Loosen(GameObject instance, string asset, string behaviour, bool onFloor)
     {
         instance.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
@@ -334,7 +348,22 @@ public static class GrandpaHouseBuilder
         thing.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    private static void Doors(GameObject instance, string poses, ref int sets)
+    private static Vector3? RoomCentre(Transform group)
+    {
+        if (group == null) return null;
+        foreach (Transform piece in group)
+        {
+            if (!piece.name.StartsWith(RoomShellPrefix)) continue;
+            Renderer[] parts = piece.GetComponentsInChildren<Renderer>(true);
+            if (parts.Length == 0) continue;
+            Bounds shell = parts[0].bounds;
+            foreach (Renderer part in parts) shell.Encapsulate(part.bounds);
+            return shell.center;
+        }
+        return null;
+    }
+
+    private static void Doors(GameObject instance, string poses, ref int sets, Vector3? inside)
     {
         Transform root = instance.transform;
         Transform[] leaves = root.GetComponentsInChildren<Transform>(true)
@@ -362,11 +391,15 @@ public static class GrandpaHouseBuilder
                 swung.y = 0f;
                 return lid ? rise + 0.5f * swung.magnitude : swung.sqrMagnitude;
             }
-            float degrees = lid ? LidDegrees : DoorDegrees;
+            float Inward(float side) =>
+                (root.TransformPoint(hinge + Quaternion.AngleAxis(side * 90f, turnAxis) * arm) - inside.Value).sqrMagnitude;
+            float degrees = inside.HasValue ? HouseDoorDegrees : lid ? LidDegrees : DoorDegrees;
+            bool positive = inside.HasValue ? Inward(1f) <= Inward(-1f) : Clear(1f) >= Clear(-1f);
             var door = leaf.gameObject.AddComponent<HouseDoor>();
             var data = new SerializedObject(door);
             data.FindProperty("set").intValue = set;
-            data.FindProperty("openDegrees").floatValue = Clear(1f) >= Clear(-1f) ? degrees : -degrees;
+            data.FindProperty("openDegrees").floatValue = positive ? degrees : -degrees;
+            data.FindProperty("heavy").boolValue = inside.HasValue;
             data.FindProperty("closedRotation").quaternionValue = leaf.localRotation;
             data.FindProperty("axis").vector3Value = lid ? Vector3.right : Vector3.up;
             data.FindProperty("lid").boolValue = lid;

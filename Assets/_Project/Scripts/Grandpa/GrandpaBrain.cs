@@ -6,7 +6,8 @@ public enum GrandpaState : byte
 {
     Waiting = 0, Patrol = 1, Notice = 2, Chase = 3, Investigate = 4, Search = 5,
     GiveUp = 6, Winded = 7, Attack = 8, Carry = 9, Release = 10,
-    Doze = 11, Listen = 12, CheckNoise = 13, Inspect = 14, CheckHide = 15
+    Doze = 11, Listen = 12, CheckNoise = 13, Inspect = 14, CheckHide = 15,
+    Gloat = 16, Fumble = 17, Sneeze = 18
 }
 
 [DisallowMultipleComponent]
@@ -14,6 +15,9 @@ public enum GrandpaState : byte
 public sealed class GrandpaBrain : MonoBehaviour
 {
     private enum AttackKind { None, Catch, Sweep, Chop }
+
+    private const float PlaceStandTolerance = 1.2f;
+    private const float PlaceShuffleSpeed = 1.5f;
 
     [Tooltip("What blocks Grandpa's sight and stick. Triggers are always ignored.")]
     [SerializeField] private LayerMask sightBlockers = Physics.DefaultRaycastLayers;
@@ -33,6 +37,7 @@ public sealed class GrandpaBrain : MonoBehaviour
     private HouseRound round;
     private HouseNoise noise;
     private HouseTraces traces;
+    private HouseExecutions executions;
     private readonly List<PlayerAvatar> pigs = new List<PlayerAvatar>();
     private readonly Dictionary<PlayerAvatar, float> ignoreUntil = new Dictionary<PlayerAvatar, float>();
     private readonly Dictionary<PlayerAvatar, float> seenAt = new Dictionary<PlayerAvatar, float>();
@@ -69,6 +74,10 @@ public sealed class GrandpaBrain : MonoBehaviour
     private HidingSpot checking;
     private bool checkStanding;
     private float checkUntil;
+    private ExecutionPoint placeTarget;
+    private int placeSlot = -1;
+    private Vector3 gloatPoint;
+    private float gloatUntil, fumbleUntil;
 
     private bool HasAuthority
     {
@@ -113,6 +122,7 @@ public sealed class GrandpaBrain : MonoBehaviour
         if (layout == null) layout = HouseLayout.ForScene(gameObject.scene);
         if (round == null) round = HouseRound.ForScene(gameObject.scene);
         if (traces == null) traces = HouseTraces.ForScene(gameObject.scene);
+        if (executions == null) executions = HouseExecutions.ForScene(gameObject.scene);
         if (noise == null)
         {
             noise = HouseNoise.ForScene(gameObject.scene);
@@ -147,6 +157,9 @@ public sealed class GrandpaBrain : MonoBehaviour
             case GrandpaState.CheckNoise: TickCheckNoise(); break;
             case GrandpaState.Inspect: TickInspect(); break;
             case GrandpaState.CheckHide: TickCheckHide(); break;
+            case GrandpaState.Gloat: TickGloat(); break;
+            case GrandpaState.Fumble: TickFumble(); break;
+            case GrandpaState.Sneeze: TickSneeze(); break;
         }
         if (attack == AttackKind.Sweep) TickSweep();
     }
@@ -265,6 +278,13 @@ public sealed class GrandpaBrain : MonoBehaviour
         if (pig != null) ignoreUntil[pig] = Time.time + seconds;
     }
 
+    public void LeaveAlone(PlayerAvatar pig, float seconds)
+    {
+        if (!HasAuthority || pig == null || seconds <= 0f) return;
+        if (!ignoreUntil.TryGetValue(pig, out float until) || until < Time.time + seconds) Ignore(pig, seconds);
+        if (target == pig) target = null;
+    }
+
     private static float FlatDistance(Vector3 a, Vector3 b)
     {
         a.y = 0f; b.y = 0f;
@@ -287,7 +307,7 @@ public sealed class GrandpaBrain : MonoBehaviour
             exposed[pig] = spot;
         }
 
-        if (distance > tuning.sightDistance * Mathf.Lerp(1f, tuning.crouchedSightMultiplier, crouch)) return false;
+        if (distance > tuning.sightDistance * Mathf.Lerp(1f, tuning.crouchedSightMultiplier, crouch) * PigClassPreset.For(pig).Visibility) return false;
         if (distance > tuning.closeAwareness && Vector3.Angle(transform.forward, flat) > tuning.sightAngle * 0.5f) return false;
         Vector3 eye = EyePoint;
         bool visible = ClearLine(eye, feet + Vector3.up * Mathf.Lerp(0.8f, 0.45f, crouch)) ||
@@ -335,7 +355,7 @@ public sealed class GrandpaBrain : MonoBehaviour
     {
         DropCarried(transform.position, 0f);
         attack = AttackKind.None; target = null; pullTarget = null;
-        dozePoint = null; inspecting = null; checking = null;
+        dozePoint = null; inspecting = null; checking = null; placeTarget = null;
         hideQueue.Clear(); exposed.Clear(); seenAt.Clear(); checkedAt.Clear();
         anger = 0f; attention = 0f;
         CancelAction();
@@ -1007,41 +1027,64 @@ public sealed class GrandpaBrain : MonoBehaviour
         anim.SetGait(GrandpaGait.Carry);
         agent.stoppingDistance = 0.3f;
         Enter(GrandpaState.Carry);
-        Transform drop = NearestDropPoint();
-        if (drop == null) { EnterRelease(); return; }
-        Go(drop.position, tuning.carrySpeed, true);
+        if (!PickPlace()) { EnterRelease(); return; }
+        Go(placeTarget.StandPosition, tuning.carrySpeed, true);
     }
 
-    private Transform NearestDropPoint()
+    private bool PickPlace()
     {
-        IReadOnlyList<Transform> points = layout != null ? layout.DropPoints : null;
-        if (points == null) return null;
-        Transform best = null;
+        placeTarget = null;
+        placeSlot = -1;
+        if (executions == null) return false;
         float bestLength = float.PositiveInfinity;
-        foreach (Transform point in points)
+        for (int i = 0; i < executions.Count; i++)
         {
+            ExecutionPoint point = executions.Point(i);
             if (point == null) continue;
-            if (!agent.CalculatePath(point.position, scratchPath) || scratchPath.status != NavMeshPathStatus.PathComplete) continue;
+            int slot = point.FreeSlot();
+            if (slot < 0) continue;
+            if (!agent.CalculatePath(point.StandPosition, scratchPath) || scratchPath.status != NavMeshPathStatus.PathComplete) continue;
             float length = PathLength(scratchPath);
-            if (length < bestLength) { bestLength = length; best = point; }
+            if (length >= bestLength) continue;
+            bestLength = length;
+            placeTarget = point;
+            placeSlot = slot;
         }
-        return best;
+        return placeTarget != null;
     }
 
     private void TickCarry()
     {
-        if (carried == null || !carried.IsHeld)
+        if (carried == null || !carried.InHands)
         {
             carried = null;
+            placeTarget = null;
             anim.SetGait(GrandpaGait.Normal);
             EnterPatrol();
             return;
         }
-        if (Arrived(0.6f) || Unreachable || Time.time - stateSince > tuning.carryTimeout) EnterRelease();
+        bool late = Time.time - stateSince > tuning.carryTimeout;
+        if (placeTarget != null && !late && Arrived(0.6f) &&
+            FlatDistance(transform.position, placeTarget.StandPosition) <= PlaceStandTolerance)
+        {
+            EnterPlace();
+            return;
+        }
+        if (Arrived(0.6f) || Unreachable || late) EnterRelease();
+    }
+
+    private void EnterPlace()
+    {
+        Stop();
+        agent.updateRotation = false;
+        releaseDone = false;
+        PlayAction(placeTarget.PlaceAction);
+        Enter(GrandpaState.Release);
     }
 
     private void EnterRelease()
     {
+        placeTarget = null;
         Stop();
         releaseDone = false;
         PlayAction(GrandpaAction.ReleaseFloor);
@@ -1050,14 +1093,103 @@ public sealed class GrandpaBrain : MonoBehaviour
 
     private void TickRelease()
     {
-        if (!releaseDone && Time.time - stateSince >= tuning.releaseFloorTime)
+        float moment = tuning.releaseFloorTime;
+        if (placeTarget != null)
+        {
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, placeTarget.StandRotation, 360f * Time.deltaTime);
+            if (!releaseDone)
+            {
+                Vector3 step = placeTarget.StandPosition - transform.position;
+                step.y = 0f;
+                agent.Move(Vector3.ClampMagnitude(step, PlaceShuffleSpeed * Time.deltaTime));
+            }
+            moment = placeTarget.PlaceAction == GrandpaAction.ReleaseFire ? tuning.releaseFireTime : tuning.releaseTableTime;
+        }
+        if (!releaseDone && Time.time - stateSince >= moment)
         {
             releaseDone = true;
-            Transform socket = anim.PigSocket != null ? anim.PigSocket : transform;
-            DropCarried(socket.position, tuning.afterReleaseIgnoreSeconds);
+            if (placeTarget != null && carried != null && carried.InHands && placeTarget.Occupant(placeSlot) == null)
+            {
+                carried.PutOn(executions, placeTarget, placeSlot);
+                carried = null;
+            }
+            else
+            {
+                Transform socket = anim.PigSocket != null ? anim.PigSocket : transform;
+                DropCarried(socket.position, tuning.afterReleaseIgnoreSeconds);
+                placeTarget = null;
+            }
             anim.SetGait(GrandpaGait.Normal);
         }
-        if (Time.time >= actionUntil) EnterPatrol();
+        if (Time.time < actionUntil) return;
+        if (placeTarget != null) EnterGloat();
+        else EnterPatrol();
+    }
+
+    private void EnterGloat()
+    {
+        gloatPoint = placeTarget.LookPosition;
+        placeTarget = null;
+        PlayAction(GrandpaAction.Happy);
+        gloatUntil = Time.time + tuning.executionWatchSeconds;
+        Enter(GrandpaState.Gloat);
+    }
+
+    private void TickGloat()
+    {
+        if (TrySpot(out PlayerAvatar seen))
+        {
+            CancelAction();
+            EnterNotice(seen);
+            return;
+        }
+        Face(gloatPoint, 240f);
+        if (Time.time < gloatUntil) return;
+        CancelAction();
+        EnterPatrol();
+    }
+
+    public void LoseCarried(bool sneezing)
+    {
+        if (!HasAuthority || carried == null || !carried.InHands) return;
+        var pig = carried.GetComponent<PlayerAvatar>();
+        Transform socket = anim.PigSocket != null ? anim.PigSocket : transform;
+        DropCarried(socket.position, tuning.rescueImmunitySeconds);
+        placeTarget = null;
+        attack = AttackKind.None;
+        anim.SetGait(GrandpaGait.Normal);
+        AddAnger(tuning.angerPerEscape);
+        if (pig != null) lastKnown = pig.Position;
+        Stop();
+        agent.updateRotation = false;
+        if (sneezing)
+        {
+            windedRecovering = false;
+            windedUntil = Time.time + tuning.pepperStunSeconds;
+            anim.Play(GrandpaAction.BreathIn);
+            Enter(GrandpaState.Sneeze);
+            return;
+        }
+        PlayAction(GrandpaAction.CatchMiss, tuning.catchDecisionTime);
+        fumbleUntil = Mathf.Max(actionUntil, Time.time + tuning.fumbleSeconds);
+        Enter(GrandpaState.Fumble);
+    }
+
+    private void TickFumble()
+    {
+        if (Time.time >= fumbleUntil) EnterSearch();
+    }
+
+    private void TickSneeze()
+    {
+        if (!windedRecovering)
+        {
+            if (Time.time < windedUntil) return;
+            windedRecovering = true;
+            PlayAction(GrandpaAction.BreathOut);
+            return;
+        }
+        if (Time.time >= actionUntil) EnterSearch();
     }
 
     private void DropCarried(Vector3 near, float ignoreSeconds)
@@ -1097,6 +1229,20 @@ public sealed class GrandpaBrain : MonoBehaviour
         }
         return transform.position;
     }
+
+#if UNITY_EDITOR || DEBUG
+    public bool ForceCarry(PlayerAvatar pig)
+    {
+        if (!HasAuthority || carried != null || pig == null || State == GrandpaState.Waiting) return false;
+        var capture = pig.GetComponent<PigCapture>();
+        if (capture == null || !capture.TryHold(anim)) return false;
+        CancelAction();
+        attack = AttackKind.None;
+        carried = capture;
+        EnterCarry();
+        return true;
+    }
+#endif
 
 #if UNITY_EDITOR
     private void OnDrawGizmos()

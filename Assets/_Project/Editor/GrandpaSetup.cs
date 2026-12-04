@@ -390,7 +390,6 @@ public static class GrandpaSetup
             var layoutData = new SerializedObject(layout);
             SetArray(layoutData.FindProperty("pigSpawns"), Enumerable.Range(0, 6).Select(i => Named("PlayerSpawn" + i)).Where(t => t != null));
             SetArray(layoutData.FindProperty("patrolPoints"), routes != null ? routes.Cast<Transform>() : Enumerable.Empty<Transform>());
-            SetArray(layoutData.FindProperty("dropPoints"), new[] { Named("OvenDropoff"), grandpaSpawn }.Where(t => t != null));
             layoutData.FindProperty("grandpaSpawn").objectReferenceValue = grandpaSpawn;
             layoutData.ApplyModifiedPropertiesWithoutUndo();
 
@@ -613,18 +612,21 @@ public static class GrandpaSetup
             var unreachable = new List<string>();
             var path = new NavMeshPath();
             foreach (Transform point in (routes != null ? routes.Cast<Transform>() : Enumerable.Empty<Transform>())
-                .Concat(new[] { Named("OvenDropoff"), Named("PlayerSpawn1") }.Where(t => t != null)))
+                .Concat(new[] { Named("PlayerSpawn1") }.Where(t => t != null)))
             {
                 bool reached = NavMesh.SamplePosition(point.position, out NavMeshHit end, 2.5f, filter) &&
                     NavMesh.CalculatePath(startHit.position, end.position, filter, path) && path.status == NavMeshPathStatus.PathComplete;
                 if (!reached) unreachable.Add(point.name);
             }
 
+            string food = GrandpaFoodSetup.Place(gameplay.transform, loose.gameObject, filter);
+            string capture = GrandpaCaptureSetup.Place(gameplay.transform, building, loose.gameObject, filter, startHit.position);
+            string round = GrandpaRoundSetup.Place(gameplay.transform, building);
             AssignSceneIds(house);
             EditorSceneManager.MarkSceneDirty(house);
             EditorSceneManager.SaveScene(house);
             return "House prepared: Grandpa NavMesh baked, " + routeCount + " route points, " +
-                dozePoints.Count + " doze points, " + hidingSpots + " hiding spots, " +
+                dozePoints.Count + " doze points, " + hidingSpots + " hiding spots, " + food + ", " + capture + ", " + round + ", " +
                 (unreachable.Count == 0 ? "every route point is reachable." : "UNREACHABLE: " + string.Join(", ", unreachable));
         }
         finally

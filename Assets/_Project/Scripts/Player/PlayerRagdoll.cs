@@ -187,6 +187,7 @@ public sealed class PlayerRagdoll : MonoBehaviour
         if (!running) return;
         for (int i = 0; i < parts.Count; i++)
         {
+            if (parts[i].Bone == null || parts[i].Body == null || parts[i].Collider == null) continue;
             // Capture the displayed pose so a client's recovery does not jump to the last packet.
             recovery[i] = new Pose(parts[i].Bone.position, parts[i].Bone.rotation);
             parts[i].Body.isKinematic = true; parts[i].Collider.enabled = false;

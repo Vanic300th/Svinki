@@ -44,7 +44,7 @@ public static class MechanicsDevelopmentProbe
             activeHostiles = UnityEngine.Object.FindObjectsByType<NetworkMannequinAuthority>().Count(m => m.RoundActive), memories = OutfitMemoryStore.Entries.Count,
             photoViewer = LockerPhotoViewer.IsOpen, runwayOwn = runway?.OwnControl == true, runwayIndex = runway?.PresentedIndex ?? -1,
             musicVolume = MusicSettings.Volume, runwayElapsed = NetworkLobby.Instance?.RunwayElapsed ?? 0, runwayPosition = pig != null ? pig.transform.localPosition : Vector3.zero,
-            danger = Camera.main?.GetComponent<PlayerFearEffects>()?.Danger ?? 0, scares = Camera.main?.GetComponent<PlayerFearEffects>()?.Scares ?? 0
+            danger = PlayerFearEffects.Instance?.Danger ?? 0, scares = PlayerFearEffects.Instance?.Scares ?? 0
         };
     }
     public static void Command(string action, string target, int index)

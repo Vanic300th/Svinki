@@ -14,6 +14,8 @@ public sealed class HidingSpot : MonoBehaviour
     [SerializeField] private bool requiresCrouch;
     [Tooltip("Cupboard doors that shut this place off. Grandpa opens them when he looks inside.")]
     [SerializeField] private HouseDoor[] doors = new HouseDoor[0];
+    [Tooltip("Rank of the biggest pig class that fits inside: 0 mini pig, 1 pig, 2 boar.")]
+    [SerializeField, Min(0)] private int largestClass = 2;
 
     private BoxCollider zone;
 
@@ -31,7 +33,7 @@ public sealed class HidingSpot : MonoBehaviour
         Vector3 point = pig.Position + Vector3.up * 0.5f;
         foreach (HidingSpot spot in spots)
             if (spot != null && spot.gameObject.scene == scene && spot.Contains(point))
-                return !spot.requiresCrouch || pig.CrouchAmount > 0.5f ? spot : null;
+                return (!spot.requiresCrouch || pig.CrouchAmount > 0.5f) && PigClassPreset.For(pig).Rank <= spot.largestClass ? spot : null;
         return null;
     }
 

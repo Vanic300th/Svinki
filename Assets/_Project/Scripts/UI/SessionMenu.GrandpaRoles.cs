@@ -1,100 +1,78 @@
-using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed partial class SessionMenu
 {
-    private GameObject grandpaRoleMenu;
-    private RectTransform roleChoices, classChoices;
-    private TMP_Text grandpaHeading, grandpaTimer, grandpaDetails;
-    private UnityEngine.UI.Button choosePig, chooseHunter, confirmClass;
-    private TMP_Text pigChoiceLabel, hunterChoiceLabel;
-    private TMP_Text classHeading, classRole, defaultClassName, defaultClassStatus, classTimer, confirmClassLabel;
-    private readonly TMP_Text[] lockedClassNames = new TMP_Text[2];
-    private readonly TMP_Text[] lockedClassHints = new TMP_Text[2];
+    private const int ClassStats = 4;
 
-    private void BuildGrandpaRoleMenu(Transform canvas)
+    [Header("Grandpa's Fridge selection")]
+    [SerializeField] private GameObject grandpaSelection;
+    [SerializeField] private GameObject roleChoices;
+    [SerializeField] private TMP_Text roleTimer;
+    [SerializeField] private Button choosePig;
+    [SerializeField] private Button chooseGrandpa;
+    [SerializeField] private GameObject classChoices;
+    [SerializeField] private TMP_Text classRole;
+    [SerializeField, Tooltip("Cards in the order of the pig classes, from the smallest.")] private PigClassCard[] classCards;
+    [SerializeField] private TMP_Text classTimer;
+    [SerializeField] private Button confirmClass;
+
+    private TMP_Text confirmClassLabel;
+    private float[][] classStats;
+
+    private void WireGrandpaSelection()
     {
-        var backdrop = Rect("Grandpa role selection", canvas, 0, 0, 0, 0);
-        backdrop.anchorMin = Vector2.zero;
-        backdrop.anchorMax = Vector2.one;
-        backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
-        var background = backdrop.gameObject.AddComponent<UnityEngine.UI.Image>();
-        background.color = new Color(.09f, .055f, .08f);
-        grandpaRoleMenu = backdrop.gameObject;
-
-        roleChoices = SelectionWindow("Role choices", backdrop, 390);
-        grandpaHeading = CenterLabel(roleChoices, 0, 0, 900, 80, 49);
-        grandpaTimer = CenterLabel(roleChoices, 0, 100, 900, 42, 26);
-        (choosePig, pigChoiceLabel) = RoleButton(roleChoices, "Play as Pig", 30, 180, 405,
-            () => lobby.VolunteerForGrandpa(false));
-        (chooseHunter, hunterChoiceLabel) = RoleButton(roleChoices, "Volunteer for Grandpa", 465, 180, 405,
-            () => lobby.VolunteerForGrandpa(true));
-        grandpaDetails = CenterLabel(roleChoices, 30, 278, 840, 72, 24);
-
-        classChoices = SelectionWindow("Grandpa class selection", backdrop, 476);
-        classHeading = CenterLabel(classChoices, 0, 0, 900, 76, 48);
-        classRole = CenterLabel(classChoices, 0, 87, 900, 40, 25);
-        (defaultClassName, defaultClassStatus) = ClassCard("Default class", 30, false);
-        for (int i = 0; i < lockedClassNames.Length; i++)
-            (lockedClassNames[i], lockedClassHints[i]) = ClassCard("Locked class " + (i + 1), 315 + i * 285, true);
-        classTimer = CenterLabel(classChoices, 0, 312, 900, 38, 23);
-        (confirmClass, confirmClassLabel) = RoleButton(classChoices, "Confirm Grandpa class", 230, 369, 440,
-            lobby.ConfirmGrandpaClass);
-        grandpaRoleMenu.SetActive(false);
-    }
-
-    private RectTransform SelectionWindow(string name, Transform parent, float height)
-    {
-        var window = Rect(name, parent, 0, 0, 900, height);
-        window.anchorMin = window.anchorMax = window.pivot = new Vector2(.5f, .5f);
-        window.anchoredPosition = Vector2.zero;
-        return window;
-    }
-
-    private (TMP_Text name, TMP_Text status) ClassCard(string name, float x, bool locked)
-    {
-        var card = Rect(name, classChoices, x, 157, 270, 136);
-        var image = card.gameObject.AddComponent<UnityEngine.UI.Image>();
-        ProjectSvinSkin.Bind(image, locked ? ProjectSvinRole.Track : ProjectSvinRole.Button);
-        image.raycastTarget = false;
-
-        var title = CenterLabel(card, 9, 26, 252, 47, 24);
-        var status = CenterLabel(card, 9, 75, 252, 35, 18);
-        if (locked)
+        choosePig.onClick.AddListener(() => lobby.VolunteerForGrandpa(false));
+        chooseGrandpa.onClick.AddListener(() => lobby.VolunteerForGrandpa(true));
+        for (int i = 0; i < classCards.Length; i++)
         {
-            ProjectSvinSkin.Bind(title, ProjectSvinRole.MutedText);
-            ProjectSvinSkin.Bind(status, ProjectSvinRole.MutedText);
+            int card = i;
+            classCards[i].Button.onClick.AddListener(() => ChooseClassCard(card));
         }
-        return (title, status);
+        confirmClass.onClick.AddListener(lobby.ConfirmGrandpaClass);
+        confirmClassLabel = confirmClass.GetComponentInChildren<TMP_Text>(true);
+        grandpaSelection.SetActive(false);
+    }
+
+    private PigClassPreset CardClass(int card)
+    {
+        var presets = PigClassPreset.Presets;
+        return card >= 0 && card < presets.Length ? presets[card] : null;
+    }
+
+    private void ChooseClassCard(int card)
+    {
+        var preset = CardClass(card);
+        if (preset != null && !lobby.PigClassFull(preset.Id)) lobby.ChoosePigClass(preset.Id);
     }
 
     private bool UpdateGrandpaRoleMenu()
     {
-        if (grandpaRoleMenu == null) return false;
         bool choosingRole = lobby.ChoosingGrandpaRole;
         bool choosingClass = lobby.ChoosingGrandpaClass;
         bool visible = choosingRole || choosingClass;
-        bool panelChanged = choosingRole != roleChoices.gameObject.activeSelf ||
-            choosingClass != classChoices.gameObject.activeSelf;
-        roleChoices.gameObject.SetActive(choosingRole);
-        classChoices.gameObject.SetActive(choosingClass);
-        grandpaRoleMenu.SetActive(visible);
+        bool panelChanged = choosingRole != roleChoices.activeSelf || choosingClass != classChoices.activeSelf;
+        if (panelChanged)
+        {
+            roleChoices.SetActive(choosingRole);
+            classChoices.SetActive(choosingClass);
+        }
+        if (grandpaSelection.activeSelf != visible) grandpaSelection.SetActive(visible);
         if (!visible) return false;
         if (panelChanged)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            sessionEvents?.SetSelectedGameObject(null);
+            sessionEvents.SetSelectedGameObject(null);
         }
 
-        bool ru = GameLanguage.Code == "ru";
-        if (choosingClass) UpdateGrandpaClassChoices(ru);
-        else UpdateGrandpaRoleChoices(ru);
+        if (choosingClass) UpdateGrandpaClassChoices();
+        else UpdateGrandpaRoleChoices();
         return true;
     }
 
-    private void UpdateGrandpaRoleChoices(bool ru)
+    private void UpdateGrandpaRoleChoices()
     {
         var choice = lobby.LocalGrandpaChoice;
         bool volunteer = choice?.wantsGrandpa == true;
@@ -102,21 +80,13 @@ public sealed partial class SessionMenu
         int remaining = lobby.GrandpaChoiceRemaining;
         bool canChoose = choice?.connected == true && (!ticking || remaining > 0);
 
-        SetRoleText(grandpaHeading, ru ? "Выбери роль" : "Choose your role");
-        SetRoleText(grandpaTimer, ticking
-            ? (ru ? "До назначения ролей " : "Roles assigned in ") + remaining + (ru ? " с" : " s")
-            : ru ? "Ждём загрузки игроков…" : "Waiting for players to load…");
-        SetRoleText(pigChoiceLabel, ru ? "Играть за свинью" : "Play as a pig");
-        SetRoleText(hunterChoiceLabel, ru ? "Хочу играть за деда" : "Volunteer for Grandpa");
-        SetRoleText(grandpaDetails, ru
-            ? "Среди добровольцев решает жребий.\nЕсли желающих нет, дед выбирается из всех."
-            : "A draw picks one volunteer.\nWith no volunteers, anyone can become Grandpa.");
-        choosePig.interactable = chooseHunter.interactable = canChoose;
+        GameLanguage.Set(roleTimer, ticking ? "Roles assigned in " + remaining + " s" : "Waiting for players to load…");
+        choosePig.interactable = chooseGrandpa.interactable = canChoose;
         choosePig.targetGraphic.color = ProjectSvinSkin.Selection(!volunteer);
-        chooseHunter.targetGraphic.color = ProjectSvinSkin.Selection(volunteer);
+        chooseGrandpa.targetGraphic.color = ProjectSvinSkin.Selection(volunteer);
     }
 
-    private void UpdateGrandpaClassChoices(bool ru)
+    private void UpdateGrandpaClassChoices()
     {
         var choice = lobby.LocalGrandpaChoice;
         var role = lobby.AssignedGrandpaRole;
@@ -125,49 +95,57 @@ public sealed partial class SessionMenu
         bool ready = choice?.grandpaClassReady == true;
         int remaining = lobby.GrandpaChoiceRemaining;
 
-        SetRoleText(classHeading, ru ? "Выбери класс" : "Choose your class");
-        SetRoleText(classRole, hunter ? (ru ? "Роль · Дед" : "Role · Grandpa") : (ru ? "Роль · Свинья" : "Role · Pig"));
-        SetRoleText(defaultClassName, hunter ? (ru ? "Обычный дед" : "Standard Grandpa") :
-            PigClassPreset.Find(PigClassPreset.DefaultId)?.DisplayName ?? (ru ? "Обычная свинья" : "Standard pig"));
-        SetRoleText(defaultClassStatus, ru ? "Выбран" : "Selected");
-        for (int i = 0; i < lockedClassNames.Length; i++)
+        GameLanguage.Set(classRole, hunter ? "Role · Grandpa" : "Role · Pig");
+        for (int i = 0; i < classCards.Length; i++)
         {
-            SetRoleText(lockedClassNames[i], ru ? "Класс закрыт" : "Class locked");
-            SetRoleText(lockedClassHints[i], ru ? "Требуется разблокировка" : "Unlock required");
+            var card = classCards[i];
+            if (hunter)
+            {
+                if (i == 0) card.Show(GameLanguage.Text("Standard Grandpa"), GameLanguage.Text("Selected"), "", null, true, false);
+                else card.Hide();
+                continue;
+            }
+            var preset = CardClass(i);
+            if (preset == null) { card.Hide(); continue; }
+            bool full = lobby.PigClassFull(preset.Id);
+            card.Show(preset.DisplayName, preset.Description, full ? "Already " + preset.MaxPerTeam + " in the team" : "",
+                StatsFor(i), lobby.ChosenPigClassId == preset.Id, !ready && !full);
         }
 
         bool ticking = lobby.Offline || lobby.Snapshot.grandpaSelectionDeadline > 0;
-        SetRoleText(classTimer, solo ? "" : !ticking
-            ? ru ? "Ждём загрузки игроков…" : "Waiting for players to load…"
-            : (ru ? "До начала " : "Round starts in ") + remaining + (ru ? " с" : " s"));
-        SetRoleText(confirmClassLabel, solo ? (ru ? "Начать" : "Start") : ready
-            ? (ru ? "Ждём остальных…" : "Waiting for the others…")
-            : (ru ? "Подтвердить класс" : "Confirm class"));
+        GameLanguage.Set(classTimer, solo ? "" : !ticking ? "Waiting for players to load…" : "Round starts in " + remaining + " s");
+        GameLanguage.Set(confirmClassLabel, solo ? "Start" : ready ? "Waiting for the others…" : "Confirm class");
         confirmClass.interactable = lobby.Offline ? !lobby.Busy :
-            role != GrandpaRole.None && choice?.connected == true && !ready && (solo || remaining > 0);
+            role != GrandpaRole.None && choice?.connected == true && !ready && (solo || remaining > 0) &&
+            (hunter || !lobby.PigClassFull(lobby.ChosenPigClassId));
     }
 
-    private (UnityEngine.UI.Button, TMP_Text) RoleButton(Transform parent, string name,
-        float x, float y, float width, Action click)
+    private float[] StatsFor(int card)
     {
-        var rect = Rect(name, parent, x, y, width, 78);
-        var image = rect.gameObject.AddComponent<UnityEngine.UI.Image>();
-        ProjectSvinSkin.Bind(image, ProjectSvinRole.Button);
-        var button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
-        button.targetGraphic = image;
-        button.onClick.AddListener(() => click());
-        return (button, CenterLabel(rect, 12, 4, width - 24, 70, 29));
+        var presets = PigClassPreset.Presets;
+        if (classStats == null || classStats.Length != presets.Length) classStats = CompareClasses(presets);
+        return card < classStats.Length ? classStats[card] : null;
     }
 
-    private TMP_Text CenterLabel(Transform parent, float x, float y, float width, float height, int size)
+    private static float[][] CompareClasses(PigClassPreset[] presets)
     {
-        var label = Label("", x, y, width, height, size, parent);
-        label.alignment = TextAlignmentOptions.Center;
-        return label;
-    }
-
-    private static void SetRoleText(TMP_Text label, string value)
-    {
-        if (label.text != value) GameLanguage.SetLiteral(label, value);
+        var raw = new float[presets.Length][];
+        for (int i = 0; i < presets.Length; i++)
+        {
+            var preset = presets[i];
+            raw[i] = new[] { preset.MovementMultiplier, -(preset.FootstepLoudness + preset.Visibility), preset.EatingSpeed, preset.HeavyCarrySpeed };
+        }
+        var bars = new float[presets.Length][];
+        for (int i = 0; i < presets.Length; i++) bars[i] = new float[ClassStats];
+        for (int stat = 0; stat < ClassStats; stat++)
+        {
+            float low = float.MaxValue, high = float.MinValue;
+            for (int i = 0; i < presets.Length; i++) { low = Mathf.Min(low, raw[i][stat]); high = Mathf.Max(high, raw[i][stat]); }
+            for (int i = 0; i < presets.Length; i++)
+                bars[i][stat] = high - low < .001f ? .6f : Mathf.Lerp(.2f, 1f, (raw[i][stat] - low) / (high - low));
+        }
+        for (int i = 0; i < presets.Length; i++)
+            if (!presets[i].CanLiftHeavy) bars[i][ClassStats - 1] = 0f;
+        return bars;
     }
 }

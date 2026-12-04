@@ -13,10 +13,13 @@ public sealed class HouseDoor : MonoBehaviour
     [SerializeField] private Vector3 axis = Vector3.up;
     [Tooltip("Lifts like the lid of a chest and is named a lid in the prompt.")]
     [SerializeField] private bool lid;
+    [Tooltip("A full-size house door: it swings on a spring, settles and is named a door in the prompt.")]
+    [SerializeField] private bool heavy;
 
     public int Set => set;
     public bool StartsOpen => startsOpen;
     public bool Lid => lid;
+    public bool Heavy => heavy;
     public Collider Shape { get; private set; }
 
     private void Awake() => Shape = GetComponent<Collider>();

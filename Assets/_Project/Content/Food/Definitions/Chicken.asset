@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Chicken
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Roast chicken
+  russianName: "\u041A\u0443\u0440\u0438\u0446\u0430"
+  stages:
+  - model: {fileID: 1204538606663661271, guid: efd05bd3452107145ada4e3aaf8274b1, type: 3}
+    seconds: 2.4
+    satiety: 16
+  - model: {fileID: 3004541242233820022, guid: b4b5f52e899547e4b8b839c1f749934e, type: 3}
+    seconds: 2.4
+    satiety: 16
+  - model: {fileID: 881594004346764425, guid: 4ff2e8b00e2e28340a19d52635fbfa62, type: 3}
+    seconds: 2.4
+    satiety: 16
+  - model: {fileID: 8567712105043373798, guid: a8d28aa1ac1d6ff49ad4ef37c9664af4, type: 3}
+    seconds: 2.4
+    satiety: 16
+  - model: {fileID: 8738822495659574600, guid: a13d92003733b15419407885f9697265, type: 3}
+    seconds: 2.4
+    satiety: 16
+  leftover: {fileID: 437054441431324186, guid: d1328211f5808314ca07b4db67b2a0fd, type: 3}
+  heavy: 1
+  places: 1
+  shape: 3
+  size: {x: 0.8, y: 0.3, z: 0.56}
+  colour: {r: 0.82, g: 0.5, b: 0.2, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

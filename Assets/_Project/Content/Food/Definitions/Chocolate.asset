@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Chocolate
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Chocolate
+  russianName: "\u0428\u043E\u043A\u043E\u043B\u0430\u0434"
+  stages:
+  - model: {fileID: 5781743540389809893, guid: 4e937afc0571fc74391fc477352ffbc6, type: 3}
+    seconds: 0.8333333
+    satiety: 5
+  - model: {fileID: 7312724793449854118, guid: 3de22fc55fcdfd447b3fe81445b41ab8, type: 3}
+    seconds: 0.8333333
+    satiety: 5
+  - model: {fileID: 4941654070974437571, guid: 6f077f1b49cdf204490afa949c39ff8b, type: 3}
+    seconds: 0.8333333
+    satiety: 5
+  leftover: {fileID: 3468633622304813469, guid: fb08944bdd1e7314c874ef97a6a4ec34, type: 3}
+  heavy: 0
+  places: 208
+  shape: 3
+  size: {x: 0.22, y: 0.08, z: 0.31}
+  colour: {r: 0.48, g: 0.26, b: 0.17, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

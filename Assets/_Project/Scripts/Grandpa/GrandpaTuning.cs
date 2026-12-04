@@ -8,6 +8,18 @@ public sealed class GrandpaTuning : ScriptableObject
 
     [Header("Level")]
     [Min(10f)] public float levelSeconds = 600f;
+    [Tooltip("Share of all the food laid out on a level that a lone pig must eat to meet the quota.")]
+    [Range(0.05f, 1f)] public float quotaShareSolo = 0.25f;
+    [Tooltip("Extra share of the food for every pig after the first.")]
+    [Range(0f, 0.5f)] public float quotaSharePerPig = 0.05f;
+    [Tooltip("The quota never asks for more than this share of the food.")]
+    [Range(0.05f, 1f)] public float quotaShareMost = 0.6f;
+    [Tooltip("The quota is rounded to a multiple of this much fullness.")]
+    [Min(1f)] public float quotaStep = 5f;
+    [Tooltip("Seconds every living pig must stay at the open burrow before the level ends.")]
+    [Min(0f)] public float escapeHoldSeconds = 3f;
+    [Tooltip("Seconds the level results stay on screen before everyone returns to the lobby.")]
+    [Min(1f)] public float resultsSeconds = 9f;
 
     [Header("Movement (pigs: walk 7, sprint 10, crouch 2.5 m/s)")]
     [Min(0.1f)] public float patrolSpeed = 1.6f;
@@ -78,11 +90,70 @@ public sealed class GrandpaTuning : ScriptableObject
     [Tooltip("Looping pose of a pig held in Grandpa's hands.")]
     public AnimationClip pigStruggleClip;
 
-    [Header("Capture (stage 4)")]
+    [Header("Execution places")]
     [Tooltip("Execution timer per placement: first, second; the third placement kills at once.")]
     public float[] executionSeconds = { 60f, 30f };
+    [Tooltip("The shortest the two timers get on later levels.")]
+    public float[] executionMinimumSeconds = { 30f, 15f };
+    [Tooltip("Share of the timers kept on each next level.")]
+    [Range(0.5f, 1f)] public float executionLevelShare = 0.9f;
+    [Tooltip("Seconds into Release_Fire when the pig leaves Grandpa's hands (stove, spit).")]
+    [Min(0f)] public float releaseFireTime = 1.1f;
+    [Tooltip("Seconds into Release_Table when the pig leaves Grandpa's hands (table, rack).")]
+    [Min(0f)] public float releaseTableTime = 1.3f;
+    [Tooltip("Seconds Grandpa admires a pig he has just put in its place before he walks away.")]
+    [Min(0f)] public float executionWatchSeconds = 2.5f;
+    [Tooltip("Seconds the pig takes to settle into its place.")]
+    [Min(0.05f)] public float executionSettleSeconds = 0.35f;
+    [Tooltip("Share of the struggle clip's speed a captive moves with while the first timer runs.")]
+    [Range(0f, 2f)] public float captiveStruggleRate = 0.45f;
+
+    [Header("Rescue")]
     [Min(0f)] public float rescueHoldSeconds = 3f;
+    [Tooltip("Seconds Grandpa leaves a rescued or escaped pig alone.")]
     [Min(0f)] public float rescueImmunitySeconds = 5f;
+    [Tooltip("How far from its eyes a pig can reach a captive, metres.")]
+    [Min(0.5f)] public float rescueReach = 4.5f;
+    [Tooltip("Loudness of freeing a captive (metres at which Grandpa just hears it in the open).")]
+    [Min(0f)] public float rescueLoudness = 8f;
+    [Tooltip("Seconds between two sounds of the same rescue.")]
+    [Min(0.2f)] public float rescueNoiseInterval = 1f;
+
+    [Header("Breaking free")]
+    [Tooltip("Hits in a row that free the pig in the arrow game.")]
+    [Min(1)] public int arrowHitsNeeded = 4;
+    [Tooltip("Width of the target zone as a share of the bar while Grandpa is calm.")]
+    [Range(0.02f, 0.6f)] public float arrowZoneShare = 0.15f;
+    [Tooltip("Width of the target zone at full anger.")]
+    [Range(0.02f, 0.6f)] public float angryArrowZoneShare = 0.09f;
+    [Tooltip("Seconds the marker takes to cross the bar.")]
+    [Min(0.2f)] public float arrowSweepSeconds = 1f;
+    [Tooltip("Share of the bar one key press fills in the mashing game.")]
+    [Range(0.005f, 0.5f)] public float mashFillPerPress = 0.03f;
+    [Tooltip("Share of the bar that drains every second in the mashing game.")]
+    [Range(0f, 1f)] public float mashDrainPerSecond = 0.12f;
+    [Tooltip("Swings in a row that free the pig in the rocking game.")]
+    [Min(1)] public int rockBeatsNeeded = 8;
+    [Tooltip("Seconds from one side of the swing to the other.")]
+    [Min(0.2f)] public float rockBeatSeconds = 0.5f;
+    [Tooltip("Share of a swing around its end during which the key press counts.")]
+    [Range(0.05f, 1f)] public float rockWindowShare = 0.35f;
+    [Tooltip("Seconds taken off the execution timer for a miss while breaking free from a place.")]
+    [Min(0f)] public float escapeMissPenaltySeconds = 4f;
+    [Tooltip("The host rejects a win reported sooner than this after the game began.")]
+    [Min(0f)] public float escapeMinimumSeconds = 2.5f;
+    [Tooltip("Seconds Grandpa fumbles after a pig wriggles out of his hands.")]
+    [Min(0f)] public float fumbleSeconds = 1.2f;
+
+    [Header("Food")]
+    [Tooltip("Cores, bones and empty tins that stay on a level at once; the oldest crumble away.")]
+    [Min(0)] public int leftoverLimit = 30;
+
+    [Header("Pepper")]
+    [Tooltip("Seconds Grandpa sneezes after a pig throws pepper at him.")]
+    [Min(0f)] public float pepperStunSeconds = 3.5f;
+    [Tooltip("How far from its eyes a pig can reach a pepper tin, metres.")]
+    [Min(0.5f)] public float pepperReach = 3.5f;
 
     [Header("Anger (0-100)")]
     [Min(0f)] public float angerPerBreak = 8f;
@@ -211,6 +282,18 @@ public sealed class GrandpaTuning : ScriptableObject
     [Min(0.5f)] public float doorReach = 4.5f;
     [Tooltip("Loudness of a door a pig opens or shuts (metres at which Grandpa just hears it in the open).")]
     [Min(0f)] public float doorLoudness = 3f;
+
+    [Header("House doors")]
+    [Tooltip("Spring that swings a heavy house door. Higher is faster.")]
+    [Min(1f)] public float heavyDoorStiffness = 20f;
+    [Tooltip("Brake on the swing. Lower lets the door swing past and settle back; about 6.7 overshoots by 3 degrees.")]
+    [Min(0.1f)] public float heavyDoorDamping = 6.7f;
+    [Tooltip("Share of its speed a slammed door keeps when it rebounds off the frame.")]
+    [Range(0f, 0.9f)] public float heavyDoorBounce = 0.25f;
+    [Tooltip("Seconds before a heavy door can be used again.")]
+    [Min(0.05f)] public float heavyDoorSeconds = 0.6f;
+    [Tooltip("Loudness of a heavy door a pig opens or shuts (metres at which Grandpa just hears it in the open).")]
+    [Min(0f)] public float heavyDoorLoudness = 6f;
 
     [Header("Cloth")]
     [Tooltip("How far beyond its body a walker stirs curtains, tablecloths and laundry, metres.")]

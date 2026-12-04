@@ -143,7 +143,7 @@ public sealed class HouseNoise : MonoBehaviour
         else
         {
             if (!walker.Grounded && walker.AirTime >= tuning.landingAirTime && !down)
-                Emit(pig.Position, tuning.landingLoudness, NoiseKind.Landing, pig);
+                Emit(pig.Position, tuning.landingLoudness * PigClassPreset.For(pig).FootstepLoudness, NoiseKind.Landing, pig);
             walker.AirTime = 0f;
         }
         walker.Grounded = grounded;
@@ -160,7 +160,7 @@ public sealed class HouseNoise : MonoBehaviour
         walker.Walked = 0f;
         float loudness = pig.CrouchAmount > 0.5f ? tuning.crouchStepLoudness
             : speed >= tuning.runSpeedThreshold ? tuning.runStepLoudness : tuning.walkStepLoudness;
-        Emit(pig.Position, loudness, NoiseKind.Footstep, pig);
+        Emit(pig.Position, loudness * PigClassPreset.For(pig).FootstepLoudness, NoiseKind.Footstep, pig);
     }
 
     private void Forget()

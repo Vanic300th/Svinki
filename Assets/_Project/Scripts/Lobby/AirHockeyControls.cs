@@ -17,21 +17,23 @@ public sealed class AirHockeyControls : MonoBehaviour
     private CursorLockMode cursorLock;
     private float oldFov, openedAt, nextSend;
     private int side, openedFrame, oldMask;
-    private GameObject hud;
-    private TMP_Text caption;
+    [SerializeField, Tooltip("Score and controls shown while playing.")] private GameObject hud;
+    [SerializeField] private TMP_Text caption;
 
     public static void Open(AirHockeyTable target, PlayerAvatar owner)
     {
-        if (target == null || owner == null || !target.CanPlayFrom(owner)) return;
-        if (instance == null)
-        {
-            instance = new GameObject("Air hockey mouse controls").AddComponent<AirHockeyControls>();
-            DontDestroyOnLoad(instance.gameObject);
-        }
+        if (target == null || owner == null || !target.CanPlayFrom(owner) || instance == null) return;
         instance.Begin(target, owner);
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() { instance = null; escapeFrame = -1; }
+
+    private void Awake()
+    {
+        if (instance != null && instance != this) { Destroy(gameObject); return; }
+        instance = this;
+        hud.SetActive(false);
+    }
 
     private void Begin(AirHockeyTable target, PlayerAvatar owner)
     {
@@ -50,7 +52,7 @@ public sealed class AirHockeyControls : MonoBehaviour
         Cursor.lockState = CursorLockMode.Confined; Cursor.visible = true;
         openedFrame = Time.frameCount;
         openedAt = Time.unscaledTime; nextSend = openedAt + .12f;
-        BuildHud(); hud.SetActive(true);
+        hud.SetActive(true);
         target.Request(owner, LobbyAction.Toggle, index: side);
     }
 
@@ -108,22 +110,5 @@ public sealed class AirHockeyControls : MonoBehaviour
         if (hud != null) hud.SetActive(false);
     }
     private void OnDisable() => Close();
-    private void BuildHud()
-    {
-        if (hud != null) return;
-        hud = new GameObject("Air hockey HUD", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
-        hud.transform.SetParent(transform, false);
-        var canvas = hud.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 170;
-        var scaler = hud.GetComponent<UnityEngine.UI.CanvasScaler>();
-        scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080);
-        var go = new GameObject("Hockey help", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-        var rect = go.GetComponent<RectTransform>(); rect.SetParent(hud.transform, false);
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 0); rect.anchoredPosition = new Vector2(0, 20); rect.sizeDelta = new Vector2(980, 110);
-        go.GetComponent<UnityEngine.UI.Image>().color = new Color(.24f, .15f, .2f, .38f);
-        go.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
-        var label = new GameObject("Hockey score and controls", typeof(RectTransform), typeof(TextMeshProUGUI));
-        var r = label.GetComponent<RectTransform>(); r.SetParent(rect, false); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = new Vector2(12, 8); r.offsetMax = new Vector2(-12, -8);
-        caption = label.GetComponent<TextMeshProUGUI>(); caption.font = ProjectSvinTheme.Current?.bodyFont ?? GameLanguage.Font;
-        caption.fontSize = 25; caption.alignment = TextAlignmentOptions.Center; caption.raycastTarget = false; caption.color = Color.white;
-    }
+    private void OnDestroy() { if (instance == this) instance = null; }
 }

@@ -58,7 +58,9 @@ public sealed class PlayerBodyCarry : MonoBehaviour
             ragdoll?.SetCartCollision(ignoredCart, false);
             ignoredCart = Cart; ragdoll?.SetCartCollision(ignoredCart, true);
         }
-        if (pickupShape != null) pickupShape.enabled = IsDead && Holder == null;
+        bool executed = GetComponent<PigCapture>()?.IsExecuted == true;
+        if (pickupShape != null) pickupShape.enabled = IsDead && Holder == null && !executed;
+        if (executed) return;
         if (!IsDead)
         {
             if (wasCarried) ragdoll?.ReleaseCarry(); wasCarried = false; return;
