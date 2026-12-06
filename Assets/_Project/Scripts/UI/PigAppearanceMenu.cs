@@ -25,6 +25,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
     private float nextRender;
     private float previewYaw;
     private float previewFocus = .98f, previewDistance = 3.7f;
+    private float previewOffsetX;
 
     private void Start()
     {
@@ -127,15 +128,22 @@ public sealed class PigAppearanceMenu : MonoBehaviour
     {
         if (previewCamera == null) return;
         previewYaw = 0;
+        previewOffsetX = 0;
         bool tattoo = setting == PigLookSetting.Tattoo || setting == PigLookSetting.TattooPlacement;
         bool body = setting == PigLookSetting.SkinColour || setting == PigLookSetting.Pattern || setting == PigLookSetting.PatternColour || tattoo && face.tattoo == 0;
         if (tattoo && face.tattoo > 0)
         {
-            previewFocus = new[] { .87f, 1.08f, .30f, .96f }[face.tattooPlacement];
+            previewFocus = new[] { .96f, 1.08f, .18f, .96f }[face.tattooPlacement];
             previewDistance = face.tattooPlacement == 2 ? 1.4f : 1.9f;
-            previewYaw = new[] { 0, 155, 0, 180 }[face.tattooPlacement];
+            previewYaw = new[] { 20, 155, 10, 180 }[face.tattooPlacement];
+            previewOffsetX = new[] { .48f, -.18f, .26f, 0f }[face.tattooPlacement];
         }
-        else { previewFocus = body ? .98f : 1.47f; previewDistance = body ? 3.7f : 2.1f; }
+        else
+        {
+            bool tallHair = !body && PigAppearance.HairOptions[face.hairStyle] == "Pompadour";
+            previewFocus = body ? .98f : tallHair ? 1.60f : 1.47f;
+            previewDistance = body ? 3.7f : tallHair ? 2.25f : 2.1f;
+        }
         RenderPreviewView();
     }
 
@@ -148,8 +156,9 @@ public sealed class PigAppearanceMenu : MonoBehaviour
 
     private void RenderPreviewView()
     {
-        previewCamera.transform.localPosition = Quaternion.Euler(0, previewYaw, 0) * new Vector3(.12f, previewFocus + .04f, previewDistance);
-        previewCamera.transform.LookAt(previewWorld.transform.position + Vector3.up * previewFocus);
+        Vector3 focus = new Vector3(previewOffsetX, previewFocus, 0f);
+        previewCamera.transform.localPosition = focus + Quaternion.Euler(0, previewYaw, 0) * new Vector3(.12f, .04f, previewDistance);
+        previewCamera.transform.LookAt(previewWorld.transform.TransformPoint(focus));
         previewCamera.Render();
     }
 

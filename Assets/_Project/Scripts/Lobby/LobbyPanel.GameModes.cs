@@ -38,6 +38,9 @@ public sealed partial class LobbyPanel
         RefreshGameSelection();
     }
 
+    private static string ModeTitle(SessionGameMode mode) => mode == SessionGameMode.GrandpasFridge
+        ? MusicText(SessionGameModes.Title(mode), "Холодильник деда") : MusicText(SessionGameModes.Title(mode), "Стань моделью");
+
     private void RefreshGameSelection()
     {
         var lobby = NetworkLobby.Instance;
@@ -49,7 +52,7 @@ public sealed partial class LobbyPanel
         games.model.targetGraphic.color = ProjectSvinSkin.Selection(lobby.GameSelected && lobby.SelectedGame == SessionGameMode.BecomeAModel);
         games.grandpa.targetGraphic.color = ProjectSvinSkin.Selection(lobby.GameSelected && lobby.SelectedGame == SessionGameMode.GrandpasFridge);
         GameLanguage.SetLiteral(status, lobby.GameSelected
-            ? (ru ? "ВЫБРАНО: " : "SELECTED: ") + SessionGameModes.Title(lobby.SelectedGame)
+            ? (ru ? "ВЫБРАНО: " : "SELECTED: ") + ModeTitle(lobby.SelectedGame)
             : ru ? "ВЫБЕРИТЕ ИГРУ ДЛЯ ВАШЕЙ ГРУППЫ" : "CHOOSE YOUR GROUP'S GAME");
         GameLanguage.SetLiteral(games.help, (canChoose
             ? ru ? "Выберите игру, затем соберитесь в лифте." : "Choose a game, then gather everyone in the lift."

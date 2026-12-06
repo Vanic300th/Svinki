@@ -3271,6 +3271,11 @@
       "translateArguments": false
     },
     {
+      "source": "long hair",
+      "translation": "длинные волосы",
+      "translateArguments": false
+    },
+    {
       "source": "hearts",
       "translation": "сердечки",
       "translateArguments": false
@@ -3283,11 +3288,6 @@
     {
       "source": "pixel shades",
       "translation": "пиксельные",
-      "translateArguments": false
-    },
-    {
-      "source": "Kamina",
-      "translation": "Камина",
       "translateArguments": false
     },
     {
@@ -3908,6 +3908,26 @@
     {
       "source": "ROUND PHOTO {0} / {1} · Latest {2} this round",
       "translation": "ФОТО РАУНДА {0} / {1} · Последние {2} за раунд",
+      "translateArguments": false
+    },
+    {
+      "source": "spiked sunglasses",
+      "translation": "солнечные с шипами",
+      "translateArguments": false
+    },
+    {
+      "source": "dog",
+      "translation": "собачка",
+      "translateArguments": false
+    },
+    {
+      "source": "tree",
+      "translation": "дерево",
+      "translateArguments": false
+    },
+    {
+      "source": "dagger",
+      "translation": "кинжал",
       "translateArguments": false
     }
   ]

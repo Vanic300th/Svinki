@@ -6,6 +6,8 @@ public sealed class PigClothingMask : MonoBehaviour
 {
     private SkinnedMeshRenderer body;
     private Mesh original, covered;
+    private MaterialPropertyBlock paint;
+    private bool shaderCoverage;
     public void CoverLegs(SkinnedMeshRenderer trousers)
     {
         if (body == null) body = GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(s => s.name == "Body");
@@ -19,6 +21,13 @@ public sealed class PigClothingMask : MonoBehaviour
         float hem = rendered.Min(i => pantsToModel.MultiplyPoint3x4(pantsPoints[i]).y) + .005f;
         var vertices = original.vertices; var weights = original.boneWeights;
         Matrix4x4 bodyToModel = transform.worldToLocalMatrix * body.transform.localToWorldMatrix;
+        if (original.GetBlendShapeIndex("Run_Belly_Compress") >= 0)
+        {
+            // These trousers have continuous front, seat and leg panels.
+            SetCoverage(hem, waist + .006f);
+            shaderCoverage = true;
+            return;
+        }
         bool Covered(int index)
         {
             var w = weights[index];
@@ -39,9 +48,23 @@ public sealed class PigClothingMask : MonoBehaviour
         }
         covered.bounds = original.bounds; body.sharedMesh = covered;
     }
+
+    private void SetCoverage(float hem, float waist)
+    {
+        paint ??= new MaterialPropertyBlock();
+        for (int i = 0; i < body.sharedMaterials.Length; i++)
+        {
+            body.GetPropertyBlock(paint,i);
+            paint.SetFloat("_TrouserHem",hem);
+            paint.SetFloat("_TrouserWaist",waist);
+            body.SetPropertyBlock(paint,i);
+        }
+    }
     public void Restore()
     {
         if (body != null && original != null) body.sharedMesh = original;
+        if (body != null && shaderCoverage) SetCoverage(0f,0f);
+        shaderCoverage = false;
         if (covered != null) { ReleaseMesh(); covered = null; }
     }
     private void ReleaseMesh() { if (Application.isPlaying) Destroy(covered); else DestroyImmediate(covered); }

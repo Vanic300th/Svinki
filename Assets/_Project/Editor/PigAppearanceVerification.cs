@@ -28,7 +28,19 @@ public static class PigAppearanceVerification
             PigAppearance appearance = root.GetComponent<PigAppearance>();
             var options = root.GetComponentsInChildren<Transform>(true)
                 .GroupBy(part => PigAppearance.OptionName(part.name)).Where(group => group.Key != null).ToArray();
-            if (options.Length != 39) throw new Exception("Expected 39 appearance options, found " + options.Length);
+            int expectedOptions = PigFace.EyesCount + PigFace.BrowsCount + PigFace.MustacheCount - 1
+                + PigFace.GlassesCount - 1 + PigFace.HairCount - 1 + 4;
+            if (options.Length != expectedOptions) throw new Exception("Unexpected appearance option count: " + options.Length);
+            int[] menuByStoredFrame = { 0, 1, 2, 0, 3, 4, 5, 6, 7, 8, 0, 0, 9 };
+            for (int stored = 1; stored < menuByStoredFrame.Length; stored++)
+            {
+                int index = stored - 1;
+                long code = 32L | ((long)(index & 7) << 9) | ((long)(index >> 3) << 30);
+                int menuStyle = menuByStoredFrame[stored];
+                if (PigFace.Decode(code).glassesStyle != menuStyle ||
+                    PigFace.Sanitize(code) != (menuStyle == 0 ? 0L : code))
+                    throw new Exception("Glasses migration broke saved frame " + stored);
+            }
             SkinnedMeshRenderer body = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(r => r.name == "Body");
             for (int eyes = 0; eyes < 2; eyes++) for (int brows = 0; brows < 3; brows++)
             for (int mustache = 0; mustache < 3; mustache++) for (int toggles = 0; toggles < 16; toggles++)
@@ -84,6 +96,9 @@ public static class PigAppearanceVerification
             throw new Exception("Missing bind-pose marking coordinates.");
         if (body.sharedMaterial.shader.name != "Svinki/Pig Skin" || ShaderUtil.ShaderHasError(body.sharedMaterial.shader))
             throw new Exception("Pig marking shader failed.");
+        if (body.sharedMaterial.GetFloat("_UsePaintedAtlas") > .5f &&
+            (body.sharedMaterial.GetFloat("_UseCoatMotifs") < .5f || body.sharedMaterial.GetTexture("_CoatMotifs") == null))
+            throw new Exception("Painted coat masks are missing.");
         for (int style = 0; style < PigFace.GlassesCount; style++)
         for (int toggles = 0; toggles < 4; toggles++)
         for (int color = 0; color < PigFace.SkinColorCount; color++)
@@ -146,7 +161,8 @@ public static class PigAppearanceVerification
             int expected=2+(face.mustache>0?1:0)+(face.glassesStyle>0?1:0)+(face.beard?1:0)+(face.earPiercing?1:0)+(face.browPiercing?1:0)+(face.nosePiercing?1:0)+(face.hairStyle>0?1:0);
             var active = ActiveOptions(options, expected);
             var block=new MaterialPropertyBlock();body.GetPropertyBlock(block,0);
-            if(block.GetFloat("_TattooPlacement")!=face.tattooPlacement)throw new Exception("Tattoo placement was not applied.");
+            if(block.GetFloat("_Tattoo")!=face.tattoo || block.GetFloat("_TattooPlacement")!=face.tattooPlacement)
+                throw new Exception("Tattoo design or placement was not applied.");
             foreach(var option in active.SelectMany(group => group))
                 foreach(var renderer in option.GetComponentsInChildren<SkinnedMeshRenderer>())
                     if(!renderer.enabled||!renderer.bones.Any(b=>b.name=="Head"))throw new Exception("An accessory is invisible or detached from the rig: "+option.name);

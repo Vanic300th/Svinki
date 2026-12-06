@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>Transfers the pig skin weights and separates overlapping clothing surfaces.</summary>
-public static class PigClothingFit
+public static partial class PigClothingFit
 {
     private const string Root = SvinkiAssetPaths.ClothingGenerated;
     private const string Meshes = Root + "/WearMeshes";
@@ -36,11 +36,19 @@ public static class PigClothingFit
         var pig = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Pigs/PigAvatar.prefab");
         Transform pigModel = pig.GetComponent<PigAppearance>().ModelRoot;
         var body = pig.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(s => s.name == "Body");
+        bool rounded = body.sharedMesh.GetBlendShapeIndex("Run_Belly_Compress") >= 0;
+        var targetBones = rounded
+            ? pigModel.GetComponentsInChildren<Transform>(true).First(b => b.name == "Root")
+                .GetComponentsInChildren<Transform>(true).ToDictionary(b => b.name, b => b, StringComparer.Ordinal)
+            : null;
         Matrix4x4 bodyToPig = pigModel.worldToLocalMatrix * body.transform.localToWorldMatrix;
         Vector3[] bodyPoints = body.sharedMesh.vertices.Select(bodyToPig.MultiplyPoint3x4).ToArray();
         Vector3[] bodyNormals = body.sharedMesh.normals.Select(n => bodyToPig.MultiplyVector(n).normalized).ToArray();
         BoneWeight[] bodyWeights = body.sharedMesh.boneWeights;
         int[] triangles = body.sharedMesh.triangles;
+        var contour = rounded && clothing.Slot == ClothingSlot.Legs
+            ? new TorsoContour(bodyPoints, triangles, bodyWeights, body.bones)
+            : null;
         var cells = new Dictionary<Vector3Int,List<int>>();
         for (int t = 0; t < triangles.Length; t += 3)
         {
@@ -64,10 +72,16 @@ public static class PigClothingFit
                 var mesh = UnityEngine.Object.Instantiate(skin.sharedMesh);
                 mesh.name = clothing.Model.name + " fitted skin";
                 bool soft = clothing.Slot == ClothingSlot.Torso || clothing.Slot == ClothingSlot.Legs;
-                if (soft)
+                Matrix4x4 toRoot = model.transform.worldToLocalMatrix * skin.transform.localToWorldMatrix;
+                if (rounded) FitRoundRestPose(clothing.Slot, mesh, skin.bones, pigModel, targetBones, toRoot);
+                if (rounded && clothing.Slot == ClothingSlot.Legs)
+                    BuildTailoredTrousers(mesh, toRoot, contour, skin.bones, skin.sharedMaterials, clothing.Model.name);
+                else if (rounded && clothing.Slot == ClothingSlot.Torso)
+                    BuildTorsoShell(mesh, toRoot, skin.sharedMaterials, clothing.Model.name, skin.bones,
+                        bodyPoints, bodyNormals, bodyWeights, body.bones, triangles, body.sharedMesh, bodyToPig);
+                else if (soft)
                 {
                     if(clothing.Slot == ClothingSlot.Torso) Subdivide(mesh);
-                    Matrix4x4 toRoot = model.transform.worldToLocalMatrix * skin.transform.localToWorldMatrix;
                     var vertices = mesh.vertices; var weights = mesh.boneWeights;
                     var indices = skin.bones.Select((b,i) => (b.name,i)).ToDictionary(p => p.name,p => p.i);
                     int[] boneMap = body.bones.Select(b => indices[b.name]).ToArray();
@@ -80,7 +94,7 @@ public static class PigClothingFit
                         Vector3 normal = (bodyNormals[triangles[nearest]] * bary.x + bodyNormals[triangles[nearest+1]] * bary.y + bodyNormals[triangles[nearest+2]] * bary.z).normalized;
                         float distance = Vector3.Dot(point - closest, normal);
                         if (distance < gap)
-                            vertices[i] += toRoot.inverse.MultiplyVector(normal * Mathf.Min(.1f, gap - distance));
+                            vertices[i] += toRoot.inverse.MultiplyVector(normal * Mathf.Min(.115f, gap - distance));
                         BoneWeight w = Blend(bodyWeights[triangles[nearest]],bodyWeights[triangles[nearest+1]],bodyWeights[triangles[nearest+2]],bary);
                         w.boneIndex0 = boneMap[w.boneIndex0]; w.boneIndex1 = boneMap[w.boneIndex1];
                         w.boneIndex2 = boneMap[w.boneIndex2]; w.boneIndex3 = boneMap[w.boneIndex3];
@@ -118,6 +132,270 @@ public static class PigClothingFit
         finally { UnityEngine.Object.DestroyImmediate(model); }
     }
 
+    private static void BuildTailoredTrousers(Mesh mesh, Matrix4x4 toRoot, TorsoContour contour,
+        Transform[] bones, Material[] materials, string styleName)
+    {
+        const int steps = 48, bridgeSteps = 8;
+        var points = new List<Vector3>(640);
+        var uv = new List<Vector2>(640);
+        var weights = new List<BoneWeight>(640);
+        var faces = new List<int>(3600);
+        Matrix4x4 toSkin = toRoot.inverse;
+        int hips = Array.FindIndex(bones, b => b.name == "Hips");
+        int fabric = Enumerable.Range(0, mesh.subMeshCount)
+            .Where(i => i < materials.Length && materials[i] != null &&
+                !materials[i].name.Contains("obvodka") && !materials[i].name.EndsWith("_Light", StringComparison.Ordinal))
+            .OrderByDescending(i => mesh.GetIndexCount(i)).DefaultIfEmpty(0).First();
+        if (hips < 0) throw new InvalidOperationException("The tailored trousers require the pig's hips.");
+
+        int style = styleName.Aggregate(0,(value,c) => (value * 17 + c) % 29);
+        float fullness = Mathf.Lerp(.0f, .026f, style / 28f);
+        float waist = .699f + (style % 5 - 2) * .010f;
+        float cuff = .092f + (style % 4) * .008f;
+        float seat = .281f;
+        var rings = new[] { waist, waist-.012f, waist-.033f, waist-.060f, .550f,.458f,.365f,seat };
+        Vector3 WaistPoint(float y, float theta, int row)
+        {
+            float taper = row == 0 ? -.013f : row <= 2 ? .009f : 0f;
+            float cloth = .045f + fullness + taper;
+            return contour.FabricPoint(y, theta, cloth);
+        }
+
+        int Add(Vector3 p, int side, float legWeight = 0f)
+        {
+            int id = points.Count;
+            points.Add(toSkin.MultiplyPoint3x4(p));
+            // The broad front and seat use the original fabric texture at garment scale.
+            uv.Add(new Vector2(.51f + p.x * .64f + .15f * Mathf.Min(0f,p.z), .14f + p.y * 1.10f));
+            var w = new BoneWeight { boneIndex0 = hips, weight0 = 1f };
+            if (side != 0 && legWeight > 0f)
+            {
+                string suffix = side > 0 ? "_L" : "_R";
+                int thigh = Array.FindIndex(bones, b => b.name == "Thigh"+suffix);
+                int shin = Array.FindIndex(bones, b => b.name == "Shin"+suffix);
+                if (thigh >= 0 && shin >= 0)
+                {
+                    float shinBlend = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.21f,.09f,p.y));
+                    w.weight0 = 1f-legWeight;
+                    w.boneIndex1 = thigh; w.weight1 = legWeight*(1f-shinBlend);
+                    w.boneIndex2 = shin; w.weight2 = legWeight*shinBlend;
+                }
+            }
+            weights.Add(w);
+            return id;
+        }
+
+        void Bridge(int[] a, int[] b)
+        {
+            for (int i = 0; i < a.Length; i++)
+            {
+                int j = (i+1)%a.Length;
+                faces.Add(a[i]); faces.Add(b[i]); faces.Add(b[j]);
+                faces.Add(a[i]); faces.Add(b[j]); faces.Add(a[j]);
+            }
+        }
+
+        var restPoints = new List<Vector3>(640);
+        int RestPoint(Vector3 p,int side=0,float w=0f) { restPoints.Add(p); return Add(p,side,w); }
+        int[] previous = null;
+        for (int row = 0; row < rings.Length; row++)
+        {
+            int[] current = Enumerable.Range(0,steps)
+                .Select(i => RestPoint(WaistPoint(rings[row], i*2f*Mathf.PI/steps, row))).ToArray();
+            if (previous != null) Bridge(current,previous);
+            previous = current;
+        }
+
+        int front = steps/4, back = steps*3/4;
+        var seam = new List<int>();
+        for (int j = 1; j < bridgeSteps; j++)
+        {
+            float t = (float)j/bridgeSteps;
+            Vector3 p = Vector3.Lerp(restPoints[previous[front]],restPoints[previous[back]],t);
+            p.x = 0f;
+            p.y = .082f + (seat-.082f)*Mathf.Pow(Mathf.Abs(2f*t-1f),1.25f);
+            seam.Add(RestPoint(p));
+        }
+
+        foreach (int side in new[] { -1, 1 })
+        {
+            int start = side > 0 ? back : front;
+            int[] arc = Enumerable.Range(0, steps/2+1).Select(i => previous[(start+i)%steps])
+                .Concat(side > 0 ? seam : seam.AsEnumerable().Reverse()).ToArray();
+            int[] upper = arc;
+            for (int row = 0; row < 5; row++)
+            {
+                int[] next = new int[arc.Length];
+                for (int i = 0; i < arc.Length; i++)
+                {
+                    Vector3 p = restPoints[arc[i]];
+                    float centerX = side*.300f;
+                    float a = Mathf.Atan2(p.z-.060f,p.x-centerX);
+                    float y = row == 0 ? Mathf.Min(.211f,p.y-.012f) : row==1 ? Mathf.Min(.169f,p.y-.019f) : row==2 ? cuff+.024f : row==3 ? cuff+.010f : cuff;
+                    y = Mathf.Max(.064f,y);
+                    float rx = row==0 ? .179f+fullness : row==1 ? .148f+fullness : .122f+fullness;
+                    float rz = row==0 ? .215f+fullness : row==1 ? .185f+fullness : .153f+fullness;
+                    if (row==3) { rx+=.008f; rz+=.007f; }
+                    var q = new Vector3(centerX+rx*Mathf.Cos(a), y, .064f+rz*Mathf.Sin(a));
+                    // Ease the saddle into each leg, especially along the inner seam.
+                    if (row==0) { q.x=Mathf.Lerp(p.x,q.x,.68f); q.z=Mathf.Lerp(p.z,q.z,.68f); }
+                    next[i] = RestPoint(q,side,Mathf.Lerp(.30f,.93f,row/4f));
+                }
+                Bridge(next,upper);
+                upper = next;
+            }
+        }
+
+        int subMeshes = mesh.subMeshCount;
+        var binds = mesh.bindposes;
+        mesh.Clear();
+        mesh.SetVertices(points);
+        mesh.SetUVs(0,uv);
+        mesh.boneWeights = weights.ToArray();
+        mesh.bindposes = binds;
+        mesh.subMeshCount = subMeshes;
+        mesh.SetTriangles(faces,fabric);
+        mesh.RecalculateNormals();
+        mesh.RecalculateTangents();
+    }
+
+    private static float ArmShare(BoneWeight w, Transform[] bones)
+    {
+        float IsArm(int index)
+        {
+            string name = bones[index].name;
+            return name.Contains("Arm") || name.Contains("Forearm") || name.Contains("Hand") ? 1f : 0f;
+        }
+        return w.weight0 * IsArm(w.boneIndex0) + w.weight1 * IsArm(w.boneIndex1)
+            + w.weight2 * IsArm(w.boneIndex2) + w.weight3 * IsArm(w.boneIndex3);
+    }
+
+    // Measure the actual horizontal sections rather than guessing how much wider the
+    // round belly is. Sleeves retain their own shoulder fit and bone influences.
+    private sealed class TorsoContour
+    {
+        private const int Rows = 57, Directions = 72;
+        private const float Bottom = .115f, Top = 1.24f, CenterZ = .045f;
+        private readonly float[,] radius = new float[Rows, Directions];
+        private readonly bool[] arm;
+
+        public TorsoContour(Vector3[] points, int[] triangles, BoneWeight[] weights, Transform[] bones)
+        {
+            arm = bones.Select(b => b.name.Contains("Arm") || b.name.Contains("Forearm") || b.name.Contains("Hand")).ToArray();
+            var directions = Enumerable.Range(0, Directions).Select(i =>
+            {
+                float a = i * 2f * Mathf.PI / Directions;
+                return new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            }).ToArray();
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                int a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+                if (ArmShare(weights[a]) + ArmShare(weights[b]) + ArmShare(weights[c]) > 1.57f) continue;
+                Vector3 p = points[a], q = points[b], r = points[c];
+                int lo = Mathf.Max(0, Mathf.CeilToInt(Row(Mathf.Min(p.y, q.y, r.y))));
+                int hi = Mathf.Min(Rows - 1, Mathf.FloorToInt(Row(Mathf.Max(p.y, q.y, r.y))));
+                for (int row = lo; row <= hi; row++)
+                {
+                    float y = Mathf.Lerp(Bottom, Top, (float)row / (Rows - 1));
+                    Vector2 start = default, end = default;
+                    int hits = 0;
+                    void Slice(Vector3 from, Vector3 to)
+                    {
+                        if ((from.y <= y) == (to.y <= y)) return;
+                        Vector3 point = Vector3.LerpUnclamped(from, to, (y - from.y) / (to.y - from.y));
+                        var section = new Vector2(point.x, point.z - CenterZ);
+                        if (hits++ == 0) start = section; else end = section;
+                    }
+                    Slice(p,q); Slice(q,r); Slice(r,p);
+                    if (hits != 2) continue;
+                    Vector2 edge = end - start;
+                    for (int angle = 0; angle < Directions; angle++)
+                    {
+                        Vector2 d = directions[angle];
+                        float cross = Cross(d, edge);
+                        if (Mathf.Abs(cross) < .000001f) continue;
+                        float part = Cross(start, d) / cross;
+                        if (part < 0f || part > 1f) continue;
+                        radius[row,angle] = Mathf.Max(radius[row,angle], Cross(start, edge) / cross);
+                    }
+                }
+            }
+        }
+
+        public float Arm(int bone) => arm[bone] ? 1f : 0f;
+        private float ArmShare(BoneWeight w) => w.weight0 * Arm(w.boneIndex0) + w.weight1 * Arm(w.boneIndex1)
+            + w.weight2 * Arm(w.boneIndex2) + w.weight3 * Arm(w.boneIndex3);
+        private static float Row(float y) => (y - Bottom) * (Rows - 1) / (Top - Bottom);
+        private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+        public Vector3 FabricPoint(float y, float angle, float gap)
+        {
+            int row = Mathf.Clamp(Mathf.RoundToInt(Row(y)),0,Rows-1);
+            int column = Mathf.RoundToInt(angle * Directions / (2f*Mathf.PI)) % Directions;
+            float depth = radius[row,column] + gap;
+            return new Vector3(Mathf.Cos(angle)*depth,y,CenterZ+Mathf.Sin(angle)*depth);
+        }
+
+
+    }
+
+    private static void FitRoundRestPose(ClothingSlot slot, Mesh mesh, Transform[] sourceBones,
+        Transform pigModel, Dictionary<string, Transform> targetBones, Matrix4x4 toRoot)
+    {
+        var sourceBind = mesh.bindposes;
+        var sourceToRound = new Matrix4x4[sourceBind.Length];
+        var targetBind = new Matrix4x4[sourceBind.Length];
+        var trunk = new bool[sourceBind.Length];
+        Matrix4x4 toSkin = toRoot.inverse;
+        for (int i = 0; i < sourceBind.Length; i++)
+        {
+            string name = sourceBones[i].name;
+            Matrix4x4 target = pigModel.worldToLocalMatrix * targetBones[name].localToWorldMatrix;
+            sourceToRound[i] = target * sourceBind[i];
+            targetBind[i] = target.inverse * toRoot;
+            trunk[i] = name == "Spine" || name == "Hips" || name == "Root";
+        }
+
+        var points = mesh.vertices;
+        var weights = mesh.boneWeights;
+        for (int i = 0; i < points.Length; i++)
+        {
+            BoneWeight w = weights[i];
+            Vector3 point = points[i];
+            Vector3 fit = sourceToRound[w.boneIndex0].MultiplyPoint3x4(point) * w.weight0 +
+                          sourceToRound[w.boneIndex1].MultiplyPoint3x4(point) * w.weight1 +
+                          sourceToRound[w.boneIndex2].MultiplyPoint3x4(point) * w.weight2 +
+                          sourceToRound[w.boneIndex3].MultiplyPoint3x4(point) * w.weight3;
+            float central = (trunk[w.boneIndex0] ? w.weight0 : 0f) + (trunk[w.boneIndex1] ? w.weight1 : 0f) +
+                            (trunk[w.boneIndex2] ? w.weight2 : 0f) + (trunk[w.boneIndex3] ? w.weight3 : 0f);
+            if (slot == ClothingSlot.Torso || slot == ClothingSlot.Legs)
+            {
+                var authored = toRoot.MultiplyPoint3x4(point);
+                fit.y = Mathf.Lerp(fit.y, authored.y, slot == ClothingSlot.Legs ? .9f : central);
+                if (slot == ClothingSlot.Torso)
+                    fit.y -= .091f * central * (1f - Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.62f,.98f,authored.y)));
+                fit.x *= 1f + .38f * central;
+                fit.z *= 1f + (slot == ClothingSlot.Torso ? .60f : .40f) * central;
+            }
+            else if (slot == ClothingSlot.Head)
+            {
+                fit.x *= 1.29f;
+                fit.z *= 1.31f;
+            }
+            else if (slot == ClothingSlot.Feet)
+            {
+                float anchor = fit.x >= 0f ? .300f : -.300f;
+                fit.x = anchor + (fit.x-anchor)*1.09f;
+                fit.z = .064f + (fit.z-.064f)*1.11f;
+            }
+            points[i] = toSkin.MultiplyPoint3x4(fit);
+        }
+        mesh.vertices = points;
+        mesh.bindposes = targetBind;
+        mesh.RecalculateNormals();
+        mesh.RecalculateTangents();
+    }
+
     private static void Assign(ClothingDefinition clothing, GameObject model)
     {
         if (clothing.WornModel == model) return;
@@ -134,6 +412,19 @@ public static class PigClothingFit
         target.boneWeights=source.boneWeights;target.bindposes=source.bindposes;
         target.subMeshCount=source.subMeshCount;
         for(int i=0;i<source.subMeshCount;i++)target.SetTriangles(source.GetTriangles(i),i);
+        if (source.blendShapeCount > 0)
+        {
+            var positions = new Vector3[source.vertexCount];
+            var normals = new Vector3[source.vertexCount];
+            var tangents = new Vector3[source.vertexCount];
+            for (int shape = 0; shape < source.blendShapeCount; shape++)
+            for (int frame = 0; frame < source.GetBlendShapeFrameCount(shape); frame++)
+            {
+                source.GetBlendShapeFrameVertices(shape, frame, positions, normals, tangents);
+                target.AddBlendShapeFrame(source.GetBlendShapeName(shape), source.GetBlendShapeFrameWeight(shape, frame),
+                    positions, normals, tangents);
+            }
+        }
         target.bounds=source.bounds; target.UploadMeshData(false);
     }
 

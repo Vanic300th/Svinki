@@ -801,7 +801,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FirstPersonBody
   source: {fileID: 2965382060710801456}
-  bodyMesh: {fileID: 4300000, guid: c952ed03e8cd44095aa023196ea82ddd, type: 2}
+  bodyMesh: {fileID: 2959467708922500008, guid: 3f1b4a7c68f90459baec7ce7725a45d8, type: 3}
+  paintedHeadCutoff: 1.2205034
   additionalSources:
   - {fileID: 2313786479330547941}
   - {fileID: 2177261416452286081}
@@ -1700,7 +1701,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3781315661718167307}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.28649402, y: 0.6735249, z: -0.49582526, w: -0.46737862}
+  m_LocalRotation: {x: 0.28649402, y: 0.67352486, z: -0.49582526, w: -0.4673786}
   m_LocalPosition: {x: 0.030072343, y: 0.21858175, z: -0.016968386}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 1}
   m_ConstrainProportionsScale: 0

@@ -35,6 +35,13 @@ public class GrayboxPlayerController : MonoBehaviour
         ? new Vector2(characterController.velocity.x, characterController.velocity.z).magnitude : 0;
 
     public bool IsCrouching => isCrouching;
+    internal float SprintAnimationWeight(float speed)
+    {
+        float speedScale = PigClassSpeedMultiplier * SurroundingsSpeedMultiplier * FoodSpeedMultiplier;
+        if (speedScale <= .01f || sprintSpeed <= moveSpeed) return 0f;
+        return Mathf.InverseLerp(moveSpeed * 1.03f, Mathf.Lerp(moveSpeed, sprintSpeed, .72f), speed / speedScale);
+    }
+
     public float CrouchAmount => standingHeight > crouchHeight
         ? Mathf.Clamp01((standingHeight - characterController.height) / (standingHeight - crouchHeight))
         : 0f;

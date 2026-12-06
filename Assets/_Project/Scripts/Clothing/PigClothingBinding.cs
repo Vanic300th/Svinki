@@ -39,6 +39,10 @@ public static class PigClothingBinding
         }
         foreach (Animator animator in fabric.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
         ClothingVisuals.Prepare(fabric, clothing.FabricMaterial, holder.gameObject.layer);
+        if (clothing.Slot == ClothingSlot.Torso && pigModel.GetComponentInParent<PigMotion>() is PigMotion motion)
+            foreach (var skin in skins) motion.FollowBelly(skin);
+        if (clothing.Slot == ClothingSlot.Head)
+            pigModel.GetComponentInParent<PigAppearance>()?.CoverHairWith(holder);
         if (clothing.Slot == ClothingSlot.Legs)
         {
             var mask = pigModel.GetComponent<PigClothingMask>();

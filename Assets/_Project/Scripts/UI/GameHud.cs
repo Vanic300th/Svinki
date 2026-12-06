@@ -49,6 +49,9 @@ public sealed class GameHud : MonoBehaviour
     {
         // В префабе всё включено, чтобы было видно при редактировании; в игре показываем по запросу.
         Show(crosshair, false);
+        ProjectSvinConsole.Hud(prompt);
+        ProjectSvinConsole.Hud(flashlight);
+        ProjectSvinConsole.Hud(notification);
         Show(prompt, false);
         Show(flashlight, false);
         Show(notification, false);

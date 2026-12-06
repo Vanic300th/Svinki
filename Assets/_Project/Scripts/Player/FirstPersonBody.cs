@@ -8,6 +8,7 @@ public sealed class FirstPersonBody : MonoBehaviour
 {
     [SerializeField] private SkinnedMeshRenderer source;
     [SerializeField] private Mesh bodyMesh;
+    [SerializeField] private float paintedHeadCutoff = -1f;
     [SerializeField] private SkinnedMeshRenderer[] additionalSources;
     private NetworkPlayer player;
     private PigCapture capture;
@@ -53,6 +54,8 @@ public sealed class FirstPersonBody : MonoBehaviour
                     additionalBodies.Add(skin);
                 }
         }
+        if (paintedHeadCutoff > 0f && body.sharedMesh != source.sharedMesh)
+            body.sharedMesh = source.sharedMesh;
         body.enabled = true;
         Follow(body, source);
         for (int i = 0; i < additionalBodies.Count; i++)
@@ -66,8 +69,13 @@ public sealed class FirstPersonBody : MonoBehaviour
         for (int i = 0; i < original.sharedMaterials.Length; i++)
         {
             original.GetPropertyBlock(appearanceColors, i);
+            if (skin == body && paintedHeadCutoff > 0f)
+                appearanceColors.SetFloat("_FirstPersonCutoff", paintedHeadCutoff);
             skin.SetPropertyBlock(appearanceColors, i);
         }
+        int shapes = skin.sharedMesh.blendShapeCount;
+        if (shapes == original.sharedMesh.blendShapeCount)
+            for (int i = 0; i < shapes; i++) skin.SetBlendShapeWeight(i, original.GetBlendShapeWeight(i));
         skin.transform.SetPositionAndRotation(original.transform.position, original.transform.rotation);
         skin.transform.localScale = new Vector3(
             original.transform.lossyScale.x / transform.lossyScale.x,
