@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Pig_FacialHair_Painted.003
+  m_Shader: {fileID: 4800000, guid: 99116049ef6244ccb93d8ea11a36f545, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _PaintedColor:
+        m_Texture: {fileID: 2800000, guid: a31fc081654914976b3ee765f22bb52a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PaintedRoughness:
+        m_Texture: {fileID: 2800000, guid: 0d11caa64744c499f8ce8d618b156b8d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _FirstPersonCutoff: -1
+    - _HairInk: 0
+    - _Pattern: 0
+    - _Smoothness: 0.25
+    - _Tattoo: 0
+    - _TattooPlacement: 0
+    - _UsePaintedAtlas: 1
+    m_Colors:
+    - _BaseColor: {r: 0.3137255, g: 0.23529412, b: 0.19607843, a: 1}
+    - _PaintedReferenceColor: {r: 0.3137255, g: 0.23529412, b: 0.19607843, a: 1}
+    - _PatternColor: {r: 0.08499997, g: 0.037, b: 0.024, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,12 +26,12 @@ public sealed class FinalRunwayView : MonoBehaviour
 
     private NetworkLobby lobby;
     private GameObject stage, pig;
+    private PigMotion motion;
     private Camera cameraStage;
     private OutfitRoundResults results;
-    private int index = -1, localPose, seenReaction;
-    private float start, nextRender, reactionUntil, poseUntil;
-    private readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
-    private readonly Dictionary<Transform, Quaternion> rest = new Dictionary<Transform, Quaternion>();
+    private int index = -1, seenReaction;
+    private float nextRender, reactionUntil;
+    private Vector3 previousPresentedPosition, presentedVelocity;
     public bool Showing => panel != null && panel.activeSelf;
     public int PresentedIndex => index;
 
@@ -52,7 +51,7 @@ public sealed class FinalRunwayView : MonoBehaviour
     }
     public void Begin(OutfitRoundResults snapshot)
     {
-        results = snapshot; start = Time.unscaledTime; index = -1; localPose = 0;
+        results = snapshot; index = -1;
         seenReaction = lobby.Snapshot.runwayReactionSequence; reactionUntil = 0; GameLanguage.Set(reaction, "");
         panel.SetActive(snapshot != null && snapshot.entries.Length > 0);
         if (Showing) Tick(snapshot);
@@ -80,7 +79,7 @@ public sealed class FinalRunwayView : MonoBehaviour
             GameLanguage.Set(reaction, lobby.Snapshot.runwayReaction); reactionUntil = Time.unscaledTime + 3;
         }
         if (Time.unscaledTime > reactionUntil) GameLanguage.Set(reaction, "");
-        Animate(elapsed % SecondsPerPlayer, Time.unscaledTime < poseUntil && own ? localPose : entry.presentationPose);
+        Animate(own ? localMovement : entry.movement, entry.eliminated);
         if (Time.unscaledTime >= nextRender && cameraStage != null)
         { nextRender = Time.unscaledTime + 1f / renderRate; cameraStage.Render(); }
     }
@@ -98,14 +97,13 @@ public sealed class FinalRunwayView : MonoBehaviour
     }
     private void Present(OutfitResultEntry entry)
     {
-        ClearPig(); localPose = 0; localMovement = entry.movement; jumpVelocity = 0; nextMovementSend = 0;
+        ClearPig(); localMovement = entry.movement; jumpVelocity = 0; nextMovementSend = 0;
+        previousPresentedPosition = entry.movement.position; presentedVelocity = Vector3.zero;
         GameLanguage.Set(nameLabel, entry.nickname + (entry.eliminated ? " · ghost — eliminated" : " · outfit on show"));
         var prefab = Resources.Load<GameObject>("Pigs/PigAvatar"); if (prefab == null) return;
         pig = Instantiate(prefab, stage.transform); pig.name = "Runway Pig";
-        var motion = pig.GetComponent<PigMotion>(); if (motion != null) motion.enabled = false;
+        motion = pig.GetComponent<PigMotion>(); if (motion != null) motion.enabled = false;
         var appearance = pig.GetComponent<PigAppearance>(); appearance.Apply(entry.appearance);
-        foreach (var bone in appearance.ModelRoot.GetComponentsInChildren<Transform>(true))
-        { if (!bones.ContainsKey(bone.name)) bones.Add(bone.name, bone); rest[bone] = bone.localRotation; }
         var rules = OutfitRatingCatalog.Load();
         foreach (string id in entry.clothing)
         {
@@ -124,38 +122,39 @@ public sealed class FinalRunwayView : MonoBehaviour
         var input = allowed ? GrayboxPlayerController.ReadMoveInput() : Vector2.zero;
         localMovement.crouch = allowed && (keys?.leftCtrlKey.isPressed == true || keys?.rightCtrlKey.isPressed == true) ? 1 : 0;
         localMovement.position += new Vector3(input.x, 0, input.y) * dt * (localMovement.crouch > 0 ? 1 : 2.2f);
-        if (input.sqrMagnitude > .01f) localMovement.yaw = Mathf.Atan2(input.x, input.y) * Mathf.Rad2Deg;
+        if (input.sqrMagnitude > .01f)
+        {
+            localMovement.yaw = Mathf.Atan2(input.x, input.y) * Mathf.Rad2Deg;
+            if (localMovement.emote != (int)PigEmote.Ball) localMovement.emote = 0;
+        }
         if (allowed && keys?.spaceKey.wasPressedThisFrame == true && localMovement.position.y <= .001f) jumpVelocity = 5;
         jumpVelocity -= dt * 12; localMovement.position.y = Mathf.Max(0, localMovement.position.y + jumpVelocity * dt);
         if (localMovement.position.y <= 0) jumpVelocity = 0;
         localMovement.position.x = Mathf.Clamp(localMovement.position.x, -.85f, .85f); localMovement.position.z = Mathf.Clamp(localMovement.position.z, -3.5f, 1.1f);
         if (Time.unscaledTime >= nextMovementSend) { nextMovementSend = Time.unscaledTime + .05f; lobby.SubmitRunwayMovement(localMovement); }
     }
-    private void Animate(float time, int pose)
+    private void Animate(RunwayMovement movement, bool eliminated)
     {
         if (pig == null) return;
-        foreach (var pair in rest) if (pair.Key != null) pair.Key.localRotation = pair.Value;
-        var entry = results.entries[index]; var movement = OwnControl ? localMovement : entry.movement;
-        pig.transform.localPosition = movement.position + Vector3.up * (entry.eliminated ? .18f : 0);
+        float dt = Mathf.Clamp(Time.unscaledDeltaTime, .001f, .1f);
+        Vector3 velocity = (movement.position - previousPresentedPosition) / dt;
+        presentedVelocity = Vector3.Lerp(presentedVelocity, Vector3.ClampMagnitude(velocity, 5f), 1f - Mathf.Exp(-dt * 13f));
+        previousPresentedPosition = movement.position;
+        pig.transform.localPosition = movement.position + Vector3.up * (eliminated ? .18f : 0f);
         pig.transform.localRotation = Quaternion.Euler(0, movement.yaw, 0);
-        pig.transform.localScale = new Vector3(1 + movement.crouch * .25f, 1 - movement.crouch * .42f, 1 + movement.crouch * .2f);
-        bool walking = OwnControl && GrayboxPlayerController.ReadMoveInput().sqrMagnitude > .01f;
-        if (!OwnControl) walking = Vector3.Distance(pig.transform.localPosition, previousPresentedPosition) > .002f;
-        previousPresentedPosition = pig.transform.localPosition;
-        float step = walking ? Mathf.Sin(Time.unscaledTime * 9) * 22 : 0;
-        Bone("Thigh_L", new Vector3(step, 0, 0)); Bone("Thigh_R", new Vector3(-step, 0, 0));
-        Bone("UpperArm_L", new Vector3(-step * .7f, 0, 0)); Bone("UpperArm_R", new Vector3(step * .7f, 0, 0));
-        if (movement.position.y > .05f) { Bone("Thigh_L", new Vector3(-18, 0, 0)); Bone("Thigh_R", new Vector3(-18, 0, 0)); }
-        if (movement.emote == (int)PigEmote.Ball && lobby.RunwayElapsed - movement.emoteAt < PigMotion.EmoteDuration)
-            pig.transform.localScale = new Vector3(1.15f, .55f, 1.15f);
-        else if (movement.emote > 0 && movement.emote < (int)PigEmote.Ball)
-            pig.GetComponent<PigMotion>()?.ApplyPreviewEmote((PigEmote)movement.emote, lobby.RunwayElapsed - movement.emoteAt);
+        float age = lobby.RunwayElapsed - movement.emoteAt;
+        bool ball = movement.emote == (int)PigEmote.Ball && age < PigMotion.EmoteDuration;
+        pig.transform.localScale = ball ? new Vector3(1.15f, .55f, 1.15f) : Vector3.one;
+        Vector3 horizontal = new Vector3(presentedVelocity.x, 0, presentedVelocity.z);
+        motion?.ApplyRunwayPose(horizontal.magnitude, horizontal, movement.crouch, movement.position.y <= .05f,
+            presentedVelocity.y, (PigEmote)movement.emote, age, dt, Time.unscaledTime);
     }
-    private Vector3 previousPresentedPosition;
-    private void Bone(string name, Vector3 rotation)
-    { if (bones.TryGetValue(name, out var bone)) bone.localRotation = rest[bone] * Quaternion.Euler(rotation); }
+
     private void ClearPig()
-    { bones.Clear(); rest.Clear(); if (pig != null) { pig.SetActive(false); Destroy(pig); pig = null; } }
+    {
+        motion = null;
+        if (pig != null) { pig.SetActive(false); Destroy(pig); pig = null; }
+    }
     private void OnDestroy()
     {
         if (Active == this) Active = null;

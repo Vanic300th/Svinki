@@ -44,7 +44,14 @@ public static class ProjectSvinUiSetup
         layout.joinCode = Input("Friend's Code", menu, 335, 205, 315, "");
         layout.joinCode.gameObject.SetActive(false);
         layout.status = Text("Connection status", "", menu, 0, 276, 650, 45, 21, ProjectSvinRole.MutedText);
-        layout.roster = Text("Lobby participants", "", menu, 0, 330, 650, 280, 25, ProjectSvinRole.Text);
+        layout.status.overflowMode = TextOverflowModes.Ellipsis;
+        layout.roster = Text("Lobby participants", "", menu, 0, 380, 650, 190, 25, ProjectSvinRole.Text);
+        layout.roster.alignment = TextAlignmentOptions.TopLeft;
+        layout.roster.enableAutoSizing = true;
+        layout.roster.fontSizeMin = 17.5f;
+        layout.roster.fontSizeMax = 25;
+        layout.roster.overflowMode = TextOverflowModes.Truncate;
+        layout.roster.richText = false;
         string[] keys = { "Create Lobby", "Join by Code", "Play Solo", "How to Play", "Settings", "Exit" };
         layout.mainButtons = new UnityEngine.UI.Button[6];
         for (int i = 0; i < keys.Length; i++)
@@ -57,9 +64,9 @@ public static class ProjectSvinUiSetup
             var image = icon.gameObject.AddComponent<UnityEngine.UI.Image>(); image.sprite = theme.actionIcons[i]; image.preserveAspect = true; image.raycastTarget = false;
             Bind(image, i == 0 ? ProjectSvinRole.PrimaryText : ProjectSvinRole.Accent, false);
         }
-        layout.sessionActions = Rect("Session actions", menu, 0, 620, 650, 360);
-        layout.actionTemplate = Button("Session Action Template — edit to change generated actions", layout.sessionActions, 0, 0, 650, 62);
-        Text("Label", "Session action", layout.actionTemplate.transform, 14, 0, 622, 62, 26, ProjectSvinRole.Text);
+        layout.sessionActions = Rect("Session actions", menu, 0, 580, 650, 376);
+        layout.actionTemplate = Button("Session Action Template — edit to change generated actions", layout.sessionActions, 0, 0, 650, 56);
+        Text("Label", "Session action", layout.actionTemplate.transform, 14, 0, 622, 56, 26, ProjectSvinRole.Text);
         layout.actionTemplate.gameObject.SetActive(false);
         var appearance = Rect("Pig Appearance Panel", root.transform, 1045, 78, 700, 922); layout.appearancePanel = appearance.gameObject;
         Image(appearance, ProjectSvinRole.Panel);

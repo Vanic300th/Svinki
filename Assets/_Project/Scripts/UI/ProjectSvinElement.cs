@@ -88,6 +88,7 @@ public sealed class ProjectSvinElement : MonoBehaviour
         }
         var graphic = GetComponent<UnityEngine.UI.Graphic>();
         if (graphic == null) return;
+        bool console = surface != null && GetComponentInParent<ProjectSvinConsole>(true) != null;
         Color color = theme.text;
         switch (role)
         {
@@ -101,7 +102,7 @@ public sealed class ProjectSvinElement : MonoBehaviour
         }
         color.a *= opacity;
         float surfaceOpacity = 1;
-        if (translucent)
+        if (translucent && !console)
         {
             if (role == ProjectSvinRole.Panel) surfaceOpacity = theme.inGamePanelOpacity;
             else if (role == ProjectSvinRole.Button || role == ProjectSvinRole.PrimaryButton) surfaceOpacity = theme.inGameButtonOpacity;
@@ -114,7 +115,8 @@ public sealed class ProjectSvinElement : MonoBehaviour
         {
             if (useThemeSprite)
             {
-                Sprite sprite = role == ProjectSvinRole.Snout ? theme.snout :
+                Sprite sprite = console ? ProjectSvinConsole.ResolveSprite(image, theme, role) : null;
+                sprite ??= role == ProjectSvinRole.Snout ? theme.snout :
                     role == ProjectSvinRole.Background ? theme.menuBackground :
                     role == ProjectSvinRole.Panel ? theme.panelShape :
                     role == ProjectSvinRole.Button || role == ProjectSvinRole.PrimaryButton ? theme.buttonShape : null;

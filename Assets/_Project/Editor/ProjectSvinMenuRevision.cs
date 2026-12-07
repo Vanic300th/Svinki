@@ -50,8 +50,8 @@ public static class ProjectSvinMenuRevision
             }
             SetRect(l.mainButtons[4].transform,0,550,740,104);ButtonLabel(l.mainButtons[4],34,104);SetButtonIcon(l.mainButtons[4],theme.actionIcons[4],false);
             SetRect(l.mainButtons[5].transform,0,680,740,104);ButtonLabel(l.mainButtons[5],34,104);SetButtonIcon(l.mainButtons[5],theme.actionIcons[5],false);
-            SetRect(l.roster.transform,0,400,740,250);SetRect(l.sessionActions,0,670,740,300);
-            SetRect(l.actionTemplate.transform,0,0,740,72);ButtonLabel(l.actionTemplate,25,72);
+            SetRect(l.roster.transform,0,380,740,190);SetRect(l.sessionActions,0,580,740,376);
+            SetRect(l.actionTemplate.transform,0,0,740,56);ButtonLabel(l.actionTemplate,25,56);
             SetRect(l.appearancePanel.transform,1030,70,820,940);
             var tag=l.appearanceTitle.transform.parent;SetRect(tag,30,-25,760,105);
             SetRect(l.appearanceTitle.transform,24,0,712,105);Font(l.appearanceTitle,52.5f,ProjectSvinFontRole.Heading);

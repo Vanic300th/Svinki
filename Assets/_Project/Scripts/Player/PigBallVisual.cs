@@ -41,6 +41,7 @@ public sealed class PigBallVisual : IDisposable
             foreach (var animator in model.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
             var pig = model.GetComponent<PigAppearance>();
             pig.Apply(code);
+            new PigFaceMotion(pig.ModelRoot, ball.GetHashCode()).Apply(PigEmote.Ball, 1f, 0f, 1f, 0f, 0f);
             faceRoot = new GameObject("Pig ball identity");
             faceRoot.transform.SetParent(ball, false);
             // The original head is an ellipsoid centred 30 cm above its bone pivot.

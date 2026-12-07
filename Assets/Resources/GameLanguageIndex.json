@@ -2991,6 +2991,36 @@
             "translateArguments": false
         },
         {
+            "source": "Kneel",
+            "translation": "На коленях",
+            "translateArguments": false
+        },
+        {
+            "source": "<size=18>08</size>\nKneel",
+            "translation": "<size=18>08</size>\nНа коленях",
+            "translateArguments": false
+        },
+        {
+            "source": "KNEEL\n<size=19>Release V</size>",
+            "translation": "НА КОЛЕНЯХ\n<size=19>Отпусти V</size>",
+            "translateArguments": false
+        },
+        {
+            "source": "Lie Back",
+            "translation": "Лечь на спину",
+            "translateArguments": false
+        },
+        {
+            "source": "<size=18>09</size>\nLie Back",
+            "translation": "<size=18>09</size>\nНа спину",
+            "translateArguments": false
+        },
+        {
+            "source": "LIE BACK\n<size=19>Release V</size>",
+            "translation": "ЛЕЧЬ НА СПИНУ\n<size=19>Отпусти V</size>",
+            "translateArguments": false
+        },
+        {
             "source": "BALL",
             "translation": "ШАРИК",
             "translateArguments": false
@@ -3271,6 +3301,11 @@
             "translateArguments": false
         },
         {
+            "source": "long hair",
+            "translation": "длинные волосы",
+            "translateArguments": false
+        },
+        {
             "source": "hearts",
             "translation": "сердечки",
             "translateArguments": false
@@ -3283,11 +3318,6 @@
         {
             "source": "pixel shades",
             "translation": "пиксельные",
-            "translateArguments": false
-        },
-        {
-            "source": "Kamina",
-            "translation": "Камина",
             "translateArguments": false
         },
         {
@@ -3383,6 +3413,11 @@
         {
             "source": "Tattoo placement: {0}",
             "translation": "Место татуировки: {0}",
+            "translateArguments": true
+        },
+        {
+            "source": "Tattoo colour: {0}",
+            "translation": "Цвет татуировки: {0}",
             "translateArguments": true
         },
         {
@@ -3908,6 +3943,26 @@
         {
             "source": "ROUND PHOTO {0} / {1} · Latest {2} this round",
             "translation": "ФОТО РАУНДА {0} / {1} · Последние {2} за раунд",
+            "translateArguments": false
+        },
+        {
+            "source": "spiked sunglasses",
+            "translation": "солнечные с шипами",
+            "translateArguments": false
+        },
+        {
+            "source": "dog",
+            "translation": "собачка",
+            "translateArguments": false
+        },
+        {
+            "source": "tree",
+            "translation": "дерево",
+            "translateArguments": false
+        },
+        {
+            "source": "dagger",
+            "translation": "кинжал",
             "translateArguments": false
         }
     ]

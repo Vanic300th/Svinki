@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public enum PigEmote : byte { None, Wave, Cheer, Clap, Dance, Laugh, Shrug, Ball }
+public enum PigEmote : byte { None, Wave, Cheer, Clap, Dance, Laugh, Shrug, Ball, Kneel, LieBack }
 
 [DefaultExecutionOrder(-300)]
 public sealed class EmoteWheel : MonoBehaviour
@@ -12,7 +12,7 @@ public sealed class EmoteWheel : MonoBehaviour
     public static bool BlocksInput => IsOpen || dismissedFrame == Time.frameCount;
     public static bool ConsumedEscape => escapeFrame == Time.frameCount;
     private static int dismissedFrame = -1, escapeFrame = -1;
-    private static readonly string[] Names = { "Wave", "Cheer", "Clap", "Dance", "Laugh", "Shrug", "Ball" };
+    private static readonly string[] Names = { "Wave", "Cheer", "Clap", "Dance", "Laugh", "Shrug", "Ball", "Kneel", "Lie Back" };
 
     [SerializeField, Tooltip("The darkened screen with the wheel, shown while V is held.")] private GameObject panel;
     [SerializeField] private RectTransform wheel;
@@ -93,8 +93,9 @@ public sealed class EmoteWheel : MonoBehaviour
         bool menu = lobby != null && (lobby.MenuVisible || lobby.Results != null);
         Cursor.lockState = menu ? CursorLockMode.None : oldLock; Cursor.visible = menu || oldVisible;
         if (!perform || chosen < 0 || !CanOpen(player)) return;
-        var kind = (PigEmote)(chosen + 1); var network = player.GetComponent<NetworkPlayer>();
+        var kind = (PigEmote)(chosen + 1);
         if (FinalRunwayView.Active?.OwnControl == true) { FinalRunwayView.Active.Emote(kind); return; }
+        var network = player.GetComponent<NetworkPlayer>();
         if (network != null) network.RequestEmote(kind);
         else if (kind == PigEmote.Ball) player.GetComponent<PlayerBallForm>()?.Enter();
         else player.GetComponentInChildren<PigMotion>()?.PlayEmote(kind);

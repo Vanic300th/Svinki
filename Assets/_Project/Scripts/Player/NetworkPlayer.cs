@@ -56,20 +56,21 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         if(voicePlayback==null)voicePlayback=GetComponent<VoicePlayback>()??gameObject.AddComponent<VoicePlayback>();
         voicePlayback.Receive(sequence,packet);
     }
+    private const uint EmoteMask = 15u;
     private readonly SyncVar<uint> emote = new SyncVar<uint>();
     private float emoteUntil, nextEmoteAllowed;
     private PigMotion pigMotion;
     public void RequestEmote(PigEmote kind) { if (IsOwner) EmoteServerRpc((byte)kind); }
     private void OnEmoteChanged(uint previous, uint next, bool asServer)
-    { if (asServer || !IsServerInitialized) pigMotion?.PlayEmote((PigEmote)(next & 7u)); }
+    { if (asServer || !IsServerInitialized) pigMotion?.PlayEmote((PigEmote)(next & EmoteMask)); }
     [ServerRpc(RequireOwnership = true)]
     private void EmoteServerRpc(byte kind)
     {
-        if (kind < 1 || kind > 7 || Time.time < nextEmoteAllowed || NetworkLobby.Instance?.CanCommunicate(this) != true ||
+        if (kind < 1 || kind > (byte)PigEmote.LieBack || Time.time < nextEmoteAllowed || NetworkLobby.Instance?.CanCommunicate(this) != true ||
             !PigMotion.CanEmote(GetComponent<PlayerAvatar>())) return;
         nextEmoteAllowed = Time.time + .8f; emoteUntil = Time.time + PigMotion.EmoteDuration;
         if (kind == (byte)PigEmote.Ball) { if (ball.Enter()) ballPose.Value = ball.Capture(); return; }
-        emote.Value = ((emote.Value & ~7u) + 8u) | kind;
+        emote.Value = ((emote.Value & ~EmoteMask) + (EmoteMask + 1u)) | kind;
     }
     private float nextRagdollSend;
     private readonly SyncVar<string> participantId = new SyncVar<string>();
@@ -170,7 +171,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         ApplyWornClothing();
         ApplyPhotoCamera();
         pigAppearance?.Apply(pigFace.Value);
-        pigMotion?.PlayEmote((PigEmote)(emote.Value & 7u));
+        pigMotion?.PlayEmote((PigEmote)(emote.Value & EmoteMask));
         knockdown?.ApplyHit(hitsTaken.Value);
         knockdown?.ApplyNetworkPose(knockdownPose.Value);
         bodyCarry.Apply(bodyAttachment.Value.Holder, bodyAttachment.Value.Cart);
@@ -207,9 +208,9 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     {
         TickMechanics();
         if (IsServerInitialized) TickGrandpaEating();
-        if (NetworkObject != null && IsServerInitialized && (emote.Value & 7u) != 0 &&
+        if (NetworkObject != null && IsServerInitialized && (emote.Value & EmoteMask) != 0 &&
             (Time.time >= emoteUntil || MotionSpeed > .3f || !PigMotion.CanEmote(GetComponent<PlayerAvatar>()) || NetworkLobby.Instance?.CanCommunicate(this) != true))
-            emote.Value &= ~7u;
+            emote.Value &= ~EmoteMask;
         if (IsOwner && view != null && Keyboard.current != null)
         {
             bool allowed = (knockdown == null || !knockdown.IsDown) && !PlayerChat.BlocksInput && (NetworkLobby.Instance == null || NetworkLobby.Instance.InputAllowed);

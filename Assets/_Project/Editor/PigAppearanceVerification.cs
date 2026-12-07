@@ -28,8 +28,21 @@ public static class PigAppearanceVerification
             PigAppearance appearance = root.GetComponent<PigAppearance>();
             var options = root.GetComponentsInChildren<Transform>(true)
                 .GroupBy(part => PigAppearance.OptionName(part.name)).Where(group => group.Key != null).ToArray();
-            if (options.Length != 39) throw new Exception("Expected 39 appearance options, found " + options.Length);
+            int expectedOptions = PigFace.EyesCount + PigFace.BrowsCount + PigFace.MustacheCount - 1
+                + PigFace.GlassesCount - 1 + PigFace.HairCount - 1 + 4;
+            if (options.Length != expectedOptions) throw new Exception("Unexpected appearance option count: " + options.Length);
+            int[] menuByStoredFrame = { 0, 1, 2, 0, 3, 4, 5, 6, 7, 8, 0, 0, 9 };
+            for (int stored = 1; stored < menuByStoredFrame.Length; stored++)
+            {
+                int index = stored - 1;
+                long code = 32L | ((long)(index & 7) << 9) | ((long)(index >> 3) << 30);
+                int menuStyle = menuByStoredFrame[stored];
+                if (PigFace.Decode(code).glassesStyle != menuStyle ||
+                    PigFace.Sanitize(code) != (menuStyle == 0 ? 0L : code))
+                    throw new Exception("Glasses migration broke saved frame " + stored);
+            }
             SkinnedMeshRenderer body = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(r => r.name == "Body");
+            ValidateArticulation(root, body, options);
             for (int eyes = 0; eyes < 2; eyes++) for (int brows = 0; brows < 3; brows++)
             for (int mustache = 0; mustache < 3; mustache++) for (int toggles = 0; toggles < 16; toggles++)
             {
@@ -44,7 +57,7 @@ public static class PigAppearanceVerification
                 var active = ActiveOptions(options, expected);
                 if (!body.gameObject.activeInHierarchy) throw new Exception("Changing face hid the body.");
                 foreach (var option in active.SelectMany(group => group))
-                    if (!option.GetComponentsInChildren<SkinnedMeshRenderer>().All(r => r.bones.Any(b => b.name == "Head")))
+                    if (!option.GetComponentsInChildren<SkinnedMeshRenderer>().All(FollowsHead))
                         throw new Exception("Accessory no longer shares Head bone.");
                 Result.combinations++;
             }
@@ -67,6 +80,34 @@ public static class PigAppearanceVerification
         return Save();
     }
 
+    private static bool FollowsHead(SkinnedMeshRenderer renderer) => renderer.bones.Any(bone => bone != null &&
+        (bone.name == "Head" || (bone.parent != null && bone.parent.name == "Head" &&
+            bone.name.StartsWith("EarHinge_", StringComparison.Ordinal))));
+
+    private static void ValidateArticulation(GameObject avatar, SkinnedMeshRenderer body, IGrouping<string, Transform>[] options)
+    {
+        if (body.sharedMesh.GetBlendShapeIndex("Face_Smile") < 0 || body.sharedMesh.GetBlendShapeIndex("Face_Concern") < 0)
+            throw new Exception("Facial movements are missing from the pig mesh.");
+        foreach (string side in new[] { "L", "R" })
+        {
+            string hinge = "EarHinge_" + side;
+            if (!avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Any(r => r.name.StartsWith("Ear_") && r.bones.Any(bone => bone != null && bone.name == hinge &&
+                    bone.parent != null && bone.parent.name == "Head")))
+                throw new Exception("Missing deforming ear hinge: " + hinge);
+        }
+        foreach (var group in options.Where(option => option.Key.StartsWith("Eyes__", StringComparison.Ordinal)))
+        {
+            var meshes = group.SelectMany(part => part.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                .Select(renderer => renderer.sharedMesh).ToArray();
+            foreach (string side in new[] { "L", "R" })
+                if (meshes.Count(mesh => mesh.GetBlendShapeIndex("Face_Lid_" + side + "_3") >= 0) != 2)
+                    throw new Exception("Missing upper or lower eyelid: " + group.Key);
+            if (!meshes.Any(mesh => mesh.GetBlendShapeIndex("Face_Look_Up") >= 0))
+                throw new Exception("Missing gaze articulation: " + group.Key);
+        }
+    }
+
     private static IGrouping<string, Transform>[] ActiveOptions(IGrouping<string, Transform>[] options, int expected)
     {
         var active = options.Where(group => group.Any(part => part.gameObject.activeSelf)).ToArray();
@@ -84,6 +125,9 @@ public static class PigAppearanceVerification
             throw new Exception("Missing bind-pose marking coordinates.");
         if (body.sharedMaterial.shader.name != "Svinki/Pig Skin" || ShaderUtil.ShaderHasError(body.sharedMaterial.shader))
             throw new Exception("Pig marking shader failed.");
+        if (body.sharedMaterial.GetFloat("_UsePaintedAtlas") > .5f &&
+            (body.sharedMaterial.GetFloat("_UseCoatMotifs") < .5f || body.sharedMaterial.GetTexture("_CoatMotifs") == null))
+            throw new Exception("Painted coat masks are missing.");
         for (int style = 0; style < PigFace.GlassesCount; style++)
         for (int toggles = 0; toggles < 4; toggles++)
         for (int color = 0; color < PigFace.SkinColorCount; color++)
@@ -105,7 +149,7 @@ public static class PigAppearanceVerification
             if (active.Count(group => group.Key.StartsWith("Glasses__")) != (style == 0 ? 0 : 1))
                 throw new Exception("Multiple glasses enabled.");
             foreach (var option in active.SelectMany(group => group))
-                if (!option.GetComponentsInChildren<SkinnedMeshRenderer>().All(r => r.bones.Any(b => b.name == "Head")))
+                if (!option.GetComponentsInChildren<SkinnedMeshRenderer>().All(FollowsHead))
                     throw new Exception("New accessory lost Head bone.");
             var block = new MaterialPropertyBlock(); body.GetPropertyBlock(block, 0);
             if (block.GetColor("_BaseColor") != PigAppearance.SkinColors[color] || block.GetFloat("_Pattern") != pattern)
@@ -133,7 +177,7 @@ public static class PigAppearanceVerification
         {
             var face=new PigFace{eyes=random.Next(PigFace.EyesCount),brows=random.Next(PigFace.BrowsCount),mustache=random.Next(PigFace.MustacheCount),
                 glassesStyle=random.Next(PigFace.GlassesCount),hairStyle=random.Next(PigFace.HairCount),skinColor=random.Next(PigFace.SkinColorCount),
-                pattern=random.Next(PigFace.PatternCount),tattoo=random.Next(PigFace.TattooCount),tattooPlacement=random.Next(PigFace.PlacementCount),
+                pattern=random.Next(PigFace.PatternCount),tattoo=random.Next(PigFace.TattooCount),tattooPlacement=random.Next(PigFace.PlacementCount),tattooColor=random.Next(PigFace.TattooColorCount),
                 hairColor=random.Next(PigFace.ColorCount),hairAccentColor=random.Next(PigFace.ColorCount),hairTipColor=random.Next(PigFace.ColorCount),patternColor=random.Next(PigFace.ColorCount),
                 beard=random.Next(2)==1,earPiercing=random.Next(2)==1,browPiercing=random.Next(2)==1,nosePiercing=random.Next(2)==1};
             long code=face.Encode();var decoded=PigFace.Decode(code);
@@ -146,10 +190,12 @@ public static class PigAppearanceVerification
             int expected=2+(face.mustache>0?1:0)+(face.glassesStyle>0?1:0)+(face.beard?1:0)+(face.earPiercing?1:0)+(face.browPiercing?1:0)+(face.nosePiercing?1:0)+(face.hairStyle>0?1:0);
             var active = ActiveOptions(options, expected);
             var block=new MaterialPropertyBlock();body.GetPropertyBlock(block,0);
-            if(block.GetFloat("_TattooPlacement")!=face.tattooPlacement)throw new Exception("Tattoo placement was not applied.");
+            if(block.GetFloat("_Tattoo")!=face.tattoo || block.GetFloat("_TattooPlacement")!=face.tattooPlacement ||
+                block.GetColor("_TattooInk")!=PigAppearance.TattooColors[face.tattooColor])
+                throw new Exception("Tattoo design, placement or colour was not applied.");
             foreach(var option in active.SelectMany(group => group))
                 foreach(var renderer in option.GetComponentsInChildren<SkinnedMeshRenderer>())
-                    if(!renderer.enabled||!renderer.bones.Any(b=>b.name=="Head"))throw new Exception("An accessory is invisible or detached from the rig: "+option.name);
+                    if(!renderer.enabled||!FollowsHead(renderer))throw new Exception("An accessory is invisible or detached from the rig: "+option.name);
             if(face.hairStyle>0)
             {
                 var hair = active.Single(group => group.Key == "Hair__" + PigAppearance.HairOptions[face.hairStyle]);
@@ -189,17 +235,18 @@ public static class PigAppearanceVerification
                 if(preview.FaceCode!=start)throw new Exception("Full option cycle mismatch: "+test.Item1);
             }
             menu.SelectFace(new PigFace{hairStyle=8,tattoo=1}.Encode());
-            foreach(string caption in new[]{"Hair colour","Tattoo placement"})Click("Next",caption);
+            foreach(string caption in new[]{"Hair colour","Tattoo placement","Tattoo colour"})Click("Next",caption);
             var face=PigFace.Decode(preview.FaceCode);
-            if(face.hairColor!=1||face.tattooPlacement!=1||PigFace.Selected!=preview.FaceCode)
-                throw new Exception("Hair colour or tattoo location failed to save.");
+            if(face.hairColor!=1||face.tattooPlacement!=1||face.tattooColor!=1||PigFace.Selected!=preview.FaceCode)
+                throw new Exception("Hair colour or tattoo preferences failed to save.");
             if(buttons.Any(b=>b.name=="Next Hair accent"||b.name=="Next Hair tips"))
                 throw new Exception("Obsolete multicolour controls remain in the menu.");
-            foreach(string caption in new[]{"Hair colour"})
-                if(!buttons.Single(b=>b.name=="Next "+caption).gameObject.activeInHierarchy)throw new Exception("Missing hair colour submenu: "+caption);
+            foreach(string caption in new[]{"Hair colour","Tattoo colour"})
+                if(!buttons.Single(b=>b.name=="Next "+caption).gameObject.activeInHierarchy)throw new Exception("Missing customizer row: "+caption);
             menu.SelectFace(new PigFace().Encode());
-            if(buttons.Single(b=>b.name=="Next Hair colour").gameObject.activeInHierarchy||buttons.Single(b=>b.name=="Next Tattoo placement").gameObject.activeInHierarchy)
-                throw new Exception("Conditional controls did not close.");
+            foreach(string caption in new[]{"Hair colour","Tattoo placement","Tattoo colour"})
+                if(buttons.Single(b=>b.name=="Next "+caption).gameObject.activeInHierarchy)
+                    throw new Exception("Conditional control did not close: "+caption);
             var scroll=menu.GetComponentsInChildren<UnityEngine.UI.ScrollRect>().Single();
             var ear=scroll.content.Find("Ear piercing");var brow=scroll.content.Find("Brow piercing");var nose=scroll.content.Find("Nose ring");
             if(brow.GetSiblingIndex()!=ear.GetSiblingIndex()+1||nose.GetSiblingIndex()!=ear.GetSiblingIndex()+2)throw new Exception("Piercings are not adjacent.");
@@ -215,7 +262,7 @@ public static class PigAppearanceVerification
         var pig = UnityEngine.Object.FindObjectsByType<PigAppearance>()
             .Single(p => p.GetComponentInParent<GrayboxPlayerController>() != null);
         if (pig.FaceCode != PigFace.Selected) throw new Exception("Offline pig lost the selected face.");
-        if (pig.GetComponent<PigMotion>() == null) throw new Exception("Pig motion missing.");
+        if (pig.GetComponent<PigMotion>()?.HasPigRig != true) throw new Exception("Pig rig missing.");
         var fps = pig.GetComponentInParent<FirstPersonBody>();
         if (fps.transform.Find("First person body") == null) throw new Exception("First-person torso missing.");
         if (fps.GetComponentsInChildren<SkinnedMeshRenderer>().Count(r => r.name.StartsWith("First person Hoof_")) != 4)

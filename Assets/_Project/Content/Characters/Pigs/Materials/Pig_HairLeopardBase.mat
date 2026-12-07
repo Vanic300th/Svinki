@@ -22,16 +22,27 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _PaintedColor:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PaintedRoughness:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _FirstPersonCutoff: -1
     - _HairInk: 1
     - _Pattern: 0
     - _Smoothness: 0.25
     - _Tattoo: 0
     - _TattooPlacement: 0
+    - _UsePaintedAtlas: 0
     m_Colors:
     - _BaseColor: {r: 0.9254902, g: 0.6431373, b: 0.7137255, a: 1}
+    - _PaintedReferenceColor: {r: 1, g: 1, b: 1, a: 1}
     - _PatternColor: {r: 0.08499997, g: 0.037, b: 0.024, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -23,4 +23,5 @@ MonoBehaviour:
   pigRigged: 1
   pigWornModel: {fileID: 2920166481711222520, guid: 11368c6325d3aa942a1e446371d3f92e, type: 3}
   pickupPrefab: {fileID: 8251536546837849603, guid: 2dcb0c678820c5149b3ba2145e35e894, type: 3}
+  inventoryIcon: {fileID: 0}
   flutterStrength: 0.04

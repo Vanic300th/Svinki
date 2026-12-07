@@ -26,7 +26,7 @@ public sealed partial class NetworkLobby
         RunwayMovement value;
         try { value = JsonUtility.FromJson<RunwayMovement>(payload); } catch { return; }
         if (!float.IsFinite(value.position.x) || !float.IsFinite(value.position.y) || !float.IsFinite(value.position.z) ||
-            !float.IsFinite(value.yaw) || !float.IsFinite(value.crouch) || !float.IsFinite(value.emoteAt) || value.emote < 0 || value.emote > 7) return;
+            !float.IsFinite(value.yaw) || !float.IsFinite(value.crouch) || !float.IsFinite(value.emoteAt) || value.emote < 0 || value.emote > (int)PigEmote.LieBack) return;
         member.NextRunwayControl = Time.unscaledTime + .04f;
         value.position = new Vector3(Mathf.Clamp(value.position.x, -.85f, .85f), Mathf.Clamp(value.position.y, 0, 1.3f), Mathf.Clamp(value.position.z, -3.5f, 1.1f));
         value.crouch = Mathf.Clamp01(value.crouch); value.emoteAt = Mathf.Clamp(value.emoteAt, 0, ServerRunwayElapsed);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,18 +20,26 @@ public sealed class PigAppearanceMenu : MonoBehaviour
     private GameObject previewWorld;
     private PigAppearance preview;
     private Camera previewCamera;
+    private RawImage previewImage;
     private NetworkLobby lobby;
     private PigFace face;
     private readonly List<Button> buttons = new List<Button>();
     private float nextRender;
     private float previewYaw;
     private float previewFocus = .98f, previewDistance = 3.7f;
+    private float previewOffsetX;
 
     private void Start()
     {
         lobby = GetComponentInParent<NetworkLobby>();
         face = PigFace.Decode(PigFace.Selected);
         CreatePreview();
+        if (!Array.Exists(rows, row => row.Setting == PigLookSetting.TattooColour) &&
+            Array.Find(rows, row => row.Setting == PigLookSetting.TattooPlacement) is PigAppearanceRow tattooPlacement)
+        {
+            Array.Resize(ref rows, rows.Length + 1);
+            rows[rows.Length - 1] = tattooPlacement.CloneAfter(PigLookSetting.TattooColour, "Tattoo colour");
+        }
         rotateLeft.onClick.AddListener(() => RotatePreview(-rotateStep));
         rotateRight.onClick.AddListener(() => RotatePreview(rotateStep));
         reset.onClick.AddListener(() => { if (lobby.CanCustomizeAppearance) SelectFace(0); });
@@ -58,7 +67,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         foreach (var button in buttons) button.interactable = editable;
         if (!editable && previewFocus != .98f) FocusFor(PigLookSetting.SkinColour);
         if (visible && previewCamera != null && Time.unscaledTime >= nextRender)
-        { nextRender = Time.unscaledTime + 1f / renderRate; previewCamera.Render(); }
+        { nextRender = Time.unscaledTime + 1f / renderRate; RenderPreviewView(); }
     }
 
     public void SelectFace(long code) { face = PigFace.Decode(PigFace.Sanitize(code)); Save(); FocusFor(PigLookSetting.SkinColour); }
@@ -86,6 +95,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
             case PigLookSetting.PatternColour: face.patternColor = Step(face.patternColor, delta, PigFace.ColorCount); break;
             case PigLookSetting.Tattoo: face.tattoo = Step(face.tattoo, delta, PigFace.TattooCount); break;
             case PigLookSetting.TattooPlacement: face.tattooPlacement = Step(face.tattooPlacement, delta, PigFace.PlacementCount); break;
+            case PigLookSetting.TattooColour: face.tattooColor = Step(face.tattooColor, delta, PigFace.TattooColorCount); break;
         }
         Save();
         FocusFor(setting);
@@ -110,13 +120,14 @@ public sealed class PigAppearanceMenu : MonoBehaviour
             case PigLookSetting.Pattern: return PigAppearance.PatternNames[face.pattern];
             case PigLookSetting.PatternColour: return PigAppearance.HairColorNames[face.patternColor];
             case PigLookSetting.Tattoo: return PigAppearance.TattooNames[face.tattoo];
+            case PigLookSetting.TattooColour: return PigAppearance.TattooColorNames[face.tattooColor];
             default: return PigAppearance.PlacementNames[face.tattooPlacement];
         }
     }
 
     private bool Visible(PigLookSetting setting) =>
         setting == PigLookSetting.HairColour ? face.hairStyle > 0 :
-        setting == PigLookSetting.TattooPlacement ? face.tattoo > 0 : true;
+        setting == PigLookSetting.TattooPlacement || setting == PigLookSetting.TattooColour ? face.tattoo > 0 : true;
 
     private void Refresh()
     {
@@ -127,15 +138,22 @@ public sealed class PigAppearanceMenu : MonoBehaviour
     {
         if (previewCamera == null) return;
         previewYaw = 0;
-        bool tattoo = setting == PigLookSetting.Tattoo || setting == PigLookSetting.TattooPlacement;
+        previewOffsetX = 0;
+        bool tattoo = setting == PigLookSetting.Tattoo || setting == PigLookSetting.TattooPlacement || setting == PigLookSetting.TattooColour;
         bool body = setting == PigLookSetting.SkinColour || setting == PigLookSetting.Pattern || setting == PigLookSetting.PatternColour || tattoo && face.tattoo == 0;
         if (tattoo && face.tattoo > 0)
         {
-            previewFocus = new[] { .87f, 1.08f, .30f, .96f }[face.tattooPlacement];
+            previewFocus = new[] { .96f, 1.08f, .18f, .96f }[face.tattooPlacement];
             previewDistance = face.tattooPlacement == 2 ? 1.4f : 1.9f;
-            previewYaw = new[] { 0, 155, 0, 180 }[face.tattooPlacement];
+            previewYaw = new[] { 20, 155, 10, 180 }[face.tattooPlacement];
+            previewOffsetX = new[] { .48f, -.18f, .26f, 0f }[face.tattooPlacement];
         }
-        else { previewFocus = body ? .98f : 1.47f; previewDistance = body ? 3.7f : 2.1f; }
+        else
+        {
+            bool tallHair = !body && PigAppearance.HairOptions[face.hairStyle] == "Pompadour";
+            previewFocus = body ? .98f : tallHair ? 1.60f : 1.47f;
+            previewDistance = body ? 3.7f : tallHair ? 2.25f : 2.1f;
+        }
         RenderPreviewView();
     }
 
@@ -148,8 +166,21 @@ public sealed class PigAppearanceMenu : MonoBehaviour
 
     private void RenderPreviewView()
     {
-        previewCamera.transform.localPosition = Quaternion.Euler(0, previewYaw, 0) * new Vector3(.12f, previewFocus + .04f, previewDistance);
-        previewCamera.transform.LookAt(previewWorld.transform.position + Vector3.up * previewFocus);
+        Vector3 focus = new Vector3(previewOffsetX, previewFocus, 0f);
+        float distance = previewDistance;
+        if (previewImage != null && previewCamera.targetTexture != null)
+        {
+            Rect display = previewImage.GetPixelAdjustedRect();
+            if (display.width > 0 && display.height > 0)
+            {
+                // Project for the displayed rectangle, even when the shared texture is wider.
+                float textureAspect = (float)previewCamera.targetTexture.width / previewCamera.targetTexture.height;
+                previewCamera.aspect = display.width / display.height;
+                distance *= Mathf.Max(1f, textureAspect / previewCamera.aspect);
+            }
+        }
+        previewCamera.transform.localPosition = focus + Quaternion.Euler(0, previewYaw, 0) * new Vector3(.12f, .04f, distance);
+        previewCamera.transform.LookAt(previewWorld.transform.TransformPoint(focus));
         previewCamera.Render();
     }
 
@@ -166,6 +197,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         previewWorld.name = studioPrefab.name;
         preview = previewWorld.GetComponentInChildren<PigAppearance>(true);
         previewCamera = previewWorld.GetComponentInChildren<Camera>(true);
+        previewImage = panel != null ? panel.GetComponentInChildren<RawImage>(true) : null;
         if (preview == null) return;
         foreach (Transform part in preview.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = studioLayer;
     }
