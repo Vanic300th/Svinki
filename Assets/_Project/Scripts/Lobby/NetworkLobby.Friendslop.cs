@@ -55,7 +55,7 @@ public sealed partial class NetworkLobby
             var player = PlayerRegistry.Players.FirstOrDefault(p => p != null && p.IsLocal && p.gameObject.scene.name == FriendslopSceneName);
             if (player == null) return;
             var lift = player.gameObject.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<LobbyFreightElevator>(true)).FirstOrDefault();
-            if (lift != null && lift.Step(player.IsAlive && player.GetComponent<PlayerKnockdown>()?.IsDown != true && lift.Contains(player.Position) ? 1 : 0, 1, gameSelected))
+            if (lift != null && lift.Step(player.IsAlive && player.GetComponent<PlayerKnockdown>()?.IsDown != true && lift.Contains(player.Position) ? 1 : 0, 1, gameSelected && !offlineChoosingGame))
                 LoadOfflineWorld(SelectedGameScene);
             return;
         }
@@ -68,8 +68,11 @@ public sealed partial class NetworkLobby
             if (member.Ready != inside) { member.Ready = inside; changed = true; }
         }
         if (changed) Publish();
-        if (start.Step(members.Values.Count(p => p.Ready), members.Count, gameSelected &&
-            members.Values.All(p => p.Connection != null && p.Avatar != null))) BeginRound();
+        bool wasClosing = start.State.Closing;
+        bool departing = start.Step(members.Values.Count(p => p.Ready), members.Count, gameSelected &&
+            members.Values.All(p => p.Connection != null && p.Avatar != null && !p.ChoosingGame));
+        if (!wasClosing && start.State.Closing) DrawTiedGame();
+        if (departing) BeginRound();
     }
     private async void LoadOfflineWorld(string sceneName)
     {
@@ -88,7 +91,7 @@ public sealed partial class NetworkLobby
             SceneManager.SetActiveScene(scene);
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var component in root.GetComponentsInChildren<NetworkBehaviour>(true))
-                    component.enabled = component is LobbyInteractable || component is LobbyFreightElevator || component is LobbyAnomalyManager || component is HouseRound || component is HouseThings || component is HouseDoors || component is HouseExecutions || component is HouseFood;
+                    component.enabled = component is LobbyInteractable || component is LobbyFreightElevator || component is LobbyAnomalyManager || component is HouseRound || component is HouseThings || component is HouseDoors || component is HouseExecutions || component is HouseFood || component is HouseTraps;
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var component in root.GetComponentsInChildren<NetworkObject>(true))
                 { component.SetIsNetworked(false); component.gameObject.SetActive(true); }

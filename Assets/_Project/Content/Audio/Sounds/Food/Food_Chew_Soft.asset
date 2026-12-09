@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c641d4fa7638247489b6dba5cad4db90, type: 3}
+  m_Name: Food_Chew_Soft
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffect
+  clips:
+  - {fileID: 8300000, guid: 0025cd1a499947159caa146378d5d8f5, type: 3}
+  - {fileID: 8300000, guid: c916525b4cec4815b1e6a84e1b0e0d2e, type: 3}
+  - {fileID: 8300000, guid: 5e04fa315f314c87a69e48ea18b32d75, type: 3}
+  - {fileID: 8300000, guid: 7fe8027879b744039164769729c287f2, type: 3}
+  - {fileID: 8300000, guid: cc2fd0a73b884b648d23d6a6d805cbc4, type: 3}
+  - {fileID: 8300000, guid: f90dee61cddb4d3fa6993ba4b68f2e60, type: 3}
+  - {fileID: 8300000, guid: 2840dbe670a640839758e684e2e314ea, type: 3}
+  - {fileID: 8300000, guid: 5ee9a86bd8f446aba9e0d170c7fd776b, type: 3}
+  - {fileID: 8300000, guid: 0c861e9de69d41a3a81e87dfd4611ddc, type: 3}
+  - {fileID: 8300000, guid: 79ade7a46f644d48b76171944c9b4504, type: 3}
+  - {fileID: 8300000, guid: ed58d844909742989e6e117063f43564, type: 3}
+  - {fileID: 8300000, guid: 77d2cb99016f42abb074e5bc905c0d46, type: 3}
+  volume: {x: 0.38, y: 0.48}
+  pitch: {x: 0.8, y: 0.94}
+  avoidRepeat: 1

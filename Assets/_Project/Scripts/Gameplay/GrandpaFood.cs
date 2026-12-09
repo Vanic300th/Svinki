@@ -23,10 +23,14 @@ public sealed class GrandpaFood : MonoBehaviour
     private const float SideProbeHeight = .15f;
     private const float TopProbeHeight = .4f;
     private const float LevelTolerance = .1f;
+    private const float LeftoverProbeHeight = .3f;
+    private const float ChewMemory = .3f;
     private static readonly List<GrandpaFood> items = new List<GrandpaFood>();
     private static readonly float[] DropTurns = { 0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f };
 
     [SerializeField] private FoodDefinition definition;
+    [Tooltip("Laid out only when at least this many pigs play the level.")]
+    [SerializeField, Min(1)] private int fromPigs = 1;
 
     [Header("Parts, assembled in the editor")]
     [SerializeField] private Transform view;
@@ -37,23 +41,42 @@ public sealed class GrandpaFood : MonoBehaviour
     [SerializeField] private Bounds[] stageBounds = new Bounds[0];
     [SerializeField] private GameObject standIn;
     [SerializeField] private GameObject leftover;
+    [Tooltip("Big dishes hang on this spring while pigs carry them. Empty for food held in the hands.")]
+    [SerializeField] private SpringCarry carry;
 
     private HouseFood registry;
     private int index = -1;
     private Vector3 home;
     private Quaternion homeRotation = Quaternion.identity;
+    private PlayerAvatar holder;
+    private readonly Dictionary<PlayerAvatar, Chewer> chewers = new Dictionary<PlayerAvatar, Chewer>();
+
+    private struct Chewer
+    {
+        public float Last;
+        public float Next;
+    }
 
     private bool Built => definition != null && view != null && pickup != null && leftover != null &&
         stageModels.Length == StageCount && stageBounds.Length == StageCount;
 
-    public PlayerAvatar Holder { get; private set; }
+    public PlayerAvatar Holder => carry != null ? carry.Leader : holder;
+    public SpringCarry Carry => carry;
+    public bool OnSpring => carry != null;
+    public int CarrierCount => carry != null ? carry.Carriers.Count : holder != null ? 1 : 0;
+    public bool Dragged => carry != null && carry.Carriers.Count > 0 && !carry.Lifted;
+    public float Effort => carry != null ? 1f / Mathf.Max(1f, carry.Strength) : 1f;
     public int Id => index;
     public FoodDefinition Definition => definition;
+    public int FromPigs => Mathf.Max(1, fromPigs);
     public int StageCount => definition != null ? definition.StageCount : 1;
     public int Stage => registry != null ? registry.State(index).Stage : 0;
     public bool IsEaten => Stage >= StageCount;
     public bool Moved => registry != null && registry.State(index).Moved;
     public string DisplayName => definition != null ? definition.DisplayName : name;
+    public FoodSpill Spill => definition != null ? definition.Spill : FoodSpill.None;
+    public bool CanSpill => carry == null && !IsEaten && Spill != FoodSpill.None;
+    public float Share => Mathf.Clamp01((float)(StageCount - Stage) / StageCount);
 
     public bool Present
     {
@@ -76,9 +99,15 @@ public sealed class GrandpaFood : MonoBehaviour
     {
         if (player == null) return null;
         foreach (var item in items)
-            if (item.Holder == player && !item.IsEaten) return item;
+            if (item.IsHeldBy(player) && !item.IsEaten) return item;
         return null;
     }
+
+    public bool IsHeldBy(PlayerAvatar player) => player != null && (carry != null ? carry.Carries(player) : holder == player);
+
+    public bool Lost(PlayerAvatar player) => carry != null && carry.Lost(player);
+
+    public bool LiftsAlone(PlayerAvatar pig) => carry == null || PigClassPreset.For(pig).HeavyCarrySpeed >= SpringCarry.LiftStrength;
 
     public string Portions(bool russian)
     {
@@ -104,6 +133,11 @@ public sealed class GrandpaFood : MonoBehaviour
     private void OnEnable()
     {
         if (!items.Contains(this)) items.Add(this);
+        if (carry != null)
+        {
+            carry.Settled += Rested;
+            carry.Stopped += Refresh;
+        }
         if (view != null) view.gameObject.SetActive(true);
         if (Built) Refresh();
     }
@@ -111,6 +145,11 @@ public sealed class GrandpaFood : MonoBehaviour
     private void OnDisable()
     {
         items.Remove(this);
+        if (carry != null)
+        {
+            carry.Settled -= Rested;
+            carry.Stopped -= Refresh;
+        }
         if (view != null) view.gameObject.SetActive(false);
     }
 
@@ -153,45 +192,173 @@ public sealed class GrandpaFood : MonoBehaviour
         Quaternion rotation = homeRotation;
         bool present = state.Moved || registry == null || registry.Pose(index, ref position, ref rotation);
         if (view.gameObject.activeSelf != present) view.gameObject.SetActive(present);
-        pickup.enabled = Holder == null && !eaten && present;
-        if (Holder != null) return;
+        pickup.enabled = (carry != null || holder == null) && !eaten && present;
+        if (holder != null) return;
         view.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         view.localScale = Vector3.one;
-        transform.SetPositionAndRotation(state.Moved ? state.Position : position, rotation);
+        if (carry != null && carry.Driven) return;
+        transform.SetPositionAndRotation(state.Moved ? state.Position : position,
+            state.Moved ? Quaternion.Euler(0f, state.Yaw, 0f) : rotation);
     }
 
     private void LateUpdate()
     {
-        if (!Built || Holder == null || IsEaten) return;
-        if (Holder.IsLocal && Holder.TryGetView(out var eye))
+        if (!Built || carry != null || holder == null || IsEaten) return;
+        if (holder.IsLocal && holder.TryGetView(out var eye))
             view.SetPositionAndRotation(eye.Eye + eye.Rotation * new Vector3(.29f, -.24f, .65f), eye.Rotation);
-        else if (Holder.TryGetComponent<NetworkPlayer>(out var player))
-            view.SetPositionAndRotation(player.EyePosition + Holder.transform.rotation * new Vector3(.33f, -.42f, .28f),
-                Holder.transform.rotation);
+        else if (holder.TryGetComponent<NetworkPlayer>(out var player))
+            view.SetPositionAndRotation(player.EyePosition + holder.transform.rotation * new Vector3(.33f, -.42f, .28f),
+                holder.transform.rotation);
         view.localScale = Vector3.one * HeldScale;
     }
 
-    internal void SetHolder(PlayerAvatar player)
+    internal void Take(PlayerAvatar player)
     {
-        Holder = player;
+        if (player == null) return;
+        if (registry != null) registry.Unmark(index);
+        if (carry != null)
+        {
+            carry.Join(player);
+            return;
+        }
+        holder = player;
         Refresh();
     }
 
     internal void Release(PlayerAvatar player)
     {
-        if (Holder == player) SetHolder(null);
+        if (player == null) return;
+        if (carry != null)
+        {
+            carry.Leave(player);
+            return;
+        }
+        if (holder != player) return;
+        holder = null;
+        Refresh();
+    }
+
+    internal void ReleaseAll()
+    {
+        if (carry != null)
+        {
+            carry.LeaveAll();
+            return;
+        }
+        if (holder == null) return;
+        holder = null;
+        Refresh();
     }
 
     internal bool TryDrop(PlayerAvatar player)
     {
-        if (player == null || Holder != player || !FloorAhead(player, out Vector3 floor)) return false;
-        Holder = null;
+        if (player == null || !IsHeldBy(player)) return false;
+        if (carry != null)
+        {
+            carry.Leave(player);
+            return true;
+        }
+        if (!FloorAhead(player, out Vector3 floor)) return false;
+        holder = null;
         if (registry != null) registry.Place(index, floor);
         Refresh();
         return true;
     }
 
-    internal bool EatStage(PlayerAvatar eater) => registry != null && registry.EatStage(index, eater);
+    public bool SpillFits(PlayerAvatar pig)
+    {
+        HouseTraps traps = HouseTraps.ForScene(gameObject.scene);
+        return traps != null && CanSpill && traps.Fits(Spill, pig, Share, out _);
+    }
+
+    internal bool TrySpill(PlayerAvatar player)
+    {
+        if (registry == null || player == null || !CanSpill || !IsHeldBy(player)) return false;
+        HouseTraps traps = HouseTraps.ForScene(gameObject.scene);
+        if (traps == null || !traps.Lay(Spill, player, Share, out Vector3 floor)) return false;
+        holder = null;
+        registry.Empty(index, floor, player.transform.eulerAngles.y);
+        Refresh();
+        return true;
+    }
+
+    internal bool EatStage(PlayerAvatar eater)
+    {
+        if (registry == null || !registry.EatStage(index, eater)) return false;
+        if (carry != null) LayLeftover();
+        return true;
+    }
+
+    internal void Chew(PlayerAvatar eater, bool crouching)
+    {
+        if (eater == null) return;
+        float now = Time.time;
+        chewers.TryGetValue(eater, out Chewer chewer);
+        if (now - chewer.Last > ChewMemory) chewer.Next = now;
+        chewer.Last = now;
+        if (now >= chewer.Next)
+        {
+            chewer.Next = now + GrandpaTuning.Current.chewInterval;
+            Mouthful(eater, crouching);
+        }
+        chewers[eater] = chewer;
+    }
+
+    private void Mouthful(PlayerAvatar eater, bool crouching)
+    {
+        HouseNoise noise = HouseNoise.ForScene(gameObject.scene);
+        if (noise == null) return;
+        GrandpaTuning numbers = GrandpaTuning.Current;
+        float loudness = numbers.chewLoudness * PigClassPreset.For(eater).FootstepLoudness;
+        if (crouching) loudness *= numbers.chewCrouchShare;
+        if (HidingSpot.Hiding(eater) != null) loudness *= numbers.chewHiddenShare;
+        loudness *= 1f + numbers.chewCrowdBoost * Mathf.Max(0, Chewing() - 1);
+        noise.Emit(eater.Position, loudness, NoiseKind.Other, eater);
+    }
+
+    public int Eaters(List<PlayerAvatar> into)
+    {
+        into.Clear();
+        if (carry != null)
+        {
+            foreach (PlayerAvatar pig in carry.Carriers)
+                if (Eats(pig)) into.Add(pig);
+        }
+        else if (Eats(holder)) into.Add(holder);
+        return into.Count;
+    }
+
+    private bool Eats(PlayerAvatar pig)
+    {
+        if (pig == null) return false;
+        if (pig.TryGetComponent(out NetworkPlayer player) && player.IsSpawned) return player.EatingGrandpaFood;
+        return chewers.TryGetValue(pig, out Chewer chewer) && Time.time - chewer.Last <= ChewMemory;
+    }
+
+    private int Chewing()
+    {
+        int count = 0;
+        float now = Time.time;
+        foreach (KeyValuePair<PlayerAvatar, Chewer> pair in chewers)
+            if (pair.Key != null && now - pair.Value.Last <= ChewMemory) count++;
+        return count;
+    }
+
+    private void Rested()
+    {
+        if (registry == null || carry == null || carry.Body == null) return;
+        registry.Rest(index, carry.Body.position, carry.Body.rotation.eulerAngles.y);
+    }
+
+    private void LayLeftover()
+    {
+        carry.Freeze();
+        Vector3 floor = transform.position;
+        if (gameObject.scene.GetPhysicsScene().Raycast(floor + Vector3.up * LeftoverProbeHeight, Vector3.down, out RaycastHit ground, 15f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            floor = ground.point + Vector3.up * FloorGap;
+        registry.Rest(index, floor, transform.eulerAngles.y);
+    }
 
     private bool FloorAhead(PlayerAvatar player, out Vector3 floor)
     {
@@ -274,7 +441,8 @@ public sealed class GrandpaFood : MonoBehaviour
 
     public bool CanPickUpFrom(Ray look)
     {
-        if (!isActiveAndEnabled || !Built || Holder != null || IsEaten || !pickup.enabled) return false;
+        if (!isActiveAndEnabled || !Built || IsEaten || !pickup.enabled) return false;
+        if (carry != null ? carry.Full : holder != null) return false;
         float reach = Moved ? DroppedReach : Reach;
         Bounds box = pickup.bounds;
         if ((box.ClosestPoint(look.origin) - look.origin).sqrMagnitude > reach * reach ||
@@ -294,7 +462,11 @@ public sealed class GrandpaFood : MonoBehaviour
 
     public bool LiftableBy(PlayerAvatar pig) => definition == null || !definition.Heavy || PigClassPreset.For(pig).CanLiftHeavy;
 
-    public float CarrySpeed(PlayerAvatar pig) => definition != null && definition.Heavy ? PigClassPreset.For(pig).HeavyCarrySpeed : 1f;
+    public float CarrySpeed(PlayerAvatar pig)
+    {
+        if (definition == null || !definition.Heavy) return 1f;
+        return carry != null ? Mathf.Min(1f, carry.Strength) : PigClassPreset.For(pig).HeavyCarrySpeed;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => items.Clear();

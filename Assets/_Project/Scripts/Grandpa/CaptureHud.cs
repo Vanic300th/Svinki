@@ -7,45 +7,50 @@ using UnityEngine.UI;
 public sealed class CaptureHud : MonoBehaviour
 {
     private const float ResendSeconds = 0.6f;
-    private const float FlashSeconds = 0.25f;
     private const float DeathNoticeSeconds = 8f;
     private const float ZoneEdge = 0.12f;
     private const float ZoneJump = 0.3f;
-    private const int PercentSteps = 20;
 
     [Header("Captive")]
     [SerializeField] private GameObject heldRoot;
     [SerializeField] private TMP_Text heldTitle;
-    [SerializeField] private TMP_Text heldTimer;
     [SerializeField] private TMP_Text heldHint;
+    [SerializeField, Tooltip("The timer with its caption, hidden once Grandpa has cooked the pig.")] private GameObject timerRoot;
+    [SerializeField] private TMP_Text heldTimer;
+    [SerializeField, Tooltip("Which capture this is, such as 1 of 3.")] private TMP_Text captureCount;
+    [SerializeField, Tooltip("Runs only during the last countdown.")] private Behaviour lastCountdown;
     [SerializeField] private GameObject rescueRoot;
     [SerializeField] private RectTransform rescueFill;
-    [SerializeField] private Color firstTimerColor = new Color(1f, 0.86f, 0.3f);
-    [SerializeField] private Color secondTimerColor = new Color(1f, 0.36f, 0.3f);
+    [SerializeField] private Color firstTimerColor = Color.white;
+    [SerializeField] private Color secondTimerColor = new Color(1f, 0.48f, 0.48f);
 
     [Header("Breaking free")]
     [SerializeField] private GameObject gameRoot;
-    [SerializeField] private TMP_Text gameTitle;
-    [SerializeField] private TMP_Text gameCount;
-    [SerializeField] private Image gameFrame;
+    [SerializeField, Tooltip("What to press in the current game.")] private TMP_Text gameHint;
+    [SerializeField, Tooltip("Pops up above the panel for a moment after a hit, a miss or a win. Its parent is moved to the top of the panel each time.")] private TMP_Text flash;
+    [SerializeField] private Color hitColor = new Color(0.49f, 1f, 0.69f);
+    [SerializeField] private Color missColor = new Color(1f, 0.54f, 0.48f);
     [SerializeField] private GameObject arrowRoot;
     [SerializeField] private RectTransform arrowZone;
     [SerializeField] private RectTransform arrowMarker;
+    [SerializeField, Tooltip("One pip for each hit in a row the arrow game needs.")] private HudBites arrowHits;
     [SerializeField] private GameObject mashRoot;
     [SerializeField] private RectTransform mashFill;
     [SerializeField] private GameObject rockRoot;
-    [SerializeField] private RectTransform rockMarker;
+    [SerializeField, Tooltip("Turns from side to side with the swing.")] private RectTransform rockSwing;
+    [SerializeField, Tooltip("Furthest turn of the swing to each side, in degrees.")] private float rockSwingDegrees = 16f;
+    [SerializeField, Tooltip("Fills with the swings caught in a row.")] private RectTransform rockFill;
     [SerializeField] private Image rockLeft;
     [SerializeField] private Image rockRight;
-    [SerializeField] private Color frameColor = new Color(0.025f, 0.045f, 0.06f, 0.94f);
-    [SerializeField] private Color hitColor = new Color(0.16f, 0.5f, 0.24f, 0.96f);
-    [SerializeField] private Color missColor = new Color(0.6f, 0.14f, 0.12f, 0.96f);
-    [SerializeField] private Color sideIdleColor = new Color(0.2f, 0.26f, 0.3f, 1f);
-    [SerializeField] private Color sideDueColor = new Color(1f, 0.86f, 0.3f, 1f);
+    [SerializeField] private Color sideIdleColor = new Color(1f, 0.95f, 0.85f);
+    [SerializeField] private Color sideDueColor = new Color(0.95f, 0.71f, 0.19f);
+    [SerializeField, Tooltip("Keys drawn pressed while Space is held.")] private ProjectSvinHoverGroup[] spaceKeys = new ProjectSvinHoverGroup[0];
+    [SerializeField, Tooltip("Key drawn pressed while A is held.")] private ProjectSvinHoverGroup leftKey;
+    [SerializeField, Tooltip("Key drawn pressed while D is held.")] private ProjectSvinHoverGroup rightKey;
 
     [Header("Pepper")]
-    [SerializeField] private GameObject pepperRoot;
-    [SerializeField] private TMP_Text pepperHint;
+    [SerializeField, Tooltip("Shown while the pig carries pepper and Grandpa does not hold it.")] private GameObject pepperRoot;
+    [SerializeField, Tooltip("Shown instead while Grandpa holds the pig, when the pepper can be thrown.")] private GameObject pepperThrowRoot;
 
     private GrandpaTuning tuning;
     private PlayerAvatar local;
@@ -54,9 +59,14 @@ public sealed class CaptureHud : MonoBehaviour
     private float nextLookup;
     private EscapeGame game;
     private byte gameRound;
-    private float gameStarted, zoneCentre, fill, reportedAt, flashUntil, diedAt = -1f;
+    private float gameStarted, zoneCentre, fill, reportedAt, diedAt = -1f;
     private int streak, lastBeat;
-    private bool won, flashHit;
+    private bool won;
+
+    public static bool Covering { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Covering = false;
 
     private void Awake()
     {
@@ -64,7 +74,11 @@ public sealed class CaptureHud : MonoBehaviour
         Show(heldRoot, false);
         Show(gameRoot, false);
         Show(pepperRoot, false);
+        Show(pepperThrowRoot, false);
+        if (flash != null) Show(flash.gameObject, false);
     }
+
+    private void OnDisable() => Covering = false;
 
     private void LateUpdate()
     {
@@ -78,21 +92,17 @@ public sealed class CaptureHud : MonoBehaviour
                 foreach (NetworkGrandpa candidate in FindObjectsByType<NetworkGrandpa>())
                     if (candidate.gameObject.scene == gameObject.scene) { grandpa = candidate; break; }
         }
-        bool russian = GameLanguage.Code == "ru";
         bool over = round != null && round.Ended;
         bool visible = local != null && !over && (lobby == null || !lobby.MenuVisible && lobby.Results == null);
         PigCapture capture = visible ? local.GetComponent<PigCapture>() : null;
 
         bool pepper = capture != null && capture.HasPepper && local.IsAlive;
-        Show(pepperRoot, pepper);
-        if (pepper)
-            Write(pepperHint, capture.InHands
-                ? russian ? "E — перец деду в нос!" : "E — pepper in Grandpa's face!"
-                : russian ? "ПЕРЕЦ В КАРМАНЕ" : "PEPPER IN POCKET");
+        Show(pepperRoot, pepper && !capture.InHands);
+        Show(pepperThrowRoot, pepper && capture.InHands);
 
-        ShowHeld(capture, russian);
+        ShowHeld(capture);
         bool input = lobby == null || lobby.InputAllowed;
-        TickGame(capture, russian, input && !PlayerChat.BlocksInput && !EmoteWheel.BlocksInput);
+        TickGame(capture, input && !PlayerChat.BlocksInput && !EmoteWheel.BlocksInput);
     }
 
     private PlayerAvatar FindLocal()
@@ -102,38 +112,63 @@ public sealed class CaptureHud : MonoBehaviour
         return null;
     }
 
-    private void ShowHeld(PigCapture capture, bool russian)
+    private void ShowHeld(PigCapture capture)
     {
         bool executed = capture != null && capture.IsExecuted;
         if (!executed) diedAt = -1f;
         else if (diedAt < 0f) diedAt = Time.time;
         bool show = capture != null && (capture.IsCaptive || executed && Time.time - diedAt < DeathNoticeSeconds);
         Show(heldRoot, show);
+        Covering = show;
         if (!show) return;
+        Show(timerRoot, !executed);
         if (executed)
         {
-            Write(heldTitle, russian ? "ДЕД ТЕБЯ ПРИГОТОВИЛ" : "GRANDPA COOKED YOU");
-            Write(heldTimer, "");
-            Write(heldHint, russian ? "До конца уровня ты призрак." : "You are a ghost until the level ends.");
+            GameLanguage.Set(heldTitle, "Grandpa cooked you");
+            GameLanguage.Set(heldHint, "You are a ghost until the level ends.");
             Show(rescueRoot, false);
             return;
         }
-        Write(heldTitle, capture.Place != null ? capture.Place.HeldTitle(russian) : russian ? "ТЫ В ПЛЕНУ" : "YOU ARE CAUGHT");
+        GameLanguage.Set(heldTitle, Title(capture.Place));
         int left = Mathf.CeilToInt(capture.Remaining);
         Write(heldTimer, left / 60 + ":" + (left % 60).ToString("00"));
+        GameLanguage.Set(captureCount, "Capture " + capture.Placements + " of " + (tuning.executionSeconds.Length + 1));
         bool last = capture.Stage == CaptureStage.Second;
         if (heldTimer != null) heldTimer.color = last ? secondTimerColor : firstTimerColor;
+        if (lastCountdown != null && lastCountdown.enabled != last) lastCountdown.enabled = last;
         string hint;
-        if (capture.BeingRescued) hint = russian ? "Тебя спасают!" : "You are being rescued!";
-        else if (capture.Game != EscapeGame.None) hint = russian ? "Ты один: вырывайся сам!" : "You are alone: break free yourself!";
-        else if (last) hint = russian ? "Последний отсчёт. Не спасут — ты погибнешь." : "Last countdown. No rescue means you die.";
-        else hint = russian ? "Друзья могут тебя спасти. Потом начнётся последний отсчёт." : "Friends can free you. Then the last countdown begins.";
-        Write(heldHint, hint);
+        if (capture.BeingRescued) hint = "You are being rescued!";
+        else if (capture.Game != EscapeGame.None) hint = "You are alone: break free yourself!";
+        else if (last) hint = "Last countdown. No rescue means you die.";
+        else hint = "Friends can free you. Then the last countdown begins.";
+        GameLanguage.Set(heldHint, hint);
         Show(rescueRoot, capture.BeingRescued);
         if (capture.BeingRescued) Fill(rescueFill, capture.RescueShare);
     }
 
-    private void TickGame(PigCapture capture, bool russian, bool input)
+    private static string Title(ExecutionPoint place)
+    {
+        if (place == null) return "You are caught";
+        switch (place.Kind)
+        {
+            case ExecutionKind.Stove: return "You are in the oven";
+            case ExecutionKind.Spit: return "You are on the spit";
+            case ExecutionKind.Table: return "You are on the platter";
+            default: return "You are on the rack";
+        }
+    }
+
+    private static string Hint(EscapeGame game)
+    {
+        switch (game)
+        {
+            case EscapeGame.Arrow: return "Stop the arrow in the zone — Space";
+            case EscapeGame.Mash: return "Mash Space as fast as you can";
+            default: return "Rock it: A and D in turn";
+        }
+    }
+
+    private void TickGame(PigCapture capture, bool input)
     {
         EscapeGame current = capture != null && !capture.IsExecuted ? capture.Game : EscapeGame.None;
         Show(gameRoot, current != EscapeGame.None);
@@ -155,21 +190,23 @@ public sealed class CaptureHud : MonoBehaviour
             Show(arrowRoot, game == EscapeGame.Arrow);
             Show(mashRoot, game == EscapeGame.Mash);
             Show(rockRoot, game == EscapeGame.Rock);
+            GameLanguage.Set(gameHint, Hint(game));
         }
         Keyboard keys = input ? Keyboard.current : null;
+        foreach (ProjectSvinHoverGroup key in spaceKeys) Hold(key, keys != null && keys.spaceKey.isPressed);
+        Hold(leftKey, keys != null && keys.aKey.isPressed);
+        Hold(rightKey, keys != null && keys.dKey.isPressed);
         float elapsed = Time.time - gameStarted;
         switch (game)
         {
-            case EscapeGame.Arrow: TickArrow(capture, keys, elapsed, russian); break;
-            case EscapeGame.Mash: TickMash(capture, keys, russian); break;
-            case EscapeGame.Rock: TickRock(capture, keys, elapsed, russian); break;
+            case EscapeGame.Arrow: TickArrow(capture, keys, elapsed); break;
+            case EscapeGame.Mash: TickMash(capture, keys); break;
+            case EscapeGame.Rock: TickRock(capture, keys, elapsed); break;
         }
-        if (gameFrame != null)
-            gameFrame.color = Time.time < flashUntil ? flashHit ? hitColor : missColor : frameColor;
         if (won && Time.time - reportedAt >= ResendSeconds) Report(capture, true);
     }
 
-    private void TickArrow(PigCapture capture, Keyboard keys, float elapsed, bool russian)
+    private void TickArrow(PigCapture capture, Keyboard keys, float elapsed)
     {
         float anger = grandpa != null ? Mathf.Clamp01(grandpa.Anger / 100f) : 0f;
         float width = Mathf.Lerp(tuning.arrowZoneShare, tuning.angryArrowZoneShare, anger);
@@ -179,11 +216,11 @@ public sealed class CaptureHud : MonoBehaviour
             if (Mathf.Abs(marker - zoneCentre) <= width * 0.5f)
             {
                 streak++;
-                Flash(true);
                 float next = Random.Range(ZoneEdge, 1f - ZoneEdge);
                 if (Mathf.Abs(next - marker) < ZoneJump) next = marker < 0.5f ? Mathf.Min(1f - ZoneEdge, marker + ZoneJump) : Mathf.Max(ZoneEdge, marker - ZoneJump);
                 zoneCentre = next;
                 if (streak >= tuning.arrowHitsNeeded) Win(capture);
+                else Flash("Got it!", true);
             }
             else Miss(capture);
         }
@@ -198,11 +235,10 @@ public sealed class CaptureHud : MonoBehaviour
             arrowMarker.anchorMin = arrowMarker.anchorMax = new Vector2(marker, 0.5f);
             arrowMarker.anchoredPosition = Vector2.zero;
         }
-        Write(gameTitle, russian ? "ВЫРЫВАЙСЯ! ПРОБЕЛ, когда стрелка в зоне" : "BREAK FREE! SPACE when the marker is in the zone");
-        Write(gameCount, Mathf.Min(streak, tuning.arrowHitsNeeded) + " / " + tuning.arrowHitsNeeded);
+        if (arrowHits != null) arrowHits.Show(Mathf.Min(streak, tuning.arrowHitsNeeded), tuning.arrowHitsNeeded, 0f);
     }
 
-    private void TickMash(PigCapture capture, Keyboard keys, bool russian)
+    private void TickMash(PigCapture capture, Keyboard keys)
     {
         if (!won)
         {
@@ -211,11 +247,9 @@ public sealed class CaptureHud : MonoBehaviour
             if (fill >= 1f) Win(capture);
         }
         Fill(mashFill, fill);
-        Write(gameTitle, russian ? "ВЫРЫВАЙСЯ! Быстро жми ПРОБЕЛ" : "BREAK FREE! Mash SPACE");
-        Write(gameCount, Mathf.RoundToInt(Mathf.Clamp01(fill) * PercentSteps) * (100 / PercentSteps) + "%");
     }
 
-    private void TickRock(PigCapture capture, Keyboard keys, float elapsed, bool russian)
+    private void TickRock(PigCapture capture, Keyboard keys, float elapsed)
     {
         float beat = Mathf.Max(0.1f, tuning.rockBeatSeconds);
         float half = tuning.rockWindowShare * beat * 0.5f;
@@ -232,7 +266,6 @@ public sealed class CaptureHud : MonoBehaviour
                 {
                     streak = lastBeat == nearest - 1 || streak == 0 ? streak + 1 : 1;
                     lastBeat = nearest;
-                    Flash(true);
                     if (streak >= tuning.rockBeatsNeeded) Win(capture);
                 }
                 else
@@ -243,29 +276,24 @@ public sealed class CaptureHud : MonoBehaviour
             }
         }
         float swing = 0.5f - 0.5f * Mathf.Cos(Mathf.PI * elapsed / beat);
-        if (rockMarker != null)
-        {
-            rockMarker.anchorMin = rockMarker.anchorMax = new Vector2(swing, 0.5f);
-            rockMarker.anchoredPosition = Vector2.zero;
-        }
+        if (rockSwing != null) rockSwing.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(rockSwingDegrees, -rockSwingDegrees, swing));
         bool due = Mathf.Abs(elapsed - nearest * beat) <= half && nearest >= 1;
         if (rockLeft != null) rockLeft.color = due && nearest % 2 == 0 ? sideDueColor : sideIdleColor;
         if (rockRight != null) rockRight.color = due && nearest % 2 == 1 ? sideDueColor : sideIdleColor;
-        Write(gameTitle, russian ? "ВЫРЫВАЙСЯ! Жми A и D в такт качанию" : "BREAK FREE! Press A and D in time with the swing");
-        Write(gameCount, Mathf.Min(streak, tuning.rockBeatsNeeded) + " / " + tuning.rockBeatsNeeded);
+        Fill(rockFill, Mathf.Min(streak, tuning.rockBeatsNeeded) / (float)tuning.rockBeatsNeeded);
     }
 
     private void Win(PigCapture capture)
     {
         won = true;
-        Flash(true);
+        Flash("Free!", true);
         Report(capture, true);
     }
 
     private void Miss(PigCapture capture)
     {
         streak = 0;
-        Flash(false);
+        Flash("Miss!", false);
         if (capture.IsCaptive) Report(capture, false);
     }
 
@@ -277,10 +305,24 @@ public sealed class CaptureHud : MonoBehaviour
         else HouseExecutions.ForScene(capture.gameObject.scene)?.Escape(capture.GetComponent<PlayerAvatar>(), gameRound, success);
     }
 
-    private void Flash(bool hit)
+    private void Flash(string text, bool good)
     {
-        flashHit = hit;
-        flashUntil = Time.time + FlashSeconds;
+        if (flash == null) return;
+        if (gameRoot != null && flash.transform.parent != null)
+        {
+            var panel = (RectTransform)gameRoot.transform;
+            Rect box = panel.rect;
+            flash.transform.parent.position = panel.TransformPoint(new Vector3(box.center.x, box.yMax, 0f));
+        }
+        GameLanguage.Set(flash, text);
+        flash.color = good ? hitColor : missColor;
+        flash.gameObject.SetActive(false);
+        flash.gameObject.SetActive(true);
+    }
+
+    private static void Hold(ProjectSvinHoverGroup key, bool down)
+    {
+        if (key != null) key.Hold(down);
     }
 
     private static void Fill(RectTransform bar, float share)

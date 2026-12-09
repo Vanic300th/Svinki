@@ -10,6 +10,7 @@ public sealed class PigAppearanceRow : MonoBehaviour
     [SerializeField] private PigLookSetting setting;
     [SerializeField, Tooltip("English name of the setting; the label shows it with the chosen value and translates both.")] private string caption = "Eyes";
     [SerializeField] private TMP_Text label;
+    [SerializeField, Tooltip("Shows only the chosen value. Leave empty to show the setting and the value together in the label.")] private TMP_Text valueLabel;
     [SerializeField] private Button previous;
     [SerializeField] private Button next;
 
@@ -31,6 +32,9 @@ public sealed class PigAppearanceRow : MonoBehaviour
     public void Show(string value, bool visible)
     {
         if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
-        if (visible) GameLanguage.Set(label, caption + ": " + value);
+        if (!visible) return;
+        if (valueLabel == null) { GameLanguage.Set(label, caption + ": " + value); return; }
+        GameLanguage.Set(label, caption);
+        GameLanguage.Set(valueLabel, value);
     }
 }

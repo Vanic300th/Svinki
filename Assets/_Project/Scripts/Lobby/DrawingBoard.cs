@@ -37,7 +37,8 @@ public sealed class DrawingBoard : LobbyInteractable
         {
             // Clearing everyone else's strokes is a host action. Eraser remains available to everyone.
             if (NetworkLobby.Instance?.Offline != true && id != NetworkLobby.Instance.Snapshot.host) return;
-            strokes.Clear(); offlineStrokes.Clear(); usedPoints = 0; sequence++; Rebuild(); return;
+            if (NetworkLobby.Instance?.Offline == true) offlineStrokes.Clear(); else strokes.Clear();
+            usedPoints = 0; sequence++; Rebuild(); return;
         }
         if (action != LobbyAction.Stroke || points == null || points.Length == 0 || points.Length > 32 ||
             CommandCount >= maxCommands || usedPoints + points.Length > maxPoints || index < 1 || index > 16) return;

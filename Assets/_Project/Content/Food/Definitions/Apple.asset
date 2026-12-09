@@ -17,16 +17,19 @@ MonoBehaviour:
   stages:
   - model: {fileID: 3362289372501932880, guid: 685c8dc8c59ddf340af8bfea79c459c9, type: 3}
     seconds: 0.6666667
-    satiety: 3.3333333
+    satiety: 1.6666666
   - model: {fileID: 1054430180680545031, guid: d72a9ff91f16fb74c80ac9d4012ee218, type: 3}
     seconds: 0.6666667
-    satiety: 3.3333333
+    satiety: 1.6666666
   - model: {fileID: 1496378490027823742, guid: c4f4e0699e8c991458697aae2d714d26, type: 3}
     seconds: 0.6666667
-    satiety: 3.3333333
+    satiety: 1.6666666
   leftover: {fileID: 7331563600029343312, guid: a227ca7697837c4448657b0f0f2ad8e4, type: 3}
   heavy: 0
-  places: 279
+  places: 91
+  texture: 0
+  spill: 0
+  grandpaSnack: 1
   shape: 0
   size: {x: 0.22, y: 0.2, z: 0.22}
   colour: {r: 0.87, g: 0.21, b: 0.16, a: 1}

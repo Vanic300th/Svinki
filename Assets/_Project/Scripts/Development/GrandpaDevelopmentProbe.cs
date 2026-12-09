@@ -19,6 +19,7 @@ using UnityEngine.AI;
     public int[] peppersTaken;
     public string[] places;
     public string[] food;
+    public string[] traps;
     public float quota, eaten;
     public string end;
     public string[] eaters;
@@ -51,13 +52,19 @@ public static class GrandpaDevelopmentProbe
     private const float MovedDegrees = 2f;
     private const float EyeHeight = 1.65f;
 
+    private static string Heard(GrandpaFood item)
+    {
+        FoodAudio audio = item.GetComponentInChildren<FoodAudio>(true);
+        return audio == null ? "" : " sound " + audio.BiteCount + "/" + audio.ChewCount + (audio.Scraping ? " scraping" : "");
+    }
+
     private static string PigName(PlayerAvatar pig) =>
         pig == null ? null : pig.GetComponent<NetworkPlayer>()?.ParticipantName ?? pig.name;
 
     public static GrandpaProbeState Read()
     {
         var result = new GrandpaProbeState { pigs = Array.Empty<GrandpaPigState>(), thingsMoved = Array.Empty<GrandpaThingState>(), doorsOpen = Array.Empty<int>(),
-            peppersTaken = Array.Empty<int>(), places = Array.Empty<string>(), food = Array.Empty<string>() };
+            peppersTaken = Array.Empty<int>(), places = Array.Empty<string>(), food = Array.Empty<string>(), traps = Array.Empty<string>() };
         var grandpa = UnityEngine.Object.FindAnyObjectByType<GrandpaAnimator>();
         if (grandpa == null) return result;
         var brain = grandpa.GetComponent<GrandpaBrain>();
@@ -96,7 +103,13 @@ public static class GrandpaDevelopmentProbe
             result.food = Enumerable.Range(0, pantry.Count).Select(pantry.Item).Where(item => item != null).Select(item =>
                 item.Id + ":" + item.name + " " + item.Stage + "/" + item.StageCount + (item.Moved ? " moved" : "") +
                 (item.Present ? "" : " absent") + (pantry.SpotOf(item.Id) != null ? " spot " + pantry.SpotOf(item.Id).name : "") +
-                (item.Holder != null ? " held by " + PigName(item.Holder) : "") + " at " + item.transform.position.ToString("F2")).ToArray();
+                (item.Holder != null ? " held by " + PigName(item.Holder) : "") + Heard(item) + " at " + item.transform.position.ToString("F2")).ToArray();
+        var spills = HouseTraps.ForScene(grandpa.gameObject.scene);
+        if (spills != null)
+            result.traps = Enumerable.Range(0, spills.Count).Select(i => i + ":" + spills.Kind(i) +
+                (spills.Laid(i) ? " laid r " + spills.Radius(i).ToString("0.00") + " at " + spills.Position(i).ToString("F3") : " free") +
+                (spills.Known(i) ? " known" : "") +
+                (spills.Slot(i) != null ? " heard " + spills.Slot(i).LaidCount + "/" + spills.Slot(i).SlipCount : "")).ToArray();
         var executions = HouseExecutions.ForScene(grandpa.gameObject.scene);
         if (executions != null)
         {
@@ -208,6 +221,18 @@ public static class GrandpaDevelopmentProbe
                 var dropped = me != null ? GrandpaFood.HeldBy(me) : null;
                 if (dropped != null) myPlayer?.RequestGrandpaFoodDrop(dropped);
                 break;
+            case "grandpa-food-spill":
+                var poured = me != null ? GrandpaFood.HeldBy(me) : null;
+                if (poured == null) break;
+                if (myPlayer != null && myPlayer.IsClientInitialized) myPlayer.RequestGrandpaFoodSpill(poured);
+                else poured.TrySpill(me);
+                break;
+            case "grandpa-trap-lay":
+                if (me != null) HouseTraps.ForScene(house)?.Lay((FoodSpill)index, me, 1f, out _);
+                break;
+            case "grandpa-trap-spring":
+                HouseTraps.ForScene(house)?.Spring(index);
+                break;
             case "grandpa-goto":
                 if (me == null) break;
                 var body = me.GetComponent<CharacterController>();
@@ -257,6 +282,9 @@ public static class GrandpaDevelopmentProbe
                 break;
             case "grandpa-round-quota":
                 HouseRound.ForScene(house)?.ForceQuota(index);
+                break;
+            case "grandpa-round-pigs":
+                HouseRound.ForScene(house)?.ForcePigs(index);
                 break;
             case "grandpa-round-time":
                 HouseRound.ForScene(house)?.ForceRemaining(index);

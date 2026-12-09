@@ -28,7 +28,9 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
     private Vector3 leftOpen, rightOpen;
     private bool hasGameSelector;
     public LobbyLiftState State => NetworkLobby.Instance?.Offline == true ? offlineState : state.Value;
+    public static LobbyFreightElevator Departure { get; private set; }
     public bool CountdownFinished => State.Closing && Clock - State.StartedAt >= closingSeconds;
+    public float SecondsLeft => State.Closing ? Mathf.Max(0, closingSeconds - (float)(Clock - State.StartedAt)) : closingSeconds;
     public double Clock => NetworkObject != null && IsSpawned ? TimeManager.TicksToTime(TimeManager.Tick) : Time.unscaledTimeAsDouble;
     public bool Contains(Vector3 feet)
     {
@@ -42,6 +44,10 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
         if (leftDoor != null) leftOpen = leftDoor.localPosition;
         if (rightDoor != null) rightOpen = rightDoor.localPosition;
     }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Departure = null;
+    private void OnEnable() { if (hasGameSelector) Departure = this; }
+    private void OnDisable() { if (Departure == this) Departure = null; }
     public bool Step(int inside, int required, bool eligible)
     {
         bool offline = NetworkLobby.Instance?.Offline == true;
@@ -67,9 +73,10 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
         if (sign != null)
         {
             var lobby = NetworkLobby.Instance;
-            bool selector = hasGameSelector;
-            string title = selector && lobby != null ? SessionGameModes.Title(lobby.SelectedGame).ToUpperInvariant() : destinationTitle;
-            string instruction = selector && lobby != null && !lobby.GameSelected ? "CHOOSE GAME AT PANEL" : "ENTER TOGETHER";
+            bool selector = hasGameSelector && lobby != null;
+            bool tied = selector && !lobby.Offline && lobby.GameVoteTied && !current.Closing;
+            string title = selector ? (tied ? "TIE VOTE" : SessionGameModes.Title(lobby.SelectedGame).ToUpperInvariant()) : destinationTitle;
+            string instruction = selector && !lobby.GameSelected ? (lobby.Offline ? "CHOOSE GAME AT PANEL" : "VOTE AT PANEL") : "ENTER TOGETHER";
             sign.text = current.Closing ? title + "\nDEPARTING…" : title + "\n" + instruction + "  " + current.Inside + " / " + current.Required;
         }
     }

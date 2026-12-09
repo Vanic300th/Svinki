@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public enum PigEmote : byte { None, Wave, Cheer, Clap, Dance, Laugh, Shrug, Ball, Kneel, LieBack }
 
@@ -9,6 +10,7 @@ public sealed class EmoteWheel : MonoBehaviour
 {
     public static EmoteWheel Instance { get; private set; }
     public static bool IsOpen => Instance != null && Instance.panel != null && Instance.panel.activeSelf;
+    public static bool Available => Instance != null && Instance.available;
     public static bool BlocksInput => IsOpen || dismissedFrame == Time.frameCount;
     public static bool ConsumedEscape => escapeFrame == Time.frameCount;
     private static int dismissedFrame = -1, escapeFrame = -1;
@@ -16,17 +18,18 @@ public sealed class EmoteWheel : MonoBehaviour
 
     [SerializeField, Tooltip("The darkened screen with the wheel, shown while V is held.")] private GameObject panel;
     [SerializeField] private RectTransform wheel;
-    [SerializeField, Tooltip("Sectors in emote order, clockwise from the top.")] private EmoteWheelWedge[] wedges;
-    [SerializeField] private TMP_Text center;
-    [SerializeField, Tooltip("Shortcut reminder shown while emotes are available.")] private TMP_Text hint;
-    [SerializeField] private Color wedgeColor = new Color(.075f, .18f, .21f, .96f);
-    [SerializeField] private Color selectedColor = new Color(1f, .40f, .32f, .96f);
+    [SerializeField, Tooltip("Sectors in emote order, clockwise from the top. Each one shows its lit parts while its emote is chosen.")] private ProjectSvinChoice[] sectors;
+    [SerializeField, Tooltip("Name of the chosen emote in the middle of the wheel.")] private TMP_Text center;
+    [SerializeField, Tooltip("Picture in the middle of the wheel. Shows the chosen emote.")] private Image centerIcon;
+    [SerializeField, Tooltip("Pictures of the emotes, in the same order as the sectors.")] private Sprite[] icons;
+    [SerializeField, Tooltip("Picture in the middle while no emote is chosen.")] private Sprite idleIcon;
+    [SerializeField, Tooltip("Shortcut reminder shown while emotes are available. May stay empty when a shared key hint row shows it.")] private TMP_Text hint;
     [SerializeField, Tooltip("Distance from the centre, in wheel units, where no emote is chosen.")] private float deadZone = 100f;
 
     private PlayerAvatar actor;
     private int selection = -1;
     private CursorLockMode oldLock;
-    private bool oldVisible;
+    private bool oldVisible, available;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() { Instance = null; dismissedFrame = escapeFrame = -1; }
@@ -36,7 +39,7 @@ public sealed class EmoteWheel : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         panel.SetActive(false);
-        hint.gameObject.SetActive(false);
+        if (hint != null) hint.gameObject.SetActive(false);
         Paint();
     }
 
@@ -62,7 +65,8 @@ public sealed class EmoteWheel : MonoBehaviour
         if (!IsOpen)
         {
             var player = LocalPlayer(); bool can = CanOpen(player);
-            if (hint.gameObject.activeSelf != can) hint.gameObject.SetActive(can);
+            available = can;
+            if (hint != null && hint.gameObject.activeSelf != can) hint.gameObject.SetActive(can);
             if (can && keys?.vKey.wasPressedThisFrame == true)
             {
                 actor = player; oldLock = Cursor.lockState; oldVisible = Cursor.visible;
@@ -72,7 +76,8 @@ public sealed class EmoteWheel : MonoBehaviour
             }
             return;
         }
-        if (hint.gameObject.activeSelf) hint.gameObject.SetActive(false);
+        available = false;
+        if (hint != null && hint.gameObject.activeSelf) hint.gameObject.SetActive(false);
         if (!CanOpen(actor) || keys == null) { Close(false); return; }
         if (keys.escapeKey.wasPressedThisFrame || mouse?.rightButton.wasPressedThisFrame == true)
         { if (keys.escapeKey.wasPressedThisFrame) escapeFrame = Time.frameCount; Close(false); return; }
@@ -103,8 +108,9 @@ public sealed class EmoteWheel : MonoBehaviour
 
     private void Paint()
     {
-        for (int i = 0; i < wedges.Length; i++) wedges[i].color = i == selection ? selectedColor : wedgeColor;
-        GameLanguage.Set(center, selection < 0 ? "EMOTES\n<size=19>Move to choose</size>" : Names[selection].ToUpperInvariant() + "\n<size=19>Release V</size>");
+        for (int i = 0; i < sectors.Length; i++) if (sectors[i].Selected != (i == selection)) sectors[i].Select(i == selection);
+        GameLanguage.Set(center, selection < 0 ? "Emotes" : Names[selection]);
+        if (centerIcon != null) centerIcon.sprite = selection >= 0 && selection < icons.Length ? icons[selection] : idleIcon;
     }
 
     private void OnDestroy()

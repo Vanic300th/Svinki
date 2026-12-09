@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: GrandpaTuning
   m_EditorClassIdentifier: Assembly-CSharp::GrandpaTuning
   levelSeconds: 600
-  quotaShareSolo: 0.25
-  quotaSharePerPig: 0.05
-  quotaShareMost: 0.6
+  quotaShareSolo: 0.4
+  quotaSharePerPig: 0.2
+  quotaShareMost: 0.65
   quotaStep: 5
+  grandpaSnacks: {x: 5, y: 8}
   escapeHoldSeconds: 3
   resultsSeconds: 9
   patrolSpeed: 1.6

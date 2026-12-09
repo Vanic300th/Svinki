@@ -256,13 +256,13 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     }
 
     // Hit detection belongs to the server; there is no client RPC that can knock somebody down.
-    public bool TryKnockDown(Vector3 direction)
+    public bool TryKnockDown(Vector3 direction, float seconds = PlayerKnockdown.Duration)
     {
         if (NetworkObject == null || !IsServerInitialized || knockdown == null || !knockdown.CanFall) return false;
         StopBall();
         GetComponent<PlayerMannequinCarry>()?.Release(false);
         ShoppingCart.For(GetComponent<PlayerAvatar>())?.Release(GetComponent<PlayerAvatar>(), false);
-        knockdown.SetDown(true, direction);
+        knockdown.SetDown(true, direction, seconds);
         knockdownPose.Value = new KnockdownPose { Down = true, Direction = direction, FallId = knockdown.FallId };
         return true;
     }

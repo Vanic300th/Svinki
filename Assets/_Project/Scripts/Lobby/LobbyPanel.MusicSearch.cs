@@ -1,87 +1,149 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public sealed partial class LobbyPanel
 {
- [Serializable] private sealed class MusicView
- {
-  [Tooltip("Found tracks appear here as rows.")] public RectTransform pane;
-  public TMP_Text heading;
-  public TMP_InputField search;
-  public Button searchButton, youtube, source, license;
-  public TMP_Text searchStatus, youtubeHelp;
-  [Tooltip("One found track: the button adds it to the queue.")] public Button trackPrefab;
-  [Tooltip("Opens the track page in the browser.")] public Button webPrefab;
-  public Vector2 firstRow = new Vector2(-20, 25);
-  public float rowStep = 65;
-  [Tooltip("Position of the WEB button relative to its track row.")] public float webOffset = 230;
- }
- [SerializeField] private MusicView music;
- private string mediaInputError;
- private readonly IMusicCatalogProvider musicCatalog=new CcMixterMusicCatalog();
- private TMP_Text musicAttribution;
+ [SerializeField, Tooltip("Window of the jukebox.")] private JukeboxScreen jukeboxScreen;
+ [SerializeField, Tooltip("Plays a found track only for this player.")] private JukeboxPreview musicPreview;
+ [SerializeField, Min(1), Tooltip("Seconds the add button waits for the host before it can be pressed again.")] private float addPatience=6;
+ private readonly IMusicCatalogProvider audius=new AudiusMusicCatalog();
+ private readonly IMusicCatalogProvider freeAudius=new AudiusMusicCatalog(true);
+ private readonly IMusicCatalogProvider ccMixter=new CcMixterMusicCatalog();
+ private readonly List<CatalogTrack> foundTracks=new List<CatalogTrack>();
+ private readonly Dictionary<string,float> addedTracks=new Dictionary<string,float>();
  private Coroutine musicSearch;
  private bool searching;
- private readonly List<GameObject> searchRows=new List<GameObject>();
  private float nextSearch;
  private int searchRevision;
- private static string MusicText(string english,string russian)=>GameLanguage.Code=="ru"?russian:english;
- private void WireMusicSearch()
+ private string searchStatus;
+ private void WireJukebox()
  {
-  music.search.onSubmit.AddListener(_=>BeginMusicSearch());
-  music.search.onValueChanged.AddListener(value=>music.youtube.interactable=!string.IsNullOrWhiteSpace(value));
-  music.searchButton.onClick.AddListener(BeginMusicSearch);
-  music.youtube.onClick.AddListener(()=>Application.OpenURL(MediaSourceProvider.YouTubeSearchUrl(music.search.text)));
-  music.source.onClick.AddListener(()=>{if(target is LobbyMediaPlayer media&&media.LocalCatalogTrack!=null)Application.OpenURL(media.LocalCatalogTrack.Source);});
-  music.license.onClick.AddListener(()=>{if(target is LobbyMediaPlayer media&&media.LocalCatalogTrack!=null)Application.OpenURL(media.LocalCatalogTrack.LicenseUrl);});
+  jukeboxScreen.Searched+=SubmitMusic;
+  jukeboxScreen.Back+=Close;
+  jukeboxScreen.YouTube+=()=>Application.OpenURL(MediaSourceProvider.YouTubeSearchUrl(jukeboxScreen.Query));
+  jukeboxScreen.Listened+=index=>{if(index<foundTracks.Count)musicPreview.Toggle(foundTracks[index]);};
+  jukeboxScreen.Added+=AddFoundTrack;
+  jukeboxScreen.PageOpened+=index=>{if(index<foundTracks.Count)Application.OpenURL(foundTracks[index].Source);};
+  jukeboxScreen.Previous+=()=>target?.Request(player,LobbyAction.Previous);
+  jukeboxScreen.PlayPause+=()=>target?.Request(player,LobbyAction.PlayPause);
+  jukeboxScreen.Skip+=()=>target?.Request(player,LobbyAction.Skip);
+  jukeboxScreen.LicenseOpened+=()=>{var track=PlayingCatalogTrack();if(track!=null)Application.OpenURL(track.LicenseUrl);};
+  jukeboxScreen.SourceOpened+=()=>{var track=PlayingCatalogTrack();if(track!=null)Application.OpenURL(track.Source);};
+  jukeboxScreen.VolumeChanged+=SetVolume;
+  jukeboxScreen.Muted+=ToggleMute;
  }
- private void OpenMusicSearch()
+ private void OpenJukebox(LobbyJukebox box)
  {
-  searching=true;
-  GameLanguage.SetLiteral(music.heading,MusicText("FREE MUSIC","СВОБОДНАЯ МУЗЫКА")+"\n"+musicCatalog.Name);
-  GameLanguage.SetLiteral((TMP_Text)music.search.placeholder,MusicText("Search ccMixter · song / artist","Поиск в ccMixter · песня / автор"));
-  GameLanguage.SetLiteral(music.searchButton.GetComponentInChildren<TMP_Text>(true),MusicText("SEARCH CCMIXTER","НАЙТИ В CCMIXTER"));
-  GameLanguage.SetLiteral(music.youtube.GetComponentInChildren<TMP_Text>(true),MusicText("SEARCH YOUTUBE","НАЙТИ НА YOUTUBE"));
-  GameLanguage.SetLiteral(music.youtubeHelp,MusicText("YouTube opens in your browser. Paste a video link into the TV to watch in-game.","YouTube откроется в браузере. Ссылку на видео можно вставить в телевизор."));
-  GameLanguage.SetLiteral(music.searchStatus,MusicText("CC BY catalog · not all commercial releases","Каталог CC BY · не все популярные песни"));
-  music.search.SetTextWithoutNotify("");
-  music.youtube.interactable=false;
-  nextSearch=0;BeginMusicSearch();
+  Activate(jukeboxScreen.gameObject);
+  jukeboxScreen.Open();
+  searching=true;nextSearch=0;addedTracks.Clear();
+  if(box.LocalVolume>0)unmutedVolume=box.LocalVolume;
+  jukeboxScreen.ShowCatalog(MusicSettings.StreamerSafe);
+  BeginMusicSearch("");
  }
- private void BeginMusicSearch()
+ private void RefreshJukebox(LobbyJukebox box)
+ {
+  var lobby=NetworkLobby.Instance;
+  string me=lobby==null||lobby.Offline?"offline":lobby.Identity;
+  var state=box.State;var current=box.Current;var catalog=box.LocalCatalogTrack;
+  bool has=!string.IsNullOrEmpty(state.Url),known=has&&current.Url==state.Url,links=has&&catalog!=null&&catalog.Url==state.Url&&!string.IsNullOrEmpty(catalog.LicenseUrl);
+  jukeboxScreen.ShowNow(new JukeboxNow{HasTrack=has,Playing=state.Playing,Loading=box.IsPreparing,CanGoBack=box.HasHistory,Voted=box.HasVoted(me),HasLinks=links,Hidden=has&&box.HiddenForStreams,
+   Title=known?current.Title:state.Title,Artist=known?current.Artist:"",AddedBy=state.AddedBy,License=links?catalog.LicenseName:null,
+   Position=box.Position,Duration=state.Duration>0?state.Duration:known?current.Duration:0,Votes=box.SkipVotes,Needed=box.SkipNeeded});
+  for(int i=0;i<jukeboxScreen.RowCount;i++)
+  {
+   if(i>=foundTracks.Count){jukeboxScreen.HideRow(i);continue;}
+   var track=foundTracks[i];
+   var listen=musicPreview.Url!=track.Url?JukeboxListenState.Idle:musicPreview.Loading?JukeboxListenState.Loading:JukeboxListenState.Playing;
+   jukeboxScreen.ShowRow(i,track.Title,track.Artist,track.Duration,listen,AddState(box,track.Url));
+  }
+  jukeboxScreen.ShowListStatus(foundTracks.Count==0?searchStatus:null);
+  int waiting=box.QueueCount;
+  for(int i=0;i<jukeboxScreen.QueueCount;i++)
+  {
+   if(i>=waiting){jukeboxScreen.HideQueue(i);continue;}
+   var track=box.QueuedAt(i);
+   jukeboxScreen.ShowQueue(i,track.Title,track.Player,Appearance(track.PlayerId),track.Duration);
+  }
+  jukeboxScreen.ShowQueueStatus(waiting);
+  jukeboxScreen.ShowNotice(mediaInputError??box.LocalError??musicPreview.Error);
+  jukeboxScreen.ShowVolume(box.LocalVolume);
+  box.Ducked=musicPreview.Active;
+ }
+ private JukeboxAddState AddState(LobbyJukebox box,string url)
+ {
+  if(box.State.Url==url){addedTracks.Remove(url);return JukeboxAddState.Playing;}
+  if(box.IsQueued(url)){addedTracks.Remove(url);return JukeboxAddState.Queued;}
+  return addedTracks.TryGetValue(url,out float until)&&Time.unscaledTime<until?JukeboxAddState.Pending:JukeboxAddState.Ready;
+ }
+ private static long Appearance(string id)
+ {
+  var lobby=NetworkLobby.Instance;
+  if(lobby==null)return 0;
+  if(lobby.Offline)return lobby.SelectedAppearance;
+  foreach(var member in lobby.Snapshot.players)if(member!=null&&member.id==id)return member.appearance;
+  return 0;
+ }
+ private CatalogTrack PlayingCatalogTrack()
+ {
+  if(!(target is LobbyJukebox box))return null;
+  var track=box.LocalCatalogTrack;
+  return track!=null&&track.Url==box.State.Url?track:null;
+ }
+ private void SubmitMusic(string text)
+ {
+  text=text?.Trim()??"";
+  mediaInputError=null;
+  if(text.StartsWith("http://",StringComparison.OrdinalIgnoreCase)||text.StartsWith("https://",StringComparison.OrdinalIgnoreCase)){AddMusicLink(text);return;}
+  BeginMusicSearch(text);
+ }
+ private void AddMusicLink(string link)
+ {
+  if(!(target is LobbyJukebox box))return;
+  if(!MediaSourceProvider.TryResolve(link,box.Kind,out _)){mediaInputError="Use an Audius or ccMixter link, or a direct link to an audio file";return;}
+  target.Request(player,LobbyAction.Load,link);
+  jukeboxScreen.ClearQuery();
+ }
+ private void AddFoundTrack(int index)
+ {
+  if(index>=foundTracks.Count||!(target is LobbyJukebox))return;
+  var track=foundTracks[index];
+  mediaInputError=null;addedTracks[track.Url]=Time.unscaledTime+addPatience;
+  target.Request(player,LobbyAction.Load,track.Url);
+ }
+ private void BeginMusicSearch(string query)
  {
   if(!searching)return;
   int revision=++searchRevision;
   if(musicSearch!=null)StopCoroutine(musicSearch);
-  ClearMusicRows();GameLanguage.SetLiteral(music.searchStatus,MusicText("Searching ","Ищем в ")+musicCatalog.Name+"…");
-  musicSearch=StartCoroutine(SearchMusic(music.search.text,revision));
+  musicPreview.Stop();foundTracks.Clear();searchStatus="Searching music…";
+  musicSearch=StartCoroutine(SearchMusic(query,revision));
  }
  private IEnumerator SearchMusic(string query,int revision)
  {
   if(Time.unscaledTime<nextSearch)yield return new WaitForSecondsRealtime(nextSearch-Time.unscaledTime);
   nextSearch=Time.unscaledTime+2;
-  yield return musicCatalog.Search(query,(tracks,error)=>
-  {
-   if(!searching||revision!=searchRevision)return;
-   GameLanguage.SetLiteral(music.searchStatus,error??(tracks.Count==0?MusicText("No matches in ccMixter. Try YouTube below.","В ccMixter ничего не найдено. Попробуй YouTube ниже."):MusicText("Click a track to add it · WEB opens source","Нажми на трек, чтобы добавить · WEB — источник")));
-   for(int i=0;i<tracks.Count;i++)
-   {
-    var track=tracks[i];var position=music.firstRow-new Vector2(0,i*music.rowStep);
-    var add=Instantiate(music.trackPrefab,music.pane,false);add.name=track.Title+"\n"+track.Artist+" · "+track.LicenseName;
-    ((RectTransform)add.transform).anchoredPosition=position;add.GetComponentInChildren<TMP_Text>(true).text=add.name;
-    add.onClick.AddListener(()=>{mediaInputError=null;target?.Request(player,LobbyAction.Load,track.Url);GameLanguage.SetLiteral(music.searchStatus,MusicText("Track requested","Трек запрошен"));});searchRows.Add(add.gameObject);
-    var source=Instantiate(music.webPrefab,music.pane,false);source.name="WEB";
-    ((RectTransform)source.transform).anchoredPosition=position+new Vector2(music.webOffset,0);
-    source.onClick.AddListener(()=>Application.OpenURL(track.Source));searchRows.Add(source.gameObject);
-   }
-  });
-  if(revision==searchRevision)musicSearch=null;
+  bool free=MusicSettings.StreamerSafe;
+  var sources=free?new[]{freeAudius,ccMixter}:new[]{audius};
+  var found=new List<CatalogTrack>[sources.Length];var errors=new string[sources.Length];int waiting=sources.Length;
+  for(int i=0;i<sources.Length;i++){int slot=i;StartCoroutine(sources[i].Search(query,(tracks,error)=>{found[slot]=tracks;errors[slot]=error;waiting--;}));}
+  while(waiting>0)yield return null;
+  if(revision!=searchRevision)yield break;
+  musicSearch=null;
+  if(!searching)yield break;
+  foundTracks.Clear();
+  foreach(var tracks in found)if(tracks!=null)foundTracks.AddRange(tracks.Take(jukeboxScreen.RowCount-foundTracks.Count));
+  searchStatus=foundTracks.Count>0?null:errors.FirstOrDefault(error=>error!=null)??
+   (free?"No free music for streams found. Try another word.":"Nothing found. Try another word.");
  }
- private void ClearMusicRows(){foreach(var row in searchRows)if(row!=null)Destroy(row);searchRows.Clear();}
- private void CancelMusicSearch()
- {searchRevision++;if(musicSearch!=null)StopCoroutine(musicSearch);musicSearch=null;ClearMusicRows();searching=false;musicAttribution=null;}
+ private void CloseJukebox()
+ {
+  searchRevision++;if(musicSearch!=null)StopCoroutine(musicSearch);musicSearch=null;searching=false;
+  foundTracks.Clear();addedTracks.Clear();searchStatus=null;
+  if(musicPreview!=null)musicPreview.Stop();
+  if(target is LobbyJukebox box)box.Ducked=false;
+ }
 }

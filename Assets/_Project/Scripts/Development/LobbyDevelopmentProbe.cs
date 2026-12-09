@@ -63,6 +63,8 @@ public static class LobbyDevelopmentProbe
             Move(positions[Mathf.Clamp(index,0,positions.Length-1)]); return;
         }
         if(Local==null)return;
+        if (action == "social-vote") { Find<LobbyGameSelector>().First().Request(Local, LobbyAction.SelectGame, "", index); return; }
+        if (action == "social-games") { Find<LobbyGameSelector>().First().Interact(Local); return; }
         if (action.StartsWith("social-locker"))
         {
             var locker=Find<PlayerLocker>().First(l=>l.Slot==index);Move(locker.transform.position+new Vector3(0,.1f,-1.6f));

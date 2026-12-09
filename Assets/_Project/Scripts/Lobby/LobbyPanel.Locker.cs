@@ -1,89 +1,70 @@
-using System;
-using TMPro;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public sealed partial class LobbyPanel
 {
-    [Serializable] private sealed class LockerSlot
-    {
-        public Button button;
-        public Image border;
-        public RawImage photo;
-        public TMP_Text caption;
-        public Button clear;
-    }
+    [SerializeField, Tooltip("Window of the player's locker.")] private LockerScreen lockerScreen;
 
-    [Serializable] private sealed class LockerView
-    {
-        public GameObject root;
-        public TMP_Text title, status;
-        public Button close, door;
-        [Tooltip("The chosen saved photo; clicking it enlarges it.")] public RawImage preview;
-        public Button previousPhoto, nextPhoto;
-        [Tooltip("Door, inner door and back wall slots in their left-to-right arrangement.")] public LockerSlot[] slots;
-        public Button assign, viewPinned;
-        public TMP_Text memory;
-        public Button previousMemory, nextMemory, wear;
-        public Color chosenSlotColor = new Color(.74f, .54f, .2f);
-        public Color slotColor = new Color(.15f, .24f, .25f);
-    }
-
-    [SerializeField] private LockerView locker;
-
-    private int chosenSlot, memoryIndex;
+    private int photo, chosenSlot, memoryIndex;
+    private OutfitMemoryStore.Entry shownMemory;
+    private string memoryItems, memoryLanguage;
 
     private void WireLocker()
     {
-        locker.close.onClick.AddListener(Close);
-        locker.door.onClick.AddListener(() => target?.Request(player, LobbyAction.Toggle));
-        locker.preview.GetComponent<Button>().onClick.AddListener(() => LockerPhotoViewer.Open(locker.preview.texture));
-        locker.previousPhoto.onClick.AddListener(() => photo = Mathf.Max(0, photo - 1));
-        locker.nextPhoto.onClick.AddListener(() => photo = Mathf.Min(Mathf.Max(0, (PhotoAlbum.Instance?.SavedCount ?? 0) - 1), photo + 1));
-        for (int i = 0; i < locker.slots.Length; i++)
-        {
-            int slot = i;
-            locker.slots[i].button.onClick.AddListener(() => chosenSlot = slot);
-            locker.slots[i].clear.onClick.AddListener(() => { if (target is PlayerLocker owner) NetworkLobby.Instance?.ClearSavedLockerPhoto(owner, player, slot); });
-        }
-        locker.assign.onClick.AddListener(() => { if (target is PlayerLocker owner) NetworkLobby.Instance?.AssignSavedLockerPhoto(owner, player, chosenSlot, photo); });
-        locker.viewPinned.onClick.AddListener(() => { if (target is PlayerLocker owner) LockerPhotoViewer.Open(NetworkLobby.Instance?.LockerPhoto(owner.OwnerId, chosenSlot)); });
-        locker.previousMemory.onClick.AddListener(() => memoryIndex = Mathf.Max(0, memoryIndex - 1));
-        locker.nextMemory.onClick.AddListener(() => memoryIndex = Mathf.Min(OutfitMemoryStore.Entries.Count - 1, memoryIndex + 1));
-        locker.wear.onClick.AddListener(() =>
+        lockerScreen.Back += Close;
+        lockerScreen.Door += () => target?.Request(player, LobbyAction.Toggle);
+        lockerScreen.Enlarge += () => LockerPhotoViewer.Open(SavedPhoto());
+        lockerScreen.PreviousPhoto += () => photo = Mathf.Max(0, photo - 1);
+        lockerScreen.NextPhoto += () => photo = Mathf.Min(Mathf.Max(0, SavedCount - 1), photo + 1);
+        lockerScreen.SlotChosen += slot => chosenSlot = slot;
+        lockerScreen.SlotCleared += slot => { if (target is PlayerLocker owner) NetworkLobby.Instance?.ClearSavedLockerPhoto(owner, player, slot); };
+        lockerScreen.Pin += () => { if (target is PlayerLocker owner) NetworkLobby.Instance?.AssignSavedLockerPhoto(owner, player, chosenSlot, photo); };
+        lockerScreen.EnlargePinned += () => { if (target is PlayerLocker owner) LockerPhotoViewer.Open(NetworkLobby.Instance?.LockerPhoto(owner.OwnerId, chosenSlot)); };
+        lockerScreen.PreviousOutfit += () => memoryIndex = Mathf.Max(0, memoryIndex - 1);
+        lockerScreen.NextOutfit += () => memoryIndex = Mathf.Min(OutfitMemoryStore.Entries.Count - 1, memoryIndex + 1);
+        lockerScreen.Wear += () =>
         {
             if (target is PlayerLocker owner && memoryIndex >= 0 && memoryIndex < OutfitMemoryStore.Entries.Count)
                 owner.Request(player, LobbyAction.WearMemory, string.Join("|", OutfitMemoryStore.Entries[memoryIndex].clothing));
-        });
+        };
     }
+
+    private static int SavedCount => PhotoAlbum.Instance?.SavedCount ?? 0;
+
+    private Texture SavedPhoto() => SavedCount > 0 ? PhotoAlbum.Instance.SavedPhoto(photo) : null;
 
     private void OpenLocker(PlayerLocker owner)
     {
-        Activate(locker.root, locker.title, locker.status);
-        chosenSlot = 0; memoryIndex = 0;
-        preview = locker.preview;
+        Activate(lockerScreen.gameObject);
+        lockerScreen.Open();
+        photo = 0; chosenSlot = 0; memoryIndex = 0;
+        shownMemory = null; memoryItems = memoryLanguage = null;
     }
 
     private void RefreshLocker(PlayerLocker owner)
     {
-        for (int i = 0; i < locker.slots.Length; i++)
-        {
-            var slot = locker.slots[i];
-            var texture = NetworkLobby.Instance?.LockerPhoto(owner.OwnerId, i);
-            slot.photo.texture = texture; slot.photo.gameObject.SetActive(texture != null);
-            slot.caption.gameObject.SetActive(texture == null);
-            slot.border.color = i == chosenSlot ? locker.chosenSlotColor : locker.slotColor;
-        }
-        locker.assign.interactable = (PhotoAlbum.Instance?.SavedCount ?? 0) > 0;
-        locker.viewPinned.interactable = NetworkLobby.Instance?.LockerPhoto(owner.OwnerId, chosenSlot) != null;
-        int count = OutfitMemoryStore.Entries.Count; memoryIndex = Mathf.Clamp(memoryIndex, 0, Mathf.Max(0, count - 1));
-        locker.wear.interactable = count > 0;
-        if (OutfitMemoryStore.Error != null) GameLanguage.Set(locker.memory, OutfitMemoryStore.Error);
-        else if (count == 0) GameLanguage.Set(locker.memory, "No saved outfits yet");
+        int count = SavedCount;
+        photo = Mathf.Clamp(photo, 0, Mathf.Max(0, count - 1));
+        lockerScreen.ShowPhoto(SavedPhoto(), photo, count);
+        var lobby = NetworkLobby.Instance;
+        for (int i = 0; i < lockerScreen.SlotCount; i++) lockerScreen.ShowSlot(i, lobby?.LockerPhoto(owner.OwnerId, i), i == chosenSlot);
+        lockerScreen.ShowDoor(owner.IsOpen, lobby?.LockerPhoto(owner.OwnerId, chosenSlot) != null);
+        var memories = OutfitMemoryStore.Entries;
+        memoryIndex = Mathf.Clamp(memoryIndex, 0, Mathf.Max(0, memories.Count - 1));
+        if (memories.Count == 0) lockerScreen.ShowOutfit(0, 0, 0, null);
         else
         {
-            var memory = OutfitMemoryStore.Entries[memoryIndex];
-            GameLanguage.Set(locker.memory, "OUTFIT MEMORY " + (memoryIndex + 1) + " / " + count + " · ROUND " + memory.round + "\n" + string.Join(", ", memory.names));
+            var memory = memories[memoryIndex];
+            lockerScreen.ShowOutfit(memoryIndex, memories.Count, memory.round, OutfitItems(memory));
         }
+        lockerScreen.ShowNotice(PhotoAlbum.Instance?.PersistenceError ?? OutfitMemoryStore.Error);
+    }
+
+    private string OutfitItems(OutfitMemoryStore.Entry memory)
+    {
+        if (memory == shownMemory && memoryLanguage == GameLanguage.Code) return memoryItems;
+        shownMemory = memory; memoryLanguage = GameLanguage.Code;
+        memoryItems = string.Join(", ", (memory.names ?? new string[0]).Select(GameLanguage.Text));
+        return memoryItems;
     }
 }

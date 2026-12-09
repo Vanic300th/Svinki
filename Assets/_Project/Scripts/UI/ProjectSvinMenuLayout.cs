@@ -18,6 +18,10 @@ public sealed class ProjectSvinMenuLayout : MonoBehaviour
     public UnityEngine.UI.Button customizeButton, appearanceClose;
     public GameObject appearanceOverlay;
     public UnityEngine.UI.Button russianLanguageButton, englishLanguageButton;
+    [Tooltip("Shown only on the main menu, hidden while connecting and during a session.")]
+    public GameObject[] homeOnly;
+    [Tooltip("The friend's code field stays on screen instead of appearing after Join by Code is pressed.")]
+    public bool joinCodeAlwaysShown;
     private void LateUpdate()
     {
         if (appearanceOverlay == null || appearancePanel == null) return;

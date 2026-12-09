@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Carrot
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Carrot
+  russianName: "\u041C\u043E\u0440\u043A\u043E\u0432\u044C"
+  stages:
+  - model: {fileID: 5037463032079159729, guid: 8cbdde1b7d46fa2499c766540bb25bff, type: 3}
+    seconds: 0.8333333
+    satiety: 1.6666666
+  - model: {fileID: 5262874514080872049, guid: 2dd742fa959509a4fbfea0cefa60fd2e, type: 3}
+    seconds: 0.8333333
+    satiety: 1.6666666
+  - model: {fileID: 2601765617213839043, guid: 278959c217ad17046b50193cc0d502e1, type: 3}
+    seconds: 0.8333333
+    satiety: 1.6666666
+  leftover: {fileID: 1534412899094124422, guid: a5980c1391f73724ea4004bf4026fd5a, type: 3}
+  heavy: 0
+  places: 4390
+  texture: 0
+  spill: 0
+  grandpaSnack: 1
+  shape: 3
+  size: {x: 0.46, y: 0.09, z: 0.24}
+  colour: {r: 0.93, g: 0.47, b: 0.13, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

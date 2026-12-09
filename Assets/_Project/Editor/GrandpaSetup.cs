@@ -42,7 +42,8 @@ public static class GrandpaSetup
         "Catch", "Catch_Miss", "Melee_Chop", "Jump",
         "Release_Fire", "Release_Floor", "Release_Table", "Release_Throw",
         "Shotgun_Reload", "Shotgun_Shoot",
-        "Emote_FistShake", "Emote_Fuck", "Emote_HairPull", "Emote_Happy", "Emote_Stomp", "Emote_OutOfBreath_Out"
+        "Emote_FistShake", "Emote_Fuck", "Emote_HairPull", "Emote_Happy", "Emote_Stomp", "Emote_OutOfBreath_Out",
+        "Slip_Fall", "Trip_Fall"
     };
 
     [MenuItem("Svinki/Grandpa's Fridge/Build Grandpa Prefab")]
@@ -457,6 +458,7 @@ public static class GrandpaSetup
             if (loose.GetComponent<NetworkObject>() == null) loose.gameObject.AddComponent<NetworkObject>();
             var things = loose.GetComponent<HouseThings>();
             if (things == null) things = loose.gameObject.AddComponent<HouseThings>();
+            string bodies = GrandpaThingSetup.Prepare(building);
             var thingsData = new SerializedObject(things);
             SetArray(thingsData.FindProperty("things"), building.GetComponentsInChildren<HouseThing>(true));
             thingsData.ApplyModifiedPropertiesWithoutUndo();
@@ -626,7 +628,7 @@ public static class GrandpaSetup
             EditorSceneManager.MarkSceneDirty(house);
             EditorSceneManager.SaveScene(house);
             return "House prepared: Grandpa NavMesh baked, " + routeCount + " route points, " +
-                dozePoints.Count + " doze points, " + hidingSpots + " hiding spots, " + food + ", " + capture + ", " + round + ", " +
+                dozePoints.Count + " doze points, " + hidingSpots + " hiding spots, " + bodies + ", " + food + ", " + capture + ", " + round + ", " +
                 (unreachable.Count == 0 ? "every route point is reachable." : "UNREACHABLE: " + string.Join(", ", unreachable));
         }
         finally

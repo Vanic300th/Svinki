@@ -22,8 +22,9 @@ public sealed class PlayerChatBubble : MonoBehaviour
     {
         if (player == null || PlayerChat.Instance == null) return;
         var avatar = player.GetComponent<PlayerAvatar>();
-        string nickname = player.GetComponent<NetworkPlayer>()?.ParticipantName ?? NetworkLobby.Instance?.Nickname ?? "Player";
-        PlayerChat.Instance.GetComponent<PlayerChatHistory>()?.Append(nickname, message, avatar != null && avatar.IsLocal);
+        var network = player.GetComponent<NetworkPlayer>();
+        string nickname = network?.ParticipantName ?? NetworkLobby.Instance?.Nickname ?? "Player";
+        PlayerChat.Instance.GetComponent<PlayerChatHistory>()?.Append(nickname, message, avatar != null && avatar.IsLocal, PlayerIdentityColor.For(network));
         var chat = player.GetComponentInChildren<PlayerChatBubble>(true);
         if (chat == null) chat = Instantiate(PlayerChat.Instance.BubblePrefab, player.transform, false);
         chat.ShowMessage(message);

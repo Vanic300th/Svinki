@@ -221,11 +221,14 @@ public static class GrandpaCaptureSetup
             Bounds cavity = Bounds(glow);
             Bounds leaf = Bounds(ovenDoor);
             float doorway = Vector3.Dot(leaf.center - floor, front) + StoveDoorClearance;
+            float face = Mathf.Max(Vector3.Dot(ovenDoor.position - floor, front), Reach(leaf, floor, front));
+            foreach (Collider shape in stove.GetComponentsInChildren<Collider>(true))
+                if (shape.enabled && !shape.isTrigger) face = Mathf.Max(face, Reach(shape.bounds, floor, front));
             Vector3 seat = new Vector3(cavity.center.x, cavity.min.y + 0.04f, cavity.center.z);
             Build("Stove", ExecutionKind.Stove, floor + front * doorway, -front, new[]
             {
                 new Hold(seat, Quaternion.LookRotation(front), StovePigScale,
-                    floor + front * (Vector3.Dot(ovenDoor.position - floor, front) + StoveZoneAhead) + Vector3.up * (leaf.center.y - floor.y),
+                    floor + front * (face + StoveZoneAhead) + Vector3.up * (leaf.center.y - floor.y),
                     AxisSize(Cross(front), 1.5f, leaf.size.y + 0.1f, StoveZoneDepth),
                     floor + front * doorway + Vector3.up * (leaf.max.y - floor.y + 0.55f), floor + front * (doorway + 0.5f) + Cross(front) * 1.3f)
             }, new[] { glow.gameObject }, ovenDoor, StoveDoorOpenEuler);
@@ -359,6 +362,9 @@ public static class GrandpaCaptureSetup
     }
 
     private static Vector3 Cross(Vector3 along) => new Vector3(along.z, 0f, -along.x);
+
+    private static float Reach(Bounds bounds, Vector3 from, Vector3 along) => Vector3.Dot(bounds.center - from, along) +
+        Mathf.Abs(bounds.extents.x * along.x) + Mathf.Abs(bounds.extents.y * along.y) + Mathf.Abs(bounds.extents.z * along.z);
 
     private static Vector3 AxisSize(Vector3 along, float length, float height, float width)
     {

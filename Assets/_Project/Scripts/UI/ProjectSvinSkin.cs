@@ -43,6 +43,7 @@ public sealed class ProjectSvinSkin : MonoBehaviour
         {
             if (!graphic.gameObject.scene.IsValid() || graphic.GetComponent<ProjectSvinElement>() != null) continue;
             if (graphic is UnityEngine.UI.RawImage || graphic.color.a < .01f && !(graphic is TMP_Text)) continue;
+            if (Authored(graphic)) continue;
             var color = graphic.color;
             bool oldBlue = color.b > color.r * 1.18f && color.b > .025f && color.g < color.b * 1.5f;
             if (graphic is TMP_Text text)
@@ -79,7 +80,7 @@ public sealed class ProjectSvinSkin : MonoBehaviour
         }
         foreach (var slider in FindObjectsByType<UnityEngine.UI.Slider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (slider.handleRect == null) continue;
+            if (slider.handleRect == null || Authored(slider)) continue;
             var existing = slider.handleRect.GetComponent<ProjectSvinElement>();
             if (existing != null && existing.role == ProjectSvinRole.Snout) continue;
             var image = slider.handleRect.GetComponent<UnityEngine.UI.Image>();
@@ -128,7 +129,7 @@ public sealed class ProjectSvinSkin : MonoBehaviour
         {
             // The text-only menu owns its authored size and hover animation.
             if (button.GetComponent<ProjectSvinMenuHover>() != null) continue;
-            if (button.GetComponent<ProjectSvinElement>()?.keepAuthoredSize == true) continue;
+            if (button.GetComponent<ProjectSvinElement>()?.keepAuthoredSize == true || Authored(button)) continue;
             // Templates stay at their authored size so new clones receive the scale exactly once.
             if (!button.gameObject.scene.IsValid() || button.name.IndexOf("template", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
             bool added = !buttonScales.TryGetValue(button, out var originalScale);
@@ -156,6 +157,7 @@ public sealed class ProjectSvinSkin : MonoBehaviour
         }
         buttonRevision = theme.revision;
     }
+    private static bool Authored(Component control) => control.GetComponentInParent<ProjectSvinThemeScope>(true) != null;
     public static ProjectSvinElement Bind(UnityEngine.UI.Graphic graphic, ProjectSvinRole role)
     {
         var element = graphic.GetComponent<ProjectSvinElement>() ?? graphic.gameObject.AddComponent<ProjectSvinElement>();

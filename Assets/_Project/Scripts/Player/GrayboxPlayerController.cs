@@ -18,7 +18,9 @@ public class GrayboxPlayerController : MonoBehaviour
     internal float PigClassSpeedMultiplier { get; set; } = 1f;
     internal float SurroundingsSpeedMultiplier { get; set; } = 1f;
     internal float FoodSpeedMultiplier { get; set; } = 1f;
+    internal float FoodEffort { get; set; } = 1f;
     private const float FoodCarryDistance = 10f;
+    private const float LeastFoodEffort = 0.05f;
     private const float FoodRecoverySeconds = 6.5f;
     private float foodDistanceLeft = FoodCarryDistance;
     private float foodRecoveryEnds;
@@ -139,13 +141,13 @@ public class GrayboxPlayerController : MonoBehaviour
         bool sprinting = !isCrouching && sprint;
         float speed = isCrouching ? crouchSpeed : sprinting ? sprintSpeed : moveSpeed;
         Vector3 step = movement * (speed * PigClassSpeedMultiplier * SurroundingsSpeedMultiplier * FoodSpeedMultiplier * deltaTime);
-        if (carryingFood) step = Vector3.ClampMagnitude(step, foodDistanceLeft);
+        if (carryingFood) step = Vector3.ClampMagnitude(step, foodDistanceLeft / Mathf.Max(LeastFoodEffort, FoodEffort));
         Vector3 start = transform.position;
         characterController.Move(step + Vector3.up * (verticalSpeed * deltaTime));
         if (carryingFood && step.sqrMagnitude > 0f)
         {
             Vector3 travel = transform.position - start;
-            foodDistanceLeft -= new Vector2(travel.x, travel.z).magnitude;
+            foodDistanceLeft -= new Vector2(travel.x, travel.z).magnitude * Mathf.Max(LeastFoodEffort, FoodEffort);
             if (foodDistanceLeft <= .001f)
             {
                 foodDistanceLeft = 0f;

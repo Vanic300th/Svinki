@@ -6,7 +6,8 @@ public enum GrandpaAction : byte
 {
     None = 0, Catch = 1, CatchMiss = 2, MeleeSweep = 3, MeleeChop = 4,
     ReleaseFloor = 5, ReleaseFire = 6, ReleaseTable = 7, ReleaseThrow = 8,
-    FistShake = 9, HairPull = 10, Happy = 11, Stomp = 12, BreathIn = 13, BreathOut = 14
+    FistShake = 9, HairPull = 10, Happy = 11, Stomp = 12, BreathIn = 13, BreathOut = 14,
+    SlipFall = 15, TripFall = 16
 }
 
 public enum GrandpaGait : byte { Normal = 0, Carry = 1, Crouch = 2 }
@@ -70,6 +71,8 @@ public sealed class GrandpaAnimator : MonoBehaviour
             case GrandpaAction.Stomp: return "Emote_Stomp";
             case GrandpaAction.BreathIn: return "Emote_OutOfBreath_In";
             case GrandpaAction.BreathOut: return "Emote_OutOfBreath_Out";
+            case GrandpaAction.SlipFall: return "Slip_Fall";
+            case GrandpaAction.TripFall: return "Trip_Fall";
             default: return null;
         }
     }

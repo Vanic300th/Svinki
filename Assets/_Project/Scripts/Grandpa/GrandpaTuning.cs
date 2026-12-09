@@ -9,13 +9,15 @@ public sealed class GrandpaTuning : ScriptableObject
     [Header("Level")]
     [Min(10f)] public float levelSeconds = 600f;
     [Tooltip("Share of all the food laid out on a level that a lone pig must eat to meet the quota.")]
-    [Range(0.05f, 1f)] public float quotaShareSolo = 0.25f;
+    [Range(0.05f, 1f)] public float quotaShareSolo = 0.4f;
     [Tooltip("Extra share of the food for every pig after the first.")]
-    [Range(0f, 0.5f)] public float quotaSharePerPig = 0.05f;
+    [Range(0f, 0.5f)] public float quotaSharePerPig = 0.2f;
     [Tooltip("The quota never asks for more than this share of the food.")]
-    [Range(0.05f, 1f)] public float quotaShareMost = 0.6f;
+    [Range(0.05f, 1f)] public float quotaShareMost = 0.65f;
     [Tooltip("The quota is rounded to a multiple of this much fullness.")]
     [Min(1f)] public float quotaStep = 5f;
+    [Tooltip("How many dishes Grandpa has already started when a level begins (fewest, most). They lie half-eaten on his snack spots.")]
+    public Vector2Int grandpaSnacks = new Vector2Int(5, 8);
     [Tooltip("Seconds every living pig must stay at the open burrow before the level ends.")]
     [Min(0f)] public float escapeHoldSeconds = 3f;
     [Tooltip("Seconds the level results stay on screen before everyone returns to the lobby.")]
@@ -149,11 +151,93 @@ public sealed class GrandpaTuning : ScriptableObject
     [Tooltip("Cores, bones and empty tins that stay on a level at once; the oldest crumble away.")]
     [Min(0)] public int leftoverLimit = 30;
 
+    [Header("Big food on a spring (carried like in R.E.P.O.)")]
+    [Tooltip("Pigs that can carry one big dish together.")]
+    [Range(1, 6)] public int carryMaxCarriers = 3;
+    [Tooltip("Gap between a pig's eyes and the near side of the dish it carries, metres.")]
+    [Min(0f)] public float carryReach = 0.45f;
+    [Tooltip("How far below the eyes a carried dish hangs, metres.")]
+    [Min(0f)] public float carryDrop = 0.55f;
+    [Tooltip("How far a carried dish rises or sinks when the pig looks up or down, metres.")]
+    [Min(0f)] public float carryPitchLift = 0.35f;
+    [Tooltip("Pull towards the hands for every metre the dish is off, metres per second squared.")]
+    [Min(0f)] public float carrySpring = 70f;
+    [Tooltip("How quickly a carried dish stops swinging.")]
+    [Min(0f)] public float carryDamping = 11f;
+    [Tooltip("Strongest pull on a lifted dish, metres per second squared.")]
+    [Min(0f)] public float carryMaxAcceleration = 30f;
+    [Tooltip("Strongest pull on a dish dragged along the floor, metres per second squared.")]
+    [Min(0f)] public float carryDragAcceleration = 12f;
+    [Tooltip("Share of its weight a dragged dish loses for every unit of the carriers' strength.")]
+    [Range(0f, 1f)] public float carryDragLift = 0.8f;
+    [Tooltip("Highest edge a dragged dish is pulled over, like a doorstep or the rim of a garden bed, metres.")]
+    [Min(0f)] public float carryDragStep = 0.15f;
+    [Tooltip("Turning pull for every radian the dish is off.")]
+    [Min(0f)] public float carryTurnSpring = 40f;
+    [Tooltip("How quickly a carried dish stops turning.")]
+    [Min(0f)] public float carryTurnDamping = 9f;
+    [Tooltip("A pig this far from where it holds the dish starts losing it, metres.")]
+    [Min(0.2f)] public float carrySlipDistance = 1.3f;
+    [Tooltip("Seconds a pig keeps hold while too far before the dish slips away.")]
+    [Min(0f)] public float carrySlipSeconds = 0.4f;
+    [Tooltip("Loudness of a dish dragged along the floor (metres at which Grandpa just hears it in the open).")]
+    [Min(0f)] public float carryScrapeLoudness = 8f;
+    [Tooltip("Seconds between two scraping sounds of a dragged dish.")]
+    [Min(0.05f)] public float carryScrapeInterval = 0.5f;
+    [Tooltip("A dragged dish slower than this makes no sound, metres per second.")]
+    [Min(0f)] public float carryScrapeQuietSpeed = 0.3f;
+    [Tooltip("Seconds between two messages about a moving dish.")]
+    [Min(0.02f)] public float carrySendInterval = 0.05f;
+    [Tooltip("How quickly guests catch up with a moving dish.")]
+    [Min(1f)] public float carryFollowSharpness = 18f;
+    [Tooltip("Seconds of delay a carrying guest's own view makes up for, on top of the ping.")]
+    [Min(0f)] public float carryLagCompensation = 0.1f;
+
+    [Header("Eating noise and leftovers as traces")]
+    [Tooltip("How loud one mouthful is for Grandpa before the pig's class and pose change it. Walking is 6. Bigger classes chew as loud as they step.")]
+    [Min(0f)] public float chewLoudness = 5f;
+    [Tooltip("Seconds between two mouthfuls Grandpa can hear.")]
+    [Min(0.1f)] public float chewInterval = 0.8f;
+    [Tooltip("Share of the loudness left when the pig eats crouched.")]
+    [Range(0f, 1f)] public float chewCrouchShare = 0.5f;
+    [Tooltip("Share of the loudness left when the pig eats inside a hiding place.")]
+    [Range(0f, 1f)] public float chewHiddenShare = 0.35f;
+    [Tooltip("Extra loudness for every other pig chewing the same dish at the same time, as a share of one mouthful.")]
+    [Min(0f)] public float chewCrowdBoost = 0.3f;
+
     [Header("Pepper")]
     [Tooltip("Seconds Grandpa sneezes after a pig throws pepper at him.")]
     [Min(0f)] public float pepperStunSeconds = 3.5f;
     [Tooltip("How far from its eyes a pig can reach a pepper tin, metres.")]
     [Min(0.5f)] public float pepperReach = 3.5f;
+
+    [Header("Traps (poured milk, scattered peas)")]
+    [Tooltip("How far in front of itself a pig empties the dish, metres to the middle of the trap.")]
+    [Min(0.3f)] public float trapThrowDistance = 1.2f;
+    [Tooltip("Size of the trap the last portion of a dish leaves, as a share of a full one.")]
+    [Range(0.2f, 1f)] public float trapSmallestShare = 0.55f;
+    [Tooltip("How loud pouring milk is for Grandpa. Walking is 6.")]
+    [Min(0f)] public float pourLoudness = 5f;
+    [Tooltip("How loud scattering peas is for Grandpa.")]
+    [Min(0f)] public float scatterLoudness = 11f;
+    [Tooltip("Grandpa falls only while he moves at least this fast, metres per second.")]
+    [Min(0f)] public float trapFallSpeed = 1.2f;
+    [Tooltip("How far outside the edge of a trap a foot still lands in it, metres. X for Grandpa, Y for a pig.")]
+    public Vector2 trapFootReach = new Vector2(0.35f, 0.1f);
+    [Tooltip("Share of the fall clip after which Grandpa is back on his feet and hunts again.")]
+    [Range(0.5f, 1f)] public float trapRiseShare = 0.93f;
+    [Min(0f)] public float angerPerFall = 10f;
+    [Tooltip("From how far a calm Grandpa notices a trap on the floor, metres.")]
+    [Min(0f)] public float trapSightDistance = 7f;
+    [Min(0f)] public float angerPerTrap = 3f;
+    [Tooltip("Seconds he stands scolding a trap he has noticed.")]
+    [Min(0f)] public float trapScoldSeconds = 1.6f;
+    [Tooltip("How far ahead along his way a calm Grandpa looks for a trap to walk around, metres.")]
+    [Min(0.5f)] public float trapLookAhead = 4f;
+    [Tooltip("Gap a calm Grandpa keeps to a trap he walks around, metres.")]
+    [Min(0f)] public float trapSidestepGap = 0.3f;
+    [Tooltip("Seconds a pig lies after it runs through a trap. Walking and crouching pigs pass.")]
+    [Min(0.2f)] public float pigSlipSeconds = 1.5f;
 
     [Header("Anger (0-100)")]
     [Min(0f)] public float angerPerBreak = 8f;

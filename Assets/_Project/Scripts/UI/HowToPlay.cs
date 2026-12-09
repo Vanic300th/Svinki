@@ -13,20 +13,22 @@ public sealed class HowToPlay : MonoBehaviour
     public static bool ConsumedEscape => escapeFrame == Time.frameCount;
     private static int dismissedFrame = -1, escapeFrame = -1;
 
+    private const int LobbyPage = 0, ModelPage = 1, GrandpaPage = 2;
+
     [SerializeField, Tooltip("The darkened screen with the guide window.")] private GameObject root;
-    [SerializeField, Tooltip("English title; SVINKI is replaced by the game name from the theme.")] private TMP_Text heading;
-    [SerializeField, Tooltip("Tabs in page order.")] private Button[] tabs;
+    [SerializeField, Tooltip("Tabs in page order: lobby, Become a Model, Grandpa's Fridge.")] private Button[] tabs;
     [SerializeField, Tooltip("Pages in tab order; only the chosen one is shown.")] private GameObject[] pages;
-    [SerializeField] private TMP_Text footer;
-    [SerializeField] private Button continueButton;
+    [SerializeField, Tooltip("The cross in the window corner.")] private Button closeButton;
+    [SerializeField, Tooltip("Closes the guide, or goes on to the game when the guide was opened before a start.")] private Button continueButton;
+    [SerializeField] private TMP_Text continueLabel;
 
     private NetworkLobby lobby;
-    private TMP_Text continueLabel;
     private Action pending;
     private bool acknowledged;
     private CursorLockMode previousLock;
     private bool previousVisible;
     public int Page { get; private set; }
+    public int PageCount => pages.Length;
     public bool Acknowledged => acknowledged;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -42,16 +44,14 @@ public sealed class HowToPlay : MonoBehaviour
     private void Start()
     {
         lobby = GetComponentInParent<NetworkLobby>();
-        continueLabel = continueButton.GetComponentInChildren<TMP_Text>(true);
         continueButton.onClick.AddListener(Continue);
+        closeButton.onClick.AddListener(Close);
         for (int i = 0; i < tabs.Length; i++)
         {
             int page = i;
             tabs[i].onClick.AddListener(() => SelectPage(page));
         }
-        GameLanguage.Changed += RefreshHeading;
-        RefreshHeading();
-        SelectPage(0);
+        SelectPage(Page);
     }
 
     public void BeforeStart(Action action) { if (acknowledged) { action(); return; } Show(action); }
@@ -59,16 +59,18 @@ public sealed class HowToPlay : MonoBehaviour
     public void Show(Action action = null)
     {
         if (!IsOpen) { previousLock = Cursor.lockState; previousVisible = Cursor.visible; }
-        pending = action; root.SetActive(true); Cursor.lockState = CursorLockMode.None; Cursor.visible = true; SelectPage(0);
-        GameLanguage.Set(continueLabel, pending == null ? "Close" : "Continue");
+        pending = action;
+        SelectPage(ContextPage());
+        root.SetActive(true);
+        Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+        GameLanguage.Set(continueLabel, pending == null ? "Got it" : "Continue");
     }
 
     public void SelectPage(int index)
     {
         Page = Mathf.Clamp(index, 0, pages.Length - 1);
         for (int i = 0; i < pages.Length; i++) if (pages[i].activeSelf != (i == Page)) pages[i].SetActive(i == Page);
-        for (int i = 0; i < tabs.Length; i++) tabs[i].targetGraphic.color = ProjectSvinSkin.Selection(i == Page);
-        GameLanguage.Set(footer, "Page " + (Page + 1) + " / " + pages.Length + "  ·  Use the tabs  ·  F1 — guide  ·  Esc — back");
+        for (int i = 0; i < tabs.Length; i++) ProjectSvinChoice.Mark(tabs[i], i == Page);
     }
 
     public void Continue() { acknowledged = true; var action = pending; Close(); action?.Invoke(); }
@@ -87,16 +89,29 @@ public sealed class HowToPlay : MonoBehaviour
         {
             if (keys.escapeKey.wasPressedThisFrame) { escapeFrame = Time.frameCount; Close(); }
             else if (keys.f1Key.wasPressedThisFrame) Close();
+            else if (keys.rightArrowKey.wasPressedThisFrame) SelectPage((Page + 1) % pages.Length);
+            else if (keys.leftArrowKey.wasPressedThisFrame) SelectPage((Page + pages.Length - 1) % pages.Length);
+            else if (keys.digit1Key.wasPressedThisFrame) SelectPage(LobbyPage);
+            else if (keys.digit2Key.wasPressedThisFrame) SelectPage(ModelPage);
+            else if (keys.digit3Key.wasPressedThisFrame) SelectPage(GrandpaPage);
         }
         else if (keys.f1Key.wasPressedThisFrame && !PhotoAlbum.BlocksInput && !PlayerChat.BlocksInput && !EmoteWheel.BlocksInput && !lobby.InventoryOpen && !lobby.CargoOpen) Show();
     }
 
-    private void RefreshHeading()
+    private int ContextPage()
     {
-        var theme = ProjectSvinTheme.Current;
-        string brand = theme != null ? theme.projectName + " " + theme.gameName : "Project S.V.I.N.";
-        GameLanguage.SetLiteral(heading, GameLanguage.Text("HOW TO PLAY SVINKI").Replace("SVINKI", brand));
+        if (lobby != null && (lobby.ChoosingGrandpaRole || lobby.ChoosingGrandpaClass)) return GrandpaPage;
+        if (lobby != null && !lobby.Offline && lobby.Snapshot.phase == SessionPhase.Round)
+            return lobby.SelectedGame == SessionGameMode.GrandpasFridge ? GrandpaPage : ModelPage;
+        foreach (var player in PlayerRegistry.Players)
+        {
+            if (player == null || !player.IsLocal) continue;
+            string scene = player.gameObject.scene.name;
+            if (scene == SessionGameModes.GrandpaScene) return GrandpaPage;
+            if (SessionGameModes.IsModelScene(scene)) return ModelPage;
+        }
+        return LobbyPage;
     }
 
-    private void OnDestroy() { GameLanguage.Changed -= RefreshHeading; if (Instance == this) Instance = null; }
+    private void OnDestroy() { if (Instance == this) Instance = null; }
 }

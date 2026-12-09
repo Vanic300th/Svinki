@@ -199,6 +199,7 @@ public sealed class HouseRound : NetworkBehaviour
     private void Begin(int pigs)
     {
         mostPigs = pigs;
+        HouseFood.ForScene(gameObject.scene)?.Admit(pigs, false);
         Set(new HouseRoundState { Running = true, EndsAt = Clock + GrandpaTuning.Current.levelSeconds, Quota = QuotaFor(pigs) });
         Roster();
     }
@@ -206,6 +207,7 @@ public sealed class HouseRound : NetworkBehaviour
     private void Raise(int pigs)
     {
         mostPigs = pigs;
+        HouseFood.ForScene(gameObject.scene)?.Admit(pigs, true);
         HouseRoundState next = State;
         next.Quota = Mathf.Max(next.Quota, QuotaFor(pigs));
         Set(next);
@@ -228,6 +230,12 @@ public sealed class HouseRound : NetworkBehaviour
         HouseRoundState next = State;
         next.Quota = Mathf.Max(1f, quota);
         Set(next);
+    }
+
+    public void ForcePigs(int pigs)
+    {
+        if (!Driving || !Running || pigs <= mostPigs) return;
+        Raise(pigs);
     }
 
     public void ForceRemaining(float seconds)

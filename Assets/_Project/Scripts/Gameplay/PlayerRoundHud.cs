@@ -54,21 +54,21 @@ public sealed class PlayerRoundHud : MonoBehaviour
         bool playing = lobby.Results == null && (lobby.Offline || lobby.Snapshot.phase == SessionPhase.Round || lobby.Snapshot.phase == SessionPhase.Lobby) && !lobby.MenuVisible;
         var local = PlayerRegistry.Players.FirstOrDefault(p => p != null && p.IsLocal);
         bool houseOver = local != null && HouseRound.ForScene(local.gameObject.scene)?.Ended == true;
-        Show(minimap.gameObject, playing);
-        Show(statusRoot, playing);
+        bool safeRoom = local != null && local.gameObject.scene.name == NetworkLobby.FriendslopSceneName;
+        Show(minimap.gameObject, playing && !CaptureHud.Covering && !houseOver);
+        Show(statusRoot, playing && !safeRoom && !GrandpaRoundHud.ClockShown && !houseOver);
         Show(spectatorRoot, playing && lobby.IsSpectator && !houseOver);
         Show(restart.gameObject, playing && lobby.Offline && lobby.IsEliminated && !houseOver);
         if (!playing) return;
         var life = local != null ? local.GetComponent<PlayerKnockdown>() : null;
-        bool safeRoom = local != null && local.gameObject.scene.name == NetworkLobby.FriendslopSceneName;
-        ShowStatus(local, life, safeRoom);
+        if (!safeRoom) ShowStatus(local, life);
         GameLanguage.Set(spectating, lobby.Offline ? "ELIMINATED\nStart the next round to play again" :
             "Ghost flight · WASD — move · Space / Ctrl — up / down · Shift — faster");
         if (lobby.Offline && lobby.IsEliminated && !lobby.MenuVisible) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
         ShowMap(local, safeRoom);
     }
 
-    private void ShowStatus(PlayerAvatar local, PlayerKnockdown life, bool safeRoom)
+    private void ShowStatus(PlayerAvatar local, PlayerKnockdown life)
     {
         var housePlayer = local?.GetComponent<NetworkPlayer>();
         bool soloHouse = lobby.Offline && local != null && local.gameObject.scene.name == SessionGameModes.GrandpaScene;
@@ -90,7 +90,7 @@ public sealed class PlayerRoundHud : MonoBehaviour
             }
             if (status.text != role) GameLanguage.SetLiteral(status, role);
         }
-        else GameLanguage.Set(status, safeRoom ? "SAFE ROOM" : lobby.IsEliminated ? "ELIMINATED" : life != null ? "HITS LEFT  " + life.HitsRemaining + " / 2" : "SPECTATOR");
+        else GameLanguage.Set(status, lobby.IsEliminated ? "ELIMINATED" : life != null ? "HITS LEFT  " + life.HitsRemaining + " / 2" : "SPECTATOR");
         status.color = life != null && life.Hits == 1 ? lastHitColor : statusColor;
     }
 
@@ -118,7 +118,7 @@ public sealed class PlayerRoundHud : MonoBehaviour
         if (house && (sceneChanged || floor != shownFloor))
         {
             int storey = floor - HouseGroundIndex();
-            GameLanguage.Set(mapTitle, storey < 0 ? "HOUSE MAP · BASEMENT" : "HOUSE MAP · FLOOR " + (storey + 1));
+            GameLanguage.Set(mapTitle, storey < 0 ? "Grandpa's house · Basement" : "Grandpa's house · Floor " + (storey + 1));
             GameLanguage.Set(mapLegend, "Players on this floor ▲");
         }
         else if (!house && sceneChanged)

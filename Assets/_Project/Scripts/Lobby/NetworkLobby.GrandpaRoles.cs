@@ -34,6 +34,9 @@ public sealed partial class NetworkLobby
     public GrandpaRole AssignedGrandpaRole => Offline ? GrandpaRole.Pig : LocalGrandpaChoice?.grandpaRole ?? GrandpaRole.None;
     public ParticipantSnapshot LocalGrandpaChoice => Snapshot.players.FirstOrDefault(player => player.id == identity);
     public int GrandpaChoiceRemaining => Mathf.CeilToInt((float)System.Math.Max(0, Snapshot.grandpaSelectionDeadline - GrandpaClock));
+    public float GrandpaChoiceProgress => Snapshot.grandpaSelectionDeadline <= 0 ? 0f :
+        1f - (float)(System.Math.Max(0, Snapshot.grandpaSelectionDeadline - GrandpaClock) /
+        (Snapshot.phase == SessionPhase.ChoosingGrandpaRoles ? GrandpaChoiceSeconds : GrandpaClassSeconds));
     private double GrandpaClock => manager.TimeManager.TicksToTime(manager.TimeManager.Tick);
 
     public void VolunteerForGrandpa(bool volunteer) => Send(SessionAction.GrandpaVolunteer, volunteer);

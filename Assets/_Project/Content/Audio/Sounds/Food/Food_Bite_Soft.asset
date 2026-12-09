@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c641d4fa7638247489b6dba5cad4db90, type: 3}
+  m_Name: Food_Bite_Soft
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffect
+  clips:
+  - {fileID: 8300000, guid: af18cf2babf04c81814b7d1fbce543c2, type: 3}
+  - {fileID: 8300000, guid: e96ec68db99648939267f5a7ef75427d, type: 3}
+  - {fileID: 8300000, guid: 381f47cc463642dc9ab65d49c0ce4ecf, type: 3}
+  - {fileID: 8300000, guid: 3f8886d29b9149c69aefc708a307f820, type: 3}
+  - {fileID: 8300000, guid: 7ee03f3d44734cdd895a112fc094eb78, type: 3}
+  - {fileID: 8300000, guid: 59286376fdf94b6abc88492658d8dbe8, type: 3}
+  - {fileID: 8300000, guid: 039eb944c6ad4aa1bb682bc608751498, type: 3}
+  - {fileID: 8300000, guid: c960abb37b5c4daaa4c6db38f9f55fae, type: 3}
+  volume: {x: 0.55, y: 0.68}
+  pitch: {x: 0.85, y: 1.0}
+  avoidRepeat: 1

@@ -33,12 +33,12 @@ public sealed class PlayerKnockdown : MonoBehaviour
             if (bone.name == "Head") { head = bone; break; }
     }
 
-    public bool TryFall(Vector3 impactDirection)
+    public bool TryFall(Vector3 impactDirection, float seconds = Duration)
     {
         if (!CanFall) return false;
-        if (network != null) return network.TryKnockDown(impactDirection);
+        if (network != null) return network.TryKnockDown(impactDirection, seconds);
         GetComponent<PlayerMannequinCarry>()?.Release(false);
-        SetDown(true, impactDirection);
+        SetDown(true, impactDirection, seconds);
         return true;
     }
 
@@ -63,7 +63,7 @@ public sealed class PlayerKnockdown : MonoBehaviour
         for (int i = 0; i < 4; i++) ClothingDropper.TryDrop(avatar, (ClothingSlot)i, server, true);
     }
 
-    public void SetDown(bool down, Vector3 impactDirection)
+    public void SetDown(bool down, Vector3 impactDirection, float seconds = Duration)
     {
         if (IsDown == down) return;
         IsDown = down;
@@ -73,7 +73,7 @@ public sealed class PlayerKnockdown : MonoBehaviour
             FallId++;
             direction = Vector3.ProjectOnPlane(impactDirection, Vector3.up).normalized;
             if (direction.sqrMagnitude < .01f) direction = transform.forward;
-            downUntil = Time.time + Duration;
+            downUntil = Time.time + seconds;
             slideVelocity = direction * 3.8f;
             ragdoll.Begin(direction);
         }

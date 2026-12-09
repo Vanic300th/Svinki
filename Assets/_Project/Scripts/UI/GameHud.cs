@@ -14,11 +14,14 @@ public sealed class GameHud : MonoBehaviour
     [Header("Prompt under the crosshair")]
     [SerializeField] private GameObject prompt;
     [SerializeField] private TMP_Text promptText;
+    [SerializeField, Tooltip("Splits the prompt into a key cap, an action and a note. Leave empty to show the plain text.")] private HudPrompt promptView;
+    [SerializeField, Tooltip("Pips under the prompt that count the bites of the food in view. Leave empty to show no bites.")] private HudBites bites;
     [Header("Flashlight status")]
     [SerializeField] private GameObject flashlight;
     [SerializeField] private TMP_Text flashlightText;
     [SerializeField] private string flashlightOn = "Flashlight [F]: ON";
     [SerializeField] private string flashlightOff = "Flashlight [F]: OFF";
+    [SerializeField, Tooltip("Lit while the flashlight is on. Leave empty to write the state into the text.")] private ProjectSvinChoice flashlightState;
     [Header("Notification at the top")]
     [SerializeField] private GameObject notification;
     [SerializeField] private TMP_Text notificationText;
@@ -74,18 +77,28 @@ public sealed class GameHud : MonoBehaviour
     public void SetCrosshair(bool visible) => Show(crosshair, visible);
 
     /// <summary>Подсказка под прицелом. Пустая строка или null — спрятать.</summary>
-    public void ShowPrompt(string text, float? eatingProgress = null)
+    public void ShowPrompt(string text, float? eatingProgress = null, Vector2Int? foodBites = null)
     {
         if (string.IsNullOrEmpty(text)) { HidePrompt(); return; }
-        SetText(promptText, text);
+        if (promptView != null) promptView.Show(text, eatingProgress.HasValue);
+        else SetText(promptText, text);
         Show(prompt, true);
         SetEatingProgress(eatingProgress);
+        SetBites(foodBites, eatingProgress);
     }
 
     public void HidePrompt()
     {
         Show(prompt, false);
         SetEatingProgress(null);
+        SetBites(null, null);
+    }
+
+    private void SetBites(Vector2Int? foodBites, float? progress)
+    {
+        if (bites == null) return;
+        if (foodBites.HasValue) bites.Show(foodBites.Value.x, foodBites.Value.y, progress ?? 0f);
+        else bites.Hide();
     }
 
     private void SetEatingProgress(float? progress)
@@ -140,7 +153,8 @@ public sealed class GameHud : MonoBehaviour
 
     public void SetFlashlight(bool visible, bool isOn)
     {
-        if (visible) SetText(flashlightText, isOn ? flashlightOn : flashlightOff);
+        if (visible && flashlightState != null) { if (flashlightState.Selected != isOn) flashlightState.Select(isOn); }
+        else if (visible) SetText(flashlightText, isOn ? flashlightOn : flashlightOff);
         Show(flashlight, visible);
     }
 

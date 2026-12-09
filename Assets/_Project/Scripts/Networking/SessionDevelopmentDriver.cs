@@ -190,11 +190,11 @@ public sealed class SessionDevelopmentDriver : MonoBehaviour
                     foreach(var pickupToRebind in FindObjectsByType<PhotoCameraPickup>())
                     {pickupToRebind.enabled=false;typeof(PickupItem).GetField("PickedUp",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(pickupToRebind.GetComponent<PickupItem>(),null);pickupToRebind.enabled=true;}
                     break;
-                case "photo-guide":HowToPlay.Instance.Show();HowToPlay.Instance.SelectPage(4);break;
+                case "photo-guide":HowToPlay.Instance.Show();HowToPlay.Instance.SelectPage(1);break;
                 case "guide-validate":
                     var guide=HowToPlay.Instance;guide.Show();var guideReport=new System.Text.StringBuilder();bool overflow=false;
                     var guideRoot=(GameObject)typeof(HowToPlay).GetField("root",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(guide);
-                    for(int page=0;page<5;page++)
+                    for(int page=0;page<guide.PageCount;page++)
                     {
                         guide.SelectPage(page);Canvas.ForceUpdateCanvases();
                         foreach(var text in guideRoot.GetComponentsInChildren<TMPro.TMP_Text>())
@@ -204,7 +204,7 @@ public sealed class SessionDevelopmentDriver : MonoBehaviour
                             overflow|=!fits;guideReport.AppendLine((fits?"PASS ":"OVERFLOW ")+page+" "+text.text.Replace('\n',' '));
                         }
                     }
-                    File.WriteAllText(path+"-guide.txt",guideReport.ToString());guide.SelectPage(4);
+                    File.WriteAllText(path+"-guide.txt",guideReport.ToString());guide.SelectPage(1);
                     if(overflow)throw new InvalidOperationException("How to Play text overflows its bounds");break;
                 case "photo-capture-buffer":PlayerRegistry.Players.FirstOrDefault(p=>p.IsLocal)?.GetComponent<PlayerPhotoCamera>()?.CapturePhoto();break;
                 case "design-position":

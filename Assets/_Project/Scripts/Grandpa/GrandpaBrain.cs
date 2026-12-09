@@ -7,7 +7,7 @@ public enum GrandpaState : byte
     Waiting = 0, Patrol = 1, Notice = 2, Chase = 3, Investigate = 4, Search = 5,
     GiveUp = 6, Winded = 7, Attack = 8, Carry = 9, Release = 10,
     Doze = 11, Listen = 12, CheckNoise = 13, Inspect = 14, CheckHide = 15,
-    Gloat = 16, Fumble = 17, Sneeze = 18
+    Gloat = 16, Fumble = 17, Sneeze = 18, Slipped = 19, Tripped = 20, Scold = 21
 }
 
 [DisallowMultipleComponent]
@@ -18,6 +18,10 @@ public sealed class GrandpaBrain : MonoBehaviour
 
     private const float PlaceStandTolerance = 1.2f;
     private const float PlaceShuffleSpeed = 1.5f;
+    private const float TrapLookInterval = 0.25f;
+    private const float SidestepInterval = 0.2f;
+    private const float SidestepTimeout = 6f;
+    private const float FallWithoutClip = 3f;
 
     [Tooltip("What blocks Grandpa's sight and stick. Triggers are always ignored.")]
     [SerializeField] private LayerMask sightBlockers = Physics.DefaultRaycastLayers;
@@ -38,6 +42,7 @@ public sealed class GrandpaBrain : MonoBehaviour
     private HouseNoise noise;
     private HouseTraces traces;
     private HouseExecutions executions;
+    private HouseTraps traps;
     private readonly List<PlayerAvatar> pigs = new List<PlayerAvatar>();
     private readonly Dictionary<PlayerAvatar, float> ignoreUntil = new Dictionary<PlayerAvatar, float>();
     private readonly Dictionary<PlayerAvatar, float> seenAt = new Dictionary<PlayerAvatar, float>();
@@ -78,6 +83,10 @@ public sealed class GrandpaBrain : MonoBehaviour
     private int placeSlot = -1;
     private Vector3 gloatPoint;
     private float gloatUntil, fumbleUntil;
+    private readonly HashSet<int> sidestepped = new HashSet<int>();
+    private Vector3 scoldPoint, sidestepResume;
+    private float fallUntil, scoldUntil, nextTrapLook, nextSidestep, sidestepSince;
+    private bool sidestepping;
 
     private bool HasAuthority
     {
@@ -123,6 +132,7 @@ public sealed class GrandpaBrain : MonoBehaviour
         if (round == null) round = HouseRound.ForScene(gameObject.scene);
         if (traces == null) traces = HouseTraces.ForScene(gameObject.scene);
         if (executions == null) executions = HouseExecutions.ForScene(gameObject.scene);
+        if (traps == null) traps = HouseTraps.ForScene(gameObject.scene);
         if (noise == null)
         {
             noise = HouseNoise.ForScene(gameObject.scene);
@@ -140,6 +150,7 @@ public sealed class GrandpaBrain : MonoBehaviour
         if (State == GrandpaState.Patrol || State == GrandpaState.Doze)
             anger = Mathf.MoveTowards(anger, 0f, tuning.angerDecayPerSecond * Time.deltaTime);
 
+        if (StepOnTrap()) return;
         switch (State)
         {
             case GrandpaState.Patrol: TickPatrol(); break;
@@ -160,6 +171,9 @@ public sealed class GrandpaBrain : MonoBehaviour
             case GrandpaState.Gloat: TickGloat(); break;
             case GrandpaState.Fumble: TickFumble(); break;
             case GrandpaState.Sneeze: TickSneeze(); break;
+            case GrandpaState.Slipped:
+            case GrandpaState.Tripped: TickFallen(); break;
+            case GrandpaState.Scold: TickScold(); break;
         }
         if (attack == AttackKind.Sweep) TickSweep();
     }
@@ -357,6 +371,7 @@ public sealed class GrandpaBrain : MonoBehaviour
         attack = AttackKind.None; target = null; pullTarget = null;
         dozePoint = null; inspecting = null; checking = null; placeTarget = null;
         hideQueue.Clear(); exposed.Clear(); seenAt.Clear(); checkedAt.Clear();
+        sidestepping = false; sidestepped.Clear();
         anger = 0f; attention = 0f;
         CancelAction();
         anim.SetGait(GrandpaGait.Normal);
@@ -375,6 +390,7 @@ public sealed class GrandpaBrain : MonoBehaviour
     {
         target = null; chaseTime = 0f; stuckTime = 0f;
         dozePoint = null;
+        sidestepping = false;
         agent.updateRotation = true;
         agent.stoppingDistance = 0.3f;
         hasDestination = false;
@@ -386,13 +402,23 @@ public sealed class GrandpaBrain : MonoBehaviour
     {
         if (TrySpot(out PlayerAvatar seen)) { EnterNotice(seen); return; }
         if (TrySpotTrace(out HouseTrace trace)) { EnterInspect(trace); return; }
+        if (TrySpotTrap(out int trap)) { EnterScold(trap); return; }
         if (!hasDestination)
         {
             if (Time.time < pauseUntil) return;
+            sidestepped.Clear();
             if (patrolsUntilDoze <= 0 && HeadToDoze(Random.Range(tuning.dozeSeconds.x, tuning.dozeSeconds.y))) return;
             PickPatrolPoint();
             return;
         }
+        if (sidestepping)
+        {
+            if (!Arrived(0.3f) && !Unreachable && Time.time - sidestepSince <= SidestepTimeout) return;
+            sidestepping = false;
+            Go(sidestepResume, tuning.patrolSpeed, true);
+            return;
+        }
+        if (Sidestep()) return;
         if (!Arrived(0.5f) && !Unreachable && Time.time - stateSince <= 60f) return;
         if (dozePoint != null) { EnterDoze(); return; }
         Stop();
@@ -517,6 +543,7 @@ public sealed class GrandpaBrain : MonoBehaviour
             case GrandpaState.Search:
             case GrandpaState.Inspect:
             case GrandpaState.GiveUp:
+            case GrandpaState.Scold:
                 break;
             default:
                 return;
@@ -1147,6 +1174,152 @@ public sealed class GrandpaBrain : MonoBehaviour
         if (Time.time < gloatUntil) return;
         CancelAction();
         EnterPatrol();
+    }
+
+    private bool Hurrying => State == GrandpaState.Chase || State == GrandpaState.Investigate || State == GrandpaState.Search ||
+        State == GrandpaState.CheckNoise || State == GrandpaState.CheckHide || State == GrandpaState.Carry;
+
+    private bool StepOnTrap()
+    {
+        if (traps == null || !Hurrying) return false;
+        Vector3 velocity = agent.velocity;
+        velocity.y = 0f;
+        if (velocity.magnitude < tuning.trapFallSpeed) return false;
+        int trap = traps.Under(transform.position, tuning.trapFootReach.x);
+        if (trap < 0) return false;
+        Fall(trap);
+        return true;
+    }
+
+    private void Fall(int trap)
+    {
+        bool tripped = traps.Kind(trap) == FoodSpill.Peas;
+        traps.Spring(trap);
+        if (carried != null && carried.InHands)
+        {
+            var pig = carried.GetComponent<PlayerAvatar>();
+            Transform socket = anim.PigSocket != null ? anim.PigSocket : transform;
+            DropCarried(socket.position, tuning.rescueImmunitySeconds);
+            if (pig != null) lastKnown = pig.Position;
+        }
+        carried = null;
+        placeTarget = null; pullTarget = null; checking = null; inspecting = null;
+        if (attack == AttackKind.Sweep) anim.Play(GrandpaAction.None);
+        attack = AttackKind.None;
+        anim.SetGait(GrandpaGait.Normal);
+        AddAnger(tuning.angerPerFall);
+        Stop();
+        agent.updateRotation = false;
+        GrandpaAction fall = tripped ? GrandpaAction.TripFall : GrandpaAction.SlipFall;
+        PlayAction(fall);
+        float length = anim.Length(fall);
+        fallUntil = Time.time + (length > 0f ? length * tuning.trapRiseShare : FallWithoutClip);
+        Enter(tripped ? GrandpaState.Tripped : GrandpaState.Slipped);
+    }
+
+    private void TickFallen()
+    {
+        if (Time.time < fallUntil) return;
+        agent.updateRotation = true;
+        if (TrySpot(out PlayerAvatar seen)) { Remember(seen); EnterChase(); return; }
+        EnterSearch();
+    }
+
+    private bool TrySpotTrap(out int seen)
+    {
+        seen = -1;
+        if (traps == null || Time.time < nextTrapLook) return false;
+        nextTrapLook = Time.time + TrapLookInterval;
+        float best = float.PositiveInfinity;
+        Vector3 eye = EyePoint;
+        for (int i = 0; i < traps.Count; i++)
+        {
+            if (!traps.Laid(i) || traps.Known(i)) continue;
+            Vector3 place = traps.Position(i);
+            Vector3 flat = place - transform.position;
+            if (Mathf.Abs(flat.y) > 2.5f) continue;
+            flat.y = 0f;
+            float distance = flat.magnitude;
+            if (distance >= best || distance > tuning.trapSightDistance) continue;
+            if (distance > tuning.closeAwareness && Vector3.Angle(transform.forward, flat) > tuning.sightAngle * 0.5f) continue;
+            if (!ClearLine(eye, place + Vector3.up * 0.15f)) continue;
+            best = distance; seen = i;
+        }
+        return seen >= 0;
+    }
+
+    private void EnterScold(int trap)
+    {
+        traps.Notice(trap);
+        scoldPoint = traps.Position(trap);
+        AddAnger(tuning.angerPerTrap);
+        Stop();
+        agent.updateRotation = false;
+        PlayAction(AngerEmote());
+        scoldUntil = Mathf.Max(actionUntil, Time.time + tuning.trapScoldSeconds);
+        Enter(GrandpaState.Scold);
+    }
+
+    private void TickScold()
+    {
+        if (TrySpot(out PlayerAvatar seen))
+        {
+            CancelAction();
+            EnterNotice(seen);
+            return;
+        }
+        Face(scoldPoint, 300f);
+        if (Time.time >= scoldUntil) EnterPatrol();
+    }
+
+    private bool Sidestep()
+    {
+        if (traps == null || Time.time < nextSidestep || agent.pathPending || !agent.hasPath) return false;
+        nextSidestep = Time.time + SidestepInterval;
+        Vector3 from = transform.position;
+        Vector3 ahead = agent.steeringTarget - from;
+        ahead.y = 0f;
+        float length = ahead.magnitude;
+        if (length < 0.3f) return false;
+        Vector3 heading = ahead / length;
+        Vector3 right = Vector3.Cross(Vector3.up, heading);
+        length = Mathf.Min(length, tuning.trapLookAhead);
+        for (int i = 0; i < traps.Count; i++)
+        {
+            if (!traps.Laid(i) || !traps.Known(i) || sidestepped.Contains(i)) continue;
+            Vector3 place = traps.Position(i);
+            Vector3 offset = place - from;
+            if (Mathf.Abs(offset.y) > 1.2f) continue;
+            offset.y = 0f;
+            float keep = traps.Radius(i) + tuning.trapFootReach.x;
+            float along = Vector3.Dot(offset, heading);
+            if (along < 0f || (offset - heading * Mathf.Min(along, length)).magnitude > keep) continue;
+            sidestepped.Add(i);
+            float clear = traps.Radius(i) + agent.radius + tuning.trapSidestepGap;
+            float side = Vector3.Dot(offset, right) >= 0f ? -1f : 1f;
+            for (int attempt = 0; attempt < 2; attempt++, side = -side)
+            {
+                if (!Walkable(place + right * (side * clear), out Vector3 point)) continue;
+                sidestepResume = destination;
+                sidestepping = true;
+                sidestepSince = Time.time;
+                Go(point, tuning.patrolSpeed, false);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool Walkable(Vector3 candidate, out Vector3 point)
+    {
+        point = candidate;
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = NavMesh.AllAreas };
+        if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 0.3f, filter) ||
+            Mathf.Abs(hit.position.y - transform.position.y) > 1f || agent.Raycast(hit.position, out _)) return false;
+        if (!NavMesh.CalculatePath(hit.position, destination, filter, scratchPath) ||
+            scratchPath.status != NavMeshPathStatus.PathComplete) return false;
+        point = hit.position;
+        return true;
     }
 
     public void LoseCarried(bool sneezing)

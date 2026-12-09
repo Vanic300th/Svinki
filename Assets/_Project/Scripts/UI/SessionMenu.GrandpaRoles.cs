@@ -9,13 +9,19 @@ public sealed partial class SessionMenu
     [Header("Grandpa's Fridge selection")]
     [SerializeField] private GameObject grandpaSelection;
     [SerializeField] private GameObject roleChoices;
-    [SerializeField] private TMP_Text roleTimer;
-    [SerializeField] private Button choosePig;
-    [SerializeField] private Button chooseGrandpa;
+    [SerializeField, Tooltip("Time left until the roles are drawn.")] private TMP_Text roleTimer;
+    [SerializeField, Tooltip("Words above the time, such as what the time counts down to.")] private TMP_Text roleTimerLabel;
+    [SerializeField, Tooltip("Hand on the role clock. Turns once over the whole choice, from twelve back to twelve.")] private RectTransform roleHand;
+    [SerializeField] private PigClassCard pigRole;
+    [SerializeField] private PigClassCard grandpaRole;
     [SerializeField] private GameObject classChoices;
     [SerializeField] private TMP_Text classRole;
     [SerializeField, Tooltip("Cards in the order of the pig classes, from the smallest.")] private PigClassCard[] classCards;
-    [SerializeField] private TMP_Text classTimer;
+    [SerializeField, Tooltip("The only card Grandpa sees, in place of the pig classes.")] private PigClassCard grandpaClass;
+    [SerializeField, Tooltip("Clock with the time left, hidden in a game alone.")] private GameObject classClock;
+    [SerializeField, Tooltip("Time left until the round starts.")] private TMP_Text classTimer;
+    [SerializeField, Tooltip("Words above the time, such as what the time counts down to.")] private TMP_Text classTimerLabel;
+    [SerializeField, Tooltip("Hand on the class clock. Turns once over the whole choice, from twelve back to twelve.")] private RectTransform classHand;
     [SerializeField] private Button confirmClass;
 
     private TMP_Text confirmClassLabel;
@@ -23,8 +29,8 @@ public sealed partial class SessionMenu
 
     private void WireGrandpaSelection()
     {
-        choosePig.onClick.AddListener(() => lobby.VolunteerForGrandpa(false));
-        chooseGrandpa.onClick.AddListener(() => lobby.VolunteerForGrandpa(true));
+        pigRole.Button.onClick.AddListener(() => lobby.VolunteerForGrandpa(false));
+        grandpaRole.Button.onClick.AddListener(() => lobby.VolunteerForGrandpa(true));
         for (int i = 0; i < classCards.Length; i++)
         {
             int card = i;
@@ -80,10 +86,19 @@ public sealed partial class SessionMenu
         int remaining = lobby.GrandpaChoiceRemaining;
         bool canChoose = choice?.connected == true && (!ticking || remaining > 0);
 
-        GameLanguage.Set(roleTimer, ticking ? "Roles assigned in " + remaining + " s" : "Waiting for players to load…");
-        choosePig.interactable = chooseGrandpa.interactable = canChoose;
-        choosePig.targetGraphic.color = ProjectSvinSkin.Selection(!volunteer);
-        chooseGrandpa.targetGraphic.color = ProjectSvinSkin.Selection(volunteer);
+        ShowCountdown(roleTimer, roleTimerLabel, ticking, remaining, "Roles are drawn in");
+        ClockDial.Point(roleHand, ticking ? lobby.GrandpaChoiceProgress : 0f);
+        pigRole.Show(GameLanguage.Text("Play as a pig"), GameLanguage.Text(PigRoleAbout), "", null, !volunteer, canChoose);
+        grandpaRole.Show(GameLanguage.Text("Volunteer for Grandpa"), GameLanguage.Text(GrandpaRoleAbout), "", null, volunteer, canChoose);
+    }
+
+    private const string PigRoleAbout = "Sneak in, eat everything on the shopping list and save your friends.";
+    private const string GrandpaRoleAbout = "Catch the pigs before they eat everything on the shopping list.";
+
+    private static void ShowCountdown(TMP_Text time, TMP_Text label, bool ticking, int remaining, string source)
+    {
+        GameLanguage.Set(label, ticking ? source : "Waiting for players to load…");
+        GameLanguage.SetLiteral(time, ticking ? Mathf.Max(0, remaining) / 60 + ":" + (Mathf.Max(0, remaining) % 60).ToString("00") : "–:––");
     }
 
     private void UpdateGrandpaClassChoices()
@@ -95,29 +110,40 @@ public sealed partial class SessionMenu
         bool ready = choice?.grandpaClassReady == true;
         int remaining = lobby.GrandpaChoiceRemaining;
 
-        GameLanguage.Set(classRole, hunter ? "Role · Grandpa" : "Role · Pig");
+        GameLanguage.Set(classRole, hunter ? "Role: grandpa" : "Role: pig");
+        if (hunter) grandpaClass.Show(GameLanguage.Text("Standard Grandpa"), GameLanguage.Text(GrandpaRoleAbout), "", null, true, false);
+        else grandpaClass.Hide();
         for (int i = 0; i < classCards.Length; i++)
         {
             var card = classCards[i];
-            if (hunter)
-            {
-                if (i == 0) card.Show(GameLanguage.Text("Standard Grandpa"), GameLanguage.Text("Selected"), "", null, true, false);
-                else card.Hide();
-                continue;
-            }
+            if (hunter) { card.Hide(); continue; }
             var preset = CardClass(i);
             if (preset == null) { card.Hide(); continue; }
             bool full = lobby.PigClassFull(preset.Id);
-            card.Show(preset.DisplayName, preset.Description, full ? "Already " + preset.MaxPerTeam + " in the team" : "",
+            card.Show(preset.DisplayName, preset.Description, TeamLimit(preset),
                 StatsFor(i), lobby.ChosenPigClassId == preset.Id, !ready && !full);
         }
 
         bool ticking = lobby.Offline || lobby.Snapshot.grandpaSelectionDeadline > 0;
-        GameLanguage.Set(classTimer, solo ? "" : !ticking ? "Waiting for players to load…" : "Round starts in " + remaining + " s");
-        GameLanguage.Set(confirmClassLabel, solo ? "Start" : ready ? "Waiting for the others…" : "Confirm class");
+        if (classClock != null && classClock.activeSelf == solo) classClock.SetActive(!solo);
+        if (!solo)
+        {
+            ShowCountdown(classTimer, classTimerLabel, ticking, remaining, "Starts in");
+            ClockDial.Point(classHand, lobby.GrandpaChoiceProgress);
+        }
+        GameLanguage.Set(confirmClassLabel, solo ? "Start" : ready ? "Waiting for the others…" : "Ready!");
         confirmClass.interactable = lobby.Offline ? !lobby.Busy :
             role != GrandpaRole.None && choice?.connected == true && !ready && (solo || remaining > 0) &&
             (hunter || !lobby.PigClassFull(lobby.ChosenPigClassId));
+    }
+
+    private string TeamLimit(PigClassPreset preset)
+    {
+        if (lobby.Offline || preset.MaxPerTeam <= 0) return "";
+        int taken = 0;
+        foreach (var player in lobby.Snapshot.players)
+            if (player.grandpaClassReady && player.pigClassId == preset.Id) taken++;
+        return "At most " + preset.MaxPerTeam + " · " + taken + " of " + preset.MaxPerTeam + " taken";
     }
 
     private float[] StatsFor(int card)

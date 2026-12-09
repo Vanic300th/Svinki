@@ -14,6 +14,13 @@ public sealed class GrandpaResultsRow
     public RectTransform bar;
     public GameObject badge;
     public TMP_Text badgeText;
+    [Tooltip("Head of the pig on the photo.")] public PigPortrait face;
+    [Tooltip("Picture behind the head. Each card keeps its own crop of it.")] public RawImage photo;
+    [Tooltip("Number magnet, shown from the second place on.")] public Image place;
+    [Tooltip("Parts shown on the first place only, such as the rosette and the gold frame.")] public GameObject[] first = new GameObject[0];
+    [Tooltip("Rubber stamp telling whether the pig got out or was caught.")] public GameObject stamp;
+    public TMP_Text stampText;
+    [Tooltip("Parts of the stamp painted in its ink.")] public Graphic[] stampInk = new Graphic[0];
 }
 
 [DisallowMultipleComponent, DefaultExecutionOrder(1305)]
@@ -22,34 +29,41 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     private const float LookupSeconds = 0.5f;
     private const float WholeTolerance = 0.01f;
 
+    [Header("Clock")]
+    [SerializeField] private GameObject clockRoot;
+    [SerializeField] private TMP_Text clockTime;
+    [SerializeField, Tooltip("Hand on the dial. Turns once over the whole round, from twelve back to twelve.")] private RectTransform clockHand;
+
     [Header("Grandpa")]
     [SerializeField] private GameObject grandpaRoot;
-    [SerializeField] private TMP_Text grandpaState;
-    [SerializeField] private Color dozeColor = new Color(0.62f, 0.78f, 1f);
-    [SerializeField] private Color wanderColor = Color.white;
-    [SerializeField] private Color alertColor = new Color(1f, 0.9f, 0.35f);
-    [SerializeField] private Color searchColor = new Color(1f, 0.65f, 0.3f);
-    [SerializeField] private Color dangerColor = new Color(1f, 0.42f, 0.38f);
-    [SerializeField] private Color reliefColor = new Color(0.55f, 1f, 0.6f);
+    [SerializeField] private GrandpaCard card;
+    [SerializeField, Range(0f, 100f), Tooltip("Anger from which a chase shows the furious card.")] private float furiousAnger = 67f;
 
     [Header("Quota")]
     [SerializeField] private GameObject quotaRoot;
     [SerializeField] private TMP_Text quotaTitle;
-    [SerializeField] private TMP_Text quotaCount;
+    [SerializeField, Tooltip("Food eaten so far, written large.")] private TMP_Text quotaCount;
+    [SerializeField, Tooltip("The quota after the slash.")] private TMP_Text quotaTotal;
     [SerializeField] private RectTransform quotaFill;
     [SerializeField] private Image quotaFillImage;
+    [SerializeField] private Color fillingColor = new Color(0.84f, 0.15f, 0.18f);
+    [SerializeField] private Color metColor = new Color(0.12f, 0.54f, 0.48f);
+
+    [Header("Burrow")]
     [SerializeField] private GameObject burrowRoot;
     [SerializeField] private TMP_Text burrowHint;
-    [SerializeField] private Color quotaTextColor = new Color(0.78f, 0.85f, 0.9f);
-    [SerializeField] private Color fillingColor = new Color(1f, 0.86f, 0.3f);
-    [SerializeField] private Color metColor = new Color(0.36f, 0.86f, 0.46f);
+
+    [Header("Hiding")]
+    [SerializeField, Tooltip("Shown while the local pig sits in a hiding spot.")] private GameObject hiddenRoot;
 
     [Header("Results")]
     [SerializeField] private GameObject resultsRoot;
     [SerializeField] private TMP_Text resultsLevel;
     [SerializeField] private TMP_Text resultsTitle;
     [SerializeField] private TMP_Text resultsReason;
-    [SerializeField] private TMP_Text resultsEaten;
+    [SerializeField, Tooltip("The word before the eaten count.")] private TMP_Text resultsEaten;
+    [SerializeField, Tooltip("Food eaten by everyone, written large.")] private TMP_Text resultsEatenCount;
+    [SerializeField, Tooltip("The quota after the slash.")] private TMP_Text resultsEatenQuota;
     [SerializeField] private RectTransform resultsFill;
     [SerializeField] private Image resultsFillImage;
     [SerializeField] private TMP_Text resultsHeader;
@@ -58,18 +72,38 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     [SerializeField] private Color winColor = new Color(0.36f, 0.86f, 0.46f);
     [SerializeField] private Color loseColor = new Color(1f, 0.36f, 0.3f);
 
+    [Header("Result photos")]
+    [SerializeField, Tooltip("Row of photo cards. It is scaled down when the cards are wider than the room below.")] private RectTransform resultsPhotos;
+    [SerializeField, Min(1f), Tooltip("Width the row of photos may take before it is scaled down.")] private float resultsPhotosRoom = 1120f;
+    [SerializeField, Tooltip("Number magnets by place, starting with the second.")] private Sprite[] placeMagnets = new Sprite[0];
+    [SerializeField, Tooltip("Picture behind a pig that got out through the burrow.")] private Texture escapedPhoto;
+    [SerializeField, Tooltip("Picture behind a pig Grandpa cooked.")] private Texture caughtPhoto;
+    [SerializeField, Tooltip("Picture behind a pig still in the house when the round ended.")] private Texture insidePhoto;
+    [SerializeField] private Color escapedInk = new Color(0.12f, 0.54f, 0.48f);
+    [SerializeField] private Color caughtInk = new Color(0.84f, 0.15f, 0.18f);
+
     private readonly List<HouseEater> ranking = new List<HouseEater>();
     private HouseRound round;
     private NetworkGrandpa grandpa;
     private float nextLookup;
 
+    public static bool ClockShown { get; private set; }
+    public static bool ResultsShown { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => ClockShown = ResultsShown = false;
+
     private void Awake()
     {
+        Show(clockRoot, false);
         Show(grandpaRoot, false);
         Show(quotaRoot, false);
         Show(burrowRoot, false);
+        Show(hiddenRoot, false);
         Show(resultsRoot, false);
     }
+
+    private void OnDisable() => ClockShown = ResultsShown = false;
 
     private void LateUpdate()
     {
@@ -83,63 +117,109 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         }
         NetworkLobby lobby = NetworkLobby.Instance;
         bool visible = round != null && (lobby == null || !lobby.MenuVisible && lobby.Results == null);
-        bool russian = GameLanguage.Code == "ru";
-        ShowGrandpa(visible && round.Running && grandpa != null, russian);
-        ShowQuota(visible && round.Running, russian);
-        ShowResults(visible && round.Ended, russian);
+        bool running = visible && round.Running;
+        ClockShown = running;
+        bool open = running && !CaptureHud.Covering;
+        ShowClock(open);
+        ShowGrandpa(open && grandpa != null);
+        ShowQuota(open);
+        ShowHiding(open);
+        ShowResults(visible && round.Ended);
     }
 
-    private void ShowGrandpa(bool shown, bool russian)
+    private void ShowClock(bool shown)
+    {
+        Show(clockRoot, shown);
+        if (!shown) return;
+        int left = Mathf.CeilToInt(round.Remaining);
+        Write(clockTime, left / 60 + ":" + (left % 60).ToString("00"));
+        ClockDial.Point(clockHand, 1f - round.Remaining / Mathf.Max(1f, GrandpaTuning.Current.levelSeconds));
+    }
+
+    private void ShowGrandpa(bool shown)
     {
         Show(grandpaRoot, shown);
-        if (!shown) return;
-        string text;
-        Color colour;
+        if (!shown || card == null) return;
+        GrandpaMood mood;
+        string title, hint;
+        long? caught = null;
         switch (grandpa.State)
         {
             case GrandpaState.Waiting:
-            case GrandpaState.Doze: text = russian ? "ДЕД ДРЕМЛЕТ" : "GRANDPA DOZES"; colour = dozeColor; break;
-            case GrandpaState.Patrol: text = russian ? "ДЕД БРОДИТ ПО ДОМУ" : "GRANDPA WANDERS"; colour = wanderColor; break;
+            case GrandpaState.Doze: mood = GrandpaMood.Sleep; title = "Grandpa is dozing"; hint = "Keep it down, he may wake up"; break;
+            case GrandpaState.Patrol: mood = GrandpaMood.Calm; title = "Grandpa is wandering"; hint = "Stay out of his sight"; break;
             case GrandpaState.Listen:
             case GrandpaState.CheckNoise:
-            case GrandpaState.Inspect: text = russian ? "ДЕД НАСТОРОЖИЛСЯ" : "GRANDPA IS ALERT"; colour = alertColor; break;
+            case GrandpaState.Scold:
+            case GrandpaState.Inspect: mood = GrandpaMood.Alert; title = "Grandpa heard something"; hint = "Freeze or hide"; break;
             case GrandpaState.Investigate:
             case GrandpaState.Search:
-            case GrandpaState.CheckHide:
-            case GrandpaState.GiveUp: text = russian ? "ДЕД ИЩЕТ" : "GRANDPA SEARCHES"; colour = searchColor; break;
+            case GrandpaState.CheckHide: mood = GrandpaMood.Search; title = "Grandpa is searching"; hint = "He is checking hiding spots"; break;
+            case GrandpaState.GiveUp: mood = GrandpaMood.Lost; title = "Grandpa lost the trail"; hint = "You can breathe again"; break;
             case GrandpaState.Carry:
-            case GrandpaState.Release: text = russian ? "ДЕД НЕСЁТ СВИНЬЮ" : "GRANDPA CARRIES A PIG"; colour = dangerColor; break;
-            case GrandpaState.Gloat: text = russian ? "ДЕД ЛЮБУЕТСЯ ДОБЫЧЕЙ" : "GRANDPA ADMIRES HIS CATCH"; colour = searchColor; break;
-            case GrandpaState.Fumble: text = russian ? "ДЕД УПУСТИЛ СВИНЬЮ" : "GRANDPA DROPPED THE PIG"; colour = reliefColor; break;
-            case GrandpaState.Sneeze: text = russian ? "ДЕД ЧИХАЕТ" : "GRANDPA SNEEZES"; colour = reliefColor; break;
-            default: text = russian ? "ДЕД ГОНИТСЯ!" : "GRANDPA CHASES!"; colour = dangerColor; break;
+            case GrandpaState.Release: mood = GrandpaMood.Carry; title = "Grandpa carries a pig"; hint = Rescue(out caught); break;
+            case GrandpaState.Gloat: mood = GrandpaMood.Carry; title = "Grandpa admires his catch"; hint = "Rescue the caught pig!"; break;
+            case GrandpaState.Fumble: mood = GrandpaMood.Lost; title = "Grandpa dropped the pig"; hint = "Run while you can!"; break;
+            case GrandpaState.Sneeze: mood = GrandpaMood.Lost; title = "Grandpa sneezes"; hint = "The pepper worked, run!"; break;
+            case GrandpaState.Slipped: mood = GrandpaMood.Lost; title = "Grandpa slipped"; hint = "Run while he gets up!"; break;
+            case GrandpaState.Tripped: mood = GrandpaMood.Lost; title = "Grandpa tripped"; hint = "Run while he gets up!"; break;
+            case GrandpaState.Winded: mood = GrandpaMood.Lost; title = "Grandpa is out of breath"; hint = "Run while he catches his breath!"; break;
+            default:
+                bool furious = grandpa.Anger >= furiousAnger;
+                mood = furious ? GrandpaMood.Rage : GrandpaMood.Chase;
+                title = furious ? "Grandpa is furious!" : "Grandpa is chasing!";
+                hint = furious ? "Better stay out of reach" : "Run for cover!";
+                break;
         }
-        Write(grandpaState, text);
-        if (grandpaState != null) grandpaState.color = colour;
+        card.Show(mood, title, hint, caught);
     }
 
-    private void ShowQuota(bool shown, bool russian)
+    private static string Rescue(out long? caught)
+    {
+        caught = null;
+        foreach (PlayerAvatar pig in PlayerRegistry.Players)
+        {
+            if (pig == null) continue;
+            PigCapture capture = pig.GetComponent<PigCapture>();
+            if (capture == null || !capture.InHands) continue;
+            PigAppearance look = pig.GetComponentInChildren<PigAppearance>();
+            if (look != null) caught = look.FaceCode;
+            if (pig.IsLocal) return "That's you! Break free!";
+            string name = pig.GetComponent<NetworkPlayer>()?.ParticipantName;
+            return string.IsNullOrWhiteSpace(name) ? "A pig is in trouble, go help!" : name + " is in trouble, go help!";
+        }
+        return "A pig is in trouble, go help!";
+    }
+
+    private void ShowQuota(bool shown)
     {
         Show(quotaRoot, shown);
         bool open = shown && round.QuotaMet;
         Show(burrowRoot, open);
         if (!shown) return;
-        Write(quotaTitle, open ? russian ? "НОРМА НАБРАНА" : "QUOTA MET" : russian ? "НОРМА" : "QUOTA");
-        if (quotaTitle != null) quotaTitle.color = open ? metColor : quotaTextColor;
-        Write(quotaCount, Whole(round.Eaten) + " / " + Whole(round.Quota));
+        GameLanguage.Set(quotaTitle, open ? "Quota met!" : "Shopping list");
+        Write(quotaCount, Whole(round.Eaten).ToString());
+        Write(quotaTotal, "/ " + Whole(round.Quota));
         Fill(quotaFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
         if (quotaFillImage != null) quotaFillImage.color = open ? metColor : fillingColor;
         if (!open) return;
-        string hint = round.Leaving
-            ? (russian ? "УХОДИМ ЧЕРЕЗ " : "LEAVING IN ") + Mathf.CeilToInt(round.LeavingRemaining)
-            : russian ? "ВСЕ К НОРЕ  ·  У НОРЫ " + round.AtBurrow + " ИЗ " + round.Living
-                : "ALL TO THE BURROW  ·  " + round.AtBurrow + " OF " + round.Living + " THERE";
-        Write(burrowHint, hint);
-        if (burrowHint != null) burrowHint.color = round.Leaving ? fillingColor : metColor;
+        GameLanguage.Set(burrowHint, round.Leaving
+            ? "Leaving in " + Mathf.CeilToInt(round.LeavingRemaining)
+            : "At the burrow: " + round.AtBurrow + " of " + round.Living);
     }
 
-    private void ShowResults(bool shown, bool russian)
+    private void ShowHiding(bool running)
     {
+        bool hidden = false;
+        if (running)
+            foreach (PlayerAvatar pig in PlayerRegistry.Players)
+                if (pig != null && pig.IsLocal) { hidden = HidingSpot.Hiding(pig) != null; break; }
+        Show(hiddenRoot, hidden);
+    }
+
+    private void ShowResults(bool shown)
+    {
+        ResultsShown = shown;
         Show(resultsRoot, shown);
         if (!shown) return;
         bool won = round.Succeeded;
@@ -148,29 +228,28 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         switch (round.End)
         {
             case HouseRoundEnd.Escaped:
-                title = russian ? "УРОВЕНЬ ПРОЙДЕН" : "LEVEL COMPLETE";
-                reason = alone ? russian ? "Свинья ушла через нору." : "The pig got out through the burrow."
-                    : russian ? "Свиньи ушли через нору." : "The pigs got out through the burrow.";
+                title = "Level complete!";
+                reason = alone ? "The pig got out through the burrow." : "The pigs got out through the burrow.";
                 break;
             case HouseRoundEnd.TimeUp:
-                title = won ? russian ? "УРОВЕНЬ ПРОЙДЕН" : "LEVEL COMPLETE" : russian ? "НОРМА НЕ НАБРАНА" : "QUOTA MISSED";
-                reason = won ? russian ? "Время вышло, но норма набрана." : "Time is up, but the quota is met."
-                    : russian ? "Время вышло." : "Time is up.";
+                title = won ? "Level complete!" : "Quota missed";
+                reason = won ? "Time is up, but the quota is met." : "Time is up.";
                 break;
             default:
-                title = alone ? russian ? "ДЕД ТЕБЯ ПОЙМАЛ" : "GRANDPA CAUGHT YOU" : russian ? "ДЕД ПОЙМАЛ ВСЕХ" : "GRANDPA CAUGHT EVERYONE";
-                reason = russian ? "На свободе не осталось ни одной свиньи." : "Not a single pig is left free.";
+                title = alone ? "Grandpa caught you" : "Grandpa caught everyone";
+                reason = "Not a single pig is left free.";
                 break;
         }
-        Write(resultsLevel, (russian ? "УРОВЕНЬ " : "LEVEL ") + round.Level);
-        Write(resultsTitle, title);
+        Say(resultsLevel, "LEVEL " + round.Level);
+        Say(resultsTitle, title);
         if (resultsTitle != null) resultsTitle.color = won ? winColor : loseColor;
-        Write(resultsReason, reason);
-        Write(resultsEaten, russian ? "Съедено " + Whole(round.Eaten) + " из " + Whole(round.Quota)
-            : "Eaten " + Whole(round.Eaten) + " of " + Whole(round.Quota));
+        Say(resultsReason, reason);
+        Say(resultsEaten, "Eaten");
+        Write(resultsEatenCount, Whole(round.Eaten).ToString());
+        Write(resultsEatenQuota, "/ " + Whole(round.Quota));
         Fill(resultsFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
         if (resultsFillImage != null) resultsFillImage.color = round.QuotaMet ? winColor : loseColor;
-        Write(resultsHeader, russian ? "КТО СКОЛЬКО СЪЕЛ" : "WHO ATE HOW MUCH");
+        Say(resultsHeader, "WHO ATE HOW MUCH");
 
         Rank();
         float best = ranking.Count > 0 ? ranking[0].Eaten : 0f;
@@ -188,10 +267,71 @@ public sealed class GrandpaRoundHud : MonoBehaviour
             Fill(row.bar, best > 0f ? eater.Eaten / best : 0f);
             bool top = i == 0 && ranking.Count > 1 && eater.Eaten > 0f;
             Show(row.badge, top);
-            if (top) Write(row.badgeText, russian ? "ГЛАВНЫЙ ОБЖОРА" : "TOP EATER");
+            if (top) Say(row.badgeText, "Top eater");
+            ShowPlace(row, i, ranking.Count > 1);
+            ShowPhoto(row, eater);
         }
+        FitPhotos();
         int left = Mathf.CeilToInt(round.ResultsRemaining);
-        Write(resultsCountdown, russian ? "Возвращаемся в лобби через " + left : "Back to the lobby in " + left);
+        Say(resultsCountdown, "Back to the lobby in " + left);
+    }
+
+    private void ShowPlace(GrandpaResultsRow row, int index, bool ranked)
+    {
+        foreach (GameObject part in row.first) Show(part, ranked && index == 0);
+        if (row.place == null) return;
+        Sprite magnet = ranked && index >= 1 && index - 1 < placeMagnets.Length ? placeMagnets[index - 1] : null;
+        if (magnet != null && row.place.sprite != magnet) row.place.sprite = magnet;
+        Show(row.place.gameObject, magnet != null);
+    }
+
+    private void ShowPhoto(GrandpaResultsRow row, HouseEater eater)
+    {
+        PlayerAvatar pig = Pig(eater.Id);
+        PigCapture capture = pig != null ? pig.GetComponent<PigCapture>() : null;
+        bool caught = capture != null && capture.IsExecuted;
+        bool escaped = !caught && round.End == HouseRoundEnd.Escaped;
+        if (row.face != null) row.face.Show(Appearance(pig, eater.Id));
+        Texture picture = caught ? caughtPhoto : escaped ? escapedPhoto : insidePhoto;
+        if (row.photo != null && row.photo.texture != picture) row.photo.texture = picture;
+        bool stamped = caught || escaped;
+        Show(row.stamp, stamped);
+        if (!stamped) return;
+        Say(row.stampText, caught ? "Caught" : "Escaped");
+        Color ink = caught ? caughtInk : escapedInk;
+        foreach (Graphic part in row.stampInk)
+            if (part != null && part.color != ink) part.color = ink;
+    }
+
+    private PlayerAvatar Pig(string id)
+    {
+        foreach (PlayerAvatar pig in PlayerRegistry.Players)
+        {
+            if (pig == null || pig.gameObject.scene != gameObject.scene) continue;
+            NetworkPlayer network = pig.GetComponent<NetworkPlayer>();
+            bool named = network != null && !string.IsNullOrEmpty(network.ParticipantId);
+            if (named ? network.ParticipantId == id : pig.IsLocal) return pig;
+        }
+        return null;
+    }
+
+    private static long Appearance(PlayerAvatar pig, string id)
+    {
+        PigAppearance look = pig != null ? pig.GetComponentInChildren<PigAppearance>() : null;
+        if (look != null) return look.FaceCode;
+        NetworkLobby lobby = NetworkLobby.Instance;
+        if (lobby != null && lobby.Snapshot != null)
+            foreach (ParticipantSnapshot player in lobby.Snapshot.players)
+                if (player != null && player.id == id) return player.appearance;
+        return 0L;
+    }
+
+    private void FitPhotos()
+    {
+        if (resultsPhotos == null) return;
+        float needed = LayoutUtility.GetPreferredWidth(resultsPhotos);
+        float scale = needed > resultsPhotosRoom ? resultsPhotosRoom / needed : 1f;
+        if (!Mathf.Approximately(resultsPhotos.localScale.x, scale)) resultsPhotos.localScale = new Vector3(scale, scale, 1f);
     }
 
     private void Rank()
@@ -209,6 +349,11 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         bar.anchorMin = Vector2.zero;
         bar.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
         bar.offsetMin = bar.offsetMax = Vector2.zero;
+    }
+
+    private static void Say(TMP_Text label, string source)
+    {
+        if (label != null) GameLanguage.Set(label, source);
     }
 
     private static void Write(TMP_Text label, string text)

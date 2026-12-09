@@ -1,8 +1,12 @@
 using TMPro;
 using UnityEngine;
 
-public enum ProjectSvinRole { Panel, Button, PrimaryButton, Text, PrimaryText, MutedText, Track, Accent, Background, Snout }
-public enum ProjectSvinFontRole { Auto, Body, Heading, Logo, Input, Brand }
+public enum ProjectSvinRole
+{
+    Panel, Button, PrimaryButton, Text, PrimaryText, MutedText, Track, Accent, Background, Snout,
+    Heading, Ink, Lip, PrimaryLip, Line, Row, Well, IconTile, Key, KeyLip, AccentSoft, Secondary, Good, Danger, Gold, Shade, Knob, Raised
+}
+public enum ProjectSvinFontRole { Auto, Body, Heading, Logo, Input, Brand, Strong, Display }
 
 /// <summary>Each element can follow the shared theme or be customized independently in the Inspector.</summary>
 [ExecuteAlways, DisallowMultipleComponent]
@@ -22,21 +26,26 @@ public sealed class ProjectSvinElement : MonoBehaviour
     public bool menuSurface;
     private int revision = -1;
     private UnityEngine.UI.Image surface;
+    private ProjectSvinThemeScope scope;
+    private ProjectSvinTheme applied;
     private bool inMainMenu, translucent;
     private float surfaceAlpha = 1;
-    private void OnEnable() { CacheSurface(); if (theme != null) Apply(); }
-    private void OnValidate() { if (theme != null) Apply(); }
+    private ProjectSvinTheme Active => scope != null && scope.Theme != null ? scope.Theme : theme;
+    private void OnEnable() { CacheSurface(); if (Active != null) Apply(); }
+    private void OnValidate() { CacheSurface(); if (Active != null) Apply(); }
     private void OnTransformParentChanged() { CacheSurface(); revision = -1; }
     private void CacheSurface()
     {
         surface = GetComponent<UnityEngine.UI.Image>();
+        scope = GetComponentInParent<ProjectSvinThemeScope>(true);
         inMainMenu = surface != null && (menuSurface || GetComponentInParent<ProjectSvinMenuLayout>(true) != null);
     }
     private bool IsGameSurface => surface != null && !inMainMenu && surface.canvas != null &&
         surface.canvas.renderMode != RenderMode.WorldSpace && ProjectSvinSkin.InGame;
     private void Update()
     {
-        if (theme != null && (revision != theme.revision || translucent != IsGameSurface)) Apply();
+        var active = Active;
+        if (active != null && (applied != active || revision != active.revision || translucent != IsGameSurface)) Apply();
     }
     private void LateUpdate()
     {
@@ -48,8 +57,9 @@ public sealed class ProjectSvinElement : MonoBehaviour
     {
         get
         {
-            if (theme == null) return GameLanguage.Font;
-            return theme.FontFor(fontRole == ProjectSvinFontRole.Auto ? RoleFor(GetComponent<TMP_Text>()) : fontRole);
+            var active = Active;
+            if (active == null) return GameLanguage.Font;
+            return active.FontFor(fontRole == ProjectSvinFontRole.Auto ? RoleFor(GetComponent<TMP_Text>()) : fontRole);
         }
     }
     public static ProjectSvinFontRole RoleFor(TMP_Text label)
@@ -64,10 +74,57 @@ public sealed class ProjectSvinElement : MonoBehaviour
         return heading ? ProjectSvinFontRole.Heading : ProjectSvinFontRole.Body;
     }
 
+    public void Rescope() { CacheSurface(); revision = -1; if (Active != null) Apply(); }
+
+    public ProjectSvinTheme ActiveTheme
+    {
+        get
+        {
+            if (scope == null && theme == null) CacheSurface();
+            return Active != null ? Active : ProjectSvinTheme.Current;
+        }
+    }
+
+    public static Color RoleColor(ProjectSvinTheme theme, ProjectSvinRole role)
+    {
+        Color color = theme.text;
+        switch (role)
+        {
+            case ProjectSvinRole.Panel: color = theme.panel; color.a = theme.panelOpacity; break;
+            case ProjectSvinRole.Button: color = theme.button; break;
+            case ProjectSvinRole.PrimaryButton: case ProjectSvinRole.Accent: case ProjectSvinRole.Snout: color = theme.primary; break;
+            case ProjectSvinRole.PrimaryText: color = theme.primaryText; break;
+            case ProjectSvinRole.MutedText: color = theme.muted; break;
+            case ProjectSvinRole.Track: color = theme.track; break;
+            case ProjectSvinRole.Background: color = theme.menuBackground != null ? Color.white : theme.background; color.a = theme.backgroundOpacity; break;
+            case ProjectSvinRole.Heading: color = theme.heading; break;
+            case ProjectSvinRole.Ink: color = theme.ink; break;
+            case ProjectSvinRole.Lip: color = theme.lip; break;
+            case ProjectSvinRole.PrimaryLip: color = theme.primaryLip; break;
+            case ProjectSvinRole.Line: color = theme.line; break;
+            case ProjectSvinRole.Row: color = theme.row; break;
+            case ProjectSvinRole.Well: color = theme.well; break;
+            case ProjectSvinRole.IconTile: color = theme.iconTile; break;
+            case ProjectSvinRole.Key: color = theme.key; break;
+            case ProjectSvinRole.KeyLip: color = theme.keyLip; break;
+            case ProjectSvinRole.AccentSoft: color = theme.accentSoft; break;
+            case ProjectSvinRole.Secondary: color = theme.secondary; break;
+            case ProjectSvinRole.Good: color = theme.good; break;
+            case ProjectSvinRole.Danger: color = theme.danger; break;
+            case ProjectSvinRole.Gold: color = theme.gold; break;
+            case ProjectSvinRole.Shade: color = theme.shade; break;
+            case ProjectSvinRole.Knob: color = theme.knob; break;
+            case ProjectSvinRole.Raised: color = theme.raised; break;
+        }
+        return color;
+    }
+
     public void Apply()
     {
-        if (theme == null) theme = ProjectSvinTheme.Current;
+        if (this.theme == null && (scope == null || scope.Theme == null)) this.theme = ProjectSvinTheme.Current;
+        var theme = Active;
         if (theme == null) return;
+        applied = theme;
         revision = theme.revision;
         if (surface == null) CacheSurface();
         translucent = IsGameSurface;
@@ -89,17 +146,7 @@ public sealed class ProjectSvinElement : MonoBehaviour
         var graphic = GetComponent<UnityEngine.UI.Graphic>();
         if (graphic == null) return;
         bool console = surface != null && GetComponentInParent<ProjectSvinConsole>(true) != null;
-        Color color = theme.text;
-        switch (role)
-        {
-            case ProjectSvinRole.Panel: color = theme.panel; color.a = theme.panelOpacity; break;
-            case ProjectSvinRole.Button: color = theme.button; break;
-            case ProjectSvinRole.PrimaryButton: case ProjectSvinRole.Accent: case ProjectSvinRole.Snout: color = theme.primary; break;
-            case ProjectSvinRole.PrimaryText: color = theme.primaryText; break;
-            case ProjectSvinRole.MutedText: color = theme.muted; break;
-            case ProjectSvinRole.Track: color = theme.track; break;
-            case ProjectSvinRole.Background: color = theme.menuBackground != null ? Color.white : theme.background; color.a = theme.backgroundOpacity; break;
-        }
+        Color color = RoleColor(theme, role);
         color.a *= opacity;
         float surfaceOpacity = 1;
         if (translucent && !console)

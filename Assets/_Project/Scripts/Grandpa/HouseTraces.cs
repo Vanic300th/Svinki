@@ -54,6 +54,11 @@ public sealed class HouseTraces : MonoBehaviour
         return trace;
     }
 
+    public void Forget(HouseTrace trace)
+    {
+        if (Authority && trace != null) traces.Remove(trace);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => instances.Clear();
 }

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c641d4fa7638247489b6dba5cad4db90, type: 3}
+  m_Name: Food_Chew_Crunchy
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffect
+  clips:
+  - {fileID: 8300000, guid: 4ec9e18856b344e39a818362fc251788, type: 3}
+  - {fileID: 8300000, guid: bc572bb5d4864b79ba5f3f3f4d18f7cb, type: 3}
+  - {fileID: 8300000, guid: 7c72d3ab34824931a075b6d68a306212, type: 3}
+  - {fileID: 8300000, guid: 087b1cab378f41f59611c3c5a0ee6404, type: 3}
+  - {fileID: 8300000, guid: 262f4242de1046009e23a1c878aee1cf, type: 3}
+  - {fileID: 8300000, guid: ba98291053fd4d0eb914fe9948296ece, type: 3}
+  - {fileID: 8300000, guid: 09a3c545bade4dfb9d13eb92e0941002, type: 3}
+  - {fileID: 8300000, guid: dc76023383cf4899a716b588f810c448, type: 3}
+  - {fileID: 8300000, guid: 45dfa08f290a4b05bb694f0bc71c3494, type: 3}
+  - {fileID: 8300000, guid: 3179f75cde6e4d89969b14ed03971169, type: 3}
+  - {fileID: 8300000, guid: ed82aaafc77b4d7d9ccf3ab2b227659f, type: 3}
+  - {fileID: 8300000, guid: 0b2e6eb123e340d09fd72db6b5720a21, type: 3}
+  - {fileID: 8300000, guid: 6cda8edfeaf9414096c5f504db2247ed, type: 3}
+  - {fileID: 8300000, guid: 9e67a3ab9deb4a668fbee63c041798c8, type: 3}
+  - {fileID: 8300000, guid: 8981e306b0134c0c80a0987bf502ce15, type: 3}
+  - {fileID: 8300000, guid: 4f684e27b9584946a828842cfb0f0079, type: 3}
+  - {fileID: 8300000, guid: a9b3a313a9d142b28dd208e770b6ce98, type: 3}
+  - {fileID: 8300000, guid: 5355600cfeb0491782aac6372172b3d2, type: 3}
+  - {fileID: 8300000, guid: 6c29072a1b74432e8af1b8fce1038afd, type: 3}
+  - {fileID: 8300000, guid: 5780a87ec482421ba2172718094bed65, type: 3}
+  - {fileID: 8300000, guid: ddb4cf4b16144410a58708b0e9d5bdf2, type: 3}
+  volume: {x: 0.34, y: 0.44}
+  pitch: {x: 0.82, y: 0.96}
+  avoidRepeat: 1

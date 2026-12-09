@@ -12,6 +12,7 @@ public sealed class PlayerChat : MonoBehaviour
     public const int MessageLimit = 160;
     public static PlayerChat Instance { get; private set; }
     public static bool IsOpen => Instance != null && Instance.panel != null && Instance.panel.activeSelf;
+    public static bool Available => Instance != null && Instance.CanChat;
     public static bool BlocksInput => IsOpen || dismissedFrame == Time.frameCount;
     public static bool ConsumedEscape => dismissedFrame == Time.frameCount;
     private static int dismissedFrame = -1;

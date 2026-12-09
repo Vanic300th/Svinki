@@ -3,8 +3,29 @@ using UnityEngine;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class StoreMinimapGraphic : UnityEngine.UI.MaskableGraphic
 {
+    [SerializeField, Tooltip("Paint floors and walls with the colours below instead of the game theme.")] private bool ownColors;
+    [SerializeField] private Color floorColor = new Color(1, 1, 1, .022f);
+    [SerializeField] private Color wallColor = new Color(1, 1, 1, .3f);
     private StoreMap map;
     private Vector2 viewCenter;
+    private ProjectSvinThemeScope scope;
+    private ProjectSvinTheme drawnTheme;
+    private int drawnRevision = -1;
+    private ProjectSvinTheme Theme
+    {
+        get
+        {
+            if (scope == null) scope = GetComponentInParent<ProjectSvinThemeScope>(true);
+            return scope != null && scope.Theme != null ? scope.Theme : ProjectSvinTheme.Current;
+        }
+    }
+    protected override void OnTransformParentChanged() { base.OnTransformParentChanged(); scope = null; SetVerticesDirty(); }
+    private void Update()
+    {
+        if (ownColors) return;
+        var theme = Theme;
+        if (theme != drawnTheme || theme != null && theme.revision != drawnRevision) SetVerticesDirty();
+    }
     public void Bind(StoreMap value)
     {
         map = value;
@@ -29,14 +50,16 @@ public sealed class StoreMinimapGraphic : UnityEngine.UI.MaskableGraphic
     }
     protected override void OnPopulateMesh(UnityEngine.UI.VertexHelper vertices)
     {
+        var theme = Theme;
+        drawnTheme = theme;
+        drawnRevision = theme != null ? theme.revision : -1;
         vertices.Clear(); if (map == null) return;
         float scale = Scale;
-        var theme = ProjectSvinTheme.Current;
-        Color floorTint = theme != null ? theme.track : new Color(.16f, .25f, .30f);
-        if (theme != null && ProjectSvinSkin.InGame) floorTint.a *= theme.inGameTrackOpacity;
+        Color floorTint = ownColors ? floorColor : theme != null ? theme.mapFloor : new Color(.16f, .25f, .30f);
+        Color wallTint = ownColors ? wallColor : theme != null ? theme.mapWall : new Color(.55f, .68f, .72f);
         foreach (var floor in map.Floors) Box(vertices, Project(new Vector3(floor.center.x, 0, floor.center.y)), floor.size * scale, floorTint, floor.angle);
         float lineWidth = canvas != null ? 2f / Mathf.Max(.1f, canvas.scaleFactor) : 2f;
-        foreach (var wall in map.Walls) Box(vertices, Project(new Vector3(wall.center.x, 0, wall.center.y)), new Vector2(Mathf.Max(lineWidth, wall.size.x * scale), Mathf.Max(lineWidth, wall.size.y * scale)), theme != null ? theme.border : new Color(.55f, .68f, .72f), wall.angle);
+        foreach (var wall in map.Walls) Box(vertices, Project(new Vector3(wall.center.x, 0, wall.center.y)), new Vector2(Mathf.Max(lineWidth, wall.size.x * scale), Mathf.Max(lineWidth, wall.size.y * scale)), wallTint, wall.angle);
     }
     private static void Box(UnityEngine.UI.VertexHelper vh, Vector2 center, Vector2 size, Color tint, float angle)
     {

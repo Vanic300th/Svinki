@@ -3267,6 +3267,1458 @@ MonoBehaviour:
       <size=19>Release V</size>'
     m_Metadata:
       m_Items: []
+  - m_Id: 21282082073337856
+    m_Localized: only changes your own screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21282082132058112
+    m_Localized: Changes save instantly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961757511680
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288896
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288897
+    m_Localized: Become a Model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288898
+    m_Localized: Grandpa's Fridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288899
+    m_Localized: Game 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288900
+    m_Localized: Game 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288901
+    m_Localized: Chosen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288902
+    m_Localized: 'In the lift: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288903
+    m_Localized: Choose a game at the lift panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288904
+    m_Localized: The host is choosing a game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288905
+    m_Localized: The lift is leaving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288906
+    m_Localized: 'Next stop: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288907
+    m_Localized: Friendslop lobby. Enter the freight lift to begin a run.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288908
+    m_Localized: Friendslop lobby {0}. Enter the freight lift together to begin a run.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21294961774288909
+    m_Localized: "{0}. Esc \u2014 menu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936706887680
+    m_Localized: What are we playing?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996544
+    m_Localized: The host chooses the game. The choice is shared by the whole group.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996545
+    m_Localized: Choose a game and step into the lift.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996546
+    m_Localized: Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996547
+    m_Localized: Game ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996548
+    m_Localized: Grandpa's house
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996549
+    m_Localized: Mannequins & runway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996550
+    m_Localized: Coming soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996551
+    m_Localized: New mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996552
+    m_Localized: New
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996553
+    m_Localized: Raid Grandpa's food. Don't get caught!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996554
+    m_Localized: Find your outfit. Own the runway.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996555
+    m_Localized: Sneak into the house, eat the food quota together and leave through the burrow. Grandpa roams the house and hates guests.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996556
+    m_Localized: Put an outfit together in the store and keep your eyes on the mannequins. Win your clothes back from the thief and show your look on the runway.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996557
+    m_Localized: The next game will appear here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996558
+    m_Localized: A new game is in the works.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996559
+    m_Localized: "1\u20136 pigs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996560
+    m_Localized: ~10 min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996561
+    m_Localized: Difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996562
+    m_Localized: Locked for now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996563
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996564
+    m_Localized: Choose and go to the lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345936773996565
+    m_Localized: Waiting for the host to choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345938401386496
+    m_Localized: The host chose this game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21345938401386497
+    m_Localized: The host chose another game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850386784256
+    m_Localized: Lobby menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144384
+    m_Localized: 'The game is not paused: friends can see you'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144385
+    m_Localized: The game is not paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144386
+    m_Localized: Choose a game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144387
+    m_Localized: Customize pig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144388
+    m_Localized: Exit to main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144389
+    m_Localized: Quit game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144390
+    m_Localized: Entry open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144391
+    m_Localized: Entry closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144392
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21349850416144393
+    m_Localized: this is you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21352923440078848
+    m_Localized: "Chosen \xB7 Game {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21352923448467456
+    m_Localized: Next game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21352923448467457
+    m_Localized: Not chosen yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21352923448467458
+    m_Localized: in the lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21352923448467459
+    m_Localized: "Everyone is in the lift. Next stop: \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21354832620150784
+    m_Localized: End the game for everyone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21355538177581056
+    m_Localized: "v{0} \xB7 co-op for up to 6 pigs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21359787749924864
+    m_Localized: Copied!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761422028800
+    m_Localized: Goal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360448
+    m_Localized: guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360449
+    m_Localized: close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360450
+    m_Localized: Got it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360451
+    m_Localized: Gather your friends in the crib, pick a game and step into the lift together.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360452
+    m_Localized: "In the Esc menu you can restyle your pig and set each friend\u2019s volume."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360453
+    m_Localized: Invite friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360454
+    m_Localized: Give your friends the lobby code from the Esc menu. Up to 6 pigs fit in the crib.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360455
+    m_Localized: Hang out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360456
+    m_Localized: While everyone gathers, play air hockey, darts or hoops, or put on some music.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360457
+    m_Localized: Pick a game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360458
+    m_Localized: The host picks a game at the panel by the lift. Everyone sees the choice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360459
+    m_Localized: All aboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360460
+    m_Localized: When every pig is in the lift, the doors close and you are off to play.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360461
+    m_Localized: lobby code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360462
+    m_Localized: play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360463
+    m_Localized: LMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360464
+    m_Localized: throw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360465
+    m_Localized: lift panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360466
+    m_Localized: In the lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360467
+    m_Localized: Lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360468
+    m_Localized: move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360469
+    m_Localized: run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360470
+    m_Localized: jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360471
+    m_Localized: crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360472
+    m_Localized: grab, play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360473
+    m_Localized: emotes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360474
+    m_Localized: voice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360475
+    m_Localized: chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360476
+    m_Localized: menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360477
+    m_Localized: Build the most stylish look, get back to the lift and show it off on the runway.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360478
+    m_Localized: A thief drags clothes off to its nest. Catch up with it and it drops the loot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360479
+    m_Localized: Dress up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360480
+    m_Localized: Find a hat, a top, trousers and shoes in the store. Clothes move every round.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360481
+    m_Localized: Keep watching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360482
+    m_Localized: An angry mannequin freezes while a living pig looks at it. Pick who keeps watch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360483
+    m_Localized: Watch out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360484
+    m_Localized: The first hit knocks you down, the second takes you out for the round. A monkey toy stuns mannequins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360485
+    m_Localized: Back to the lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360486
+    m_Localized: Put a knocked-out friend in a cart with clothes and roll it into the lift to revive them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360487
+    m_Localized: pick up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360488
+    m_Localized: inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360489
+    m_Localized: keep it in sight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360490
+    m_Localized: 30 s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360491
+    m_Localized: grab a monkey toy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360492
+    m_Localized: 'hit: 30 s stun'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360493
+    m_Localized: push a cart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360494
+    m_Localized: cart storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360495
+    m_Localized: camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360496
+    m_Localized: album
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360497
+    m_Localized: Eat the food quota as a team and get out through the burrow before time runs out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360498
+    m_Localized: Eat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360499
+    m_Localized: Food is hidden all over the house. The tastiest is in the fridge.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360500
+    m_Localized: Keep quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360501
+    m_Localized: "Grandpa hears footsteps and chewing. Don\u2019t wake him up!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360502
+    m_Localized: Hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360503
+    m_Localized: Spotted? Run and hide in a cupboard or under a table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360504
+    m_Localized: Rescue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360505
+    m_Localized: Grandpa carries a caught pig off to cook. Friends can save it, and pepper helps it escape.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360506
+    m_Localized: take and eat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360507
+    m_Localized: sneak quietly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360508
+    m_Localized: run loudly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360509
+    m_Localized: crouch in a hiding spot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761472360510
+    m_Localized: 'hold nearby: rescue'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761476554752
+    m_Localized: break free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761476554753
+    m_Localized: pepper in Grandpa's face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761476554754
+    m_Localized: sneak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761476554755
+    m_Localized: take, eat, open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761476554756
+    m_Localized: flashlight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761476554757
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21404761476554758
+    m_Localized: The top left of the screen shows what Grandpa is up to.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21572210532540416
+    m_Localized: "voice \xB7 25 m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21572210591260672
+    m_Localized: "on air \xB7 25 m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21572210591260673
+    m_Localized: voice off while spectating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21572210591260674
+    m_Localized: send
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21572210591260675
+    m_Localized: history
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21572210591260676
+    m_Localized: Wheel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21572210591260677
+    m_Localized: "Say to everyone\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564871524352
+    m_Localized: Jukebox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690176
+    m_Localized: Everyone in the lobby hears the music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690177
+    m_Localized: Song, artist or ccMixter link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690178
+    m_Localized: free music from ccMixter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690179
+    m_Localized: Not on ccMixter? Find it on YouTube and paste the link into the TV.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690180
+    m_Localized: Find on YouTube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690181
+    m_Localized: Now playing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690182
+    m_Localized: Up next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690183
+    m_Localized: "Volume \xB7 only for you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690184
+    m_Localized: Track page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690185
+    m_Localized: back to the lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690186
+    m_Localized: Queue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690187
+    m_Localized: Queued
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690188
+    m_Localized: Playing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690189
+    m_Localized: "Adding\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690190
+    m_Localized: Nothing playing yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690191
+    m_Localized: Find a track and add it to the queue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690192
+    m_Localized: added by {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690193
+    m_Localized: "loading\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690194
+    m_Localized: 'Skip: {0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690195
+    m_Localized: The queue is empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690196
+    m_Localized: '{0} more in the queue'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690197
+    m_Localized: "Searching ccMixter\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690198
+    m_Localized: Nothing found in ccMixter. Try another word.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690199
+    m_Localized: Use up to 120 characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690200
+    m_Localized: ccMixter unavailable. Try again later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690201
+    m_Localized: ccMixter returned an invalid response
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690202
+    m_Localized: Invalid ccMixter track
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690203
+    m_Localized: Track unavailable, unsupported, or not licensed CC BY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690204
+    m_Localized: Wait a moment before adding another track
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21591564896690205
+    m_Localized: Audio timed out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936518836224
+    m_Localized: Television
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196352
+    m_Localized: Everyone in the lobby watches together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196353
+    m_Localized: Paste a video link on the right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196354
+    m_Localized: "Loading video\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196355
+    m_Localized: +10 s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196356
+    m_Localized: Nothing on the TV yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196357
+    m_Localized: Now showing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196358
+    m_Localized: Put on a video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196359
+    m_Localized: YouTube or video link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196360
+    m_Localized: Show on TV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196361
+    m_Localized: Copy the link from the address bar on YouTube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196362
+    m_Localized: Everyone in the lobby sees the same video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196363
+    m_Localized: YouTube plays while the TV is on your screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196364
+    m_Localized: Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196365
+    m_Localized: Drawing board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196366
+    m_Localized: Everyone in the lobby draws together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196367
+    m_Localized: Tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196368
+    m_Localized: Pen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196369
+    m_Localized: A thin line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196370
+    m_Localized: Eraser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196371
+    m_Localized: Wipes a wide line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196372
+    m_Localized: Board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196373
+    m_Localized: 'Strokes on the board: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196374
+    m_Localized: Clear the board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196375
+    m_Localized: Only the host can clear the board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196376
+    m_Localized: Hold the left mouse button and draw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196377
+    m_Localized: The drawing appears on the board in the lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196378
+    m_Localized: Your locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196379
+    m_Localized: Pin photos from your album. Everyone in the lobby sees them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196380
+    m_Localized: Photo {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196381
+    m_Localized: No saved photos yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196382
+    m_Localized: 'Take photos with the camera: K takes it out, the left mouse button shoots'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21641500350734336
+    m_Localized: Pin the photo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196384
+    m_Localized: Choose a slot on the right, then pin the photo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196385
+    m_Localized: On the locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196386
+    m_Localized: Open the door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196387
+    m_Localized: Close the door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196388
+    m_Localized: Enlarge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196389
+    m_Localized: Click a slot to choose it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196390
+    m_Localized: Outfit memories
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196391
+    m_Localized: "Outfit {0} of {1} \xB7 round {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196392
+    m_Localized: Wear outfit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21640936548196393
+    m_Localized: Full screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490808905728
+    m_Localized: Music for streamers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625984
+    m_Localized: the radio finds and plays only free CC BY music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625985
+    m_Localized: Song, artist or link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625986
+    m_Localized: music from Audius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625987
+    m_Localized: 'for streams: CC BY only'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625988
+    m_Localized: Not found? Find it on YouTube and paste the link into the TV.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625989
+    m_Localized: "Searching music\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625990
+    m_Localized: Nothing found. Try another word.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625991
+    m_Localized: No free music for streams found. Try another word.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625992
+    m_Localized: Track unavailable, paid or longer than 12 minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625993
+    m_Localized: Music service unavailable. Try again later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625994
+    m_Localized: Music service returned an invalid response
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625995
+    m_Localized: Use an Audius or ccMixter link, or a direct link to an audio file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653490867625996
+    m_Localized: 'Muted for you: streamer music is on'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653491953950720
+    m_Localized: Emotes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653491953950721
+    m_Localized: release to choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653491953950722
+    m_Localized: cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653492511793152
+    m_Localized: '{0} m'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218496
+    m_Localized: Tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218497
+    m_Localized: Could not connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218498
+    m_Localized: The game was interrupted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218499
+    m_Localized: "Loading {0}\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218500
+    m_Localized: Friendslop lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218501
+    m_Localized: Hold V to open the emote wheel and release it to choose.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218502
+    m_Localized: Hold B to talk. Pigs within 25 m hear you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218503
+    m_Localized: Press Enter to write in the chat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218504
+    m_Localized: 'Esc opens the menu, but the game goes on: friends can still see you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218505
+    m_Localized: To start a game, the host picks it and everyone rides the freight lift.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218506
+    m_Localized: Put a song on the jukebox in the lobby. Everyone hears it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218507
+    m_Localized: You can change your pig's look in the lobby menu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218508
+    m_Localized: 'Become a Model: mannequins freeze while someone looks at them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218509
+    m_Localized: 'Grandpa''s Fridge: Grandpa hears noise. Keep quiet and hide when he comes.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218510
+    m_Localized: 'Grandpa''s Fridge: heavy food is easier to carry together.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21653493082218511
+    m_Localized: 'Grandpa''s Fridge: leftovers leave traces, and Grandpa notices them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21666607274123264
+    m_Localized: Flashlight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21666607328649216
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21666607328649217
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21666607328649218
+    m_Localized: Next round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063061852160
+    m_Localized: Eyes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989504
+    m_Localized: Brows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989505
+    m_Localized: Hair style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989506
+    m_Localized: Hair colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989507
+    m_Localized: Moustache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989508
+    m_Localized: Goatee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989509
+    m_Localized: Facial hair colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989510
+    m_Localized: Glasses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989511
+    m_Localized: Ear piercing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989512
+    m_Localized: Brow piercing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989513
+    m_Localized: Nose ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989514
+    m_Localized: Skin colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989515
+    m_Localized: Pattern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989516
+    m_Localized: Pattern colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989517
+    m_Localized: Tattoo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989518
+    m_Localized: Tattoo placement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670063107989519
+    m_Localized: Tattoo colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467137531904
+    m_Localized: Grandpa is dozing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057856
+    m_Localized: Keep it down, he may wake up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057857
+    m_Localized: Grandpa is wandering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057858
+    m_Localized: Stay out of his sight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057859
+    m_Localized: Grandpa heard something
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057860
+    m_Localized: Freeze or hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057861
+    m_Localized: Grandpa is searching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057862
+    m_Localized: He is checking hiding spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057863
+    m_Localized: Grandpa lost the trail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057864
+    m_Localized: You can breathe again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057865
+    m_Localized: Grandpa carries a pig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057866
+    m_Localized: Grandpa admires his catch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057867
+    m_Localized: Rescue the caught pig!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057868
+    m_Localized: Grandpa dropped the pig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057869
+    m_Localized: Run while you can!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057870
+    m_Localized: Grandpa sneezes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057871
+    m_Localized: The pepper worked, run!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057872
+    m_Localized: Grandpa slipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057873
+    m_Localized: Run while he gets up!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057874
+    m_Localized: Grandpa tripped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057875
+    m_Localized: Grandpa is out of breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057876
+    m_Localized: Run while he catches his breath!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057877
+    m_Localized: Grandpa is furious!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057878
+    m_Localized: Grandpa is chasing!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057879
+    m_Localized: Better stay out of reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057880
+    m_Localized: Run for cover!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057881
+    m_Localized: That's you! Break free!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057882
+    m_Localized: A pig is in trouble, go help!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057883
+    m_Localized: '{0} is in trouble, go help!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057884
+    m_Localized: Quota met!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057885
+    m_Localized: Shopping list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057886
+    m_Localized: Leaving in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057887
+    m_Localized: 'At the burrow: {0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057888
+    m_Localized: Time left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057889
+    m_Localized: You are hidden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057890
+    m_Localized: Stay quiet while grandpa is near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21725467192057891
+    m_Localized: "Burrow open \u2014 everyone to the burrow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21730742762463232
+    m_Localized: "Grandpa's house \xB7 Floor {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21730742770851840
+    m_Localized: "Grandpa's house \xB7 Basement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984151269376
+    m_Localized: You are in the oven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795328
+    m_Localized: You are on the spit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795329
+    m_Localized: You are on the platter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795330
+    m_Localized: You are on the rack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795331
+    m_Localized: You are caught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795332
+    m_Localized: Grandpa cooked you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795333
+    m_Localized: You are a ghost until the level ends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795334
+    m_Localized: Capture {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795335
+    m_Localized: You are being rescued!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795336
+    m_Localized: 'You are alone: break free yourself!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795337
+    m_Localized: Last countdown. No rescue means you die.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795338
+    m_Localized: Friends can free you. Then the last countdown begins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795339
+    m_Localized: Break free!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795340
+    m_Localized: "Stop the arrow in the zone \u2014 Space"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795341
+    m_Localized: Mash Space as fast as you can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795342
+    m_Localized: 'Rock it: A and D in turn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795343
+    m_Localized: Got it!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795344
+    m_Localized: Miss!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795345
+    m_Localized: Free!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21748984205795346
+    m_Localized: "E \u2014 pepper in Grandpa's face!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104608587776
+    m_Localized: Roles are drawn in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104616976384
+    m_Localized: Starts in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104616976385
+    m_Localized: Ready!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104616976386
+    m_Localized: 'Role: pig'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104616976387
+    m_Localized: 'Role: grandpa'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104616976388
+    m_Localized: "At most {0} \xB7 {1} of {2} taken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104616976389
+    m_Localized: Sneak in, eat everything on the shopping list and save your friends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21752104616976390
+    m_Localized: Catch the pigs before they eat everything on the shopping list.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21757496533180416
+    m_Localized: ate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611219574784
+    m_Localized: Level complete!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740608
+    m_Localized: The pig got out through the burrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740609
+    m_Localized: The pigs got out through the burrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740610
+    m_Localized: Quota missed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740611
+    m_Localized: Time is up, but the quota is met.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740612
+    m_Localized: Time is up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740613
+    m_Localized: Grandpa caught you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740614
+    m_Localized: Grandpa caught everyone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740615
+    m_Localized: Not a single pig is left free.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740616
+    m_Localized: LEVEL {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740617
+    m_Localized: Eaten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740618
+    m_Localized: WHO ATE HOW MUCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740619
+    m_Localized: Top eater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740620
+    m_Localized: Caught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740621
+    m_Localized: Escaped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21765611244740622
+    m_Localized: Back to the lobby in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592425336832
+    m_Localized: Everyone votes. The game with the most votes goes, a tie is decided by lot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592450502656
+    m_Localized: Vote for this game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592450502657
+    m_Localized: You voted for this game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592450502658
+    m_Localized: Tie vote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592454696960
+    m_Localized: The lot will decide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592454696961
+    m_Localized: 'Tied: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592454696962
+    m_Localized: "Leading \xB7 votes {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592454696963
+    m_Localized: Vote for a game at the lift panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592454696964
+    m_Localized: "{0} is choosing a game\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592454696965
+    m_Localized: "{0} are choosing a game\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21770592454696966
+    m_Localized: "Tie! The lot chose \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

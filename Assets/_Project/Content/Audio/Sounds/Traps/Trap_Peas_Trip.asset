@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c641d4fa7638247489b6dba5cad4db90, type: 3}
+  m_Name: Trap_Peas_Trip
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffect
+  clips:
+  - {fileID: 8300000, guid: 65791fb1dddc4c45937ebbd328afffce, type: 3}
+  - {fileID: 8300000, guid: f7780a53cffe41f28b19a33a91a2d40c, type: 3}
+  - {fileID: 8300000, guid: 830395611e6245ab8aad43ee38c65c10, type: 3}
+  - {fileID: 8300000, guid: e2afa8f99dcc43e1a9f1d62a465b9d41, type: 3}
+  volume: {x: 0.75, y: 0.9}
+  pitch: {x: 0.92, y: 1.1}
+  avoidRepeat: 1

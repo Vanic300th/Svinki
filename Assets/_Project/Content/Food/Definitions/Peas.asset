@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d23f2ede5c1c8d4c96e81daf602924a, type: 3}
+  m_Name: Peas
+  m_EditorClassIdentifier: Assembly-CSharp::FoodDefinition
+  englishName: Peas
+  russianName: "\u0413\u043E\u0440\u043E\u0445"
+  stages:
+  - model: {fileID: 607476946631035150, guid: 6dabde2bcb5c016469d79c5249082b7f, type: 3}
+    seconds: 1.1666666
+    satiety: 2.6666667
+  - model: {fileID: 1764550210217813232, guid: 886e2a02232f7ab44955d291bafc12d3, type: 3}
+    seconds: 1.1666666
+    satiety: 2.6666667
+  - model: {fileID: 6848114249624292811, guid: 153a3e8e929c5fb4d88020a1d722fd6e, type: 3}
+    seconds: 1.1666666
+    satiety: 2.6666667
+  leftover: {fileID: 9179501598987551472, guid: 554298a85330b0641a1a49091cf2e7a1, type: 3}
+  heavy: 0
+  places: 32804
+  texture: 0
+  spill: 2
+  grandpaSnack: 0
+  shape: 3
+  size: {x: 0.16, y: 0.25, z: 0.11}
+  colour: {r: 0.77, g: 0.6, b: 0.39, a: 1}
+  material: {fileID: 2100000, guid: 09cd39b5b3aee4bdbb6403b6aeb7c186, type: 2}

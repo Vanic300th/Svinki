@@ -1,6 +1,20 @@
 using System;
 using UnityEngine;
 
+public enum FoodTexture
+{
+    Crunchy,
+    Soft,
+    Drink
+}
+
+public enum FoodSpill
+{
+    None,
+    Puddle,
+    Peas
+}
+
 [CreateAssetMenu(menuName = "Svinki/Grandpa's Fridge/Food")]
 public sealed class FoodDefinition : ScriptableObject
 {
@@ -24,6 +38,12 @@ public sealed class FoodDefinition : ScriptableObject
     [SerializeField] private bool heavy;
     [Tooltip("Where the dish may be laid out when a level starts.")]
     [SerializeField] private FoodPlace places = FoodPlace.Kitchen;
+    [Tooltip("How the dish sounds in the mouth: bites and chewing.")]
+    [SerializeField] private FoodTexture texture = FoodTexture.Soft;
+    [Tooltip("What a pig leaves on the floor when it empties the dish there instead of eating it: a trap for Grandpa.")]
+    [SerializeField] private FoodSpill spill = FoodSpill.None;
+    [Tooltip("Grandpa may leave this dish half-eaten on one of his snack spots when a level starts.")]
+    [SerializeField] private bool grandpaSnack;
 
     [Header("Stand-in until the model is made")]
     [SerializeField] private PrimitiveType shape = PrimitiveType.Sphere;
@@ -39,6 +59,9 @@ public sealed class FoodDefinition : ScriptableObject
     public int StageCount => Mathf.Max(1, stages != null ? stages.Length : 0);
     public bool Heavy => heavy;
     public FoodPlace Places => places;
+    public FoodTexture Texture => texture;
+    public FoodSpill Spill => spill;
+    public bool GrandpaSnack => grandpaSnack;
     public float Radius => Mathf.Max(Extent.x, Extent.z) * 0.5f;
     public float Height => Extent.y;
     public float LeftoverRadius
@@ -55,14 +78,13 @@ public sealed class FoodDefinition : ScriptableObject
     public Color Colour => colour;
     public Material Material => material;
 
-    public float TotalSatiety
+    public float TotalSatiety => SatietyFrom(0);
+
+    public float SatietyFrom(int stage)
     {
-        get
-        {
-            float total = 0f;
-            for (int i = 0; i < StageCount; i++) total += Satiety(i);
-            return total;
-        }
+        float total = 0f;
+        for (int i = Mathf.Max(0, stage); i < StageCount; i++) total += Satiety(i);
+        return total;
     }
 
     public GameObject Model(int stage) => Valid(stage) ? stages[stage].model : null;

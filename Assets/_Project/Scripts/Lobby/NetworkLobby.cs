@@ -25,6 +25,8 @@ public sealed partial class NetworkLobby : MonoBehaviour
         public GrandpaRole GrandpaRole;
         public string PigClassId = PigClassPreset.DefaultId;
         public bool GrandpaClassReady;
+        public int GameVote = -1;
+        public bool ChoosingGame;
         public float NextRunwayControl;
         public NetworkConnection Connection;
         public NetworkObject Avatar;
@@ -37,7 +39,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     public int LastLobbyAnomalyRound { get; set; }
     public int LobbyAnomalyChoice { get; set; }
     public const float ReconnectGrace = 60f;
-    public const int ProtocolVersion = 41;
+    public const int ProtocolVersion = 46;
     public static NetworkLobby Instance { get; private set; }
     [SerializeField] private NetworkObject playerPrefab;
     [SerializeField] private GameObject offlinePlayerPrefab;
@@ -46,6 +48,8 @@ public sealed partial class NetworkLobby : MonoBehaviour
     [SerializeField] private ushort defaultPort = 7770;
     public SessionSnapshot Snapshot { get; private set; } = new SessionSnapshot();
     public string Status { get; private set; } = "Create a lobby or join with a friend's code.";
+    public string Problem { get; private set; }
+    public void DismissProblem() { if (Problem == null) return; Problem = null; Changed?.Invoke(); }
     public string Nickname { get; set; } = "Pig";
     public bool Busy { get; private set; }
     public bool Offline { get; private set; }
@@ -174,13 +178,14 @@ public sealed partial class NetworkLobby : MonoBehaviour
         resume = continuing ? CheckpointStore.Read() : null;
         round = resume?.round ?? 1;
         selectedGame = resume?.scene == SessionGameModes.GrandpaScene ? SessionGameMode.GrandpasFridge : SessionGameMode.BecomeAModel;
-        gameSelected = false;
+        ClearGameVotes();
         hosting = host; online = useOnline; intentionalStop = false; closing = false;
         admissionClosed = false; members.Clear(); connections.Clear(); banned.Clear();
         Snapshot = new SessionSnapshot(); phase = SessionPhase.Lobby;
         roundResults = null; offlineResults = null; InventoryOpen = false; CargoOpen = false;
         ResetRoundPhotos();
         Nickname = CleanNickname(Nickname); PlayerPrefs.SetString("svinki.nickname", Nickname); PlayerPrefs.Save();
+        Problem = null;
     }
     public void CreateOnline(bool continuing = false) => BeginOnline(true, null, continuing);
     public void JoinOnline(string roomCode) => BeginOnline(false, roomCode, false);
@@ -214,7 +219,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         }
         catch (Exception error)
         {
-            if (token == operation) { await StopSession(); Report(error.Message); }
+            if (token == operation) { await StopSession(); Problem = error.Message; Report(error.Message); }
         }
         finally { if (token == operation) { if (!awaitingHello) Busy = false; Changed?.Invoke(); } }
     }
@@ -292,7 +297,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         if (args.ConnectionState == LocalConnectionState.Started) Send(SessionAction.Hello);
         if (args.ConnectionState != LocalConnectionState.Stopped || intentionalStop || closing) return;
         MenuVisible = true;
-        if (hosting || !InSession) { EndFromService("Connection closed. The host keeps the checkpoint."); return; }
+        if (hosting || !InSession) { EndFromService(awaitingHello && !hosting ? "The host did not respond. Check the code and connection, then try again." : "Connection closed. The host keeps the checkpoint."); return; }
         if (reconnect == null) reconnect = StartCoroutine(Reconnect());
     }
     private IEnumerator Reconnect()
@@ -404,6 +409,9 @@ public sealed partial class NetworkLobby : MonoBehaviour
                 if (!CanConfirmGrandpaClass(caller, request.Target)) return;
                 caller.GrandpaClassReady = true;
                 if (caller.GrandpaRole == GrandpaRole.Pig) caller.PigClassId = request.Target;
+                break;
+            case SessionAction.ChoosingGame:
+                caller.ChoosingGame = request.Value && InLobbyRoom(caller);
                 break;
             case SessionAction.ReturnToLobby:
                 if (caller.Id == hostIdentity && phase == SessionPhase.Round && selectedGame == SessionGameMode.GrandpasFridge) ReturnToLobby();
@@ -579,7 +587,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
             var unload = SceneManager.UnloadSceneAsync(scene);
             while (unload != null && !unload.isDone) yield return null;
         }
-        offlineRound++; gameSelected = false; offlineResults = null; Busy = false; LoadOfflineWorld(FriendslopSceneName);
+        offlineRound++; ClearGameVotes(); offlineResults = null; Busy = false; LoadOfflineWorld(FriendslopSceneName);
     }
     public void OutfitChanged(NetworkPlayer player)
     {
@@ -589,7 +597,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     private void OnUnloadEnd(SceneUnloadEndEventArgs args)
     {
         if (!args.QueueData.AsServer || phase != SessionPhase.Returning) return;
-        roundScene = default; phase = SessionPhase.Lobby; round++; resume = null; gameSelected = false;
+        roundScene = default; phase = SessionPhase.Lobby; round++; resume = null; ClearGameVotes();
         roundResults = null;
         foreach (Member member in members.Values.Where(p => p.Connection == null).ToArray()) RemoveMember(member);
         Publish();
@@ -598,7 +606,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     private void OnRemoteState(NetworkConnection connection, RemoteConnectionStateArgs args)
     {
         if (args.ConnectionState != RemoteConnectionState.Stopped || !connections.TryGetValue(connection, out Member member)) return;
-        connections.Remove(connection); member.Connection = null; member.Ready = false; member.FinishReady = false;
+        connections.Remove(connection); member.Connection = null; member.Ready = false; member.FinishReady = false; member.ChoosingGame = false;
         if (closing) return;
         if (member.Id == hostIdentity) { EndFromService("The host ended the session."); return; }
         if (phase == SessionPhase.Round || phase == SessionPhase.Lobby || IsGrandpaSelection(phase))
@@ -615,6 +623,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         if (member.Avatar != null && member.Avatar.IsSpawned) manager.ServerManager.Despawn(member.Avatar);
         member.Avatar = null; members.Remove(member.Id);
         if (member.Connection != null) connections.Remove(member.Connection);
+        TallyGameVotes();
     }
     private void Publish()
     {
@@ -626,7 +635,8 @@ public sealed partial class NetworkLobby : MonoBehaviour
                 colorSlot = p.ColorSlot,
                 wantsGrandpa = p.WantsGrandpa, grandpaClassReady = p.GrandpaClassReady, grandpaRole = p.GrandpaRole, pigClassId = p.PigClassId,
                 connected = p.Connection != null, ready = p.Ready, spectator = p.Spectator,
-                reservation = Mathf.Max(0f, p.ReservedUntil - Time.unscaledTime), appearance = p.Appearance, finishReady = p.FinishReady, eliminated = p.Eliminated }).ToArray()
+                reservation = Mathf.Max(0f, p.ReservedUntil - Time.unscaledTime), appearance = p.Appearance, finishReady = p.FinishReady, eliminated = p.Eliminated,
+                gameVote = p.GameVote, choosingGame = p.ChoosingGame }).ToArray()
         };
         string json = JsonUtility.ToJson(snapshot);
         foreach (NetworkConnection connection in connections.Keys) if (connection.IsActive)
@@ -692,7 +702,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         if (pending != null) { Busy = true; Report("Cancelling connection…"); await pending; }
         Busy = false; cancelling = false; Report("Connection cancelled.");
     }
-    private async void EndFromService(string message) { ++operation; await StopSession(); Report(message); }
+    private async void EndFromService(string message) { ++operation; await StopSession(); Problem = string.IsNullOrEmpty(message) ? null : message; Report(message); }
     private async Task StopSession()
     {
         if (closing) return;
@@ -718,7 +728,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         hosting = false; Busy = false; MenuVisible = true; members.Clear(); connections.Clear(); roundScene = default;
         ClearLockerPhotos();
         LastLobbyAnomalyRound = 0; LobbyAnomalyChoice = 0;
-        selectedGame = SessionGameMode.BecomeAModel; gameSelected = false; grandpaSelectionDeadline = 0;
+        selectedGame = SessionGameMode.BecomeAModel; ClearGameVotes(); grandpaSelectionDeadline = 0;
         Snapshot = new SessionSnapshot(); phase = SessionPhase.Menu; closing = false; roundResults = null; offlineResults = null; InventoryOpen = false; CargoOpen = false;
         ResetRoundPhotos();
         PhotoAlbum.Instance?.ResetRound();
@@ -731,7 +741,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     public void StartOffline()
     {
         if (Busy || InSession || Offline) return;
-        Offline = true; offlineRound = 1; selectedGame = SessionGameMode.BecomeAModel; gameSelected = false;
+        Offline = true; offlineRound = 1; selectedGame = SessionGameMode.BecomeAModel; ClearGameVotes();
         LoadOfflineWorld(FriendslopSceneName);
     }
 }

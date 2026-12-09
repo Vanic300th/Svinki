@@ -24,8 +24,11 @@ public sealed class HouseThing : MonoBehaviour
     [SerializeField] private bool shard;
     [Tooltip("Hangs on a wall and never moves as a whole. Its pieces still fall off.")]
     [SerializeField] private bool hung;
+    [Tooltip("Colliders on the core that stand in for this piece while it is attached. They switch off when the piece breaks off.")]
+    [SerializeField] private Collider[] attachedShapes = new Collider[0];
 
     private HouseThings registry;
+    private Rigidbody looseBody;
 
     public HouseThingWeight Weight => weight;
     public bool Breakable => breakable;
@@ -44,6 +47,8 @@ public sealed class HouseThing : MonoBehaviour
     public Collider[] WholeShapes { get; private set; }
     public Vector3 HomePosition { get; private set; }
     public Quaternion HomeRotation { get; private set; }
+
+    public bool StandsIn(Collider shape) => shape != null && System.Array.IndexOf(attachedShapes, shape) >= 0;
 
     public Vector3 Centre
     {
@@ -70,11 +75,11 @@ public sealed class HouseThing : MonoBehaviour
         {
             Attached = true;
             Core = transform.parent != null ? transform.parent.GetComponentInParent<HouseThing>(true) : null;
+            looseBody = GetComponent<Rigidbody>();
             if (shard) Show(false);
             return;
         }
-        Body = GetComponent<Rigidbody>();
-        if (Body == null) Body = gameObject.AddComponent<Rigidbody>();
+        Body = TryGetComponent(out Rigidbody body) ? body : Missing();
         Body.mass = mass;
         Body.isKinematic = true;
         Body.interpolation = RigidbodyInterpolation.None;
@@ -85,9 +90,13 @@ public sealed class HouseThing : MonoBehaviour
     {
         if (!Attached || Core == null) return;
         Attached = false;
+        foreach (Collider stand in attachedShapes)
+            if (stand != null) stand.enabled = false;
         if (shard) Show(true);
+        else
+            foreach (Collider shape in Shapes) shape.enabled = true;
         transform.SetParent(Core.transform.parent, true);
-        Body = gameObject.AddComponent<Rigidbody>();
+        Body = looseBody != null ? looseBody : Missing();
         Body.mass = mass;
         Body.isKinematic = !simulated;
         Body.interpolation = simulated ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
@@ -97,6 +106,12 @@ public sealed class HouseThing : MonoBehaviour
                 Physics.IgnoreCollision(shape, other, true);
         foreach (Collider whole in Core.WholeShapes) whole.enabled = false;
         Core.Lost(this);
+    }
+
+    private Rigidbody Missing()
+    {
+        Debug.LogError(name + " has no Rigidbody in the scene. Run Svinki/Grandpa's Fridge/Prepare house.", this);
+        return gameObject.AddComponent<Rigidbody>();
     }
 
     private void Lost(HouseThing lost)

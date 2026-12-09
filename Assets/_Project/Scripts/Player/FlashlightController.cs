@@ -148,7 +148,7 @@ public sealed class FlashlightController : MonoBehaviour
         if (hud == null) hud = GameHud.Find(this);
         if (hud == null) return;
         var lobby = NetworkLobby.Instance;
-        hud.SetFlashlight(lobby == null || lobby.InputAllowed && !lobby.MenuVisible, isOn);
+        hud.SetFlashlight((lobby == null || lobby.InputAllowed && !lobby.MenuVisible) && !CaptureHud.Covering && !GrandpaRoundHud.ResultsShown, isOn);
     }
 
     private void OnDisable()

@@ -17,7 +17,7 @@ public sealed class ProximityVoice : MonoBehaviour
     private float lastAdvance,lastPump;private int lastPosition;private bool requesting;
     private float[] captured;private int captureFrames;
     private readonly float[] frame=new float[VoiceCodec.FrameSamples];
-    [SerializeField,Tooltip("Push-to-talk status in the corner of the screen.")]private TMP_Text label;
+    [SerializeField,Tooltip("Push-to-talk status in the corner of the screen. May stay empty when a shared key hint row shows it.")]private TMP_Text label;
     [SerializeField]private Color idleColor=new Color(.76f,.85f,.89f);
     [SerializeField]private Color liveColor=new Color(.4f,1,.73f);
     private NetworkPlayer speaker;
@@ -40,6 +40,7 @@ public sealed class ProximityVoice : MonoBehaviour
         if(!held){StopCapture();if(Keyboard.current?.bKey.wasReleasedThisFrame==true)Status="HOLD B · VOICE · 25 m";}
         else if(microphone==null&&!requesting&&Keyboard.current.bKey.wasPressedThisFrame)StartCoroutine(BeginCapture());
         if(held&&microphone!=null)Pump();
+        if(label==null)return;
         bool visible=local!=null&&NetworkLobby.Instance!=null&&NetworkLobby.Instance.Results==null&&!NetworkLobby.Instance.MenuVisible&&!PlayerChat.IsOpen&&!EmoteWheel.IsOpen;
         if(label.gameObject.activeSelf!=visible)label.gameObject.SetActive(visible);
         GameLanguage.Set(label, local!=null&&local.IsDead?"VOICE MUTED · SPECTATING":Status);label.color=IsTransmitting?liveColor:idleColor;

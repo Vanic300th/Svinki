@@ -14,7 +14,16 @@ public enum FoodPlace
     Bedroom = 1 << 6,
     Study = 1 << 7,
     Garden = 1 << 8,
-    GardenBed = 1 << 9
+    GardenBed = 1 << 9,
+    Workshop = 1 << 10,
+    Bathroom = 1 << 11,
+    Greenhouse = 1 << 12,
+    Hall = 1 << 13,
+    Butcher = 1 << 14,
+    Boiler = 1 << 15,
+    Stash = 1 << 16,
+    Yard = 1 << 17,
+    Orchard = 1 << 18
 }
 
 [DisallowMultipleComponent]
@@ -25,16 +34,19 @@ public sealed class FoodSpot : MonoBehaviour
     [SerializeField, Min(0f)] private float room = 0.3f;
     [Tooltip("Free height above the surface.")]
     [SerializeField, Min(0f)] private float headroom = 0.5f;
+    [Tooltip("Grandpa snacks here: his half-eaten dishes are left on such spots when a level starts.")]
+    [SerializeField] private bool grandpas;
 
     public FoodPlace Place => place;
     public float Room => room;
     public float Headroom => headroom;
+    public bool Grandpas => grandpas;
 
     public bool Fits(float radius, float height, float space) => radius <= Mathf.Min(room, space) && height <= headroom;
 
     private void OnDrawGizmosSelected()
     {
-        Gizmos.color = place == FoodPlace.Fridge ? new Color(0.4f, 0.8f, 1f) : new Color(1f, 0.75f, 0.3f);
+        Gizmos.color = place == FoodPlace.Fridge ? new Color(0.4f, 0.8f, 1f) : grandpas ? new Color(0.85f, 0.45f, 1f) : new Color(1f, 0.75f, 0.3f);
         Gizmos.matrix = transform.localToWorldMatrix;
         Gizmos.DrawWireCube(Vector3.up * headroom * 0.5f, new Vector3(room * 2f, headroom, room * 2f));
         Gizmos.DrawLine(Vector3.zero, Vector3.back * room);
