@@ -50,6 +50,9 @@ public sealed class LobbyProp : LobbyInteractable
                 "Plastic jug" => ("Plastic jug", "Пластиковая канистра"),
                 "Rubber duck" => ("Rubber duck", "Резиновая уточка"),
                 "Ratchet wrench" => ("Ratchet wrench", "Ключ с трещоткой"),
+                "Paper cup" => ("Paper cup", "Бумажный стаканчик"),
+                "Traffic cone" => ("Traffic cone", "Дорожный конус"),
+                "Plastic bottle" => ("Plastic bottle", "Пластиковая бутылка"),
                 _ => ("Item", "Предмет")
             }
         };

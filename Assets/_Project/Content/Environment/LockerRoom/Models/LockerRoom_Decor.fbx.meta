@@ -1,0 +1,576 @@
+fileFormatVersion: 2
+guid: b60467a29f5084f76b3856bf82eafd43
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_19th_Century_Paper_Clutter_Receipts
+    second: {fileID: 2100000, guid: c0224bf4c1faa4ff088e494d4a2a32b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Bolt_001
+    second: {fileID: 2100000, guid: 97a032a4aeabf4785ab36994fc2624ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Circle_003
+    second: {fileID: 2100000, guid: 77dde649427ef4694b511715d3cb0354, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Circle_011
+    second: {fileID: 2100000, guid: 01c7a104efdfe4af397e9e73dbc973cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Colored_in_Drawing_of_a_Man_a_House_and_a_Tree
+    second: {fileID: 2100000, guid: 7f037794ce1b5461a88a8d0b2e73ed1e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Cube_003
+    second: {fileID: 2100000, guid: 6ae246154a0654cfabe8f291d75d3fce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Cube_016
+    second: {fileID: 2100000, guid: d4786df21efb840fca44cb717277066d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Cube_023
+    second: {fileID: 2100000, guid: 9f19eee03282d4963a49632dea07ae09, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Cup_body
+    second: {fileID: 2100000, guid: 939b73311df084a45831ba514f41d848, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Decal_graffiti_02_boom
+    second: {fileID: 2100000, guid: 4253cd26370d442b6b47796c98b03bea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Decal_graffiti_03_no_rules
+    second: {fileID: 2100000, guid: 6feb65673800d412e9638d919ab177a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Decal_graffiti_04_game_on
+    second: {fileID: 2100000, guid: ba54d16693dfe4325aedd19f89c13b17, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Decal_graffiti_07_smiley
+    second: {fileID: 2100000, guid: d2922e8d08f794ac08fb191e2e019808, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Decal_graffiti_08_love
+    second: {fileID: 2100000, guid: 011782f8c94dc42b8ad04f72c13c4063, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Decal_graffiti_11_make_streetart_sonrie
+    second: {fileID: 2100000, guid: 64d71a09e80924771aa1c3232929a7ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Girl_with_Doll_in_the_Fields_Painting
+    second: {fileID: 2100000, guid: d52c05cd8a2ab489e88181829067f84c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Leather_Couch
+    second: {fileID: 2100000, guid: 0acce198603044c99920d0a2eba2e08c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Old_wardrobe
+    second: {fileID: 2100000, guid: 714b8936522824031b71c5c3494905be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Old_wardrobe_001
+    second: {fileID: 2100000, guid: f94230b7837a44950912af3936d0de28, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Poster_carzilla
+    second: {fileID: 2100000, guid: 5347da14a24b745549db0c45ed4b948a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Poster_mars
+    second: {fileID: 2100000, guid: 64d74589636e241da96e5387576f07c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Poster_zagruzheno_1
+    second: {fileID: 2100000, guid: 8240d02bec008446bbbdd2f03d800764, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Poster_zagruzheno_1_1
+    second: {fileID: 2100000, guid: ccd33030fbde14258b9037d7e012efef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Poster_zagruzheno_1_2
+    second: {fileID: 2100000, guid: d4715f9d951304285833a246bba2a0bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Poster_zagruzheno_2
+    second: {fileID: 2100000, guid: afe98f2baf23c43c5a8e136efccb278c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Poster_zagruzheno_3
+    second: {fileID: 2100000, guid: 2d32bd3c466cc427c9007508b43bf955, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_StolMelkiy
+    second: {fileID: 2100000, guid: a421a03b9b2074392b48fb3b99b59d66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_Vintage_Table
+    second: {fileID: 2100000, guid: 577001f806afe40a5901afde8eee27a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_drawer_001
+    second: {fileID: 2100000, guid: 5d155ad7ac7af4bacac82c0a37aa9e16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_drawer_002
+    second: {fileID: 2100000, guid: f98440175111642b889bca8f2b62a75f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_drawer_003
+    second: {fileID: 2100000, guid: 0c4627cc8c63f47d08025ee515c682fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_frame_002
+    second: {fileID: 2100000, guid: 9bb6ecc3c45ce4c84a8fae0f6ede8691, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_hands
+    second: {fileID: 2100000, guid: 8d3419f3b03f04927b984b5fec18c4fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_mount_01
+    second: {fileID: 2100000, guid: 1d1d3cf2f31f548ddb5007a51f7eb824, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_mount_02
+    second: {fileID: 2100000, guid: c55fd2be45a554d2eb6530b451d43ba7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Bake_ring
+    second: {fileID: 2100000, guid: a07df86400334409db35bad1602350da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Black_plastic
+    second: {fileID: 2100000, guid: 4988ecb7d5641424b8b242d20b84ef58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Boite_m_tallique
+    second: {fileID: 2100000, guid: 46d961f6207e54c00840c387bf2f097a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Cardboard_Box_SQ01
+    second: {fileID: 2100000, guid: c03948015631249608a14c03c23f2793, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Chrome
+    second: {fileID: 2100000, guid: 6e4807f20d0754a43862d0e5712b1f90, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_DK_Pin_Green
+    second: {fileID: 2100000, guid: cc63bc54630514adb83c17db2a392cbb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Grey_leather
+    second: {fileID: 2100000, guid: 82e4385310ebe49a6971a898575ae80a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Legs_mat
+    second: {fileID: 2100000, guid: 3bd3609835a1c4f1c95b6c4ef577919a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_MDF_Freij_Mambar_Euxatex
+    second: {fileID: 2100000, guid: b58f6d540966b44ed81f4d9fb6c2db3e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_007
+    second: {fileID: 2100000, guid: ade2fe46a9e6d48c789983074438fd37, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_010
+    second: {fileID: 2100000, guid: 8f42e427820484ba59eed47c47a7613e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_011
+    second: {fileID: 2100000, guid: e0a6ac8b351e44c5abc795d9d3804e5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_012
+    second: {fileID: 2100000, guid: a31951626db814ca9b64c470da360e66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_015
+    second: {fileID: 2100000, guid: cf640913239d6494c8b1d74c1a4f607e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_016
+    second: {fileID: 2100000, guid: b292dab897e2344df9cee30ed2ef025e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_019
+    second: {fileID: 2100000, guid: c7121019f3e2b4356b301cfabd4415ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_020
+    second: {fileID: 2100000, guid: d59ca9dbf5ff54279a9dbc6ccad9f801, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_021
+    second: {fileID: 2100000, guid: bdedd972f5de448d1981d6d1d4548c8e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Material_023
+    second: {fileID: 2100000, guid: f1e5f7dc0af5440b882de99d26ff31fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_MetalText
+    second: {fileID: 2100000, guid: a9bf3e91898f6476c9bc456d04dca397, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Old_Wood_Planks2
+    second: {fileID: 2100000, guid: 24a1943b60e19415796cdbcd66d93aae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Plastic
+    second: {fileID: 2100000, guid: 3b5df48ef5e3745f181222cd503970c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Plastic_Black_Shiny
+    second: {fileID: 2100000, guid: 5b66e7b56f56243839ce90cf50fe6155, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Plastic_black_material
+    second: {fileID: 2100000, guid: 4ec5aaa5549084c1aa5f5dfbb56b8d9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_RoughMetal
+    second: {fileID: 2100000, guid: 4930e867b27df4ea99baef61454a7378, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Stylized_Wood
+    second: {fileID: 2100000, guid: de17e0ea7f46b44929f9a005e1fe47b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Sunlit_Blue_and_Yellow_Hopscotch
+    second: {fileID: 2100000, guid: c01468c1b6a13416789941e02b3ebb5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_Weathered_Blue_Painted_Metal
+    second: {fileID: 2100000, guid: 7c45d0129733247fb9dcc8f80bb46a45, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_WheelExt
+    second: {fileID: 2100000, guid: fa21912d0bd1f4166a7fd9f119fb9b59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_b11
+    second: {fileID: 2100000, guid: 56a9ea06fae2f436cb77dadc5caa1cff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_barrel_02
+    second: {fileID: 2100000, guid: c121ccdda3d61459eba2c3da4ea7dc49, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_bath_001
+    second: {fileID: 2100000, guid: 9e60f5594ae344442a344a06608de024, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_black_metal
+    second: {fileID: 2100000, guid: ee11868a08aad4b28a11ec76dddf436b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_cardboard_box
+    second: {fileID: 2100000, guid: 49fc2e28596734c3a95ce8031a366831, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_cement_bag
+    second: {fileID: 2100000, guid: 5e6fb6fec86434ca0915b1b449423a68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_chrome
+    second: {fileID: 2100000, guid: 6e4807f20d0754a43862d0e5712b1f90, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_chrome_001
+    second: {fileID: 2100000, guid: a23195c895c1e4b4e91861dc87dd6551, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_cigarette_pack_001
+    second: {fileID: 2100000, guid: 93aadcda508554eb3b4bfca6015763f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_frame
+    second: {fileID: 2100000, guid: 72fa7ea415509414c993a680342c9a43, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_frame_001
+    second: {fileID: 2100000, guid: 1a2ad9f8b8aab479d86f1cc2e0fdaac2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_galicho
+    second: {fileID: 2100000, guid: f7fabd6117be24e2aad5e8a2f0923a59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_hoop_wall
+    second: {fileID: 2100000, guid: 564bb8e5a07d34e05ad6571c3333b5ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_magazine01
+    second: {fileID: 2100000, guid: 4277cf627c4894866b6b5eb8772786bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_magazine01_001
+    second: {fileID: 2100000, guid: f7e6adbd27ec44e6fb703454c4529c82, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_magazine01_002
+    second: {fileID: 2100000, guid: dbd56fd22c19d4e3f82655e6ccf782b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_magazine01_003
+    second: {fileID: 2100000, guid: 1492995c45e104a2b9909c6444196b35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_magazine01_004
+    second: {fileID: 2100000, guid: 61b90130ada2740b19d71e9c8e6a75c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_magazine01_005
+    second: {fileID: 2100000, guid: d471ac039c7cc48b7b35ab0643993694, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_metal_tool_chest
+    second: {fileID: 2100000, guid: f17dc1ead488b4e97a3cb5dc835b6dfe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_painting
+    second: {fileID: 2100000, guid: 527b003097d6540b4b13b0cb9c996961, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_painting_001
+    second: {fileID: 2100000, guid: 7e843d9b4f33049148465885a89c9d4d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_plasticRed_001
+    second: {fileID: 2100000, guid: 049b2641a64e74d319537fe47d54f015, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_portable_welding_cart
+    second: {fileID: 2100000, guid: c87dd1cc7ad5045018cbd000017be280, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_shiny_metal_001
+    second: {fileID: 2100000, guid: ec8c37b3b058c4b62bc88038bd87b6f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_stationery_supplies
+    second: {fileID: 2100000, guid: 555d5f10373bc4a37ada8364118c9814, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_vintage_day_bed
+    second: {fileID: 2100000, guid: 988ab120f48434d55b5fe31d5542f489, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LR_wire_039002002
+    second: {fileID: 2100000, guid: 2524e56d876384bbdb7caedd922a8b9c, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 0
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
