@@ -7,21 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Petal_Red
-    second: {fileID: 2100000, guid: 08f7034198a4a4040b28bea56bfbb06e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Petal_White
-    second: {fileID: 2100000, guid: 8b107273840bf6f4c86a665046375b36, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Petal_Yellow
-    second: {fileID: 2100000, guid: b2a87cc557ffb5146abfc74250b24c56, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: M_Plant_Leaf
     second: {fileID: 2100000, guid: e2a1120906f9f764db04dc1c5e6dfc7d, type: 2}
   - first:

@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Food_Meat
-    second: {fileID: 2100000, guid: 580304b2a57fda54388c049c430a31c6, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: M_Metal_Brass
     second: {fileID: 2100000, guid: 772c17929f594f7459cc2de6ede9284a, type: 2}
   - first:

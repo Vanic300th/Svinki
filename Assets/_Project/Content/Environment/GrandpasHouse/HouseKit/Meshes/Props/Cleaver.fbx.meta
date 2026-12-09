@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: M_Blood_Pool
-    second: {fileID: 2100000, guid: 4d1b970c4f5340c40a9121d737a6dd6b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: M_Metal_Brass
     second: {fileID: 2100000, guid: 772c17929f594f7459cc2de6ede9284a, type: 2}
   - first:

@@ -9,11 +9,11 @@ public sealed class GrandpaTuning : ScriptableObject
     [Header("Level")]
     [Min(10f)] public float levelSeconds = 600f;
     [Tooltip("Share of all the food laid out on a level that a lone pig must eat to meet the quota.")]
-    [Range(0.05f, 1f)] public float quotaShareSolo = 0.4f;
+    [Range(0.05f, 1f)] public float quotaShareSolo = 0.29f;
     [Tooltip("Extra share of the food for every pig after the first.")]
-    [Range(0f, 0.5f)] public float quotaSharePerPig = 0.2f;
+    [Range(0f, 0.5f)] public float quotaSharePerPig = 0.135f;
     [Tooltip("The quota never asks for more than this share of the food.")]
-    [Range(0.05f, 1f)] public float quotaShareMost = 0.65f;
+    [Range(0.05f, 1f)] public float quotaShareMost = 0.45f;
     [Tooltip("The quota is rounded to a multiple of this much fullness.")]
     [Min(1f)] public float quotaStep = 5f;
     [Tooltip("How many dishes Grandpa has already started when a level begins (fewest, most). They lie half-eaten on his snack spots.")]
@@ -150,6 +150,10 @@ public sealed class GrandpaTuning : ScriptableObject
     [Header("Food")]
     [Tooltip("Cores, bones and empty tins that stay on a level at once; the oldest crumble away.")]
     [Min(0)] public int leftoverLimit = 30;
+    [Tooltip("Food spots no higher than this above the floor count as low.")]
+    [Min(0f)] public float lowSpotHeight = 1.2f;
+    [Tooltip("How much likelier a dish is laid on a low open spot than on a high one or one tucked away in a stash or the fridge.")]
+    [Min(1f)] public float lowSpotWeight = 2f;
 
     [Header("Big food on a spring (carried like in R.E.P.O.)")]
     [Tooltip("Pigs that can carry one big dish together.")]

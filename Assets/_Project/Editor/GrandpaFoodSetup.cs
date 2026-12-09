@@ -68,6 +68,7 @@ public static class GrandpaFoodSetup
     private const float FloorSearch = 1f;
     private const float FloorMatch = 0.25f;
     private static readonly float[] StandRings = { 0.6f, 0.75f, 0.9f, 1.05f, 1.2f, 1.35f };
+    private const FoodPlace Outdoors = FoodPlace.Garden | FoodPlace.GardenBed | FoodPlace.Greenhouse | FoodPlace.Yard | FoodPlace.Orchard;
     private const int StandAngles = 24;
 
     private readonly struct Dish
@@ -124,80 +125,80 @@ public static class GrandpaFoodSetup
             PrimitiveType.Cube, new Vector3(0.8f, 0.3f, 0.56f), new Color(0.82f, 0.5f, 0.2f), 12f, snack: true),
         new Dish("Watermelon", "Watermelon", "Арбуз", 10f, 32f, BigStages,
             FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Garden | FoodPlace.GardenBed | FoodPlace.Greenhouse, 1, true,
-            PrimitiveType.Sphere, new Vector3(0.59f, 0.45f, 0.45f), new Color(0.22f, 0.5f, 0.2f), 20f, FoodTexture.Crunchy),
+            PrimitiveType.Sphere, new Vector3(0.59f, 0.45f, 0.45f), new Color(0.22f, 0.5f, 0.2f), 20f, FoodTexture.Crunchy, extra: 1),
         new Dish("Pasta", "Pasta", "Паста", 6f, 14f, SmallStages, FoodPlace.Fridge | FoodPlace.Kitchen | FoodPlace.Dining, 2, false,
             PrimitiveType.Cylinder, new Vector3(0.57f, 0.08f, 0.57f), new Color(0.95f, 0.8f, 0.5f), snack: true, extra: 1),
         new Dish("Beans", "Beans", "Фасоль", 4f, 11f, SmallStages,
-            FoodPlace.Pantry | FoodPlace.Cellar | FoodPlace.Kitchen | FoodPlace.Workshop, 2, false,
+            FoodPlace.Pantry | FoodPlace.Cellar | FoodPlace.Kitchen | FoodPlace.Workshop | FoodPlace.Boiler | FoodPlace.Stash, 3, false,
             PrimitiveType.Cylinder, new Vector3(0.2f, 0.14f, 0.2f), new Color(0.8f, 0.3f, 0.2f), snack: true, extra: 1),
         new Dish("Noodles", "Noodles", "Лапша", 4.5f, 11f, SmallStages,
-            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Study | FoodPlace.Workshop, 2, false,
-            PrimitiveType.Cube, new Vector3(0.36f, 0.21f, 0.29f), new Color(0.95f, 0.45f, 0.25f), snack: true, extra: 1),
+            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Study | FoodPlace.Workshop | FoodPlace.Stash, 2, false,
+            PrimitiveType.Cube, new Vector3(0.36f, 0.21f, 0.29f), new Color(0.95f, 0.45f, 0.25f), snack: true, extra: 2),
         new Dish("Milk", "Milk", "Молоко", 3f, 9f, SmallStages, FoodPlace.Fridge | FoodPlace.Kitchen, 2, false,
             PrimitiveType.Cylinder, new Vector3(0.19f, 0.23f, 0.19f), new Color(0.95f, 0.95f, 0.92f), texture: FoodTexture.Drink,
             spill: FoodSpill.Puddle, extra: 1),
         new Dish("Apple", "Apple", "Яблоко", 2f, 5f, SmallStages,
-            FoodPlace.Fridge | FoodPlace.Kitchen | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Bedroom, 1, false,
-            PrimitiveType.Sphere, new Vector3(0.22f, 0.2f, 0.22f), new Color(0.87f, 0.21f, 0.16f), texture: FoodTexture.Crunchy, snack: true),
+            FoodPlace.Fridge | FoodPlace.Kitchen | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Bedroom | FoodPlace.Hall | FoodPlace.Bathroom | FoodPlace.Stash, 2, false,
+            PrimitiveType.Sphere, new Vector3(0.22f, 0.2f, 0.22f), new Color(0.87f, 0.21f, 0.16f), texture: FoodTexture.Crunchy, snack: true, extra: 1),
         new Dish("Cake", "Cake", "Торт", 7f, 27f, BigStages, FoodPlace.Fridge, 1, true,
             PrimitiveType.Cylinder, new Vector3(0.62f, 0.15f, 0.62f), new Color(1f, 0.63f, 0.7f), 10f, snack: true),
         new Dish("Sandwich", "Sandwich", "Бутерброд", 4f, 11f, SmallStages,
-            FoodPlace.Fridge | FoodPlace.Kitchen | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Study | FoodPlace.Bedroom | FoodPlace.Workshop, 1, false,
+            FoodPlace.Fridge | FoodPlace.Kitchen | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Study | FoodPlace.Bedroom | FoodPlace.Workshop, 3, false,
             PrimitiveType.Cube, new Vector3(0.35f, 0.13f, 0.24f), new Color(0.98f, 0.75f, 0.43f), snack: true, extra: 2),
-        new Dish("Pie", "Pie", "Пирог", 6f, 18f, SmallStages, FoodPlace.Kitchen | FoodPlace.Dining | FoodPlace.Pantry, 1, false,
-            PrimitiveType.Cylinder, new Vector3(0.47f, 0.12f, 0.47f), new Color(1f, 0.58f, 0.24f), snack: true, extra: 1),
-        new Dish("Jam", "Jam", "Варенье", 4f, 9f, SmallStages, FoodPlace.Cellar | FoodPlace.Pantry, 1, false,
+        new Dish("Pie", "Pie", "Пирог", 6f, 18f, SmallStages, FoodPlace.Kitchen | FoodPlace.Dining | FoodPlace.Pantry, 2, false,
+            PrimitiveType.Cylinder, new Vector3(0.47f, 0.12f, 0.47f), new Color(1f, 0.58f, 0.24f), snack: true, extra: 2),
+        new Dish("Jam", "Jam", "Варенье", 4f, 9f, SmallStages, FoodPlace.Cellar | FoodPlace.Pantry | FoodPlace.Stash, 2, false,
             PrimitiveType.Cylinder, new Vector3(0.23f, 0.14f, 0.23f), new Color(0.66f, 0.19f, 0.36f)),
         new Dish("Cookie", "Cookie", "Печенье", 1.5f, 4f, SmallStages,
-            FoodPlace.Kitchen | FoodPlace.Living | FoodPlace.Bedroom | FoodPlace.Study | FoodPlace.Workshop | FoodPlace.Stash, 1, false,
+            FoodPlace.Kitchen | FoodPlace.Living | FoodPlace.Bedroom | FoodPlace.Study | FoodPlace.Workshop | FoodPlace.Stash | FoodPlace.Bathroom, 3, false,
             PrimitiveType.Cylinder, new Vector3(0.25f, 0.05f, 0.25f), new Color(0.92f, 0.63f, 0.39f), texture: FoodTexture.Crunchy, snack: true, extra: 3),
         new Dish("Pear", "Pear", "Груша", 2f, 5f, SmallStages,
-            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Dining | FoodPlace.Garden | FoodPlace.Greenhouse | FoodPlace.Bedroom, 1, false,
+            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Dining | FoodPlace.Garden | FoodPlace.Greenhouse | FoodPlace.Bedroom | FoodPlace.Hall, 3, false,
             PrimitiveType.Sphere, new Vector3(0.21f, 0.27f, 0.21f), new Color(0.67f, 0.78f, 0.23f), texture: FoodTexture.Crunchy, snack: true, extra: 1),
         new Dish("Bun", "Bun", "Булочка", 3f, 7f, SmallStages,
-            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Hall, 1, false,
+            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Hall | FoodPlace.Stash, 2, false,
             PrimitiveType.Sphere, new Vector3(0.31f, 0.19f, 0.29f), new Color(0.94f, 0.72f, 0.38f), snack: true, extra: 2),
         new Dish("Chocolate", "Chocolate", "Шоколад", 2.5f, 7f, SmallStages,
-            FoodPlace.Bedroom | FoodPlace.Study | FoodPlace.Living | FoodPlace.Stash | FoodPlace.Workshop | FoodPlace.Bathroom, 1, false,
+            FoodPlace.Bedroom | FoodPlace.Study | FoodPlace.Living | FoodPlace.Stash | FoodPlace.Workshop | FoodPlace.Bathroom, 3, false,
             PrimitiveType.Cube, new Vector3(0.22f, 0.08f, 0.31f), new Color(0.48f, 0.26f, 0.17f), texture: FoodTexture.Crunchy, snack: true, extra: 2),
         new Dish("BerryJam", "Berry jam", "Ягодное варенье", 4f, 9f, SmallStages,
             FoodPlace.Cellar | FoodPlace.Pantry | FoodPlace.Stash, 1, false,
-            PrimitiveType.Cylinder, new Vector3(0.24f, 0.16f, 0.24f), new Color(0.65f, 0.27f, 0.57f)),
+            PrimitiveType.Cylinder, new Vector3(0.24f, 0.16f, 0.24f), new Color(0.65f, 0.27f, 0.57f), extra: 1),
         new Dish("Orange", "Orange", "Апельсин", 2f, 5f, SmallStages,
-            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Greenhouse, 1, false,
+            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Dining | FoodPlace.Living | FoodPlace.Greenhouse | FoodPlace.Stash, 2, false,
             PrimitiveType.Sphere, new Vector3(0.33f, 0.3f, 0.33f), new Color(1f, 0.48f, 0.075f), snack: true, extra: 2),
         new Dish("Pizza", "Pizza", "Пицца", 8f, 23f, BigStages,
             FoodPlace.Kitchen | FoodPlace.Living | FoodPlace.Study | FoodPlace.Workshop, 1, false,
-            PrimitiveType.Cylinder, new Vector3(0.56f, 0.02f, 0.56f), new Color(0.95f, 0.62f, 0.25f), snack: true, extra: 1),
+            PrimitiveType.Cylinder, new Vector3(0.56f, 0.02f, 0.56f), new Color(0.95f, 0.62f, 0.25f), snack: true, extra: 2),
         new Dish("Pancakes", "Pancakes", "Блины", 7f, 18f, BigStages, FoodPlace.Kitchen | FoodPlace.Dining | FoodPlace.Living, 1, false,
-            PrimitiveType.Cylinder, new Vector3(0.4f, 0.08f, 0.4f), new Color(0.93f, 0.72f, 0.4f), snack: true, extra: 1),
+            PrimitiveType.Cylinder, new Vector3(0.4f, 0.08f, 0.4f), new Color(0.93f, 0.72f, 0.4f), snack: true, extra: 2),
         new Dish("Cheese", "Cheese", "Сыр", 5f, 14f, 4,
-            FoodPlace.Pantry | FoodPlace.Cellar | FoodPlace.Fridge | FoodPlace.Butcher | FoodPlace.Stash, 1, false,
+            FoodPlace.Pantry | FoodPlace.Cellar | FoodPlace.Fridge | FoodPlace.Butcher | FoodPlace.Stash, 2, false,
             PrimitiveType.Cylinder, new Vector3(0.36f, 0.06f, 0.36f), new Color(0.98f, 0.82f, 0.35f), snack: true, extra: 1),
         new Dish("Sausage", "Sausage", "Колбаса", 4.5f, 14f, SmallStages,
-            FoodPlace.Pantry | FoodPlace.Cellar | FoodPlace.Kitchen | FoodPlace.Butcher, 1, false,
+            FoodPlace.Pantry | FoodPlace.Cellar | FoodPlace.Kitchen | FoodPlace.Butcher | FoodPlace.Stash, 2, false,
             PrimitiveType.Cylinder, new Vector3(0.35f, 0.035f, 0.35f), new Color(0.6f, 0.25f, 0.2f), snack: true, extra: 2),
         new Dish("Eggs", "Eggs", "Яйца", 3f, 8f, SmallStages, FoodPlace.Fridge | FoodPlace.Kitchen, 1, false,
-            PrimitiveType.Cube, new Vector3(0.34f, 0.14f, 0.2f), new Color(0.95f, 0.92f, 0.85f), extra: 1),
+            PrimitiveType.Cube, new Vector3(0.34f, 0.14f, 0.2f), new Color(0.95f, 0.92f, 0.85f), extra: 2),
         new Dish("Pumpkin", "Pumpkin", "Тыква", 10f, 27f, BigStages, FoodPlace.GardenBed, 4, true,
             PrimitiveType.Sphere, new Vector3(0.52f, 0.33f, 0.52f), new Color(0.93f, 0.5f, 0.15f), 18f, FoodTexture.Crunchy),
         new Dish("Peas", "Peas", "Горох", 3.5f, 8f, SmallStages, FoodPlace.Pantry | FoodPlace.Cellar | FoodPlace.Boiler, 2, false,
             PrimitiveType.Cube, new Vector3(0.16f, 0.25f, 0.11f), new Color(0.77f, 0.6f, 0.39f), texture: FoodTexture.Crunchy,
             spill: FoodSpill.Peas),
         new Dish("Potatoes", "Potatoes", "Картошка", 6f, 16f, SmallStages,
-            FoodPlace.Cellar | FoodPlace.Pantry | FoodPlace.Hall | FoodPlace.Boiler, 1, false,
+            FoodPlace.Cellar | FoodPlace.Pantry | FoodPlace.Hall | FoodPlace.Boiler, 3, false,
             PrimitiveType.Cylinder, new Vector3(0.44f, 0.11f, 0.39f), new Color(0.62f, 0.45f, 0.28f), texture: FoodTexture.Crunchy, extra: 1),
         new Dish("Corn", "Corn", "Кукуруза", 3f, 6f, SmallStages,
-            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Garden | FoodPlace.Greenhouse | FoodPlace.Yard, 2, false,
+            FoodPlace.Kitchen | FoodPlace.Pantry | FoodPlace.Garden | FoodPlace.Greenhouse | FoodPlace.Yard | FoodPlace.Hall, 3, false,
             PrimitiveType.Cube, new Vector3(0.44f, 0.07f, 0.12f), new Color(0.96f, 0.78f, 0.2f), texture: FoodTexture.Crunchy, snack: true, extra: 2),
         new Dish("Carrot", "Carrot", "Морковь", 2.5f, 5f, SmallStages,
-            FoodPlace.Garden | FoodPlace.Pantry | FoodPlace.Kitchen | FoodPlace.Greenhouse | FoodPlace.Cellar, 1, false,
+            FoodPlace.Garden | FoodPlace.Pantry | FoodPlace.Kitchen | FoodPlace.Greenhouse | FoodPlace.Cellar | FoodPlace.Hall | FoodPlace.Yard, 2, false,
             PrimitiveType.Cube, new Vector3(0.46f, 0.09f, 0.24f), new Color(0.93f, 0.47f, 0.13f), texture: FoodTexture.Crunchy, snack: true, extra: 3),
         new Dish("Soup", "Soup", "Суп", 6f, 16f, SmallStages, FoodPlace.Fridge | FoodPlace.Kitchen | FoodPlace.Dining, 1, false,
-            PrimitiveType.Cylinder, new Vector3(0.33f, 0.065f, 0.27f), new Color(0.17f, 0.5f, 0.55f), texture: FoodTexture.Drink, snack: true, extra: 1),
+            PrimitiveType.Cylinder, new Vector3(0.33f, 0.065f, 0.27f), new Color(0.17f, 0.5f, 0.55f), texture: FoodTexture.Drink, snack: true, extra: 2),
         new Dish("DogFood", "Dog food", "Собачий корм", 4f, 9f, SmallStages,
             FoodPlace.Yard | FoodPlace.Hall | FoodPlace.Kitchen, 1, false,
-            PrimitiveType.Cylinder, new Vector3(0.24f, 0.05f, 0.29f), new Color(0.8f, 0.2f, 0.18f), texture: FoodTexture.Crunchy),
+            PrimitiveType.Cylinder, new Vector3(0.24f, 0.05f, 0.29f), new Color(0.8f, 0.2f, 0.18f), texture: FoodTexture.Crunchy, extra: 1),
         new Dish("IceCream", "Ice cream", "Мороженое", 4f, 14f, SmallStages, FoodPlace.Fridge, 1, false,
             PrimitiveType.Cylinder, new Vector3(0.15f, 0.09f, 0.15f), new Color(0.96f, 0.75f, 0.8f), extra: 1),
         new Dish("YardApple", "Fallen apple", "Яблоко", 2f, 5f, SmallStages, FoodPlace.Orchard, 6, false,
@@ -212,6 +213,7 @@ public static class GrandpaFoodSetup
         public readonly Vector3 Point;
         public readonly float Lift;
         public readonly bool Grandpas;
+        public readonly string Area;
 
         public Hint(FoodPlace place, float x, float y, float z, float lift = ProbeLift)
         {
@@ -220,6 +222,7 @@ public static class GrandpaFoodSetup
             Point = new Vector3(x, y, z);
             Lift = lift;
             Grandpas = false;
+            Area = AreaOf(place, null);
         }
 
         public Hint(FoodPlace place, string anchor, float x, float y, float z, bool grandpas = false, float lift = ProbeLift)
@@ -229,9 +232,27 @@ public static class GrandpaFoodSetup
             Point = new Vector3(x, y, z);
             Lift = lift;
             Grandpas = grandpas;
+            Area = AreaOf(place, anchor);
         }
 
-        public Hint At(Vector3 world) => new Hint(Place, null, world.x, world.y, world.z, Grandpas, Lift);
+        private Hint(Hint source, Vector3 world)
+        {
+            Place = source.Place;
+            Anchor = null;
+            Point = world;
+            Lift = source.Lift;
+            Grandpas = source.Grandpas;
+            Area = source.Area;
+        }
+
+        public Hint At(Vector3 world) => new Hint(this, world);
+
+        private static string AreaOf(FoodPlace place, string anchor)
+        {
+            string[] steps = anchor == null ? new string[0] : anchor.Split('/');
+            bool indoors = (place & Outdoors) == 0 && steps.Length > 3 && steps[0] == GrandpaHouseBuilder.RootName;
+            return indoors ? steps[1] + "/" + steps[2] : place.ToString();
+        }
     }
 
     private static readonly Hint[] Hints =
@@ -290,6 +311,21 @@ public static class GrandpaFoodSetup
         new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Stash/Furniture/Chest_Large#1", -0.003f, 1.412f, 0.015f, false, 0.15f),
         new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Stash/Furniture/Shelving_3m", 1.15f, 1.1f, 0f, false, 0.15f),
         new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Stash/Furniture/Shelving_3m#1", 1.15f, 1.1f, 0f, false, 0.15f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Ground floor/Kitchen/Room_G_Kitchen", 9.008f, 0f, 5.57f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Ground floor/Kitchen/Counter_Sink_2m", 0.28f, 0.25f, 0.658f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Ground floor/Kitchen/Furniture/Dresser_Kitchen", -0.588f, 0.25f, 0.08f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Ground floor/Dining room/Room_G_Dining", 4.283f, 0f, 7.251f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Ground floor/Living room/Furniture/Gramophone", 0.13f, 0.37f, 0.03f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Bedroom/Room_U_Bedroom", 9.93f, 0f, 6.246f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Bedroom/Room_U_Bedroom", 6.33f, 0f, 8.046f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Bedroom/Furniture/Wardrobe", -0.444f, 0.26f, -0.058f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Library/Room_U_Library", 4.42f, 0f, 11.074f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Library/Furniture/Bookcase_C", -0.01f, 0.23f, -0.258f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Wardrobe/Furniture/Wardrobe#2", -0.444f, 0.26f, -0.058f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Stash/Furniture/Chest_Large", 0.217f, 0.14f, -0.069f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Workshop/Furniture/Workbench", -0.12f, 0.48f, -0.005f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Basement/Boiler room/Furniture/Workbench", -0.08f, 0.48f, -0.005f, false, 0.1f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Basement/Torture room/Furniture/Table_Butcher", -0.105f, 0.46f, -0.055f, false, 0.1f),
         new Hint(FoodPlace.Hall, "Grandpa's house/Upper floor/Upper hall/Furniture/Bench", 0f, 1f, 0f, false, 0.15f),
         new Hint(FoodPlace.Cellar, "Grandpa's house/Basement/Cellar/Furniture/Shelving_2m#1", -0.65f, 1.1f, -0.04f),
         new Hint(FoodPlace.Cellar, "Grandpa's house/Basement/Cellar/Furniture/Shelving_2m#1", 0.7f, 1.1f, -0.04f),
@@ -321,6 +357,40 @@ public static class GrandpaFoodSetup
         new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Stoop_Back", 5.4f, 0f, 33.45f, false, 0.15f),
         new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Chopping_Block", 0f, 0.86f, 0f, false, 0.15f),
         new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Well", 1.099f, 1.4f, -0.4f, false, 0.15f),
+        new Hint(FoodPlace.Living, "Grandpa's house/Ground floor/Living room/Furniture/Sofa", -1.607f, 1f, -0.561f),
+        new Hint(FoodPlace.Living, "Grandpa's house/Ground floor/Living room/Room_G_Living", 4.37f, 0f, 1.37f, false, 0.3f),
+        new Hint(FoodPlace.Living, "Grandpa's house/Ground floor/Living room/Room_G_Living", 4.37f, 0f, 14.37f, false, 0.3f),
+        new Hint(FoodPlace.Dining, "Grandpa's house/Ground floor/Dining room/Room_G_Dining", 2.8f, 0f, 17.37f, false, 0.3f),
+        new Hint(FoodPlace.Dining, "Grandpa's house/Ground floor/Dining room/Room_G_Dining", 5.8f, 0f, 6.37f, false, 0.3f),
+        new Hint(FoodPlace.Dining, "Grandpa's house/Ground floor/Dining room/Room_G_Dining", 8.8f, 0f, 12.37f, false, 0.3f),
+        new Hint(FoodPlace.Hall, "Grandpa's house/Ground floor/Hall/Room_G_Hall", 6.49f, 0f, 3.49f, false, 0.3f),
+        new Hint(FoodPlace.Hall, "Grandpa's house/Ground floor/Hall/Room_G_Hall", 1.49f, 0f, 2.49f, false, 0.3f),
+        new Hint(FoodPlace.Hall, "Grandpa's house/Ground floor/Vestibule/Room_G_Vestibule", 4.49f, 0f, 2.474f, false, 0.3f),
+        new Hint(FoodPlace.Hall, "Grandpa's house/Ground floor/Mudroom/Room_G_Mudroom", 1.37f, 0f, 3.8f, false, 0.3f),
+        new Hint(FoodPlace.Hall, "Grandpa's house/Upper floor/Upper hall/Room_U_Hall", 4.5f, 0f, 17.123f),
+        new Hint(FoodPlace.Hall, "Grandpa's house/Upper floor/Upper hall/Room_U_Hall", 7.096f, 0f, 2.5f),
+        new Hint(FoodPlace.Bedroom, "Grandpa's house/Upper floor/Bedroom/Furniture/Dresser", -0.41f, 2f, -0.265f),
+        new Hint(FoodPlace.Bedroom, "Grandpa's house/Upper floor/Bedroom/Room_U_Bedroom", 6.37f, 0f, 1.37f, false, 0.3f),
+        new Hint(FoodPlace.Bedroom, "Grandpa's house/Upper floor/Bedroom/Room_U_Bedroom", 9.37f, 0f, 10.37f, false, 0.3f),
+        new Hint(FoodPlace.Bathroom, "Grandpa's house/Upper floor/Bathroom/Room_U_Bathroom", 7.37f, 0f, 1.8f, false, 0.3f),
+        new Hint(FoodPlace.Bathroom, "Grandpa's house/Upper floor/Bathroom/Room_U_Bathroom", 4.37f, 0f, 3.8f, false, 0.3f),
+        new Hint(FoodPlace.Study, "Grandpa's house/Upper floor/Library/Room_U_Library", 11.8f, 0f, 7.8f, false, 0.3f),
+        new Hint(FoodPlace.Study, "Grandpa's house/Upper floor/Library/Room_U_Library", 17.8f, 0f, 3.8f, false, 0.3f),
+        new Hint(FoodPlace.Study, "Grandpa's house/Upper floor/Library/Room_U_Library", 2.24f, 0f, 3.85f),
+        new Hint(FoodPlace.Stash, "Grandpa's house/Upper floor/Wardrobe/Room_U_Wardrobe", 1.8f, 0f, 1.8f, false, 0.3f),
+        new Hint(FoodPlace.Workshop, "Grandpa's house/Upper floor/Workshop/Room_U_Workshop", 7.8f, 0f, 14.37f, false, 0.3f),
+        new Hint(FoodPlace.Cellar, "Grandpa's house/Basement/Passage/Furniture/Covered_Sofa", -1.155f, 1f, 0f),
+        new Hint(FoodPlace.Cellar, "Grandpa's house/Basement/Passage/Furniture/Covered_Table", 0.722f, 1.85f, 0f),
+        new Hint(FoodPlace.Cellar, "Grandpa's house/Basement/Cellar/Furniture/Sack_Feed#1", -0.118f, 1.06f, 0.111f),
+        new Hint(FoodPlace.Boiler, "Grandpa's house/Basement/Boiler room/Furniture/Workbench", 1.65f, 1.85f, -0.275f),
+        new Hint(FoodPlace.Boiler, "Grandpa's house/Basement/Boiler room/Room_B_Boiler", 7.8f, 0f, 10.8f, false, 0.3f),
+        new Hint(FoodPlace.Butcher, "Grandpa's house/Basement/Torture room/Room_B_Torture", 6.8f, 0f, 7.8f, false, 0.3f),
+        new Hint(FoodPlace.Butcher, "Grandpa's house/Basement/Torture room/Room_B_Torture", 1.8f, 0f, 11.8f, false, 0.3f),
+        new Hint(FoodPlace.Cellar, "Grandpa's house/Tower/Basement level/Furniture/WineRack", 0f, 1.95f, 0.081f),
+        new Hint(FoodPlace.Cellar, "Grandpa's house/Tower/Basement level/Room_B_Tower", 6.8f, 0f, 4.8f, false, 0.3f),
+        new Hint(FoodPlace.Hall, "Grandpa's house/Tower/Ground level/Tower_Landing", 2.8f, 0f, 2.324f, false, 0.3f),
+        new Hint(FoodPlace.Study, "Grandpa's house/Tower/Upper level/Tower_Platform", 2.65f, 0f, 2.65f, false, 0.3f),
+        new Hint(FoodPlace.Study, "Grandpa's house/Tower/Upper level/Tower_Platform", 1.65f, 0f, 4.65f, false, 0.3f),
         new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 43f, -1f, -7.4f, false, 0.15f),
         new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 41f, -1f, -5.4f, false, 0.15f),
         new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 39f, -1f, -7.4f, false, 0.15f),
@@ -346,7 +416,8 @@ public static class GrandpaFoodSetup
         public bool Ok;
         public string Why;
         public Vector3 Surface;
-        public float Room, Headroom, Stand;
+        public float Room, Headroom, Stand, Height;
+        public string Area;
         public Quaternion Facing;
         public string Support, Limit;
         public bool Grandpas;
@@ -380,6 +451,8 @@ public static class GrandpaFoodSetup
             spotData.FindProperty("room").floatValue = pair.Value.Room;
             spotData.FindProperty("headroom").floatValue = pair.Value.Headroom;
             spotData.FindProperty("grandpas").boolValue = pair.Value.Grandpas;
+            spotData.FindProperty("area").stringValue = pair.Value.Area;
+            spotData.FindProperty("height").floatValue = pair.Value.Height;
             spotData.ApplyModifiedPropertiesWithoutUndo();
             made.Add(spot);
         }
@@ -444,7 +517,8 @@ public static class GrandpaFoodSetup
         foreach (KeyValuePair<FoodPlace, Measured> pair in spots)
         {
             Measured spot = pair.Value;
-            report.AppendLine((spot.Ok ? "ok  " : "NO  ") + pair.Key + (spot.Grandpas ? " grandpa's" : "") + " " + spot.Surface.ToString("F2") +
+            report.AppendLine((spot.Ok ? "ok  " : "NO  ") + pair.Key + (spot.Grandpas ? " grandpa's" : "") + " in " + spot.Area + " " + spot.Surface.ToString("F2") +
+                " height " + spot.Height.ToString("F2") +
                 " room " + spot.Room.ToString("F2") +
                 " head " + spot.Headroom.ToString("F2") + " stand " + spot.Stand.ToString("F2") + " on " + spot.Support +
                 " limit " + spot.Limit + (spot.Ok ? "" : " - " + spot.Why));
@@ -545,7 +619,7 @@ public static class GrandpaFoodSetup
     }
 
     private static bool Suits(FoodSpot spot, FoodDefinition definition) =>
-        (spot.Place & definition.Places) != 0 && spot.Fits(definition.Radius, definition.Height, spot.Room);
+        (spot.Place & definition.Places) != 0 && spot.Fits(definition.Radius, definition.Height);
 
     private static Quaternion Turned(FoodPlace place, int number, Quaternion facing) =>
         place == FoodPlace.GardenBed ? facing * Quaternion.Euler(0f, number * BedTurnStep, 0f) : facing;
@@ -1046,7 +1120,7 @@ public static class GrandpaFoodSetup
 
     private static Measured Shape(Scene house, Hint hint, Renderer[] renderers)
     {
-        var spot = new Measured { Surface = hint.Point, Support = "-", Limit = "-", Grandpas = hint.Grandpas };
+        var spot = new Measured { Surface = hint.Point, Support = "-", Limit = "-", Grandpas = hint.Grandpas, Area = hint.Area };
         if (!Nearest(house, hint.Point + Vector3.up * hint.Lift, Vector3.down, hint.Lift + ProbeDepth, out RaycastHit ground))
             return Fail(spot, "no surface under the point");
         spot.Surface = ground.point;
@@ -1057,13 +1131,20 @@ public static class GrandpaFoodSetup
         var thing = ground.collider.GetComponentInParent<HouseThing>();
         bool onPiece = thing != null && thing.GetComponentsInChildren<HouseThing>(true).Any(part => part.Piece && part.StandsIn(ground.collider));
         if (thing != null && (thing.Weight == HouseThingWeight.Light || onPiece)) return Fail(spot, "lies on a light loose thing");
-        foreach (Collider zone in Physics.OverlapSphere(spot.Surface + Vector3.up * 0.15f, 0.12f, Physics.AllLayers, QueryTriggerInteraction.Collide))
-            if (zone.gameObject.scene == house && zone.GetComponentInParent<HidingSpot>() != null) return Fail(spot, "inside a hiding place");
+        if (hint.Place != FoodPlace.Stash)
+            foreach (Collider zone in Physics.OverlapSphere(spot.Surface + Vector3.up * 0.15f, 0.12f, Physics.AllLayers, QueryTriggerInteraction.Collide))
+                if (zone.gameObject.scene == house && zone.GetComponentInParent<HidingSpot>() != null) return Fail(spot, "inside a hiding place");
 
         float headroom = MostHeadroom;
         if (Nearest(house, spot.Surface + Vector3.up * ColumnStart, Vector3.up, MostHeadroom, out RaycastHit ceiling))
             headroom = Mathf.Min(headroom, ceiling.distance + ColumnStart);
         var mine = new HashSet<Renderer>(owner.GetComponentsInChildren<Renderer>(true));
+        if (hint.Place == FoodPlace.Stash)
+            foreach (Collider zone in Physics.OverlapSphere(spot.Surface + Vector3.up * 0.15f, 0.12f, Physics.AllLayers, QueryTriggerInteraction.Collide))
+            {
+                HidingSpot hide = zone.gameObject.scene == house ? zone.GetComponentInParent<HidingSpot>() : null;
+                if (hide != null && hide.transform.parent != null) mine.UnionWith(hide.transform.parent.GetComponentsInChildren<Renderer>(true));
+            }
         foreach (Renderer part in renderers)
         {
             if (mine.Contains(part)) continue;
@@ -1168,6 +1249,7 @@ public static class GrandpaFoodSetup
             return;
         }
         spot.Stand = best;
+        spot.Height = spot.Surface.y - bestStand.y;
         Vector3 away = spot.Surface - bestStand;
         away.y = 0f;
         spot.Facing = away.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(away.normalized, Vector3.up) : Quaternion.identity;

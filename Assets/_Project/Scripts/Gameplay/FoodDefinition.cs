@@ -54,6 +54,7 @@ public sealed class FoodDefinition : ScriptableObject
     [NonSerialized] private bool measured;
     [NonSerialized] private Vector3 extent;
     [NonSerialized] private float leftoverRadius;
+    [NonSerialized] private Bounds footprint;
 
     public string DisplayName => GameLanguage.Code == "ru" ? russianName : englishName;
     public int StageCount => Mathf.Max(1, stages != null ? stages.Length : 0);
@@ -64,6 +65,14 @@ public sealed class FoodDefinition : ScriptableObject
     public bool GrandpaSnack => grandpaSnack;
     public float Radius => Mathf.Max(Extent.x, Extent.z) * 0.5f;
     public float Height => Extent.y;
+    public Bounds Footprint
+    {
+        get
+        {
+            Measure();
+            return footprint;
+        }
+    }
     public float LeftoverRadius
     {
         get
@@ -108,20 +117,24 @@ public sealed class FoodDefinition : ScriptableObject
     {
         if (measured) return;
         var reach = Vector3.zero;
+        var box = new Bounds();
         bool any = false;
-        for (int stage = 0; stage < StageCount; stage++) any |= Spread(Model(stage), ref reach);
+        for (int stage = 0; stage < StageCount; stage++) any |= Spread(Model(stage), ref reach, ref box, any);
         if (!any)
         {
             bool tall = shape == PrimitiveType.Cylinder || shape == PrimitiveType.Capsule;
             reach = new Vector3(size.x * 0.5f, tall ? size.y * 2f : size.y, size.z * 0.5f);
+            box.SetMinMax(new Vector3(-reach.x, 0f, -reach.z), reach);
         }
         extent = new Vector3(reach.x * 2f, reach.y, reach.z * 2f);
+        footprint = box;
         var rest = Vector3.zero;
-        leftoverRadius = Spread(leftover, ref rest) ? Mathf.Max(rest.x, rest.z) : Mathf.Max(reach.x, reach.z);
+        var restBox = new Bounds();
+        leftoverRadius = Spread(leftover, ref rest, ref restBox, false) ? Mathf.Max(rest.x, rest.z) : Mathf.Max(reach.x, reach.z);
         measured = true;
     }
 
-    private static bool Spread(GameObject model, ref Vector3 reach)
+    private static bool Spread(GameObject model, ref Vector3 reach, ref Bounds box, bool boxed)
     {
         if (model == null) return false;
         bool any = false;
@@ -136,6 +149,8 @@ public sealed class FoodDefinition : ScriptableObject
                 Vector3 point = toRoot.MultiplyPoint3x4(mesh.center + Vector3.Scale(mesh.extents,
                     new Vector3((corner & 1) == 0 ? -1f : 1f, (corner & 2) == 0 ? -1f : 1f, (corner & 4) == 0 ? -1f : 1f)));
                 reach = new Vector3(Mathf.Max(reach.x, Mathf.Abs(point.x)), Mathf.Max(reach.y, point.y), Mathf.Max(reach.z, Mathf.Abs(point.z)));
+                if (boxed || any) box.Encapsulate(point);
+                else box = new Bounds(point, Vector3.zero);
                 any = true;
             }
         }

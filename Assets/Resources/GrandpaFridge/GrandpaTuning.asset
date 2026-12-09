@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: GrandpaTuning
   m_EditorClassIdentifier: Assembly-CSharp::GrandpaTuning
   levelSeconds: 600
-  quotaShareSolo: 0.4
-  quotaSharePerPig: 0.2
-  quotaShareMost: 0.65
+  quotaShareSolo: 0.29
+  quotaSharePerPig: 0.135
+  quotaShareMost: 0.45
   quotaStep: 5
   grandpaSnacks: {x: 5, y: 8}
   escapeHoldSeconds: 3
@@ -88,6 +88,8 @@ MonoBehaviour:
   escapeMinimumSeconds: 2.5
   fumbleSeconds: 1.2
   leftoverLimit: 30
+  lowSpotHeight: 1.2
+  lowSpotWeight: 2
   carryMaxCarriers: 3
   carryReach: 0.45
   carryDrop: 0.55

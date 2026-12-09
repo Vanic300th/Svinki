@@ -36,13 +36,19 @@ public sealed class FoodSpot : MonoBehaviour
     [SerializeField, Min(0f)] private float headroom = 0.5f;
     [Tooltip("Grandpa snacks here: his half-eaten dishes are left on such spots when a level starts.")]
     [SerializeField] private bool grandpas;
+    [Tooltip("The room the spot belongs to. Every room gets at least one dish when one fits there.")]
+    [SerializeField] private string area = "";
+    [Tooltip("Height of the surface above the floor a pig reaches it from.")]
+    [SerializeField, Min(0f)] private float height;
 
     public FoodPlace Place => place;
     public float Room => room;
     public float Headroom => headroom;
     public bool Grandpas => grandpas;
+    public string Area => string.IsNullOrEmpty(area) ? place.ToString() : area;
+    public float Height => height;
 
-    public bool Fits(float radius, float height, float space) => radius <= Mathf.Min(room, space) && height <= headroom;
+    public bool Fits(float radius, float height) => radius <= room && height <= headroom;
 
     private void OnDrawGizmosSelected()
     {
