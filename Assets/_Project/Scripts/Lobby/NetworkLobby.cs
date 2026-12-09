@@ -24,6 +24,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         public bool WantsGrandpa;
         public GrandpaRole GrandpaRole;
         public string PigClassId = PigClassPreset.DefaultId;
+        public string ClassPreviewId;
         public bool GrandpaClassReady;
         public int GameVote = -1;
         public bool ChoosingGame;
@@ -39,7 +40,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     public int LastLobbyAnomalyRound { get; set; }
     public int LobbyAnomalyChoice { get; set; }
     public const float ReconnectGrace = 60f;
-    public const int ProtocolVersion = 46;
+    public const int ProtocolVersion = 47;
     public static NetworkLobby Instance { get; private set; }
     [SerializeField] private NetworkObject playerPrefab;
     [SerializeField] private GameObject offlinePlayerPrefab;
@@ -405,6 +406,10 @@ public sealed partial class NetworkLobby : MonoBehaviour
                 if (!CanChooseGrandpaRole(caller)) return;
                 caller.WantsGrandpa = request.Value;
                 break;
+            case SessionAction.GrandpaPreviewClass:
+                if (!CanPreviewPigClass(caller, request.Target)) return;
+                caller.ClassPreviewId = request.Target;
+                break;
             case SessionAction.GrandpaConfirmClass:
                 if (!CanConfirmGrandpaClass(caller, request.Target)) return;
                 caller.GrandpaClassReady = true;
@@ -633,7 +638,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
             phase = phase, code = code, host = hostIdentity, round = round, closed = admissionClosed, gameMode = selectedGame, gameSelected = gameSelected, grandpaSelectionDeadline = grandpaSelectionDeadline, grandpaSoloChoice = phase == SessionPhase.ChoosingGrandpaClasses && grandpaSoloChoice, results = roundResults, runwayReaction = runwayReaction, runwayReactionSequence = runwayReactionSequence, runwayElapsed = phase == SessionPhase.Results ? ServerRunwayElapsed : 0,
             players = members.Values.Select(p => new ParticipantSnapshot { id = p.Id, nickname = p.Name,
                 colorSlot = p.ColorSlot,
-                wantsGrandpa = p.WantsGrandpa, grandpaClassReady = p.GrandpaClassReady, grandpaRole = p.GrandpaRole, pigClassId = p.PigClassId,
+                wantsGrandpa = p.WantsGrandpa, grandpaClassReady = p.GrandpaClassReady, grandpaRole = p.GrandpaRole, pigClassId = p.PigClassId, classPreviewId = p.ClassPreviewId,
                 connected = p.Connection != null, ready = p.Ready, spectator = p.Spectator,
                 reservation = Mathf.Max(0f, p.ReservedUntil - Time.unscaledTime), appearance = p.Appearance, finishReady = p.FinishReady, eliminated = p.Eliminated,
                 gameVote = p.GameVote, choosingGame = p.ChoosingGame }).ToArray()

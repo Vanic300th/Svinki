@@ -65,7 +65,7 @@ internal sealed class PigFaceMotion
         }
     }
 
-    public void Apply(PigEmote emote, float age, float time, float dt, float turning, float effort)
+    public void Apply(PigEmote emote, float age, float time, float dt, float turning, float effort, float fear = 0f)
     {
         if (bindings.Count == 0) return;
         if (float.IsNegativeInfinity(lastTime) || time < lastTime)
@@ -88,13 +88,16 @@ internal sealed class PigFaceMotion
         var restingLids = new Vector2(.022f + effort * .14f, .028f + effort * .12f);
         Expression expression = ForEmote(emote, age);
         float strength = emote == PigEmote.None ? 0f : Mathf.SmoothStep(0f, 1f,
-            Mathf.Min(age / .23f, (PigMotion.EmoteDuration - age) / .37f));
+            Mathf.Min(age / .23f, (PigMotion.Duration(emote) - age) / .37f));
         float blend = 1f - Mathf.Exp(-Mathf.Max(0f, dt) * 17f);
-        gaze = Vector2.Lerp(gaze, Vector2.Lerp(restingGaze, expression.gaze, strength), blend);
-        lids = Vector2.Lerp(lids, Vector2.Lerp(restingLids, expression.lids, strength), blend);
-        brows = Vector2.Lerp(brows, expression.brows * strength, blend);
-        smile = Mathf.Lerp(smile, expression.smile * strength, blend);
-        concern = Mathf.Lerp(concern, expression.concern * strength, blend);
+        float scared = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fear)) * (1f - strength);
+        float dart = Mathf.Floor((time + seed) * 2.7f);
+        var scaredGaze = new Vector2((Noise(dart + seed) - .5f) * 1.15f, (Noise(dart + seed + 5.3f) - .5f) * .35f + .08f);
+        gaze = Vector2.Lerp(gaze, Vector2.Lerp(Vector2.Lerp(restingGaze, expression.gaze, strength), scaredGaze, scared), blend);
+        lids = Vector2.Lerp(lids, Vector2.Lerp(Vector2.Lerp(restingLids, expression.lids, strength), Vector2.zero, scared), blend);
+        brows = Vector2.Lerp(brows, expression.brows * strength + new Vector2(.62f, .66f) * scared, blend);
+        smile = Mathf.Lerp(smile, expression.smile * strength * (1f - scared), blend);
+        concern = Mathf.Lerp(concern, Mathf.Lerp(expression.concern * strength, .86f, scared), blend);
 
         float elapsed = time - blinkStarted;
         float stagger = (blinkNumber & 1) == 0 ? .012f : -.012f;
@@ -143,8 +146,8 @@ internal sealed class PigFaceMotion
                 return new Expression(new Vector2(.61f, .36f), new Vector2(.07f, .06f),
                     new Vector2(.24f, .71f), .59f);
             case PigEmote.Cheer:
-                return new Expression(new Vector2(.08f, .53f + .12f * rhythm), new Vector2(.015f, .025f),
-                    new Vector2(.78f, .83f), .98f);
+                return new Expression(new Vector2(.08f, .25f + .12f * rhythm), new Vector2(.19f, .21f),
+                    new Vector2(.82f, .91f), 1.62f);
             case PigEmote.Clap:
                 return new Expression(new Vector2(.04f, -.58f), new Vector2(.12f + .12f * Mathf.Abs(rhythm), .12f),
                     new Vector2(.38f, .48f), .57f);
@@ -153,16 +156,17 @@ internal sealed class PigFaceMotion
                     new Vector2(.23f + .18f * rhythm, .23f - .18f * rhythm),
                     new Vector2(.31f + .38f * rhythm, .29f - .38f * rhythm), .73f);
             case PigEmote.Laugh:
-                float laugh = .5f + .5f * Mathf.Sin(age * 15f);
-                return new Expression(new Vector2(.10f, -.16f), new Vector2(.69f + .22f * laugh, .63f + .25f * laugh),
-                    new Vector2(.40f, .51f), .96f + .04f * laugh);
+                float laugh = .5f + .5f * Mathf.Sin(age * 11f);
+                return new Expression(new Vector2(.06f * rhythm, .19f - .14f * laugh),
+                    new Vector2(.64f + .24f * laugh, .66f + .22f * laugh),
+                    new Vector2(.29f + .21f * laugh, .32f + .17f * laugh), .97f + .18f * laugh);
             case PigEmote.Shrug:
                 return new Expression(new Vector2(-.66f, .36f), new Vector2(.31f, .12f),
                     new Vector2(.83f, -.42f), .12f, .46f);
             case PigEmote.Kneel:
                 return new Expression(new Vector2(.12f * Mathf.Sin(age * 3f),
-                    Mathf.Lerp(-.22f, .97f, Mathf.SmoothStep(0f, 1f, (age - .30f) * 2.45f))),
-                    new Vector2(.105f, .13f), new Vector2(.86f, .72f), 0f, .87f);
+                    Mathf.Lerp(-.54f, .48f, Mathf.SmoothStep(0f, 1f, (age - .50f) * 1.45f))),
+                    new Vector2(.22f, .24f), new Vector2(.70f, .61f), 0f, .61f);
             case PigEmote.LieBack:
                 return new Expression(new Vector2(.16f * Mathf.Sin(age * 2f), .19f),
                     new Vector2(.48f, .51f), new Vector2(.05f, .13f), .50f);

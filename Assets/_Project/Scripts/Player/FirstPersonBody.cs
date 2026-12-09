@@ -61,7 +61,8 @@ public sealed class FirstPersonBody : MonoBehaviour
         for (int i = 0; i < additionalBodies.Count; i++)
         { additionalBodies[i].enabled = true; Follow(additionalBodies[i], additionalSources[i]); }
         Camera camera = Camera.main;
-        if (camera != null) camera.cullingMask |= 1 << body.gameObject.layer;
+        if (camera != null && (!camera.TryGetComponent<GrayboxFirstPersonCamera>(out var view) || !view.UsesEmoteView(transform)))
+            camera.cullingMask |= 1 << body.gameObject.layer;
     }
     private void Follow(SkinnedMeshRenderer skin, SkinnedMeshRenderer original)
     {

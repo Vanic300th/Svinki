@@ -18,9 +18,11 @@ public sealed class PlayerKnockdown : MonoBehaviour
     public int HitsRemaining => Mathf.Max(0, 2 - Hits);
     public uint FallId { get; private set; }
     public float VisualAmount { get; private set; }
-    public Vector3 HeadPosition => head != null ? head.position : transform.position + Vector3.up * .45f;
-    public Vector3 EyePosition => Vector3.Lerp(transform.position + Vector3.up * 1.65f, HeadPosition + Vector3.up * .15f, VisualAmount);
-    public float EyeHeight => Mathf.Clamp(EyePosition.y - transform.position.y, .2f, 1.65f);
+    private float PigScale => GetComponent<GrayboxPlayerController>()?.PigScale ?? 1f;
+    public Vector3 HeadPosition => head != null ? head.position : transform.position + Vector3.up * (.45f * PigScale);
+    public Vector3 EyePosition => Vector3.Lerp(transform.position + Vector3.up * (GrayboxPlayerController.StandingEye * PigScale),
+        HeadPosition + Vector3.up * (.15f * PigScale), VisualAmount);
+    public float EyeHeight => Mathf.Clamp(EyePosition.y - transform.position.y, .2f * PigScale, GrayboxPlayerController.StandingEye * PigScale);
     public bool CanFall => !IsDead && !IsDown && Time.time >= immuneUntil && isActiveAndEnabled;
 
     private void Awake()

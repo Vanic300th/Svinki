@@ -36,10 +36,10 @@ public sealed partial class NetworkPlayer
 
     private void ApplyGrandpaProfile(GrandpaPlayerProfile profile)
     {
-        if (motor == null) return;
-        motor.PigClassSpeedMultiplier = profile.Role == GrandpaRole.Pig
-            ? PigClassPreset.Find(profile.PigClassId)?.MovementMultiplier ?? 1f
-            : 1f;
+        if (TryGetComponent<PlayerAvatar>(out var avatar))
+            avatar.SetPigClass(profile.Role == GrandpaRole.Pig
+                ? PigClassPreset.Find(profile.PigClassId) ?? PigClassPreset.Default
+                : PigClassPreset.Default);
     }
 
     private readonly SyncVar<GrandpaFoodState> grandpaFood = new SyncVar<GrandpaFoodState>();

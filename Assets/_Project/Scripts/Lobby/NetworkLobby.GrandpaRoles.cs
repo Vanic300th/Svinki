@@ -43,8 +43,10 @@ public sealed partial class NetworkLobby
 
     public void ChoosePigClass(string id)
     {
-        if (PigClassPreset.Find(id) == null || !ChoosingGrandpaClass || LocalGrandpaChoice?.grandpaClassReady == true) return;
+        if (!ChoosingGrandpaClass || AssignedGrandpaRole != GrandpaRole.Pig || PigClassPreset.Find(id) == null ||
+            PigClassFull(id) || LocalGrandpaChoice?.grandpaClassReady == true) return;
         chosenPigClassId = id;
+        if (!Offline) Send(SessionAction.GrandpaPreviewClass, target: id);
         Changed?.Invoke();
     }
 
@@ -73,8 +75,7 @@ public sealed partial class NetworkLobby
         {
             OfflinePigClassId = chosenPigClassId;
             var player = SpawnOfflineAvatar(scene, HouseLayout.PigSpawn(scene, 1));
-            player.GetComponent<GrayboxPlayerController>().PigClassSpeedMultiplier =
-                PigClassPreset.Find(OfflinePigClassId)?.MovementMultiplier ?? 1f;
+            player.GetComponent<PlayerAvatar>().SetPigClass(PigClassPreset.Find(OfflinePigClassId) ?? PigClassPreset.Default);
             MenuVisible = false;
             Report(SessionGameModes.Title(SelectedGame) + ". Esc — menu.");
         }
@@ -93,6 +94,7 @@ public sealed partial class NetworkLobby
             member.GrandpaRole = GrandpaRole.Pig;
             member.GrandpaClassReady = false;
             member.PigClassId = PigClassPreset.DefaultId;
+            member.ClassPreviewId = null;
         }
     }
 
@@ -106,6 +108,10 @@ public sealed partial class NetworkLobby
         member.GrandpaRole != GrandpaRole.None && !member.GrandpaClassReady && InGrandpaHouse(member) &&
         (member.GrandpaRole == GrandpaRole.Hunter ? id == DefaultHunterClassId : PigClassAvailable(member, id)) &&
         (grandpaSelectionDeadline == 0 || GrandpaClock < grandpaSelectionDeadline);
+
+    private bool CanPreviewPigClass(Member member, string id) => phase == SessionPhase.ChoosingGrandpaClasses &&
+        member.GrandpaRole == GrandpaRole.Pig && !member.GrandpaClassReady && member.ClassPreviewId != id &&
+        PigClassAvailable(member, id) && (grandpaSelectionDeadline == 0 || GrandpaClock < grandpaSelectionDeadline);
 
     private bool PigClassAvailable(Member member, string id)
     {
@@ -177,6 +183,13 @@ public sealed partial class NetworkLobby
         bool allReady = loadedPlayers.All(player => player.GrandpaClassReady);
         bool timedOut = grandpaSelectionDeadline > 0 && GrandpaClock >= grandpaSelectionDeadline;
         if (!allReady && !timedOut) return;
+
+        foreach (var member in loadedPlayers)
+        {
+            if (member.GrandpaClassReady || member.GrandpaRole != GrandpaRole.Pig) continue;
+            if (PigClassAvailable(member, member.ClassPreviewId)) member.PigClassId = member.ClassPreviewId;
+            member.GrandpaClassReady = true;
+        }
 
         phase = SessionPhase.Round;
         grandpaSelectionDeadline = 0;

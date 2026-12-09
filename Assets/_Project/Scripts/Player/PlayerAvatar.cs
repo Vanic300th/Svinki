@@ -16,6 +16,23 @@ public sealed class PlayerAvatar : MonoBehaviour
     private GrayboxPlayerController controller;
     private PlayerOutfit outfit;
     private IPlayerViewSource viewSource;
+    private PigAppearance pigAppearance;
+    public float PigScale => controller != null ? controller.PigScale : 1f;
+    public PigClassPreset PigClass { get; private set; }
+
+    internal void SetPigClass(PigClassPreset preset)
+    {
+        if (pigAppearance == null) pigAppearance = GetComponentInChildren<PigAppearance>(true);
+        if (pigAppearance == null) return;
+        PigClass = preset;
+        pigAppearance.SetClass(preset);
+        if (controller == null) controller = GetComponent<GrayboxPlayerController>();
+        if (controller != null)
+        {
+            controller.SetPigSize(preset);
+            controller.PigClassSpeedMultiplier = preset != null ? preset.MovementMultiplier : 1f;
+        }
+    }
 
     /// <summary>Игроком управляют с этого компьютера. В одиночке — всегда.</summary>
     public bool IsLocal => viewSource == null || viewSource.IsLocalPlayer;
@@ -34,7 +51,7 @@ public sealed class PlayerAvatar : MonoBehaviour
     public Vector3 Position => transform.position;
     public bool IsAlive => GetComponent<PlayerKnockdown>()?.IsDead != true;
     /// <summary>Откуда игрок смотрит.</summary>
-    public Vector3 EyePosition => TryGetView(out PlayerView view) ? view.Eye : transform.position + Vector3.up * 1.6f;
+    public Vector3 EyePosition => TryGetView(out PlayerView view) ? view.Eye : transform.position + Vector3.up * (1.6f * PigScale);
     /// <summary>Настоящая скорость игрока (м/с).</summary>
     public Vector3 Velocity => characterController != null ? characterController.velocity : Vector3.zero;
     /// <summary>0 — стоит в полный рост, 1 — полностью присел.</summary>
@@ -48,6 +65,7 @@ public sealed class PlayerAvatar : MonoBehaviour
         controller = GetComponent<GrayboxPlayerController>();
         outfit = GetComponent<PlayerOutfit>();
         viewSource = GetComponent<IPlayerViewSource>();
+        SetPigClass(PigClassPreset.Default);
         if(GetComponent<PlayerPhotoCamera>()==null)gameObject.AddComponent<PlayerPhotoCamera>();
         if (GetComponent<PlayerLobbyHands>() == null) gameObject.AddComponent<PlayerLobbyHands>();
         if (GetComponent<PlayerBodyCarry>() == null) gameObject.AddComponent<PlayerBodyCarry>();
@@ -67,6 +85,12 @@ public sealed class PlayerAvatar : MonoBehaviour
         if (camera != null)
         {
             view = PlayerView.FromCamera(camera);
+            if (camera.TryGetComponent<GrayboxFirstPersonCamera>(out var firstPerson) &&
+                firstPerson.UsesEmoteView(transform))
+            {
+                view.Eye = firstPerson.ActorEye;
+                view.Rotation = firstPerson.LookRotation;
+            }
             return true;
         }
         if (viewSource != null && viewSource.HasView)

@@ -367,7 +367,7 @@ public sealed class GrandpaBrain : MonoBehaviour
 
     private void EnterWaiting()
     {
-        DropCarried(transform.position, 0f);
+        DropCarried(0f);
         attack = AttackKind.None; target = null; pullTarget = null;
         dozePoint = null; inspecting = null; checking = null; placeTarget = null;
         hideQueue.Clear(); exposed.Clear(); seenAt.Clear(); checkedAt.Clear();
@@ -1142,8 +1142,7 @@ public sealed class GrandpaBrain : MonoBehaviour
             }
             else
             {
-                Transform socket = anim.PigSocket != null ? anim.PigSocket : transform;
-                DropCarried(socket.position, tuning.afterReleaseIgnoreSeconds);
+                DropCarried(tuning.afterReleaseIgnoreSeconds);
                 placeTarget = null;
             }
             anim.SetGait(GrandpaGait.Normal);
@@ -1198,8 +1197,7 @@ public sealed class GrandpaBrain : MonoBehaviour
         if (carried != null && carried.InHands)
         {
             var pig = carried.GetComponent<PlayerAvatar>();
-            Transform socket = anim.PigSocket != null ? anim.PigSocket : transform;
-            DropCarried(socket.position, tuning.rescueImmunitySeconds);
+            DropCarried(tuning.rescueImmunitySeconds);
             if (pig != null) lastKnown = pig.Position;
         }
         carried = null;
@@ -1326,8 +1324,7 @@ public sealed class GrandpaBrain : MonoBehaviour
     {
         if (!HasAuthority || carried == null || !carried.InHands) return;
         var pig = carried.GetComponent<PlayerAvatar>();
-        Transform socket = anim.PigSocket != null ? anim.PigSocket : transform;
-        DropCarried(socket.position, tuning.rescueImmunitySeconds);
+        DropCarried(tuning.rescueImmunitySeconds);
         placeTarget = null;
         attack = AttackKind.None;
         anim.SetGait(GrandpaGait.Normal);
@@ -1365,13 +1362,13 @@ public sealed class GrandpaBrain : MonoBehaviour
         if (Time.time >= actionUntil) EnterSearch();
     }
 
-    private void DropCarried(Vector3 near, float ignoreSeconds)
+    private void DropCarried(float ignoreSeconds)
     {
         if (carried == null) return;
         if (carried.IsHeld)
         {
             var pig = carried.GetComponent<PlayerAvatar>();
-            carried.Release(FloorPointNear(near, carried.transform));
+            carried.Release(FloorPointNear(carried.HeldBodyPosition, carried.transform));
             if (ignoreSeconds > 0f) Ignore(pig, ignoreSeconds);
         }
         carried = null;
@@ -1379,8 +1376,15 @@ public sealed class GrandpaBrain : MonoBehaviour
 
     private Vector3 FloorPointNear(Vector3 near, Transform pig)
     {
-        Vector3[] candidates = { near, transform.position + transform.forward * 1.4f, transform.position - transform.forward * 1.4f };
+        Transform socket = anim.PigSocket;
+        Vector3[] candidates = { near, socket != null ? socket.position : transform.position,
+            transform.position + transform.forward * 1.4f, transform.position - transform.forward * 1.4f };
         PhysicsScene physics = gameObject.scene.GetPhysicsScene();
+        var capsule = pig.GetComponent<CharacterController>();
+        var motor = pig.GetComponent<GrayboxPlayerController>();
+        float radius = capsule != null ? capsule.radius : .38f;
+        float halfHeight = motor != null ? motor.StandingCapsuleHeight * .5f : .94f;
+        float halfSpan = Mathf.Max(0f, halfHeight - radius);
         foreach (Vector3 candidate in candidates)
         {
             Vector3 start = new Vector3(candidate.x, Mathf.Max(candidate.y, transform.position.y) + 0.6f, candidate.z);
@@ -1394,11 +1398,14 @@ public sealed class GrandpaBrain : MonoBehaviour
                 nearest = hits[i].distance; floor = hits[i].point;
             }
             if (float.IsPositiveInfinity(nearest)) continue;
-            int blocking = physics.OverlapCapsule(floor + Vector3.up * 0.5f, floor + Vector3.up * 1.5f, 0.38f, overlaps, sightBlockers, QueryTriggerInteraction.Ignore);
+            Vector3 landing = floor + Vector3.up * .06f;
+            Vector3 center = motor != null ? motor.CapsuleCenterAt(landing) : landing + Vector3.up * halfHeight;
+            int blocking = physics.OverlapCapsule(center - Vector3.up * halfSpan, center + Vector3.up * halfSpan,
+                radius, overlaps, sightBlockers, QueryTriggerInteraction.Ignore);
             bool free = true;
             for (int i = 0; i < blocking; i++)
                 if (!Transparent(overlaps[i]) && !overlaps[i].transform.IsChildOf(pig)) { free = false; break; }
-            if (free) return floor + Vector3.up * 0.06f;
+            if (free) return landing;
         }
         return transform.position;
     }

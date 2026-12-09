@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class PigClassPreset : ScriptableObject
 {
     public const string DefaultId = "standard";
+    public const string MiniId = "mini";
+    public const string BoarId = "boar";
 
     [SerializeField] private string id = DefaultId;
     [SerializeField] private string englishName = "Standard pig";
@@ -25,7 +27,7 @@ public sealed class PigClassPreset : ScriptableObject
     [Tooltip("Pigs of this class one team may have. 0: no limit.")]
     [SerializeField, Min(0)] private int maxPerTeam;
     [Header("For the pig's own setup")]
-    [Tooltip("Share of the current pig's size. The class system does not apply it: the pig setup scales the model, its clothes, the collider and the camera.")]
+    [Tooltip("Scale of the pig, its clothes, collider and eyes for this class.")]
     [SerializeField, Range(.2f, 1.5f)] private float size = 1f;
 
     private static PigClassPreset[] presets;
@@ -51,13 +53,7 @@ public sealed class PigClassPreset : ScriptableObject
 
     public static PigClassPreset Default => Find(DefaultId);
 
-    public static PigClassPreset For(PlayerAvatar pig)
-    {
-        if (pig == null) return Default;
-        var network = pig.GetComponent<NetworkPlayer>();
-        string chosen = network != null ? network.PigClassId : NetworkLobby.Instance?.OfflinePigClassId;
-        return Find(chosen) ?? Default;
-    }
+    public static PigClassPreset For(PlayerAvatar pig) => pig != null && pig.PigClass != null ? pig.PigClass : Default;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset() => presets = null;

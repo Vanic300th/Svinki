@@ -12,22 +12,23 @@ public sealed class PigClothingMask : MonoBehaviour
     {
         if (body == null) body = GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(s => s.name == "Body");
         if (body == null || trousers == null) return;
-        if (original == null) original = body.sharedMesh;
         Restore();
+        Mesh bareBody = body.sharedMesh;
         var rendered = trousers.sharedMesh.triangles.Distinct().ToArray();
         var pantsPoints = trousers.sharedMesh.vertices;
         Matrix4x4 pantsToModel = transform.worldToLocalMatrix * trousers.transform.localToWorldMatrix;
         float waist = rendered.Max(i => pantsToModel.MultiplyPoint3x4(pantsPoints[i]).y) - .012f;
         float hem = rendered.Min(i => pantsToModel.MultiplyPoint3x4(pantsPoints[i]).y) + .005f;
-        var vertices = original.vertices; var weights = original.boneWeights;
+        var vertices = bareBody.vertices; var weights = bareBody.boneWeights;
         Matrix4x4 bodyToModel = transform.worldToLocalMatrix * body.transform.localToWorldMatrix;
-        if (original.GetBlendShapeIndex("Run_Belly_Compress") >= 0)
+        if (bareBody.GetBlendShapeIndex("Run_Belly_Compress") >= 0)
         {
             // These trousers have continuous front, seat and leg panels.
             SetCoverage(hem, waist + .006f);
             shaderCoverage = true;
             return;
         }
+        original = bareBody;
         bool Covered(int index)
         {
             var w = weights[index];
@@ -63,6 +64,7 @@ public sealed class PigClothingMask : MonoBehaviour
     public void Restore()
     {
         if (body != null && original != null) body.sharedMesh = original;
+        original = null;
         if (body != null && shaderCoverage) SetCoverage(0f,0f);
         shaderCoverage = false;
         if (covered != null) { ReleaseMesh(); covered = null; }

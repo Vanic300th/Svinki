@@ -5779,6 +5779,31 @@
             "source": "Tie! The lot chose “{0}”",
             "translation": "Ничья! Жребий выбрал «{0}»",
             "translateArguments": true
+    },
+    {
+            "source": "Choosing a class…",
+            "translation": "Выбирает класс…",
+            "translateArguments": false
+        },
+        {
+            "source": "Free flight [T]",
+            "translation": "Свободный полёт [T]",
+            "translateArguments": false
+        },
+        {
+            "source": "Follow a player [T]",
+            "translation": "Следить за игроком [T]",
+            "translateArguments": false
+        },
+        {
+            "source": "Following {0}",
+            "translation": "Наблюдаешь за {0}",
+            "translateArguments": false
+        },
+        {
+            "source": "Tab — cycle players · Hold Alt for the cursor",
+            "translation": "Tab — сменить игрока · Зажми Alt для курсора",
+            "translateArguments": false
         }
     ]
 }

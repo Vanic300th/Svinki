@@ -256,11 +256,15 @@ public static class GrandpaSetup
         }
         clip.ClearCurves();
         clip.frameRate = source.frameRate;
+        // The carried take uses the same joint axes as the current rig. Its
+        // position and scale curves belong to the old model's bone lengths.
         foreach (var binding in AnimationUtility.GetCurveBindings(source))
         {
-            if (binding.path == "Pig_Rig" || binding.path.Length == 0) continue;
+            if (!binding.path.StartsWith("Pig_Rig/Root/", StringComparison.Ordinal) ||
+                !binding.propertyName.StartsWith("m_LocalRotation.", StringComparison.Ordinal)) continue;
             AnimationUtility.SetEditorCurve(clip, binding, AnimationUtility.GetEditorCurve(source, binding));
         }
+        clip.EnsureQuaternionContinuity();
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
         settings.loopTime = true;
         AnimationUtility.SetAnimationClipSettings(clip, settings);

@@ -27,6 +27,49 @@ public sealed class GrandpaAnimator : MonoBehaviour
     [SerializeField] private Transform pigSocket;
     [SerializeField] private Transform head;
 
+    private sealed class GripArm
+    {
+        private readonly Transform shoulder, elbow, wrist, index, little;
+
+        public GripArm(Transform shoulder, Transform elbow, Transform wrist, Transform index, Transform little)
+        {
+            this.shoulder = shoulder;
+            this.elbow = elbow;
+            this.wrist = wrist;
+            this.index = index;
+            this.little = little;
+        }
+
+        public bool Ready => shoulder != null && elbow != null && wrist != null;
+        public Vector3 Palm => index != null && little != null
+            ? Vector3.Lerp(wrist.position, (index.position + little.position) * .5f, .58f)
+            : wrist.position;
+
+        // Solve in the bend plane of the authored arm and keep the original wrist orientation.
+        public void PlacePalm(Vector3 position, float weight)
+        {
+            Vector3 start = shoulder.position;
+            Vector3 upper = elbow.position - start;
+            Vector3 lower = wrist.position - elbow.position;
+            Vector3 reach = wrist.position + (position - Palm) * weight - start;
+            float upperLength = upper.magnitude, lowerLength = lower.magnitude;
+            if (upperLength < .001f || lowerLength < .001f || reach.sqrMagnitude < .000001f) return;
+            Vector3 axis = reach.normalized;
+            Vector3 bend = Vector3.ProjectOnPlane(upper, axis).normalized;
+            if (bend.sqrMagnitude < .5f) return;
+            float distance = Mathf.Clamp(reach.magnitude, Mathf.Abs(upperLength - lowerLength) + .001f,
+                upperLength + lowerLength - .001f);
+            float along = (upperLength * upperLength - lowerLength * lowerLength + distance * distance) / (2f * distance);
+            Vector3 nextUpper = axis * along + bend * Mathf.Sqrt(Mathf.Max(0f, upperLength * upperLength - along * along));
+            Quaternion wristRotation = wrist.rotation;
+            shoulder.rotation = Quaternion.FromToRotation(upper, nextUpper) * shoulder.rotation;
+            elbow.rotation = Quaternion.FromToRotation(wrist.position - elbow.position, start + axis * distance - elbow.position)
+                * elbow.rotation;
+            wrist.rotation = wristRotation;
+        }
+    }
+
+    private GripArm leftGrip, rightGrip;
     private readonly Dictionary<string, float> lengths = new Dictionary<string, float>();
     private GrandpaTuning tuning;
     private Vector3 lastPosition;
@@ -48,6 +91,40 @@ public sealed class GrandpaAnimator : MonoBehaviour
             foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
                 if (clip != null) lengths[clip.name] = clip.length;
         lastPosition = transform.position;
+        ReadGripRig();
+    }
+
+    private void ReadGripRig()
+    {
+        if (animator == null) return;
+        var bones = new Dictionary<string, Transform>();
+        foreach (Transform bone in animator.GetComponentsInChildren<Transform>(true))
+            bones.TryAdd(bone.name, bone);
+
+        Transform Bone(string name) => bones.TryGetValue(name, out var bone) ? bone : null;
+        GripArm ReadArm(string side) => new GripArm(Bone("UpperArm_" + side), Bone("Forearm_" + side),
+            Bone("Hand_" + side), Bone("Finger1_a_" + side), Bone("Finger4_a_" + side));
+        leftGrip = ReadArm("L");
+        rightGrip = ReadArm("R");
+    }
+
+    internal bool TryGetPigGrip(out Vector3 leftPalm, out Vector3 rightPalm)
+    {
+        if (leftGrip == null || rightGrip == null) ReadGripRig();
+        if (leftGrip?.Ready != true || rightGrip?.Ready != true)
+        {
+            leftPalm = rightPalm = Vector3.zero;
+            return false;
+        }
+        leftPalm = leftGrip.Palm;
+        rightPalm = rightGrip.Palm;
+        return true;
+    }
+
+    internal void FitCatchHands(Vector3 leftPalm, Vector3 rightPalm, float leftWeight, float rightWeight)
+    {
+        if (leftWeight > 0f) leftGrip.PlacePalm(leftPalm, leftWeight);
+        if (rightWeight > 0f) rightGrip.PlacePalm(rightPalm, rightWeight);
     }
 
     private void OnEnable() => lastPosition = transform.position;

@@ -15,7 +15,6 @@ public sealed partial class NetworkPlayer
     private readonly SyncVar<PlayerBallPose> ballPose = new SyncVar<PlayerBallPose>();
     private PlayerBodyCarry bodyCarry;
     private PlayerBallForm ball;
-    private GameObject ghostVisual;
     private StoreMap flightMap;
     private float nextGhostRequest, nextBallPose;
     private void SetupMechanics()
@@ -45,23 +44,6 @@ public sealed partial class NetworkPlayer
     private static bool Finite(Vector3 point) => float.IsFinite(point.x) && float.IsFinite(point.y) && float.IsFinite(point.z);
     private void TickMechanics()
     {
-        if (ghostVisual != null) ghostVisual.SetActive(IsDead && ghostFlight.Value.Active && !IsOwner && NetworkLobby.Instance?.Results == null);
-        if (IsDead && ghostFlight.Value.Active && !IsOwner && ghostVisual == null)
-        {
-            var prefab = Resources.Load<GameObject>("Pigs/PigAvatar");
-            if (prefab != null)
-            {
-                ghostVisual = Instantiate(prefab); ghostVisual.name = "Flying player ghost";
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(ghostVisual, gameObject.scene);
-                ghostVisual.GetComponent<PigAppearance>()?.Apply(pigFace.Value);
-                ghostVisual.AddComponent<RunwayGhost>().Apply();
-            }
-        }
-        if (ghostVisual != null && ghostVisual.activeSelf)
-        {
-            ghostVisual.transform.SetPositionAndRotation(ghostFlight.Value.Position - Vector3.up * .7f,
-                Quaternion.Euler(0, ghostFlight.Value.Yaw, 0));
-        }
         if (IsServerInitialized && Time.unscaledTime >= nextBallPose && ball != null && ball.IsBall)
         { nextBallPose = Time.unscaledTime + .05f; ballPose.Value = ball.Capture(); }
     }
@@ -93,8 +75,8 @@ public sealed partial class NetworkPlayer
     { if (target != null && target.gameObject.scene == gameObject.scene) target.GetComponent<PlayerBallForm>()?.Release(GetComponent<PlayerAvatar>(), thrown); }
     public void RequestBallExit() { if (IsOwner) BallExitServerRpc(); }
     [ServerRpc(RequireOwnership = true)]
-    private void BallExitServerRpc() { if (ball.IsBall) { ball.Exit(); ballPose.Value = ball.Capture(); } }
-    public void StopBall() { if (IsServerInitialized && ball.IsBall) { ball.Exit(); ballPose.Value = ball.Capture(); } }
+    private void BallExitServerRpc() { if (ball.Exit()) ballPose.Value = ball.Capture(); }
+    public void StopBall() { if (IsServerInitialized && ball.Exit(true)) ballPose.Value = ball.Capture(); }
     public bool Revive(Vector3 position)
     {
         if (!IsServerInitialized || !IsDead || knockdown == null || !Finite(position)) return false;
@@ -111,7 +93,6 @@ public sealed partial class NetworkPlayer
         transform.position = position; controller.enabled = true;
         if (IsOwner) StartCoroutine(BindLocalView());
     }
-    private void CleanupMechanics() { if (ghostVisual != null) Destroy(ghostVisual); }
     public bool WearLobbyMemory(string[] ids)
     {
         if (!IsServerInitialized || NetworkLobby.Instance?.CanUseLobby(this) != true || ids == null || ids.Length > 4) return false;

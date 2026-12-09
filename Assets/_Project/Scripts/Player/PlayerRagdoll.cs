@@ -69,6 +69,7 @@ public sealed class PlayerRagdoll : MonoBehaviour
         if (physicsRoot != null) return parts.Count == 11;
         var appearance = GetComponentInChildren<PigAppearance>(true);
         if (appearance == null) return false;
+        float classScale = GetComponent<GrayboxPlayerController>()?.PigScale ?? 1f;
         var bones = new Dictionary<string, Transform>();
         // Garments contain unused copies of the source rig. Only bones actually used by
         // the pig body may drive the physics fall (especially on the host).
@@ -108,6 +109,10 @@ public sealed class PlayerRagdoll : MonoBehaviour
                     Vector3 right = bone.InverseTransformDirection(transform.right), up = bone.InverseTransformDirection(Vector3.up), forward = bone.InverseTransformDirection(transform.forward);
                     box.size = Abs(right) * size.x + Abs(up) * size.y + Abs(forward) * size.z;
                 }
+                box.center *= classScale;
+                box.size *= classScale;
+                if (appearance.IsMinipig && name == "Hips")
+                    box.size *= .82f;
                 collider = box;
             }
             else
@@ -122,7 +127,7 @@ public sealed class PlayerRagdoll : MonoBehaviour
                 shape.transform.position = bone.position + delta * .5f;
                 shape.transform.rotation = Quaternion.FromToRotation(Vector3.up, delta.normalized);
                 var capsule = shape.AddComponent<CapsuleCollider>();
-                capsule.radius = name.Contains("Arm") || name.Contains("arm") ? .085f : .105f;
+                capsule.radius = (name.Contains("Arm") || name.Contains("arm") ? .085f : .105f) * classScale;
                 capsule.height = delta.magnitude + capsule.radius * 2; collider = capsule;
             }
             collider.enabled = false;
@@ -134,7 +139,7 @@ public sealed class PlayerRagdoll : MonoBehaviour
                 if (parent == null) continue;
                 var joint = proxy.AddComponent<ConfigurableJoint>(); joint.connectedBody = bodies[parent.name];
                 joint.autoConfigureConnectedAnchor = false; joint.anchor = Vector3.zero;
-                joint.connectedAnchor = parent.InverseTransformPoint(bone.position);
+                joint.connectedAnchor = Quaternion.Inverse(parent.rotation) * (bone.position - parent.position);
                 joint.xMotion = joint.yMotion = joint.zMotion = ConfigurableJointMotion.Locked;
                 joint.angularXMotion = joint.angularYMotion = joint.angularZMotion = ConfigurableJointMotion.Limited;
                 bool limb = name != "Spine" && name != "Head";

@@ -33,8 +33,11 @@ public sealed class PlayerRoundHud : MonoBehaviour
     [SerializeField] private GameObject spectatorRoot;
     [SerializeField] private TMP_Text spectating;
     [SerializeField, Tooltip("Shown to an eliminated pig in a single player round.")] private Button restart;
+    [SerializeField, Tooltip("Shown to a ghost in an online round: follow a player or fly free.")] private Button tracking;
+    [SerializeField] private TMP_Text trackingLabel;
 
     private NetworkLobby lobby;
+    private SpectatorCamera spectatorCamera;
     private StoreMap currentMap;
     private Scene mapScene;
     private StoreMap[] sceneMaps = System.Array.Empty<StoreMap>();
@@ -46,6 +49,8 @@ public sealed class PlayerRoundHud : MonoBehaviour
         lobby = GetComponentInParent<NetworkLobby>();
         if (lobby == null) { enabled = false; return; }
         restart.onClick.AddListener(lobby.RestartOfflineRound);
+        spectatorCamera = lobby.GetComponent<SpectatorCamera>();
+        if (spectatorCamera != null) tracking.onClick.AddListener(spectatorCamera.ToggleTracking);
     }
 
     private void LateUpdate()
@@ -59,11 +64,26 @@ public sealed class PlayerRoundHud : MonoBehaviour
         Show(statusRoot, playing && !safeRoom && !GrandpaRoundHud.ClockShown && !houseOver);
         Show(spectatorRoot, playing && lobby.IsSpectator && !houseOver);
         Show(restart.gameObject, playing && lobby.Offline && lobby.IsEliminated && !houseOver);
+        bool ghost = playing && !lobby.Offline && lobby.IsSpectator && !houseOver;
+        Show(tracking.gameObject, ghost && spectatorCamera != null);
+        if (ghost && spectatorCamera != null)
+        {
+            var target = SpectatorCamera.CurrentTarget;
+            tracking.interactable = target != null || spectatorCamera.HasTarget;
+            GameLanguage.Set(trackingLabel, target != null ? "Free flight [T]" : "Follow a player [T]");
+        }
         if (!playing) return;
         var life = local != null ? local.GetComponent<PlayerKnockdown>() : null;
         if (!safeRoom) ShowStatus(local, life);
-        GameLanguage.Set(spectating, lobby.Offline ? "ELIMINATED\nStart the next round to play again" :
-            "Ghost flight · WASD — move · Space / Ctrl — up / down · Shift — faster");
+        if (lobby.Offline) GameLanguage.Set(spectating, "ELIMINATED\nStart the next round to play again");
+        else if (ghost)
+        {
+            var target = SpectatorCamera.CurrentTarget;
+            string flight = target != null
+                ? string.Format(GameLanguage.Text("Following {0}"), target.ParticipantName)
+                : GameLanguage.Text("Ghost flight · WASD — move · Space / Ctrl — up / down · Shift — faster");
+            GameLanguage.SetLiteral(spectating, flight + "\n" + GameLanguage.Text("Tab — cycle players · Hold Alt for the cursor"));
+        }
         if (lobby.Offline && lobby.IsEliminated && !lobby.MenuVisible) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
         ShowMap(local, safeRoom);
     }

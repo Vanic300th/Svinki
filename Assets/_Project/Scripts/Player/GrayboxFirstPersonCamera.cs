@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(200)]
 public class GrayboxFirstPersonCamera : MonoBehaviour
@@ -28,6 +29,16 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     [SerializeField, Tooltip("Loose things thinner than this (poles, rails) never push the camera in.")] private float carriedThinThing = 0.2f;
 
     public float MouseSensitivity => mouseSensitivity * MouseSettings.Multiplier;
+    public float LookYaw => yaw;
+    public float LookPitch => pitch;
+    public Quaternion LookRotation => Quaternion.Euler(pitch, yaw, 0f);
+    public Vector3 ActorEye { get; private set; }
+    public bool UsesEmoteView(Transform player) => target == player && emoteView;
+    private PigMotion pigMotion;
+    private PlayerBallForm ballForm;
+    private bool emoteView;
+    private float emoteBlend, emoteArm;
+    private Vector3 emotePivot;
     private float yaw;
     private float pitch;
     private GrayboxPlayerController playerController;
@@ -38,7 +49,6 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     private float carriedArm;
     private float carriedHolderYaw;
     private ExecutionPoint carriedPlace;
-    private int firstPersonMask;
     private int carriedBlockers;
     private readonly RaycastHit[] carriedHits = new RaycastHit[16];
     private float eyeReach = EyeForwardOffset;
@@ -58,8 +68,7 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     {
         if (target != null)
             yaw = target.eulerAngles.y;
-        playerController = target != null ? target.GetComponent<GrayboxPlayerController>() : null;
-        knockdown = target != null ? target.GetComponent<PlayerKnockdown>() : null;
+        ReadTargetComponents();
         if (target != null) LockCursor();
     }
 
@@ -78,32 +87,85 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
         bool held = capture != null && capture.IsHeld;
         if (target.GetComponent<NetworkPlayer>() == null && !held)
             target.rotation = Quaternion.Euler(0f, yaw, 0f);
+        float scale = playerController != null ? playerController.PigScale : 1f;
         float crouchAmount = playerController != null ? playerController.CrouchAmount : 0f;
-        // Place the eyes in front of the torso so looking down shows its outer surface.
-        transform.position = EyePoint(Mathf.Lerp(eyeHeight, crouchEyeHeight, crouchAmount));
+        float standing = pigMotion != null && playerController != null ? playerController.StandingEyeHeight : eyeHeight;
+        float crouched = pigMotion != null && playerController != null ? playerController.CrouchedEyeHeight : crouchEyeHeight;
+        ActorEye = EyePoint(Mathf.Lerp(standing, crouched, crouchAmount), scale);
         if (knockdown != null && knockdown.VisualAmount > 0)
-            transform.position = knockdown.EyePosition + Quaternion.Euler(0, yaw, 0) * Vector3.forward * EyeForwardOffset;
-        transform.rotation = Quaternion.Euler(pitch, yaw, knockdown != null ? 28 * knockdown.VisualAmount : 0);
-        var ball = target.GetComponent<PlayerBallForm>();
-        if (ball?.IsBall == true) transform.position = ball.Position + Vector3.up * 1.1f;
-        if (held) PlaceCarriedView(capture);
-        else LeaveCarriedView();
+            ActorEye = knockdown.EyePosition + Quaternion.Euler(0, yaw, 0) * Vector3.forward * (EyeForwardOffset * scale);
+        var firstPerson = Quaternion.Euler(pitch, yaw, knockdown != null ? 28 * knockdown.VisualAmount : 0);
+        transform.SetPositionAndRotation(ActorEye, firstPerson);
+        if (held)
+        {
+            emoteView = false;
+            emoteBlend = emoteArm = 0f;
+            PlaceCarriedView(capture);
+        }
+        else
+        {
+            LeaveCarriedView();
+            PlaceEmoteView(firstPerson, scale);
+        }
+        ShowFullBody(held || emoteBlend > .28f);
     }
 
-    private Vector3 EyePoint(float height)
+    private Vector3 EyePoint(float height, float scale)
     {
         float down = Mathf.Clamp01(pitch / 85f);
         down *= down;
         Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-        Vector3 head = target.position + Vector3.up * (height - lookDownDrop * down);
-        float reach = EyeForwardOffset + lookDownLean * down;
+        Vector3 head = target.position + Vector3.up * (height - lookDownDrop * down * scale);
+        float reach = (EyeForwardOffset + lookDownLean * down) * scale;
         float clear = reach;
-        if (target.gameObject.scene.GetPhysicsScene().SphereCast(head, 0.08f, forward, out RaycastHit hit, reach + eyeWallMargin,
-                carriedBlockers, QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(target))
-            clear = Mathf.Max(0f, hit.distance - eyeWallMargin);
+        if (target.gameObject.scene.GetPhysicsScene().SphereCast(head, .08f * scale, forward,
+                out RaycastHit hit, reach + eyeWallMargin * scale, carriedBlockers, QueryTriggerInteraction.Ignore) &&
+            !hit.collider.transform.IsChildOf(target) && ballForm?.OwnsCollider(hit.collider) != true)
+            clear = Mathf.Max(0f, hit.distance - eyeWallMargin * scale);
         float wanted = Mathf.Min(reach, clear);
-        eyeReach = wanted < eyeReach ? wanted : Mathf.MoveTowards(eyeReach, wanted, Time.deltaTime * 1.5f);
+        eyeReach = wanted < eyeReach ? wanted : Mathf.MoveTowards(eyeReach, wanted, Time.deltaTime * 1.5f * scale);
         return head + forward * eyeReach;
+    }
+
+    private void PlaceEmoteView(Quaternion firstPerson, float scale)
+    {
+        bool ball = ballForm?.IsBall == true;
+        float reclined = pigMotion != null ? pigMotion.ReclineAmount : 0f;
+        float weight = ball ? 1f : Mathf.SmoothStep(0f, 1f, (reclined - .035f) / .56f);
+        if (knockdown?.IsDown == true) weight = 0f;
+        float time = Time.unscaledDeltaTime;
+        emoteBlend = Mathf.MoveTowards(emoteBlend, weight, time * (weight > emoteBlend ? 3.2f : 4.1f));
+        emoteView = emoteBlend > .02f;
+        if (!emoteView)
+        {
+            emoteArm = 0f;
+            emotePivot = ActorEye;
+            return;
+        }
+
+        if (weight > 0f)
+        {
+            emotePivot = ball ? ballForm.Position + Vector3.up * (.07f * scale) :
+                pigMotion.ReclineCenter + Vector3.up * (.13f * scale);
+        }
+
+        float orbitYaw = yaw + (ball ? 12f : 35f);
+        float orbitPitch = ball ? Mathf.Clamp(pitch + 16f, 8f, 54f) : Mathf.Clamp(pitch * .38f + 12f, 7f, 28f);
+        float distance = ball ? Mathf.Lerp(1.38f, 2.85f, scale) : .30f + 2.75f * scale;
+        if (!ball)
+        {
+            float drop = Mathf.SmoothStep(0f, .20f * scale, reclined);
+            float roomAbovePig = Mathf.Max(.06f * scale, ActorEye.y - drop - emotePivot.y);
+            orbitPitch = Mathf.Min(orbitPitch, Mathf.Asin(Mathf.Clamp01(roomAbovePig / distance)) * Mathf.Rad2Deg);
+        }
+        var orbit = Quaternion.Euler(orbitPitch, orbitYaw, 0f);
+        Vector3 back = orbit * Vector3.back;
+        float clear = ClearDistance(emotePivot, back, distance, null);
+        emoteArm = clear < emoteArm ? clear : Mathf.MoveTowards(emoteArm, clear, time * 10f);
+        Vector3 orbitPosition = emotePivot + back * emoteArm;
+        float blend = Mathf.SmoothStep(0f, 1f, emoteBlend);
+        Vector3 lift = Vector3.up * (.24f * scale * Mathf.Sin(Mathf.PI * blend));
+        transform.SetPositionAndRotation(Vector3.Lerp(ActorEye, orbitPosition, blend) + lift, Quaternion.Slerp(firstPerson, orbit, blend));
     }
 
     private void PlaceCarriedView(PigCapture capture)
@@ -133,13 +195,16 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     private float ClearDistance(Vector3 pivot, Vector3 direction, float wanted, Transform holder)
     {
         if (wanted <= 0.01f) return wanted;
-        int count = Physics.SphereCastNonAlloc(pivot, carriedCameraRadius, direction, carriedHits, wanted, carriedBlockers, QueryTriggerInteraction.Ignore);
+        float radius = emoteView && playerController != null ? Mathf.Max(.065f, .16f * playerController.PigScale) : carriedCameraRadius;
+        int count = target.gameObject.scene.GetPhysicsScene().SphereCast(pivot, radius, direction, carriedHits,
+            wanted, carriedBlockers, QueryTriggerInteraction.Ignore);
         float clear = wanted;
         for (int i = 0; i < count; i++)
         {
             Collider other = carriedHits[i].collider;
             if (carriedHits[i].distance <= 0f || other == null || other is CharacterController) continue;
-            if (other.transform.IsChildOf(target) || holder != null && other.transform.IsChildOf(holder)) continue;
+            if (other.transform.IsChildOf(target) || holder != null && other.transform.IsChildOf(holder) ||
+                ballForm?.OwnsCollider(other) == true) continue;
             if (other.attachedRigidbody != null && !other.attachedRigidbody.isKinematic && Slight(other.bounds.size)) continue;
             clear = Mathf.Min(clear, carriedHits[i].distance);
         }
@@ -170,12 +235,7 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
             yaw = carriedHolderYaw + carriedStartAngle;
             pitch = carriedStartPitch;
         }
-        if (view == null) return;
-        firstPersonMask = view.cullingMask;
-        int mirrorLayer = LayerMask.NameToLayer("LocalPlayerMirror");
-        int bodyLayer = LayerMask.NameToLayer("FirstPersonBody");
-        if (mirrorLayer >= 0) view.cullingMask |= 1 << mirrorLayer;
-        if (bodyLayer >= 0) view.cullingMask &= ~(1 << bodyLayer);
+        ShowFullBody(true);
     }
 
     private void LeaveCarriedView()
@@ -183,17 +243,44 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
         if (!carriedView) return;
         carriedView = false;
         carriedPlace = null;
-        if (view != null) view.cullingMask = firstPersonMask;
+        ShowFullBody(false);
     }
 
-    public void SetSpectatorMode() { LeaveCarriedView(); target = null; playerController = null; }
+    private void ShowFullBody(bool visible)
+    {
+        if (view == null) return;
+        int mirrorLayer = LayerMask.NameToLayer("LocalPlayerMirror");
+        int bodyLayer = LayerMask.NameToLayer("FirstPersonBody");
+        if (mirrorLayer >= 0)
+            view.cullingMask = visible ? view.cullingMask | 1 << mirrorLayer : view.cullingMask & ~(1 << mirrorLayer);
+        if (bodyLayer >= 0)
+            view.cullingMask = visible ? view.cullingMask & ~(1 << bodyLayer) : view.cullingMask | 1 << bodyLayer;
+    }
+
+    private void ReadTargetComponents()
+    {
+        playerController = target != null ? target.GetComponent<GrayboxPlayerController>() : null;
+        knockdown = target != null ? target.GetComponent<PlayerKnockdown>() : null;
+        pigMotion = target != null ? target.GetComponentInChildren<PigMotion>(true) : null;
+        ballForm = target != null ? target.GetComponent<PlayerBallForm>() : null;
+        if (playerController != null) playerController.SetCamera(transform);
+    }
+
+    public void SetSpectatorMode()
+    {
+        SetTarget(null);
+        int bodyLayer = LayerMask.NameToLayer("FirstPersonBody");
+        if (view != null && bodyLayer >= 0) view.cullingMask &= ~(1 << bodyLayer);
+    }
 
     public void SetTarget(Transform value)
     {
         LeaveCarriedView();
+        emoteBlend = emoteArm = 0f;
+        emoteView = false;
+        ShowFullBody(false);
         target = value;
-        playerController = target != null ? target.GetComponent<GrayboxPlayerController>() : null;
-        knockdown = target != null ? target.GetComponent<PlayerKnockdown>() : null;
+        ReadTargetComponents();
         if (target != null)
         {
             yaw = target.eulerAngles.y;

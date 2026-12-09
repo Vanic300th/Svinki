@@ -4719,6 +4719,26 @@ MonoBehaviour:
     m_Localized: "Tie! The lot chose \u201C{0}\u201D"
     m_Metadata:
       m_Items: []
+  - m_Id: 21731745110941696
+    m_Localized: "Choosing a class\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21731745161273344
+    m_Localized: 'Free flight [T]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21731745161273345
+    m_Localized: 'Follow a player [T]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21731745161273346
+    m_Localized: Following {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21731745161273347
+    m_Localized: "Tab \u2014 cycle players \xB7 Hold Alt for the cursor"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

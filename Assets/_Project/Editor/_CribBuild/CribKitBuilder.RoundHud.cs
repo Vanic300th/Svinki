@@ -18,7 +18,7 @@ public static partial class CribKitBuilder
 
     public static float MapWidth = 340, MapHeight = 400, MapInset = 14, MapTop = 50, MapBottom = 62, MapRadius = 30, MapViewRadius = 20, MapLegendSize = 14,
         StatusWidth = 390, StatusHeight = 49, StatusRadius = 22, StatusTextSize = 19,
-        BannerWidth = 880, BannerHeight = 80, BannerY = 128, RestartWidth = 340, RestartY = 46,
+        BannerWidth = 880, BannerHeight = 80, BannerY = 128, RestartWidth = 340, RestartY = 46, TrackingWidth = 380,
         CrossDot = 10, CrossShade = 15, CrossShadeOpacity = .45f,
         PromptX = 34, PromptY = -6, PromptKey = 58, PromptKeyRadius = 18, PromptRadius = 20, PromptTitleSize = 21, PromptNoteSize = 16, PromptKeyText = 26, PromptLongKeyText = 17, PromptGap = 14, PromptLip = 6, PromptTextGap = 1,
         FlashHeight = 44, FlashKey = 30, FlashTextSize = 17, FlashStateSize = 15, CribFlashRight = 44, CribFlashBottom = 34,
@@ -136,12 +136,17 @@ public static partial class CribKitBuilder
             var banner = SpectatorBanner(root, out var spectating);
             var restart = AddButton("Button_Primary", root, "Next Round", "Next round", "Play");
             Place((RectTransform)restart.transform, new Vector2(.5f, 0), Center, 0, RestartY, RestartWidth, 62);
+            var tracking = AddButton("Button", root, "Ghost Tracking", "Follow a player [T]", "Eye");
+            Place((RectTransform)tracking.transform, new Vector2(.5f, 0), Center, 0, RestartY, TrackingWidth, 62);
+            tracking.SetActive(false);
 
             var hud = contents.GetComponent<PlayerRoundHud>();
             Set(hud, "minimap", map); Set(hud, "mapTitle", title); Set(hud, "mapLegend", legend); Set(hud, "graphic", graphic);
             Set(hud, "statusRoot", status.gameObject); Set(hud, "status", statusLabel);
             Set(hud, "spectatorRoot", banner.gameObject); Set(hud, "spectating", spectating);
             Set(hud, "restart", restart.GetComponent<Button>());
+            Set(hud, "tracking", tracking.GetComponent<Button>());
+            Set(hud, "trackingLabel", Child(tracking, "Face/Label").GetComponent<TMP_Text>());
             Configure(hud, data =>
             {
                 Prop(data, "statusColor").colorValue = theme.heading;

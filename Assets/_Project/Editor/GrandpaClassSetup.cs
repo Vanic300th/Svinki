@@ -22,18 +22,18 @@ public static class GrandpaClassSetup
 
     private static readonly PigClass[] Classes =
     {
-        new PigClass("MiniPig", "mini", "Mini pig", "Мини-пиг",
+        new PigClass("MiniPig", PigClassPreset.MiniId, "Mini pig", "Мини-пиг",
             "Fast and quiet.\nEats slower, can't lift heavy food.",
             "Быстрый и тихий.\nЕст дольше, тяжёлое не поднимает.",
-            0, 1.1f, 0.6f, 0.7f, 0.75f, 0f, 0, 0.38f),
+            0, 1.1f, 0.6f, 0.7f, 0.75f, 0f, 0, 0.40f),
         new PigClass("StandardPig", PigClassPreset.DefaultId, "Pig", "Свинья",
             "Balanced.\nCarries heavy food slowly.",
             "Середина во всём.\nТяжёлое несёт медленно.",
-            1, 1f, 1f, 1f, 1f, 0.6f, 0, 0.7f),
-        new PigClass("Boar", "boar", "Boar", "Кабанчик",
+            1, 1f, 1f, 1f, 1f, 0.6f, 0, 0.65f),
+        new PigClass("Boar", PigClassPreset.BoarId, "Boar", "Кабанчик",
             "Eats fast, carries heavy food.\nSlow and loud. Two at most.",
             "Быстро ест, легко несёт тяжёлое.\nМедленный и шумный. Не больше двух.",
-            2, 0.9f, 1.4f, 1.3f, 1.35f, 1f, 2, 0.85f)
+            2, 0.9f, 1.4f, 1.3f, 1.35f, 1f, 2, 0.80f)
     };
 
     [MenuItem("Svinki/Grandpa's Fridge/Build pig classes")]

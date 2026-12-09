@@ -64,7 +64,7 @@ public struct PigFace
 
 /// <summary>Independent accessories on a shared pig rig; no mesh is rebuilt when a face changes.</summary>
 [DisallowMultipleComponent]
-public sealed class PigAppearance : MonoBehaviour
+public sealed partial class PigAppearance : MonoBehaviour
 {
     private const int CharcoalSkinColor = 11;
     private static readonly Color CharcoalSnout = Hex("303537");
@@ -137,8 +137,19 @@ public sealed class PigAppearance : MonoBehaviour
         };
     }
 
-    private void Awake() => Apply(faceCode);
-    public void Bind(Transform model) { modelRoot = model; options.Clear(); coloredParts.Clear(); Apply(faceCode); }
+    private void Awake()
+    {
+        if (!classRigReady) ReadClassRig();
+        Apply(faceCode);
+    }
+    public void Bind(Transform model)
+    {
+        modelRoot = model;
+        options.Clear();
+        coloredParts.Clear();
+        ReadClassRig();
+        Apply(faceCode);
+    }
 
     public void CoverHairWith(Transform garment)
     {

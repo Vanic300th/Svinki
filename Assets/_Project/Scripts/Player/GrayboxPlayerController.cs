@@ -26,7 +26,16 @@ public class GrayboxPlayerController : MonoBehaviour
     private float foodRecoveryEnds;
     internal bool FoodExhausted => foodDistanceLeft <= 0f && Time.time < foodRecoveryEnds;
     internal float FoodRecoveryProgress => Mathf.Clamp01(1f - (foodRecoveryEnds - Time.time) / FoodRecoverySeconds);
-    private float standingHeight;
+    private float standingHeight, fittedCrouchHeight;
+    private const float PigHeight = 1.86f;
+    private const float PigRadius = .47f;
+    private const float MiniRadius = .39f;
+    public const float StandingEye = 1.58f;
+    public const float CrouchedEye = .96f;
+    public float PigScale { get; private set; } = 1f;
+    private bool fittedPig;
+    public float ViewYaw => cameraView != null ? cameraView.LookYaw : cameraTransform != null ? cameraTransform.eulerAngles.y : transform.eulerAngles.y;
+    private GrayboxFirstPersonCamera cameraView;
     private Vector3 standingCenter;
     private bool isCrouching;
     private PlayerKnockdown knockdown;
@@ -44,8 +53,8 @@ public class GrayboxPlayerController : MonoBehaviour
         return Mathf.InverseLerp(moveSpeed * 1.03f, Mathf.Lerp(moveSpeed, sprintSpeed, .72f), speed / speedScale);
     }
 
-    public float CrouchAmount => standingHeight > crouchHeight
-        ? Mathf.Clamp01((standingHeight - characterController.height) / (standingHeight - crouchHeight))
+    public float CrouchAmount => standingHeight > fittedCrouchHeight
+        ? Mathf.Clamp01((standingHeight - characterController.height) / (standingHeight - fittedCrouchHeight))
         : 0f;
 
     private void Awake()
@@ -54,8 +63,10 @@ public class GrayboxPlayerController : MonoBehaviour
         knockdown = GetComponent<PlayerKnockdown>();
         standingHeight = characterController.height;
         standingCenter = characterController.center;
-        if (cameraTransform == null && Camera.main != null)
-            cameraTransform = Camera.main.transform;
+        fittedCrouchHeight = crouchHeight;
+        if (GetComponentInChildren<PigAppearance>(true) != null) SetPigSize(PigClassPreset.Default);
+        if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+        SetCamera(cameraTransform);
     }
 
     private void Update()
@@ -66,7 +77,7 @@ public class GrayboxPlayerController : MonoBehaviour
         { Simulate(Vector2.zero, transform.eulerAngles.y, false, false, false, Time.deltaTime); return; }
         if (EmoteWheel.BlocksInput)
         {
-            Simulate(Vector2.zero, cameraTransform != null ? cameraTransform.eulerAngles.y : transform.eulerAngles.y,
+            Simulate(Vector2.zero, ViewYaw,
                 false, false, false, Time.deltaTime);
             return;
         }
@@ -76,7 +87,7 @@ public class GrayboxPlayerController : MonoBehaviour
 
         bool wantsCrouch = Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed;
         Vector2 input = ReadMoveInput();
-        Simulate(input, cameraTransform.eulerAngles.y, Keyboard.current.spaceKey.wasPressedThisFrame,
+        Simulate(input, ViewYaw, Keyboard.current.spaceKey.wasPressedThisFrame,
             Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed,
             wantsCrouch, Time.deltaTime);
     }
@@ -122,9 +133,9 @@ public class GrayboxPlayerController : MonoBehaviour
             jump = false;
         }
         isCrouching = wantsCrouch || (isCrouching && !CanStandUp());
-        float targetHeight = isCrouching ? Mathf.Min(crouchHeight, standingHeight) : standingHeight;
+        float targetHeight = isCrouching ? fittedCrouchHeight : standingHeight;
         characterController.height = Mathf.MoveTowards(characterController.height, targetHeight,
-            stanceChangeSpeed * deltaTime);
+            stanceChangeSpeed * PigScale * deltaTime);
         characterController.center = standingCenter + Vector3.up * ((characterController.height - standingHeight) * 0.5f);
         transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         Vector3 forward = transform.forward;
@@ -159,15 +170,40 @@ public class GrayboxPlayerController : MonoBehaviour
     public void SetRemoteStance(float amount)
     {
         if (knockdown != null && knockdown.IsDown) { SetDownStance(); return; }
-        characterController.height = Mathf.Lerp(standingHeight, Mathf.Min(crouchHeight, standingHeight), Mathf.Clamp01(amount));
+        characterController.height = Mathf.Lerp(standingHeight, fittedCrouchHeight, Mathf.Clamp01(amount));
         characterController.center = standingCenter + Vector3.up * ((characterController.height - standingHeight) * .5f);
     }
 
-    public void SetCamera(Transform value) => cameraTransform = value;
+    public void SetCamera(Transform value)
+    {
+        cameraTransform = value;
+        cameraView = value != null ? value.GetComponent<GrayboxFirstPersonCamera>() : null;
+    }
+
+    internal void SetPigSize(PigClassPreset preset)
+    {
+        if (characterController == null) characterController = GetComponent<CharacterController>();
+        float stance = CrouchAmount;
+        PigScale = preset != null ? preset.Size : 1f;
+        fittedPig = true;
+        standingHeight = PigHeight * PigScale;
+        characterController.radius = (preset?.Id == PigClassPreset.MiniId ? MiniRadius : PigRadius) * PigScale;
+        fittedCrouchHeight = Mathf.Max(crouchHeight * PigScale, 2f * characterController.radius);
+        standingCenter = Vector3.up * (standingHeight * .5f);
+        characterController.skinWidth = .060f * PigScale;
+        characterController.stepOffset = .27f * PigScale;
+        characterController.minMoveDistance = 0f;
+        SetRemoteStance(stance);
+    }
+
+    public Vector3 CapsuleCenterAt(Vector3 ground) => ground + transform.rotation * standingCenter;
+    public float StandingCapsuleHeight => standingHeight;
+    public float StandingEyeHeight => (fittedPig ? StandingEye : 1.65f) * PigScale;
+    public float CrouchedEyeHeight => (fittedPig ? CrouchedEye : .95f) * PigScale;
 
     private void SetDownStance()
     {
-        characterController.height = Mathf.Max(characterController.radius * 2, .65f);
+        characterController.height = Mathf.Max(characterController.radius * 2, .65f * PigScale);
         characterController.center = standingCenter + Vector3.up * ((characterController.height - standingHeight) * .5f);
     }
 

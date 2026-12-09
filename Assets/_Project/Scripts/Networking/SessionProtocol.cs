@@ -2,7 +2,7 @@ using FishNet.Broadcast;
 using System;
 using UnityEngine;
 public enum SessionPhase : byte { Menu, Lobby, Loading, Round, Returning, Results, ChoosingGrandpaRoles, ChoosingGrandpaClasses }
-public enum SessionAction : byte { Hello, Ready, Start, EndRound, ToggleAdmission, Kick, Leave, Appearance, Continue, FinishReady, RunwayReact, RunwayPose, RunwayControl, ReturnToLobby, GrandpaVolunteer, GrandpaConfirmClass, ChoosingGame }
+public enum SessionAction : byte { Hello, Ready, Start, EndRound, ToggleAdmission, Kick, Leave, Appearance, Continue, FinishReady, RunwayReact, RunwayPose, RunwayControl, ReturnToLobby, GrandpaVolunteer, GrandpaConfirmClass, GrandpaPreviewClass, ChoosingGame }
 public struct SessionRequest : IBroadcast
 {
     public int Version;
@@ -42,7 +42,7 @@ public struct SessionMessage : IBroadcast
     public int colorSlot;
     public bool wantsGrandpa, grandpaClassReady;
     public GrandpaRole grandpaRole;
-    public string pigClassId;
+    public string pigClassId, classPreviewId;
     public int gameVote = -1;
     public bool choosingGame;
 }

@@ -20,6 +20,7 @@ Shader "Svinki/Pig Skin"
         _PaintedReferenceColor("Painted reference tint", Color) = (1,1,1,1)
         _UsePaintedAtlas("Use painted atlas", Float) = 0
         [HideInInspector] _UseCoatMotifs("Use painted spots and stars", Float) = 0
+        [HideInInspector] _BallFaceSwatch("Rolled face swatch", Vector) = (0,0,0,0)
         [HideInInspector] _FirstPersonCutoff("First-person head cutoff", Float) = -1
         [HideInInspector] _TrouserHem("Trouser hem", Float) = 0
         [HideInInspector] _TrouserWaist("Trouser waist", Float) = 0
@@ -48,6 +49,7 @@ Shader "Svinki/Pig Skin"
             half4 _PaintedReferenceColor;
             half _UsePaintedAtlas;
             half _UseCoatMotifs;
+            float4 _BallFaceSwatch;
             half _FirstPersonCutoff;
             half _TrouserHem;
             half _TrouserWaist;
@@ -370,8 +372,16 @@ Shader "Svinki/Pig Skin"
             if (_UsePaintedAtlas > .5)
             {
                 half3 paint = SAMPLE_TEXTURE2D(_PaintedColor, sampler_PaintedColor, input.paintUV).rgb;
+                half roughness = SAMPLE_TEXTURE2D(_PaintedRoughness, sampler_PaintedRoughness, input.paintUV).r;
+                if (_BallFaceSwatch.z > .5)
+                {
+                    half3 basePaint = SAMPLE_TEXTURE2D(_PaintedColor, sampler_PaintedColor, _BallFaceSwatch.xy).rgb;
+                    half baseRoughness = SAMPLE_TEXTURE2D(_PaintedRoughness, sampler_PaintedRoughness, _BallFaceSwatch.xy).r;
+                    paint = lerp(basePaint, paint, input.hair.a);
+                    roughness = lerp(baseRoughness, roughness, input.hair.a);
+                }
                 skinColor = saturate(paint * _BaseColor.rgb / max(_PaintedReferenceColor.rgb, .04));
-                surface.smoothness = 1 - SAMPLE_TEXTURE2D(_PaintedRoughness, sampler_PaintedRoughness, input.paintUV).r;
+                surface.smoothness = 1 - roughness;
                 paintValue = dot(paint, half3(.2126,.7152,.0722));
             }
             surface.smoothness *= lerp(1,.62,_SkinMatte);

@@ -68,7 +68,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     {
         if (kind < 1 || kind > (byte)PigEmote.LieBack || Time.time < nextEmoteAllowed || NetworkLobby.Instance?.CanCommunicate(this) != true ||
             !PigMotion.CanEmote(GetComponent<PlayerAvatar>())) return;
-        nextEmoteAllowed = Time.time + .8f; emoteUntil = Time.time + PigMotion.EmoteDuration;
+        nextEmoteAllowed = Time.time + .8f; emoteUntil = Time.time + PigMotion.Duration((PigEmote)kind);
         if (kind == (byte)PigEmote.Ball) { if (ball.Enter()) ballPose.Value = ball.Capture(); return; }
         emote.Value = ((emote.Value & ~EmoteMask) + (EmoteMask + 1u)) | kind;
     }
@@ -200,7 +200,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     {
         UnbindLocalView();
         if (!IsServerInitialized) ApplyHeldGrandpaFood(null);
-        CleanupMechanics();
         base.OnStopClient();
     }
 
@@ -215,7 +214,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         {
             bool allowed = (knockdown == null || !knockdown.IsDown) && !PlayerChat.BlocksInput && (NetworkLobby.Instance == null || NetworkLobby.Instance.InputAllowed);
             move = allowed ? GrayboxPlayerController.ReadMoveInput() : Vector2.zero;
-            yaw = view.transform.eulerAngles.y; pitch = Mathf.DeltaAngle(0f, view.transform.eulerAngles.x);
+            yaw = view.LookYaw; pitch = view.LookPitch;
             sprint = allowed && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
             crouch = allowed && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed);
             if (!IsDead && !ball.IsBall) motor.Simulate(move, yaw, allowed && Keyboard.current.spaceKey.wasPressedThisFrame, sprint, crouch, Time.deltaTime);
@@ -271,7 +270,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     {
         if (!IsServerInitialized || knockdown == null || !knockdown.CanFall ||
             NetworkLobby.Instance?.CanEditOutfit(this) != true) return false;
-        if (ball.IsBall) { ball.Exit(); ballPose.Value = ball.Capture(); }
+        if (ball.Exit(true)) ballPose.Value = ball.Capture();
         hitsTaken.Value = Mathf.Min(2, hitsTaken.Value + 1);
         if (Owner.IsValid) MannequinScareTargetRpc(Owner, direction);
         knockdown.ApplyHit(hitsTaken.Value);
@@ -554,8 +553,9 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     bool IPlayerViewSource.IsLocalPlayer => IsOwner;
     bool IPlayerViewSource.HasView => IsServerStarted;
     public Vector3 EyePosition =>
-        (knockdown != null && knockdown.VisualAmount > 0 ? knockdown.EyePosition : transform.position + Vector3.up * Mathf.Lerp(1.65f, 0.95f, motor.CrouchAmount))
-        + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * GrayboxFirstPersonCamera.EyeForwardOffset;
+        (knockdown != null && knockdown.VisualAmount > 0 ? knockdown.EyePosition :
+            transform.position + Vector3.up * Mathf.Lerp(motor.StandingEyeHeight, motor.CrouchedEyeHeight, motor.CrouchAmount))
+        + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (GrayboxFirstPersonCamera.EyeForwardOffset * motor.PigScale);
     public Quaternion EyeRotation => Quaternion.Euler(pitch, yaw, 0f);
     float IPlayerViewSource.FieldOfView => viewFieldOfView;
     float IPlayerViewSource.Aspect => viewAspect;
