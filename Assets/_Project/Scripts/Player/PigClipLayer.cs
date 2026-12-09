@@ -45,7 +45,7 @@ public sealed class PigClipLayer : MonoBehaviour
     private Layer active, outgoing, loop, loopOut;
     private Object lastHeld;
     private bool handsReady, restReady;
-    private float stillFor, nextFidget, footing = 1f;
+    private float stillFor, nextFidget, footing = 1f, pace;
     private int lastFidget = -1;
     private Quaternion foodAim = Quaternion.identity;
     private float aimWeight, fear, fearTarget, fearTime, nextFearScan;
@@ -103,6 +103,7 @@ public sealed class PigClipLayer : MonoBehaviour
         WatchHands();
         WatchStillness(dt);
         footing = Mathf.MoveTowards(footing, Speed() < .3f && Grounded() ? 1f : 0f, dt * 6f);
+        pace = Mathf.MoveTowards(pace, Speed() / Mathf.Max(.1f, motor.PigClassSpeedMultiplier), dt * 12f);
         GrandpaFood food = GrandpaFood.HeldBy(avatar);
         bool eating = Eating(food);
         SwitchLoop(LoopFor(food, eating, out float rate), rate);
@@ -140,6 +141,8 @@ public sealed class PigClipLayer : MonoBehaviour
         if (eating)
         {
             if (food.OnSpring || dish != null && dish.Heavy) return animations.eatBigDish;
+            PigAnimationSet.Entry gait = EatingGait();
+            if (gait != null) return gait;
             if (dish != null && dish.Texture == FoodTexture.Drink) return animations.eatDrink;
             if (dish != null && System.Array.IndexOf(animations.plateFoods, dish) >= 0) return animations.eatPlate;
             return dish != null && dish.Texture == FoodTexture.Crunchy ? animations.eatCrunchy : animations.eatSoft;
@@ -150,6 +153,29 @@ public sealed class PigClipLayer : MonoBehaviour
         float weakness = 1f - Mathf.Clamp01(food.Carry.Strength / SpringCarry.LiftStrength);
         rate = Mathf.Lerp(1f, animations.dragStrainSpeed, weakness);
         return animations.carryDrag;
+    }
+
+    private PigAnimationSet.Entry EatingGait()
+    {
+        if (!Grounded()) return null;
+        float margin = animations.eatGaitMargin;
+        PigAnimationSet.Entry current = loop != null && !loop.leaving ? loop.track.entry : null;
+        PigAnimationSet.Entry want;
+        if (motor.CrouchAmount > .5f)
+        {
+            bool walking = current == animations.eatCrouchWalk;
+            want = pace > animations.eatWalkSpeed + (walking ? -margin : margin) ? animations.eatCrouchWalk : animations.eatCrouch;
+        }
+        else
+        {
+            int gait = current == animations.eatSprint ? 3 : current == animations.eatJog ? 2 : current == animations.eatWalk ? 1 : 0;
+            bool Above(float speed, int band) => pace > speed + (gait >= band ? -margin : margin);
+            want = Above(animations.eatSprintSpeed, 3) ? animations.eatSprint
+                : Above(animations.eatJogSpeed, 2) ? animations.eatJog
+                : Above(animations.eatWalkSpeed, 1) ? animations.eatWalk : null;
+        }
+
+        return want != null && want.IsValid ? want : null;
     }
 
     private void SwitchLoop(PigAnimationSet.Entry want, float rate)
@@ -293,7 +319,8 @@ public sealed class PigClipLayer : MonoBehaviour
         entry.clip.SampleAnimation(visual.gameObject, SampleTime(layer));
         float legWeight = weight * footing;
         for (int i = 0; i < track.bones.Length; i++)
-            track.bones[i].localRotation = Quaternion.Slerp(track.cache[i], track.bones[i].localRotation, track.legs[i] ? legWeight : weight);
+            track.bones[i].localRotation = Quaternion.Slerp(track.cache[i], track.bones[i].localRotation,
+                track.legs[i] || entry.upperBodyOnMove && track.bones[i] == hips ? legWeight : weight);
         hips.localPosition = entry.movesHips ? hipsBefore + (hips.localPosition - hipsRest) * legWeight : hipsBefore;
     }
 

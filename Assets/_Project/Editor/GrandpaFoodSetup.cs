@@ -250,11 +250,11 @@ public static class GrandpaFoodSetup
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Table_Kitchen", 1.2f, 1.9f, -0.7f, false, 0.15f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Chair_Kitchen#1", 0f, 1.06f, 0f, false, 0.15f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Chair_Kitchen#3", 0f, 1.06f, 0f, false, 0.15f),
-        new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_2m#1", -0.5f, 1.1f, -0.03f),
+        new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_3m#2", 1.1f, 1.1f, -0.03f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_3m#1", -0.95f, 1.1f, -0.03f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_3m#1", -0.95f, 1.9f, -0.08f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Barrel", 0f, 1.7f, -0.08f),
-        new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Barrel#1", 0f, 1.7f, -0.08f),
+        new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_2m", 0.7f, 1.9f, -0.08f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Sack_Pile", -0.03f, 1f, 0.26f, false, 0.15f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Room_G_Pantry", 4.9f, 0f, 2.2f, false, 0.15f),
         new Hint(FoodPlace.Dining, "Grandpa's house/Ground floor/Dining room/Furniture/Sideboard", -1.7f, 2.1f, -0.485f),
@@ -313,26 +313,26 @@ public static class GrandpaFoodSetup
         new Hint(FoodPlace.Garden, "Grandpa's house/Exterior/Yard/Shed/Shed_Garden", 2.5f, 0.12f, 0.7f),
         new Hint(FoodPlace.Garden, "Grandpa's house/Exterior/Yard/Shed/Shed_Garden", -2.15f, 1.84f, 1.87f, false, 0.15f),
         new Hint(FoodPlace.Garden, "Grandpa's house/Exterior/Yard/Garden/Wheelbarrow", 0.047f, 0.98f, 0.001f, false, 0.15f),
-        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Yard_Ground", 11.7f, -1f, 29.2f, false, 0.15f),
-        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Yard_Ground", 11.7f, -1f, 31.6f, false, 0.15f),
-        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Porch_Front", 10.2f, 0f, -1.2f, false, 0.15f),
-        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Porch_Front", 15.3f, 0f, -2.45f, false, 0.15f),
+        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Yard_Ground", 15.5f, -1f, 34.2f, false, 0.15f),
+        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Yard_Ground", 16.3f, -1f, 36.6f, false, 0.15f),
+        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Porch_Front", 13.2f, 0f, -1.2f, false, 0.15f),
+        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Porch_Front", 18.3f, 0f, -2.45f, false, 0.15f),
         new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Bench_Garden", 0f, 1f, -0.56f, true, 0.15f),
-        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Stoop_Back", 4.4f, 0f, 28.45f, false, 0.15f),
+        new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Stoop_Back", 5.4f, 0f, 33.45f, false, 0.15f),
         new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Chopping_Block", 0f, 0.86f, 0f, false, 0.15f),
         new Hint(FoodPlace.Yard, "Grandpa's house/Exterior/Yard/Well", 1.099f, 1.4f, -0.4f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 37.6f, -1f, -7.4f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 35.6f, -1f, -5.4f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 33.6f, -1f, -7.4f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 35.6f, -1f, -9.4f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 36.82f, -1f, -4.44f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 32.64f, -1f, -8.62f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -8.6f, -1f, 30.8f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -10.6f, -1f, 32.8f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -12.6f, -1f, 30.8f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -10.6f, -1f, 28.8f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -7.64f, -1f, 32.02f, false, 0.15f),
-        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -13.56f, -1f, 29.58f, false, 0.15f)
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 43f, -1f, -7.4f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 41f, -1f, -5.4f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 39f, -1f, -7.4f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 41f, -1f, -9.4f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 42.22f, -1f, -4.44f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", 38.04f, -1f, -8.62f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -8.6f, -1f, 35.8f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -10.6f, -1f, 37.8f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -12.6f, -1f, 35.8f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -10.6f, -1f, 33.8f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -7.64f, -1f, 37.02f, false, 0.15f),
+        new Hint(FoodPlace.Orchard, "Grandpa's house/Exterior/Yard/Yard_Ground", -13.56f, -1f, 34.58f, false, 0.15f)
     };
 
     private static readonly Vector3[] FridgeHints =
@@ -990,7 +990,7 @@ public static class GrandpaFoodSetup
         return measured;
     }
 
-    private static Transform Anchor(Scene house, string path)
+    public static Transform Anchor(Scene house, string path)
     {
         string[] steps = path.Split('/');
         Transform at = null;

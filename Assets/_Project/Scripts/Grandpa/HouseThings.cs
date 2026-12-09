@@ -16,7 +16,10 @@ public sealed class HouseThings : NetworkBehaviour
         public CapsuleCollider Capsule;
         public Vector3 Before;
         public Vector3 Velocity;
+        public Vector3 Moved;
+        public float MovedFor;
         public bool Seen;
+        public readonly HashSet<Collider> Floors = new HashSet<Collider>();
     }
 
     private const float SendInterval = 0.1f;
@@ -44,6 +47,12 @@ public sealed class HouseThings : NetworkBehaviour
     private const float ArrivedDegrees = 0.2f;
     private const float MovedDistance = 0.01f;
     private const float MovedDegrees = 1f;
+    private const float StandTolerance = 0.12f;
+    private const float StandLookBelow = 0.75f;
+    private const float SolidReach = 0.6f;
+    private const float InsideSkins = 1.5f;
+    private const float SupportWidth = 0.9f;
+    private const float VelocityWindow = 0.15f;
 
     private static readonly List<HouseThings> instances = new List<HouseThings>();
 
@@ -57,6 +66,10 @@ public sealed class HouseThings : NetworkBehaviour
     private readonly List<int> following = new List<int>();
     private readonly List<int> batch = new List<int>();
     private readonly Collider[] touched = new Collider[96];
+    private readonly Collider[] below = new Collider[48];
+    private readonly HashSet<Collider> floorsNow = new HashSet<Collider>();
+    private readonly HashSet<Collider> inside = new HashSet<Collider>();
+    private readonly List<Collider> floorsGone = new List<Collider>();
     private GrandpaTuning tuning;
     private GrandpaBrain grandpa;
     private float nextGrandpaSearch;
@@ -158,6 +171,11 @@ public sealed class HouseThings : NetworkBehaviour
     private void Update()
     {
         FindWalkers();
+        foreach (Walker walker in walking)
+        {
+            Track(walker, Time.deltaTime);
+            StandOn(walker);
+        }
         if (!Driving) Follow(Time.deltaTime);
     }
 
@@ -165,7 +183,7 @@ public sealed class HouseThings : NetworkBehaviour
     {
         if (!Driving) return;
         if (!simulating) Begin();
-        foreach (Walker walker in walking) Push(walker, Time.fixedDeltaTime);
+        foreach (Walker walker in walking) Push(walker);
         Watch();
         MakeWay(grandpa != null && grandpa.State == GrandpaState.Chase);
         if (!Networked || Time.time < nextSend) return;
@@ -246,14 +264,103 @@ public sealed class HouseThings : NetworkBehaviour
         }
     }
 
-    private void Push(Walker walker, float deltaTime)
+    private bool Sturdy(HouseThing thing)
+    {
+        if (thing == null || thing.Weight != HouseThingWeight.Light || thing.Hung || thing.Piece && !thing.Attached) return false;
+        HouseThing whole = thing.Attached && thing.Core != null ? thing.Core : thing;
+        return whole.Mass >= tuning.thingSturdyMass;
+    }
+
+    private void StandOn(Walker walker)
+    {
+        CharacterController body = walker.Controller;
+        if (walker.Pig == null || !walker.Pig.IsLocal || body == null || !body.enabled)
+        {
+            if (walker.Floors.Count > 0) LeaveFloors(walker, null);
+            return;
+        }
+        PhysicsScene physics = gameObject.scene.GetPhysicsScene();
+        float radius = body.radius;
+        Vector3 bottom = body.transform.TransformPoint(body.center) - Vector3.up * Mathf.Max(0f, body.height * 0.5f - radius);
+        Vector3 top = bottom + Vector3.up * Mathf.Max(0f, body.height - 2f * radius);
+        float feet = bottom.y - radius;
+        Vector3 velocity = body.velocity;
+        velocity.y = 0f;
+        bool barging = velocity.magnitude >= tuning.thingBargeSpeed;
+        float skin = body.skinWidth * InsideSkins;
+        inside.Clear();
+        int count = physics.OverlapCapsule(bottom + Vector3.up * skin, top, Mathf.Max(0.01f, radius - skin), below,
+            Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++) inside.Add(below[i]);
+        count = physics.OverlapCapsule(bottom - Vector3.up * StandLookBelow, top, radius + SolidReach, below,
+            Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        floorsNow.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            Collider shape = below[i];
+            Rigidbody owner = shape.attachedRigidbody;
+            if (owner == null || !byBody.TryGetValue(owner, out int index) || !Sturdy(things[index])) continue;
+            bool underFeet = shape.bounds.max.y <= feet + StandTolerance;
+            if (!underFeet && (barging || inside.Contains(shape))) continue;
+            floorsNow.Add(shape);
+        }
+        LeaveFloors(walker, floorsNow);
+        foreach (Collider shape in floorsNow)
+            if (walker.Floors.Add(shape)) Physics.IgnoreCollision(body, shape, false);
+    }
+
+    private int Support(CharacterController body)
+    {
+        if (body == null) return -1;
+        float radius = body.radius;
+        Vector3 bottom = body.transform.TransformPoint(body.center) - Vector3.up * Mathf.Max(0f, body.height * 0.5f - radius);
+        if (!gameObject.scene.GetPhysicsScene().SphereCast(bottom, radius * SupportWidth, Vector3.down, out RaycastHit hit,
+                StandLookBelow, Physics.AllLayers, QueryTriggerInteraction.Ignore)) return -1;
+        Rigidbody owner = hit.collider.attachedRigidbody;
+        return owner != null && byBody.TryGetValue(owner, out int index) ? index : -1;
+    }
+
+    private void LeaveFloors(Walker walker, HashSet<Collider> kept)
+    {
+        floorsGone.Clear();
+        foreach (Collider shape in walker.Floors)
+            if (kept == null || !kept.Contains(shape)) floorsGone.Add(shape);
+        foreach (Collider shape in floorsGone)
+        {
+            walker.Floors.Remove(shape);
+            if (shape != null && walker.Controller != null) Physics.IgnoreCollision(walker.Controller, shape, true);
+        }
+    }
+
+    private static void Track(Walker walker, float deltaTime)
     {
         Vector3 position = walker.Root.position;
         Vector3 step = position - walker.Before;
         walker.Before = position;
-        if (step.sqrMagnitude > TeleportStep * TeleportStep) walker.Velocity = Vector3.zero;
-        else walker.Velocity = Vector3.Lerp(walker.Velocity, step / Mathf.Max(deltaTime, 0.0001f), 0.5f);
+        if (step.sqrMagnitude > TeleportStep * TeleportStep)
+        {
+            walker.Velocity = Vector3.zero;
+            walker.Moved = Vector3.zero;
+            walker.MovedFor = 0f;
+            return;
+        }
+        CharacterController body = walker.Controller;
+        if (walker.Pig != null && walker.Pig.IsLocal && body != null && body.enabled)
+        {
+            walker.Velocity = step.sqrMagnitude > 0f ? body.velocity : Vector3.zero;
+            return;
+        }
+        walker.Moved += step;
+        walker.MovedFor += deltaTime;
+        if (walker.MovedFor < VelocityWindow) return;
+        walker.Velocity = walker.Moved / walker.MovedFor;
+        walker.Moved = Vector3.zero;
+        walker.MovedFor = 0f;
+    }
 
+    private void Push(Walker walker)
+    {
+        Vector3 position = walker.Root.position;
         Vector3 centre;
         float radius, height;
         if (walker.Controller != null)
@@ -277,12 +384,14 @@ public sealed class HouseThings : NetworkBehaviour
         int count = gameObject.scene.GetPhysicsScene().OverlapCapsule(probe - Vector3.up * half, probe + Vector3.up * half,
             radius + ReachBeyondBody, touched, Physics.AllLayers, QueryTriggerInteraction.Ignore);
         if (count == 0) return;
-        bool ramming = walker.Pig != null && speed >= tuning.runSpeedThreshold * tuning.thingRamBreakShare;
+        float impact = walker.Pig != null ? PigClassPreset.For(walker.Pig).FurnitureImpact : 1f;
+        bool ramming = walker.Pig != null && speed * impact >= tuning.thingRamBreakSpeed;
+        int support = walker.Pig != null ? Support(walker.Controller) : -1;
         stamp++;
         for (int i = 0; i < count; i++)
         {
             Rigidbody body = touched[i].attachedRigidbody;
-            if (body == null || !byBody.TryGetValue(body, out int index) || stamps[index] == stamp) continue;
+            if (body == null || !byBody.TryGetValue(body, out int index) || stamps[index] == stamp || index == support) continue;
             stamps[index] = stamp;
             toucher[index] = walker.Pig;
             touchedAt[index] = Time.time;
@@ -290,12 +399,12 @@ public sealed class HouseThings : NetworkBehaviour
             HouseThing thing = things[index];
             if (ramming && thing.Breakable) Break(index, centre, walker.Pig, false);
             if (thing.Hung) continue;
-            if (thing.Weight == HouseThingWeight.Light) Kick(thing, body, position, flat, speed);
+            if (thing.Weight == HouseThingWeight.Light) Kick(thing, body, position, flat, speed, impact);
             else Shove(index, body, walker, position, flat, speed);
         }
     }
 
-    private void Kick(HouseThing thing, Rigidbody body, Vector3 from, Vector3 flat, float speed)
+    private void Kick(HouseThing thing, Rigidbody body, Vector3 from, Vector3 flat, float speed, float impact)
     {
         Vector3 away = body.worldCenterOfMass - from;
         away.y = 0f;
@@ -311,7 +420,7 @@ public sealed class HouseThings : NetworkBehaviour
         {
             direction = (flat / speed + away * KickAside).normalized;
             float share = Mathf.Lerp(tuning.thingKickShare, tuning.thingChairKickShare, Mathf.InverseLerp(SmallestMass, ChairMass, thing.Mass));
-            wanted = Mathf.Min(speed * share, tuning.thingMaxKickSpeed);
+            wanted = Mathf.Min(speed * share * impact, tuning.thingMaxKickSpeed);
         }
         float along = Vector3.Dot(body.linearVelocity, direction);
         if (along >= wanted) return;

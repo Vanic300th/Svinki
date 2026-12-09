@@ -1,4 +1,5 @@
-using System.Linq;
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,7 +26,9 @@ public sealed partial class SessionMenu
     [SerializeField, Tooltip("Hand on the class clock. Turns once over the whole choice, from twelve back to twelve.")] private RectTransform classHand;
     [SerializeField] private Button confirmClass;
 
-    private TMP_Text confirmClassLabel, classRoster;
+    private static readonly Predicate<ParticipantSnapshot> ClassDecided = player => player.grandpaClassReady;
+    private readonly List<ParticipantSnapshot> classFriends = new List<ParticipantSnapshot>();
+    private TMP_Text confirmClassLabel;
     private float[][] classStats;
 
     private void WireGrandpaSelection()
@@ -39,19 +42,6 @@ public sealed partial class SessionMenu
         }
         confirmClass.onClick.AddListener(lobby.ConfirmGrandpaClass);
         confirmClassLabel = confirmClass.GetComponentInChildren<TMP_Text>(true);
-        classRoster = Instantiate(classTimer, classTimer.transform.parent, false);
-        classRoster.name = "Friends' class choices";
-        classRoster.transform.SetSiblingIndex(classTimer.transform.GetSiblingIndex());
-        if (classRoster.TryGetComponent<GameLocalizedText>(out var translator)) translator.enabled = false;
-        var rosterLayout = classRoster.GetComponent<LayoutElement>() ?? classRoster.gameObject.AddComponent<LayoutElement>();
-        rosterLayout.minHeight = 24f;
-        rosterLayout.preferredHeight = 54f;
-        classRoster.enableAutoSizing = true;
-        classRoster.fontSizeMin = 14f;
-        classRoster.fontSizeMax = 20f;
-        classRoster.richText = false;
-        classRoster.text = "";
-        classRoster.gameObject.SetActive(false);
         grandpaSelection.SetActive(false);
     }
 
@@ -138,7 +128,7 @@ public sealed partial class SessionMenu
                 StatsFor(i), lobby.ChosenPigClassId == preset.Id, !ready && !full);
         }
 
-        ShowFriendsClasses();
+        ShowFriendsClasses(hunter);
 
         bool ticking = lobby.Offline || lobby.Snapshot.grandpaSelectionDeadline > 0;
         if (classClock != null && classClock.activeSelf == solo) classClock.SetActive(!solo);
@@ -162,23 +152,21 @@ public sealed partial class SessionMenu
         return "At most " + preset.MaxPerTeam + " · " + taken + " of " + preset.MaxPerTeam + " taken";
     }
 
-    private void ShowFriendsClasses()
+    private void ShowFriendsClasses(bool hunter)
     {
-        if (lobby.Offline) return;
-        var choices = lobby.Snapshot.players.Where(player => player.id != lobby.Identity && player.connected &&
-            !player.spectator && player.grandpaRole != GrandpaRole.None).Select(player =>
+        for (int i = 0; i < classCards.Length; i++)
         {
-            string name;
-            if (player.grandpaRole == GrandpaRole.Hunter) name = GameLanguage.Text("Standard Grandpa");
-            else
-            {
-                string key = player.grandpaClassReady ? player.pigClassId : player.classPreviewId;
-                name = PigClassPreset.Find(key)?.DisplayName ?? GameLanguage.Text("Choosing a class…");
-            }
-            return player.nickname + "  —  " + name + (player.grandpaClassReady ? " ✓" : "");
-        }).ToArray();
-        classRoster.gameObject.SetActive(choices.Length > 0);
-        GameLanguage.SetLiteral(classRoster, string.Join("    ·    ", choices));
+            var badge = classCards[i].Friends;
+            var preset = CardClass(i);
+            if (badge == null) continue;
+            classFriends.Clear();
+            if (!lobby.Offline && !hunter && preset != null)
+                foreach (var player in lobby.Snapshot.players)
+                    if (player.id != lobby.Identity && player.connected && !player.spectator && player.grandpaRole == GrandpaRole.Pig &&
+                        (player.grandpaClassReady ? player.pigClassId : player.classPreviewId) == preset.Id)
+                        classFriends.Add(player);
+            badge.Show(classFriends, true, ClassDecided);
+        }
     }
 
     private float[] StatsFor(int card)

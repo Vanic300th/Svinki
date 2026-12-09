@@ -29,6 +29,7 @@ public sealed class PigCapture : MonoBehaviour
     private GrandpaTuning tuning;
     private PigAppearance appearance;
     private PigMotion motion;
+    private PigClipLayer clips;
     private Transform visual, headBone, spineBone;
     private Vector3 visualRestPosition, visualRestScale;
     private Quaternion visualRestRotation;
@@ -94,6 +95,7 @@ public sealed class PigCapture : MonoBehaviour
         appearance = GetComponentInChildren<PigAppearance>(true);
         if (appearance == null) return;
         motion = appearance.GetComponent<PigMotion>();
+        clips = appearance.GetComponent<PigClipLayer>();
         SkinnedMeshRenderer body = null;
         foreach (SkinnedMeshRenderer skin in appearance.ModelRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             if (skin.name == "Body") { body = skin; break; }
@@ -276,8 +278,18 @@ public sealed class PigCapture : MonoBehaviour
         Vector3 exit = next.ReleasePosition;
         if (float.IsFinite(exit.x) && float.IsFinite(exit.y) && float.IsFinite(exit.z)) transform.position = exit;
         motion?.ResetPose();
+        if (clips != null && clips.Animations != null) clips.Play(clips.Animations.Freed(previousPlace));
         if (controller != null)
             controller.enabled = Avatar != null && Avatar.IsAlive && GetComponent<PlayerBallForm>()?.IsBall != true;
+    }
+
+    private AnimationClip HeldPose()
+    {
+        PigAnimationSet set = clips != null ? clips.Animations : null;
+        if (set == null) return tuning.pigStruggleClip;
+        PigAnimationSet.Entry entry = InHands || place == null ? set.struggle : set.Captive(place.Kind);
+        if (entry.clip != null) return entry.clip;
+        return set.struggle.clip != null ? set.struggle.clip : tuning.pigStruggleClip;
     }
 
     private void RestoreVisual()
@@ -402,7 +414,7 @@ public sealed class PigCapture : MonoBehaviour
         }
         visual.SetPositionAndRotation(position, Quaternion.Slerp(grabRotation, wantedRotation, blend));
         visual.localScale = Vector3.Lerp(grabScale, wantedScale, blend);
-        AnimationClip pose = tuning.pigStruggleClip;
+        AnimationClip pose = HeldPose();
         if (pose != null && pose.length > 0f)
         {
             poseTime += deltaTime * rate;

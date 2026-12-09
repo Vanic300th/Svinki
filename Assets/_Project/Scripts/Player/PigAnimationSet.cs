@@ -18,6 +18,8 @@ public sealed class PigAnimationSet : ScriptableObject
         [Min(.1f)] public float speed = 1f;
         [Tooltip("Adds the clip on top of the code pose instead of replacing it.")]
         public bool additive;
+        [Tooltip("While the pig moves, its own steps drive the legs and hips and the clip moves only the upper body.")]
+        public bool upperBodyOnMove;
 
         public bool IsValid => clip != null && bones != null && bones.Length > 0;
         public float Length => clip != null ? clip.length / speed : 0f;
@@ -77,11 +79,42 @@ public sealed class PigAnimationSet : ScriptableObject
     [Tooltip("How fast the head settles on the food. Low keeps the bites and chewing visible.")]
     [Min(.1f)] public float foodAimSharpness = 3f;
 
+    [Header("Eating on the move")]
+    public Entry eatWalk = new Entry { fadeIn = .25f, fadeOut = .25f, upperBodyOnMove = true };
+    public Entry eatJog = new Entry { fadeIn = .25f, fadeOut = .25f, upperBodyOnMove = true };
+    public Entry eatSprint = new Entry { fadeIn = .25f, fadeOut = .25f, upperBodyOnMove = true };
+    public Entry eatCrouch = new Entry { fadeIn = .25f, fadeOut = .25f, upperBodyOnMove = true };
+    public Entry eatCrouchWalk = new Entry { fadeIn = .25f, fadeOut = .25f, upperBodyOnMove = true };
+    [Tooltip("Ground speed divided by the class speed above which an eating pig walks, metres per second.")]
+    [Min(0f)] public float eatWalkSpeed = .5f;
+    [Tooltip("Ground speed divided by the class speed above which an eating pig jogs, metres per second.")]
+    [Min(0f)] public float eatJogSpeed = 3.7f;
+    [Tooltip("Ground speed divided by the class speed above which an eating pig sprints, metres per second.")]
+    [Min(0f)] public float eatSprintSpeed = 4.2f;
+    [Tooltip("How far past a speed above the pig must go before its eating gait changes, metres per second.")]
+    [Min(0f)] public float eatGaitMargin = .2f;
+
     [Header("Heavy dishes")]
     public Entry carryHeavy = new Entry { fadeIn = .3f, fadeOut = .3f };
     public Entry carryDrag = new Entry { fadeIn = .3f, fadeOut = .3f };
     [Tooltip("Drag clip speed when the pigs dragging the dish have no lifting strength at all.")]
     [Min(.1f)] public float dragStrainSpeed = 1.35f;
+
+    [Header("Caught by Grandpa")]
+    [Tooltip("Played while Grandpa carries the pig.")]
+    public Entry struggle = new Entry();
+    [Tooltip("Played in the oven. The slot places and turns the body, the clip moves the head, legs and arms.")]
+    public Entry inOven = new Entry();
+    [Tooltip("Played on the spit. The slot places and turns the body, the clip moves the head, legs and arms.")]
+    public Entry onSpit = new Entry();
+    [Tooltip("Played on the table. The slot places and turns the body, the clip moves the head, legs and arms.")]
+    public Entry onTable = new Entry();
+    [Tooltip("Played on the rack. The slot places and turns the body, the clip moves the head, legs and arms.")]
+    public Entry onRack = new Entry();
+    [Tooltip("Played once when other pigs free the pig from the spit or the rack.")]
+    public Entry breakFree = new Entry { fadeIn = 0f, fadeOut = .3f };
+    [Tooltip("Played once when the pig gets out of Grandpa's hands, the oven or off the table.")]
+    public Entry escape = new Entry { fadeIn = .1f, fadeOut = .3f };
 
     [Header("Fear")]
     public Entry fear = new Entry { additive = true, fadeIn = 0f, fadeOut = 0f };
@@ -97,4 +130,15 @@ public sealed class PigAnimationSet : ScriptableObject
     public Vector2 fearSpeed = new Vector2(3f, .7f);
     [Tooltip("Seconds between threat scans.")]
     [Min(.02f)] public float fearScan = .15f;
+
+    public Entry Captive(ExecutionKind kind) => kind switch
+    {
+        ExecutionKind.Stove => inOven,
+        ExecutionKind.Spit => onSpit,
+        ExecutionKind.Table => onTable,
+        _ => onRack
+    };
+
+    public Entry Freed(ExecutionPoint from) =>
+        from != null && (from.Kind == ExecutionKind.Spit || from.Kind == ExecutionKind.Rack) ? breakFree : escape;
 }

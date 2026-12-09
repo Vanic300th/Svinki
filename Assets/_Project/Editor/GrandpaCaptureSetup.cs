@@ -67,12 +67,14 @@ public static class GrandpaCaptureSetup
     private readonly struct Pepper
     {
         public readonly string Name;
+        public readonly string Anchor;
         public readonly Vector3 Probe;
         public readonly float Yaw;
 
-        public Pepper(string name, Vector3 probe, float yaw)
+        public Pepper(string name, string anchor, Vector3 probe, float yaw)
         {
             Name = name;
+            Anchor = anchor;
             Probe = probe;
             Yaw = yaw;
         }
@@ -80,13 +82,13 @@ public static class GrandpaCaptureSetup
 
     private static readonly Pepper[] Peppers =
     {
-        new Pepper("Pepper kitchen cupboard", new Vector3(19.5f, 0.6f, 26.35f), 200f),
-        new Pepper("Pepper sideboard", new Vector3(24.9f, 0.6f, 6.6f), 80f),
-        new Pepper("Pepper kitchen dresser", new Vector3(10.2f, 0.6f, 21.4f), 290f),
-        new Pepper("Pepper pantry shelf", new Vector3(0.75f, 1.5f, 20.45f), 100f),
-        new Pepper("Pepper workshop bench", new Vector3(24.7f, 7.6f, 5f), 250f),
-        new Pepper("Pepper butcher table", new Vector3(19.905f, -3.2f, 4.585f), 180f),
-        new Pepper("Pepper boiler bench", new Vector3(23.2f, -3.2f, 25.8f), 30f)
+        new Pepper("Pepper kitchen cupboard", "Grandpa's house/Ground floor/Kitchen/Counter_Base_2m#1", new Vector3(0.37f, 0.6f, 0.5f), 20f),
+        new Pepper("Pepper sideboard", "Grandpa's house/Ground floor/Dining room/Furniture/Sideboard", new Vector3(1f, 0.6f, -0.205f), 350f),
+        new Pepper("Pepper kitchen dresser", "Grandpa's house/Ground floor/Kitchen/Furniture/Dresser_Kitchen", new Vector3(-0.55f, 0.6f, -0.33f), 20f),
+        new Pepper("Pepper pantry shelf", "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_2m", new Vector3(0f, 1.5f, 0.03f), 190f),
+        new Pepper("Pepper workshop bench", "Grandpa's house/Upper floor/Workshop/Furniture/Workbench", new Vector3(0.85f, 2.2f, -0.18f), 160f),
+        new Pepper("Pepper butcher table", "Grandpa's house/Basement/Torture room/Furniture/Table_Butcher", new Vector3(-0.99f, 2.2f, 0.55f), 0f),
+        new Pepper("Pepper boiler bench", "Grandpa's house/Basement/Boiler room/Furniture/Workbench", new Vector3(-0.57f, 2.2f, -0.18f), 30f)
     };
 
     public static string Place(Transform gameplay, Transform building, GameObject registryHolder, NavMeshQueryFilter filter, Vector3 grandpaStart)
@@ -310,14 +312,20 @@ public static class GrandpaCaptureSetup
         else
             foreach (Pepper pepper in Peppers)
             {
-                if (!physics.Raycast(pepper.Probe, Vector3.down, out RaycastHit hit, PepperProbeDepth, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                Transform anchor = GrandpaFoodSetup.Anchor(gameplay.gameObject.scene, pepper.Anchor);
+                if (anchor == null)
+                {
+                    problems.Add(pepper.Name + ": no " + pepper.Anchor);
+                    continue;
+                }
+                if (!physics.Raycast(anchor.TransformPoint(pepper.Probe), Vector3.down, out RaycastHit hit, PepperProbeDepth, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     problems.Add(pepper.Name + ": no surface");
                     continue;
                 }
                 Transform item = new GameObject(pepper.Name).transform;
                 item.SetParent(pepperRoot, false);
-                item.SetPositionAndRotation(hit.point, Quaternion.Euler(0f, pepper.Yaw, 0f));
+                item.SetPositionAndRotation(hit.point, Quaternion.Euler(0f, anchor.eulerAngles.y + pepper.Yaw, 0f));
                 var tin = (GameObject)PrefabUtility.InstantiatePrefab(model, item);
                 tin.name = "Model";
                 tin.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);

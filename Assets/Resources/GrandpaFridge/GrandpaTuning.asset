@@ -20,10 +20,10 @@ MonoBehaviour:
   grandpaSnacks: {x: 5, y: 8}
   escapeHoldSeconds: 3
   resultsSeconds: 9
-  patrolSpeed: 1.6
-  investigateSpeed: 3.5
+  patrolSpeed: 1.8
+  investigateSpeed: 3.9
   chaseSpeed: 8
-  carrySpeed: 3
+  carrySpeed: 3.35
   acceleration: 24
   angularSpeed: 540
   patrolPause: {x: 1.5, y: 4}
@@ -88,8 +88,47 @@ MonoBehaviour:
   escapeMinimumSeconds: 2.5
   fumbleSeconds: 1.2
   leftoverLimit: 30
+  carryMaxCarriers: 3
+  carryReach: 0.45
+  carryDrop: 0.55
+  carryPitchLift: 0.35
+  carrySpring: 70
+  carryDamping: 11
+  carryMaxAcceleration: 30
+  carryDragAcceleration: 12
+  carryDragLift: 0.8
+  carryDragStep: 0.15
+  carryTurnSpring: 40
+  carryTurnDamping: 9
+  carrySlipDistance: 1.3
+  carrySlipSeconds: 0.4
+  carryScrapeLoudness: 8
+  carryScrapeInterval: 0.5
+  carryScrapeQuietSpeed: 0.3
+  carrySendInterval: 0.05
+  carryFollowSharpness: 18
+  carryLagCompensation: 0.1
+  chewLoudness: 5
+  chewInterval: 0.8
+  chewCrouchShare: 0.5
+  chewHiddenShare: 0.35
+  chewCrowdBoost: 0.3
   pepperStunSeconds: 3.5
   pepperReach: 3.5
+  trapThrowDistance: 1.2
+  trapSmallestShare: 0.55
+  pourLoudness: 5
+  scatterLoudness: 11
+  trapFallSpeed: 1.2
+  trapFootReach: {x: 0.35, y: 0.1}
+  trapRiseShare: 0.93
+  angerPerFall: 10
+  trapSightDistance: 7
+  angerPerTrap: 3
+  trapScoldSeconds: 1.6
+  trapLookAhead: 4
+  trapSidestepGap: 0.3
+  pigSlipSeconds: 1.5
   angerPerBreak: 8
   angerPerAnomaly: 4
   angerPerSighting: 3
@@ -105,7 +144,7 @@ MonoBehaviour:
   runSpeedThreshold: 8.5
   stepLength: 2.4
   landingAirTime: 0.3
-  hearingMultiplier: 1
+  hearingMultiplier: 1.15
   dozingHearingMultiplier: 0.5
   wallMuffle: 4
   maxMufflingWalls: 3
@@ -144,7 +183,9 @@ MonoBehaviour:
   thingOutOfPlaceDistance: 0.8
   thingTippedDegrees: 40
   thingTraceSpacing: 3
-  thingRamBreakShare: 0.95
+  thingRamBreakSpeed: 10
+  thingSturdyMass: 15
+  thingBargeSpeed: 8.4
   thingBreakSpeed: 6.5
   thingBreakFling: 1.6
   thingBreakLoudness: 16

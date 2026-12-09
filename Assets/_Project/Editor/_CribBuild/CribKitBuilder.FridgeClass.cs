@@ -150,6 +150,7 @@ public static partial class CribKitBuilder
             Set(card, "footerPlate", plate.gameObject); Set(card, "selectedFrame", selected.gameObject); Set(card, "pickedLift", pickedLift);
             Set(card, "stats", stats.gameObject); Set(card, "statFills", fills);
             Set(card, "fade", fade);
+            Set(card, "friends", ClassFriends(picture.transform));
             Configure(card, data => Prop(data, "closedOpacity").floatValue = .55f);
 
             Settle(contents);

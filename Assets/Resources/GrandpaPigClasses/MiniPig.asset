@@ -25,5 +25,7 @@ MonoBehaviour:
   visibility: 0.7
   eatingSpeed: 0.75
   heavyCarrySpeed: 0
+  jumpHeight: 1.7
+  furnitureImpact: 0.6
   maxPerTeam: 0
   size: 0.4

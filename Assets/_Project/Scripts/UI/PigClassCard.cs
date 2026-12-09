@@ -14,12 +14,14 @@ public sealed class PigClassCard : MonoBehaviour
     [SerializeField, Tooltip("Lifts the card while it is picked. Keep it on an object without pictures so the pointer never reaches it.")] private ProjectSvinHoverGroup pickedLift;
     [SerializeField] private GameObject stats;
     [SerializeField, Tooltip("Bar fills in the order speed, stealth, appetite, strength. Each one stretches from the left edge of its bar.")] private RectTransform[] statFills;
+    [SerializeField, Tooltip("Faces of the friends who look at or took this class. A friend still looking is drawn faded.")] private GameVoteBadge friends;
 
     [Header("Closed")]
     [SerializeField, Tooltip("Fades the card while it cannot be picked and is not the picked one.")] private CanvasGroup fade;
     [SerializeField, Range(0, 1)] private float closedOpacity = .55f;
 
     public Button Button => button;
+    public GameVoteBadge Friends => friends;
 
     public void Show(string name, string about, string noteSource, float[] values, bool picked, bool available)
     {

@@ -16,6 +16,7 @@ public class GrayboxPlayerController : MonoBehaviour
     private CharacterController characterController;
     private float verticalSpeed;
     internal float PigClassSpeedMultiplier { get; set; } = 1f;
+    internal float PigClassJumpMultiplier { get; set; } = 1f;
     internal float SurroundingsSpeedMultiplier { get; set; } = 1f;
     internal float FoodSpeedMultiplier { get; set; } = 1f;
     internal float FoodEffort { get; set; } = 1f;
@@ -146,7 +147,7 @@ public class GrayboxPlayerController : MonoBehaviour
         {
             verticalSpeed = -2f;
             if (!isCrouching && jump)
-                verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                verticalSpeed = Mathf.Sqrt(jumpHeight * PigClassJumpMultiplier * -2f * gravity);
         }
         verticalSpeed += gravity * deltaTime;
         bool sprinting = !isCrouching && sprint;

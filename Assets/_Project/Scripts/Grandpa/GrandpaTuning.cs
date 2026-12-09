@@ -24,10 +24,10 @@ public sealed class GrandpaTuning : ScriptableObject
     [Min(1f)] public float resultsSeconds = 9f;
 
     [Header("Movement (pigs: walk 7, sprint 10, crouch 2.5 m/s)")]
-    [Min(0.1f)] public float patrolSpeed = 1.6f;
-    [Min(0.1f)] public float investigateSpeed = 3.5f;
+    [Min(0.1f)] public float patrolSpeed = 1.8f;
+    [Min(0.1f)] public float investigateSpeed = 3.9f;
     [Min(0.1f)] public float chaseSpeed = 8f;
-    [Min(0.1f)] public float carrySpeed = 3f;
+    [Min(0.1f)] public float carrySpeed = 3.35f;
     [Min(0.1f)] public float acceleration = 24f;
     [Min(1f)] public float angularSpeed = 540f;
     [Tooltip("Seconds Grandpa stands at a patrol point before choosing the next one (minimum, maximum).")]
@@ -264,7 +264,7 @@ public sealed class GrandpaTuning : ScriptableObject
     [Min(0f)] public float landingAirTime = 0.3f;
 
     [Header("Hearing")]
-    [Min(0f)] public float hearingMultiplier = 1f;
+    [Min(0f)] public float hearingMultiplier = 1.15f;
     [Range(0f, 1f)] public float dozingHearingMultiplier = 0.5f;
     [Tooltip("Metres of extra distance each wall or floor between the sound and Grandpa counts for.")]
     [Min(0f)] public float wallMuffle = 4f;
@@ -346,8 +346,12 @@ public sealed class GrandpaTuning : ScriptableObject
     [Min(0f)] public float thingTraceSpacing = 3f;
 
     [Header("Breaking things")]
-    [Tooltip("A pig running into a breakable thing at this share of the run speed knocks a piece off.")]
-    [Range(0.5f, 1.5f)] public float thingRamBreakShare = 0.95f;
+    [Tooltip("A pig running into a breakable thing at this speed times its class furniture impact knocks a piece off, metres per second.")]
+    [Min(0f)] public float thingRamBreakSpeed = 10f;
+    [Tooltip("Light things at least this heavy, such as chairs, crates and stools, are solid for a pig that walks into them or lands on top, kilograms.")]
+    [Min(0f)] public float thingSturdyMass = 15f;
+    [Tooltip("A pig at least this fast runs through chairs, crates and other sturdy light things and knocks them aside instead of bumping into them, metres per second.")]
+    [Min(0f)] public float thingBargeSpeed = 8.4f;
     [Tooltip("A breakable thing hitting something this fast loses a piece, metres per second.")]
     [Min(0f)] public float thingBreakSpeed = 6.5f;
     [Tooltip("Speed a broken piece flies away with, metres per second.")]

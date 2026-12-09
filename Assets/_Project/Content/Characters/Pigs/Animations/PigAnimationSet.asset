@@ -45,18 +45,18 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   throwItem:
-    clip: {fileID: 7400000, guid: a736628ce0a134b8da901ac99a244fdf, type: 2}
+    clip: {fileID: 7400000, guid: 6aeefd53849e8054da34c4b3f5f8a2f9, type: 2}
     bones:
     - Pig_Rig/Root/Hips
     - Pig_Rig/Root/Hips/Spine
     - Pig_Rig/Root/Hips/Spine/Head
-    - Pig_Rig/Root/Hips/Spine/Head/EarHinge_L
-    - Pig_Rig/Root/Hips/Spine/Head/EarHinge_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_L
     - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
     - Pig_Rig/Root/Hips/Spine/UpperArm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     - Pig_Rig/Root/Hips/Thigh_L
     - Pig_Rig/Root/Hips/Thigh_L/Shin_L
     - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
@@ -69,6 +69,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   idleFidgets:
   - clip: {fileID: 7400000, guid: 9b9e170266c01473da477c4840ecb2a7, type: 2}
     bones:
@@ -93,6 +94,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   - clip: {fileID: 7400000, guid: 6ae42dc8c3cfe4a86bf7ea1cc5fe4b23, type: 2}
     bones:
     - Pig_Rig/Root/Hips
@@ -117,6 +119,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   - clip: {fileID: 7400000, guid: 36965a680531a443daa43a43ebcaa9ca, type: 2}
     bones:
     - Pig_Rig/Root/Hips
@@ -140,6 +143,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   - clip: {fileID: 7400000, guid: 801fa0fad1c5c4f3fb3c8f027a69f703, type: 2}
     bones:
     - Pig_Rig/Root/Hips
@@ -163,6 +167,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   idleDelay: {x: 6, y: 10}
   stillSpeed: 0.05
   cancelFade: 0.15
@@ -185,6 +190,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   eatSoft:
     clip: {fileID: 7400000, guid: 503558004144f4ce1b98c864bbe0a4aa, type: 2}
     bones:
@@ -204,6 +210,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   eatPlate:
     clip: {fileID: 7400000, guid: 59fe13bac64e544f2bee1e040cf1fd2c, type: 2}
     bones:
@@ -223,6 +230,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   eatDrink:
     clip: {fileID: 7400000, guid: 0c49182d62801485784dc4d1048a002a, type: 2}
     bones:
@@ -242,6 +250,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   eatBigDish:
     clip: {fileID: 7400000, guid: d4a2c7745bbcd4d7493a8f8e047128a1, type: 2}
     bones:
@@ -261,6 +270,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   plateFoods:
   - {fileID: 11400000, guid: 5bb0ec683f644914a84999db736a7dc5, type: 2}
   - {fileID: 11400000, guid: 6e169feace6ecb94591b5d8c4f40edd8, type: 2}
@@ -271,6 +281,135 @@ MonoBehaviour:
   foodAim: 45
   foodAimSpine: 0.35
   foodAimSharpness: 3
+  eatWalk:
+    clip: {fileID: 7400000, guid: 34a6756e1f291f149a0e2e51e1b1d9ed, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.25
+    fadeOut: 0.25
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 1
+  eatJog:
+    clip: {fileID: 7400000, guid: fd625ec76cb981d47b74c8d1474f76c6, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.25
+    fadeOut: 0.25
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 1
+  eatSprint:
+    clip: {fileID: 7400000, guid: 2fe56edc5f79c334684b8e70cb58c6aa, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.25
+    fadeOut: 0.25
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 1
+  eatCrouch:
+    clip: {fileID: 7400000, guid: d2ec61a0a5302a04b8d2b940aeaec3c1, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.25
+    fadeOut: 0.25
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 1
+  eatCrouchWalk:
+    clip: {fileID: 7400000, guid: 36f28a4dd5d670442a337aedea613714, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.25
+    fadeOut: 0.25
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 1
+  eatWalkSpeed: 0.5
+  eatJogSpeed: 3.7
+  eatSprintSpeed: 4.2
+  eatGaitMargin: 0.2
   carryHeavy:
     clip: {fileID: 7400000, guid: 77f6777d5dea34b7488ed1b2e6acf3c1, type: 2}
     bones:
@@ -288,6 +427,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   carryDrag:
     clip: {fileID: 7400000, guid: 212061b8106364692a019708dc9da4b3, type: 2}
     bones:
@@ -307,7 +447,178 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 0
+    upperBodyOnMove: 0
   dragStrainSpeed: 1.35
+  struggle:
+    clip: {fileID: 7400000, guid: 86745c0c84594694d98120604dc983b3, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.15
+    fadeOut: 0.2
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 0
+  inOven:
+    clip: {fileID: 7400000, guid: 10d1b42289d06d1459b606d15d8eab30, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.15
+    fadeOut: 0.2
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 0
+  onSpit:
+    clip: {fileID: 7400000, guid: eff1ffcc5e9198744b8bf3af1fc10bff, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.15
+    fadeOut: 0.2
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 0
+  onTable:
+    clip: {fileID: 7400000, guid: 52990d24fe4ad83468fec9999b4052cd, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.15
+    fadeOut: 0.2
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 0
+  onRack:
+    clip: {fileID: 7400000, guid: c92a7a0686167f948af4a124f94c1d34, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 0
+    fadeIn: 0.15
+    fadeOut: 0.2
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 0
+  breakFree:
+    clip: {fileID: 7400000, guid: 1c590fa9a36e3e84d807086e9cc4c2ff, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 1
+    fadeIn: 0
+    fadeOut: 0.3
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 0
+  escape:
+    clip: {fileID: 7400000, guid: 9b2cd00ee0b058b48afc0dc06104c08c, type: 2}
+    bones:
+    - Pig_Rig/Root/Hips
+    - Pig_Rig/Root/Hips/Spine
+    - Pig_Rig/Root/Hips/Spine/Head
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_L/Forearm_L/Hand_L
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
+    - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
+    - Pig_Rig/Root/Hips/Thigh_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L
+    - Pig_Rig/Root/Hips/Thigh_L/Shin_L/Foot_L
+    - Pig_Rig/Root/Hips/Thigh_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R
+    - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
+    movesHips: 1
+    fadeIn: 0.1
+    fadeOut: 0.3
+    weight: 1
+    speed: 1
+    additive: 0
+    upperBodyOnMove: 0
   fear:
     clip: {fileID: 7400000, guid: 6221a26f4b39d4a45942a11a884c11e2, type: 2}
     bones:
@@ -321,6 +632,7 @@ MonoBehaviour:
     weight: 1
     speed: 1
     additive: 1
+    upperBodyOnMove: 0
   grandpaFearRadius: 8
   mannequinFearRadius: 5
   calmGrandpa: 0.4
