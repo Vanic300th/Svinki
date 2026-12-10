@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Local feedback only; damage is still decided by the mannequin on the host.</summary>
 [DefaultExecutionOrder(320)]
 public sealed class PlayerFearEffects : MonoBehaviour
 {

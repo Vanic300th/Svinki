@@ -9,7 +9,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-/// <summary>Rebuilds explicitly approved garments; copying an FBX does not publish it to the wardrobe.</summary>
 public sealed class ClothingLibraryImporter : AssetPostprocessor
 {
     private const string Root = SvinkiAssetPaths.ClothingRoot;
@@ -21,10 +20,9 @@ public sealed class ClothingLibraryImporter : AssetPostprocessor
     private const string PlayerPrefab = SvinkiAssetPaths.NetworkPlayerPrefab;
     public const string PolicyPath = Root + "/Settings/ImportPolicy.asset";
 
-    // SessionState survives a domain reload, so callbacks cannot undo an asset migration.
     public static bool RebuildSuspended
     {
-        get => SvinkiAssetPaths.MigrationActive || SessionState.GetBool("Svinki.ClothingImport.Suspended", false);
+        get => SessionState.GetBool("Svinki.ClothingImport.Suspended", false);
         set => SessionState.SetBool("Svinki.ClothingImport.Suspended", value);
     }
 
@@ -67,7 +65,7 @@ public sealed class ClothingLibraryImporter : AssetPostprocessor
                             assetPath.StartsWith(Models + "/Hoodies/", StringComparison.Ordinal) ||
                             assetPath.StartsWith(Models + "/Pants/", StringComparison.Ordinal);
         if (softClothing && assetImporter is ModelImporter model)
-            model.isReadable = true; // надетая мягкая одежда меняет копию вершин при движении
+            model.isReadable = true;
     }
 
     [InitializeOnLoadMethod]
@@ -79,7 +77,7 @@ public sealed class ClothingLibraryImporter : AssetPostprocessor
         scheduled = false;
         if (RebuildSuspended || EditorApplication.isPlayingOrWillChangePlaymode) return;
         ClothingLibraryImportPolicy policy = LoadPolicy();
-        if (policy == null) return; // Initialisation is explicit, never a compile-time side effect.
+        if (policy == null) return;
         if (!AssetDatabase.IsValidFolder(PigModels) || AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab) == null)
         {
             Debug.LogWarning("[Clothing Library] Expected clothing source and player prefab paths are missing. Rebuild skipped.");
@@ -96,7 +94,6 @@ public sealed class ClothingLibraryImporter : AssetPostprocessor
             if (definition.PigRigged) PigClothingFit.Prepare(definition);
             EnsurePickupPrefab(definition, category);
         }
-        // Existing entries remain resolvable by their saved/network ID, including compatibility definitions.
         RegisterOnNetworkPlayer(definitions.ToList());
         AssetDatabase.SaveAssets();
     }
@@ -274,7 +271,6 @@ public sealed class ClothingLibraryImporter : AssetPostprocessor
         data.FindProperty("displayName").stringValue = pig ? PigClothingAssets.DisplayName(model.name) : model.name;
         data.FindProperty("pigRigged").boolValue = pig;
         data.FindProperty("model").objectReferenceValue = model;
-        // Без fabricMaterial исходные текстуры FBX сохраняются.
         if (template != null)
         {
             data.FindProperty("outlineMaterial").objectReferenceValue = template.OutlineMaterial;
@@ -343,9 +339,6 @@ public sealed class ClothingLibraryImporter : AssetPostprocessor
             PickupItem pickup = root.AddComponent<PickupItem>();
             SerializedObject pickupData = new SerializedObject(pickup);
             pickupData.FindProperty("itemName").stringValue = clothing.DisplayName;
-            pickupData.FindProperty("glowStrength").floatValue = 0f;
-            pickupData.FindProperty("sparkleRate").floatValue = 0f;
-            pickupData.FindProperty("preserveBaseColor").boolValue = true;
             pickupData.ApplyModifiedPropertiesWithoutUndo();
 
             ClothingPickup wearable = root.AddComponent<ClothingPickup>();

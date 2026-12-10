@@ -4,7 +4,6 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Role = ProjectSvinRole;
 using FontRole = ProjectSvinFontRole;

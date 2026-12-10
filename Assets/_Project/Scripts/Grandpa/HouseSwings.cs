@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum HouseSwingKind : byte { Hook = 0, Nail = 1 }
@@ -8,8 +7,6 @@ public sealed class HouseSwings : MonoBehaviour
 {
     private const float PigRadius = 0.5f;
     private const float PigHeight = 2.1f;
-    private const float GrandpaRadius = 0.75f;
-    private const float GrandpaHeight = 3.7f;
     private const float FullPushSpeed = 6f;
     private const float Gravity = 9.81f;
     private const float ShortestArm = 0.25f;
@@ -17,8 +14,6 @@ public sealed class HouseSwings : MonoBehaviour
     private const float NailDamping = 3f;
     private const float RestAngle = 0.05f;
     private const float RestSpeed = 0.2f;
-    private const float GrandpaSearchInterval = 1f;
-    private const float TeleportStep = 1.5f;
 
     [SerializeField] private Transform[] items = new Transform[0];
     [SerializeField] private HouseSwingKind[] kinds = new HouseSwingKind[0];
@@ -28,8 +23,7 @@ public sealed class HouseSwings : MonoBehaviour
     [SerializeField] private Bounds[] areas = new Bounds[0];
     [SerializeField] private Transform[] pendulums = new Transform[0];
 
-    private readonly List<PlayerAvatar> walkers = new List<PlayerAvatar>();
-    private readonly Dictionary<Transform, Vector3> before = new Dictionary<Transform, Vector3>();
+    private readonly HouseWalkers walkers = new HouseWalkers(PigRadius, PigHeight);
     private Vector3[] restPositions;
     private Quaternion[] restRotations;
     private Vector3[] pivotPoints;
@@ -41,12 +35,6 @@ public sealed class HouseSwings : MonoBehaviour
     private Quaternion[] pendulumRests;
     private float[] pendulumPhases;
     private GrandpaTuning tuning;
-    private Transform grandpa;
-    private float nextGrandpaSearch;
-
-    public int Count => items.Length;
-
-    public float Swing(int index) => moving != null && index >= 0 && index < moving.Length && moving[index] ? angles[index].magnitude : 0f;
 
     private void Awake()
     {
@@ -93,42 +81,20 @@ public sealed class HouseSwings : MonoBehaviour
     {
         float deltaTime = Time.deltaTime;
         if (deltaTime <= 0f) return;
-        PlayerRegistry.GetPlayers(gameObject.scene, walkers);
-        FindGrandpa();
-        if (before.Count > walkers.Count + 1) before.Clear();
-        foreach (PlayerAvatar walker in walkers)
-            if (walker != null) Touch(walker.transform, PigRadius, PigHeight, deltaTime);
-        if (grandpa != null) Touch(grandpa, GrandpaRadius, GrandpaHeight, deltaTime);
+        walkers.Gather(gameObject.scene, deltaTime);
+        foreach (HouseWalkers.Walker walker in walkers.All) Touch(walker);
         for (int i = 0; i < items.Length; i++)
             if (moving[i]) Step(i, deltaTime);
         Tick();
     }
 
-    private void FindGrandpa()
+    private void Touch(HouseWalkers.Walker walker)
     {
-        if (grandpa != null || Time.unscaledTime < nextGrandpaSearch) return;
-        nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-        foreach (GrandpaAnimator candidate in FindObjectsByType<GrandpaAnimator>())
-        {
-            if (candidate.gameObject.scene != gameObject.scene) continue;
-            grandpa = candidate.transform;
-            break;
-        }
-    }
-
-    private void Touch(Transform walker, float radius, float height, float deltaTime)
-    {
-        Vector3 position = walker.position;
-        bool known = before.TryGetValue(walker, out Vector3 last);
-        before[walker] = position;
-        if (!known) return;
-        Vector3 step = position - last;
-        step.y = 0f;
-        if (step.sqrMagnitude > TeleportStep * TeleportStep) return;
-        Vector3 velocity = step / deltaTime;
+        Vector3 position = walker.Position;
+        Vector3 velocity = walker.Velocity;
         float push = Mathf.Clamp01(velocity.magnitude / FullPushSpeed);
         if (push <= 0f) return;
-        var body = new Bounds(position + Vector3.up * (height * 0.5f), new Vector3(radius * 2f, height, radius * 2f));
+        Bounds body = walker.Body;
         for (int i = 0; i < items.Length; i++)
         {
             if (items[i] == null || !areas[i].Intersects(body)) continue;

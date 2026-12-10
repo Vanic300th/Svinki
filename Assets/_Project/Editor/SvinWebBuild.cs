@@ -25,7 +25,6 @@ public static class SvinWebBuild
         object optimization = codeOptimization?.GetValue(null);
         try
         {
-            // Gzip avoids the lengthy Brotli pass and can run on ordinary static hosts.
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             codeOptimization?.SetValue(null, Enum.Parse(codeOptimization.PropertyType, "BuildTimes"));

@@ -5,7 +5,6 @@ using UnityEngine;
 
 public enum CargoAction : byte { StoreWorn, LoadPickup, Equip, Unload }
 
-/// <summary>Eight independent garments. Only the host mutates cargo and inventories.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(ShoppingCart))]
 public sealed class CartCargo : MonoBehaviour
 {
@@ -60,7 +59,6 @@ public sealed class CartCargo : MonoBehaviour
                 break;
             case CargoAction.Unload:
                 if (index < 0 || index >= items.Count) return false;
-                // Spawn exactly one pickup before removing this entry. Never reuse an item owned by another player.
                 if (!ClothingDropper.TryPlace(items[index], player, onlinePlayer != null ? onlinePlayer.NetworkObject.NetworkManager : null)) return false;
                 items.RemoveAt(index);
                 break;

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Quiet category silhouettes for empty inventory slots; no item names are shown.</summary>
 public sealed class ClothingSlotGlyph : UnityEngine.UI.MaskableGraphic
 {
     public ClothingSlot slot;

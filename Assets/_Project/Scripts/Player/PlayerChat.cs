@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// Shared input UI; messages belong to the avatar and travel through its owned RPC.
 [DefaultExecutionOrder(-200)]
 public sealed class PlayerChat : MonoBehaviour
 {
@@ -14,7 +13,6 @@ public sealed class PlayerChat : MonoBehaviour
     public static bool IsOpen => Instance != null && Instance.panel != null && Instance.panel.activeSelf;
     public static bool Available => Instance != null && Instance.CanChat;
     public static bool BlocksInput => IsOpen || dismissedFrame == Time.frameCount;
-    public static bool ConsumedEscape => dismissedFrame == Time.frameCount;
     private static int dismissedFrame = -1;
 
     [SerializeField, Tooltip("The message panel shown while typing.")] private GameObject panel;
@@ -86,7 +84,6 @@ public sealed class PlayerChat : MonoBehaviour
             input.SetTextWithoutNotify("");
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            // The opening Enter must not reach the newly focused input field.
             StartCoroutine(FocusInput());
         }
     }
@@ -103,6 +100,7 @@ public sealed class PlayerChat : MonoBehaviour
     {
         if (!IsOpen) return;
         dismissedFrame = Time.frameCount;
+        WindowInput.ConsumeEscape();
         input.DeactivateInputField();
         if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == input.gameObject)
             EventSystem.current.SetSelectedGameObject(null);
@@ -123,7 +121,6 @@ public sealed class PlayerChat : MonoBehaviour
             if (result.Length == MessageLimit) break;
             result.Append(c);
         }
-        // Do not leave a half surrogate pair at the length limit.
         if (result.Length > 0 && char.IsHighSurrogate(result[result.Length - 1])) result.Length--;
         return result.ToString().Trim();
     }

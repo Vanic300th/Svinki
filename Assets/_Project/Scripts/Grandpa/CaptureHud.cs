@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public sealed class CaptureHud : MonoBehaviour
 {
     private const float ResendSeconds = 0.6f;
+    private const float LookupSeconds = 0.5f;
     private const float DeathNoticeSeconds = 8f;
     private const float ZoneEdge = 0.12f;
     private const float ZoneJump = 0.3f;
@@ -52,6 +53,7 @@ public sealed class CaptureHud : MonoBehaviour
     [SerializeField, Tooltip("Shown while the pig carries pepper and Grandpa does not hold it.")] private GameObject pepperRoot;
     [SerializeField, Tooltip("Shown instead while Grandpa holds the pig, when the pepper can be thrown.")] private GameObject pepperThrowRoot;
 
+    private readonly SceneSearch<NetworkGrandpa> grandpaSearch = new SceneSearch<NetworkGrandpa>(LookupSeconds);
     private GrandpaTuning tuning;
     private PlayerAvatar local;
     private NetworkGrandpa grandpa;
@@ -71,11 +73,11 @@ public sealed class CaptureHud : MonoBehaviour
     private void Awake()
     {
         tuning = GrandpaTuning.Current;
-        Show(heldRoot, false);
-        Show(gameRoot, false);
-        Show(pepperRoot, false);
-        Show(pepperThrowRoot, false);
-        if (flash != null) Show(flash.gameObject, false);
+        ScreenView.Show(heldRoot, false);
+        ScreenView.Show(gameRoot, false);
+        ScreenView.Show(pepperRoot, false);
+        ScreenView.Show(pepperThrowRoot, false);
+        if (flash != null) ScreenView.Show(flash.gameObject, false);
     }
 
     private void OnDisable() => Covering = false;
@@ -85,20 +87,18 @@ public sealed class CaptureHud : MonoBehaviour
         NetworkLobby lobby = NetworkLobby.Instance;
         if (Time.unscaledTime >= nextLookup)
         {
-            nextLookup = Time.unscaledTime + 0.5f;
+            nextLookup = Time.unscaledTime + LookupSeconds;
             if (local == null || !local.IsLocal || local.gameObject.scene != gameObject.scene) local = FindLocal();
             if (round == null) round = HouseRound.ForScene(gameObject.scene);
-            if (grandpa == null)
-                foreach (NetworkGrandpa candidate in FindObjectsByType<NetworkGrandpa>())
-                    if (candidate.gameObject.scene == gameObject.scene) { grandpa = candidate; break; }
+            grandpa = grandpaSearch.Find(gameObject.scene);
         }
         bool over = round != null && round.Ended;
         bool visible = local != null && !over && (lobby == null || !lobby.MenuVisible && lobby.Results == null);
         PigCapture capture = visible ? local.GetComponent<PigCapture>() : null;
 
         bool pepper = capture != null && capture.HasPepper && local.IsAlive;
-        Show(pepperRoot, pepper && !capture.InHands);
-        Show(pepperThrowRoot, pepper && capture.InHands);
+        ScreenView.Show(pepperRoot, pepper && !capture.InHands);
+        ScreenView.Show(pepperThrowRoot, pepper && capture.InHands);
 
         ShowHeld(capture);
         bool input = lobby == null || lobby.InputAllowed;
@@ -118,20 +118,20 @@ public sealed class CaptureHud : MonoBehaviour
         if (!executed) diedAt = -1f;
         else if (diedAt < 0f) diedAt = Time.time;
         bool show = capture != null && (capture.IsCaptive || executed && Time.time - diedAt < DeathNoticeSeconds);
-        Show(heldRoot, show);
+        ScreenView.Show(heldRoot, show);
         Covering = show;
         if (!show) return;
-        Show(timerRoot, !executed);
+        ScreenView.Show(timerRoot, !executed);
         if (executed)
         {
             GameLanguage.Set(heldTitle, "Grandpa cooked you");
             GameLanguage.Set(heldHint, "You are a ghost until the level ends.");
-            Show(rescueRoot, false);
+            ScreenView.Show(rescueRoot, false);
             return;
         }
         GameLanguage.Set(heldTitle, Title(capture.Place));
         int left = Mathf.CeilToInt(capture.Remaining);
-        Write(heldTimer, left / 60 + ":" + (left % 60).ToString("00"));
+        HudView.Write(heldTimer, left / 60 + ":" + (left % 60).ToString("00"));
         GameLanguage.Set(captureCount, "Capture " + capture.Placements + " of " + (tuning.executionSeconds.Length + 1));
         bool last = capture.Stage == CaptureStage.Second;
         if (heldTimer != null) heldTimer.color = last ? secondTimerColor : firstTimerColor;
@@ -142,8 +142,8 @@ public sealed class CaptureHud : MonoBehaviour
         else if (last) hint = "Last countdown. No rescue means you die.";
         else hint = "Friends can free you. Then the last countdown begins.";
         GameLanguage.Set(heldHint, hint);
-        Show(rescueRoot, capture.BeingRescued);
-        if (capture.BeingRescued) Fill(rescueFill, capture.RescueShare);
+        ScreenView.Show(rescueRoot, capture.BeingRescued);
+        if (capture.BeingRescued) HudView.Fill(rescueFill, capture.RescueShare);
     }
 
     private static string Title(ExecutionPoint place)
@@ -171,7 +171,7 @@ public sealed class CaptureHud : MonoBehaviour
     private void TickGame(PigCapture capture, bool input)
     {
         EscapeGame current = capture != null && !capture.IsExecuted ? capture.Game : EscapeGame.None;
-        Show(gameRoot, current != EscapeGame.None);
+        ScreenView.Show(gameRoot, current != EscapeGame.None);
         if (current == EscapeGame.None)
         {
             game = EscapeGame.None;
@@ -187,9 +187,9 @@ public sealed class CaptureHud : MonoBehaviour
             fill = 0f;
             won = false;
             zoneCentre = Random.Range(ZoneEdge, 1f - ZoneEdge);
-            Show(arrowRoot, game == EscapeGame.Arrow);
-            Show(mashRoot, game == EscapeGame.Mash);
-            Show(rockRoot, game == EscapeGame.Rock);
+            ScreenView.Show(arrowRoot, game == EscapeGame.Arrow);
+            ScreenView.Show(mashRoot, game == EscapeGame.Mash);
+            ScreenView.Show(rockRoot, game == EscapeGame.Rock);
             GameLanguage.Set(gameHint, Hint(game));
         }
         Keyboard keys = input ? Keyboard.current : null;
@@ -246,7 +246,7 @@ public sealed class CaptureHud : MonoBehaviour
             if (keys != null && keys.spaceKey.wasPressedThisFrame) fill += tuning.mashFillPerPress;
             if (fill >= 1f) Win(capture);
         }
-        Fill(mashFill, fill);
+        HudView.Fill(mashFill, fill);
     }
 
     private void TickRock(PigCapture capture, Keyboard keys, float elapsed)
@@ -280,7 +280,7 @@ public sealed class CaptureHud : MonoBehaviour
         bool due = Mathf.Abs(elapsed - nearest * beat) <= half && nearest >= 1;
         if (rockLeft != null) rockLeft.color = due && nearest % 2 == 0 ? sideDueColor : sideIdleColor;
         if (rockRight != null) rockRight.color = due && nearest % 2 == 1 ? sideDueColor : sideIdleColor;
-        Fill(rockFill, Mathf.Min(streak, tuning.rockBeatsNeeded) / (float)tuning.rockBeatsNeeded);
+        HudView.Fill(rockFill, Mathf.Min(streak, tuning.rockBeatsNeeded) / (float)tuning.rockBeatsNeeded);
     }
 
     private void Win(PigCapture capture)
@@ -323,23 +323,5 @@ public sealed class CaptureHud : MonoBehaviour
     private static void Hold(ProjectSvinHoverGroup key, bool down)
     {
         if (key != null) key.Hold(down);
-    }
-
-    private static void Fill(RectTransform bar, float share)
-    {
-        if (bar == null) return;
-        bar.anchorMin = Vector2.zero;
-        bar.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
-        bar.offsetMin = bar.offsetMax = Vector2.zero;
-    }
-
-    private static void Write(TMP_Text label, string text)
-    {
-        if (label != null && label.text != text) GameLanguage.SetLiteral(label, text);
-    }
-
-    private static void Show(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
     }
 }

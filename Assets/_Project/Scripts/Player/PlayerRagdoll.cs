@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Physics proxies stay outside the animated/scaled hierarchy. Only the server simulates them.</summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(160)]
 public sealed class PlayerRagdoll : MonoBehaviour
 {
@@ -26,7 +25,6 @@ public sealed class PlayerRagdoll : MonoBehaviour
     private Pose[] targets, recovery, animated;
     private float recoveryTime;
     private bool running, simulate, received;
-    public bool IsRecovering => recoveryTime > 0;
     public Vector3 PelvisPosition => parts.Count > 0 && running ? parts[0].Body.position : transform.position;
     public int BodyCount => parts.Count;
     public void CarryAt(Vector3 point)
@@ -71,8 +69,6 @@ public sealed class PlayerRagdoll : MonoBehaviour
         if (appearance == null) return false;
         float classScale = GetComponent<GrayboxPlayerController>()?.PigScale ?? 1f;
         var bones = new Dictionary<string, Transform>();
-        // Garments contain unused copies of the source rig. Only bones actually used by
-        // the pig body may drive the physics fall (especially on the host).
         foreach (SkinnedMeshRenderer skin in appearance.ModelRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             foreach (Transform bone in skin.bones)
                 if (bone != null && !bones.ContainsKey(bone.name)) bones.Add(bone.name, bone);
@@ -122,7 +118,6 @@ public sealed class PlayerRagdoll : MonoBehaviour
                 if (name.StartsWith("Thigh")) end = name.Replace("Thigh", "Shin");
                 if (name.StartsWith("Shin")) end = name.Replace("Shin", "Foot");
                 Vector3 delta = bones[end].position - bone.position;
-                // A child aligns its capsule with the limb, independently of the skeleton's axes.
                 var shape = new GameObject("Limb collider"); shape.layer = 2; shape.transform.SetParent(proxy.transform, false);
                 shape.transform.position = bone.position + delta * .5f;
                 shape.transform.rotation = Quaternion.FromToRotation(Vector3.up, delta.normalized);
@@ -193,7 +188,6 @@ public sealed class PlayerRagdoll : MonoBehaviour
         for (int i = 0; i < parts.Count; i++)
         {
             if (parts[i].Bone == null || parts[i].Body == null || parts[i].Collider == null) continue;
-            // Capture the displayed pose so a client's recovery does not jump to the last packet.
             recovery[i] = new Pose(parts[i].Bone.position, parts[i].Bone.rotation);
             parts[i].Body.isKinematic = true; parts[i].Collider.enabled = false;
         }
@@ -234,9 +228,7 @@ public sealed class PlayerRagdoll : MonoBehaviour
         {
             recoveryTime = Mathf.Max(0, recoveryTime - Time.deltaTime);
             float blend = Mathf.SmoothStep(0, 1, 1 - recoveryTime / .55f);
-            // Cache every target before moving a parent, which also moves its child bones.
             for (int i = 0; i < parts.Count; i++) animated[i] = new Pose(parts[i].Bone.position, parts[i].Bone.rotation);
-            // PigMotion restored this frame's animated target before these bones are blended.
             for (int i = 0; i < parts.Count; i++)
             {
                 Transform bone = parts[i].Bone;
@@ -248,7 +240,6 @@ public sealed class PlayerRagdoll : MonoBehaviour
     private void OnDisable()
     {
         running = false; recoveryTime = 0;
-        // Physics bodies live outside the avatar; on scene unload they can be destroyed before this component.
         foreach (Part part in parts) { if (part.Body != null) part.Body.isKinematic = true; if (part.Collider != null) part.Collider.enabled = false; }
         if (motion != null) motion.ResetPose();
     }

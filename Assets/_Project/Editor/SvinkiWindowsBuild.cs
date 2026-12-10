@@ -9,7 +9,6 @@ using UnityEditor.Build.Profile;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// SessionState keeps the request alive while Unity recompiles for another platform.
 [InitializeOnLoad]
 public static class SvinkiWindowsBuild
 {
@@ -62,7 +61,6 @@ public static class SvinkiWindowsBuild
 
     private static void ContinueBuild()
     {
-        if (SvinkiAssetPaths.MigrationActive) return;
         if (!IsBusy || EditorApplication.isPlayingOrWillChangePlaymode ||
             EditorApplication.isCompiling || EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer) return;
         if (EditorApplication.timeSinceStartup < SessionState.GetFloat(Key + "ReadyAfter", 0)) return;
@@ -76,7 +74,6 @@ public static class SvinkiWindowsBuild
                 case Stage.SwitchToWindows:
                     if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64) return;
                     Current = Stage.Build;
-                    // Allow the platform's import/compile callbacks to finish before building.
                     Delay();
                     break;
                 case Stage.Build:
@@ -96,7 +93,6 @@ public static class SvinkiWindowsBuild
             SessionState.SetBool(Key + "Success", false);
             SessionState.SetString(Key + "Result", error.Message);
             Debug.LogError("Windows-сборка: " + error.Message);
-            // A failed restoration must not leave the editor in an endless retry loop.
             Current = Current == Stage.Restore || Current == Stage.Finish ? Stage.Finish : Stage.Restore;
         }
     }
@@ -128,13 +124,11 @@ public static class SvinkiWindowsBuild
         SessionState.SetString(Key + "OriginalProfile", AssetDatabase.GetAssetPath(BuildProfile.GetActiveBuildProfile()));
         SessionState.SetInt(Key + "OriginalBackend", (int)PlayerSettings.GetScriptingBackend(Standalone));
         SessionState.SetBool(Key + "SettingsSaved", true);
-        // Mono builds on both macOS and Windows without a Windows C++ toolchain.
         if (PlayerSettings.GetScriptingBackend(Standalone) != ScriptingImplementation.Mono2x)
             PlayerSettings.SetScriptingBackend(Standalone, ScriptingImplementation.Mono2x);
         Current = Stage.SwitchToWindows;
         SessionState.SetString(Key + "Result", "Переключение на Windows x64…");
         var windowsProfile = AssetDatabase.LoadAssetAtPath<BuildProfile>(SvinkiAssetPaths.Settings + "/Build Profiles/Windows.asset");
-        // Activating a profile already queues the platform switch. Do not queue it twice.
         if (windowsProfile != null && BuildProfile.GetActiveBuildProfile() != windowsProfile)
             BuildProfile.SetActiveBuildProfile(windowsProfile);
         else if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64 &&
@@ -149,7 +143,6 @@ public static class SvinkiWindowsBuild
         foreach (string path in required)
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
                 throw new InvalidOperationException("Не найдена сцена: " + path);
-        // Lobby is always first; additional enabled levels are also included.
         return required.Concat(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path)).Distinct().ToArray();
     }
 
@@ -220,8 +213,6 @@ public static class SvinkiWindowsBuild
     {
         Current = Stage.Finish;
         if (!SessionState.GetBool(Key + "SettingsSaved", false)) return;
-        // Keep the successful build's platform/backend for the next native Unity build.
-        // Restoring macOS here left a Windows profile selected while Build produced a .app.
         if (SessionState.GetBool(Key + "Success", false))
         {
             EditorUserBuildSettings.selectedStandaloneTarget = BuildTarget.StandaloneWindows64;

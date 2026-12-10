@@ -1,11 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Звуки свинки: шаги, прыжок, приземление, падение, подъём, подбор и сброс одежды, фонарик, фотокамера.
-/// Стоит на объекте "Audio" внутри префаба игрока (OfflinePlayer / NetworkPlayer), источники звука — его дочерние объекты.
-/// Работает и для своей свинки, и для чужих: скорость, «на земле» и падения берутся из состояния,
-/// которое уже синхронизируется по сети, поэтому каждый игрок слышит шаги и падения остальных.
-/// </summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(150)]
 public sealed class PigAudio : MonoBehaviour
 {
@@ -84,9 +78,7 @@ public sealed class PigAudio : MonoBehaviour
 
     [Header("Отладка")]
     [SerializeField] private bool logEvents;
-    /// <summary>Сколько шагов прозвучало (для проверки).</summary>
     public int StepCount { get; private set; }
-    /// <summary>Сколько падений прозвучало (для проверки).</summary>
     public int FallCount { get; private set; }
 
     private GrayboxPlayerController motor;
@@ -128,8 +120,8 @@ public sealed class PigAudio : MonoBehaviour
         wasGrounded = true;
         wasDown = knockdown != null && knockdown.IsDown;
         lastFallId = knockdown != null ? knockdown.FallId : 0u;
-        quietUntil = Time.time + 0.5f; // появление игрока — не прыжок и не приземление
-        clothingQuietUntil = Time.time + 2f; // стартовый комплект и синхронизация при подключении — без звука
+        quietUntil = Time.time + 0.5f;
+        clothingQuietUntil = Time.time + 2f;
         outfit = null;
         flashlightKnown = false;
         photoCamera = null; nextCameraSearch = 0f;
@@ -149,7 +141,6 @@ public sealed class PigAudio : MonoBehaviour
         UpdateCamera();
         if (thudAt >= 0f && Time.time >= thudAt) { thudAt = -1f; Play(fallThud, body, 1f, "fall thud"); }
 
-        // Телепорт (возрождение, смена раунда): не считаем это шагами.
         if (moved.sqrMagnitude > 9f || Time.time < quietUntil) { distanceSinceStep = 0f; airTime = 0f; wasGrounded = Grounded; return; }
 
         bool canMove = CanMakeFootsteps();
@@ -176,7 +167,6 @@ public sealed class PigAudio : MonoBehaviour
         float speed = Speed;
         if (speed < minStepSpeed)
         {
-            // Первый шаг после остановки звучит быстро, а не через целый шаг.
             distanceSinceStep = Mathf.Max(distanceSinceStep, walkStride * 0.6f);
             return;
         }
@@ -211,8 +201,6 @@ public sealed class PigAudio : MonoBehaviour
         wasDown = down;
     }
 
-    // По сети список одежды у чужих свинок приходит как «очистить и заполнить заново» в одном кадре,
-    // поэтому сравниваем итог кадра с прошлым, а не ловим отдельные события.
     private void UpdateClothing()
     {
         if (outfit == null)
@@ -236,7 +224,6 @@ public sealed class PigAudio : MonoBehaviour
         else Play(clothingDrop, body, 1f, "clothing drop");
     }
 
-    // Своя свинка — фонарик на камере, чужая — состояние из сети (то же, что использует PigMotion).
     private void UpdateFlashlight()
     {
         bool on;
@@ -253,7 +240,6 @@ public sealed class PigAudio : MonoBehaviour
         Play(on ? flashlightOn : flashlightOff, body, 1f, on ? "flashlight on" : "flashlight off");
     }
 
-    // Снимок виден по перезарядке: ShowFlash приходит всем игрокам по сети и заново заводит её на секунду.
     private void UpdateCamera()
     {
         if (photoCamera == null)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-/// <summary>Persistence seam for an eventual photo/profile adapter. Currently session scoped.</summary>
 public interface ILockerPhotoStore
 {
     IEnumerable<KeyValuePair<string, byte[]>> Entries { get; }

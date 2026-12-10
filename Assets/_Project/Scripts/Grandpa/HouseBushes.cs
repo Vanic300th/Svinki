@@ -5,7 +5,6 @@ using UnityEngine;
 public sealed class HouseBushes : MonoBehaviour
 {
     private const float FullRustleSpeed = 5f;
-    private const float GrandpaSearchInterval = 1f;
     private const float ReachBelow = 0.5f;
 
     [SerializeField] private Transform[] bushes = new Transform[0];
@@ -15,6 +14,7 @@ public sealed class HouseBushes : MonoBehaviour
     [SerializeField] private float[] heights = new float[0];
 
     private readonly List<PlayerAvatar> walkers = new List<PlayerAvatar>();
+    private readonly SceneSearch<GrandpaAnimator> grandpaSearch = new SceneSearch<GrandpaAnimator>();
     private Quaternion[] restRotations;
     private Vector3[] restScales;
     private float[] rustle;
@@ -22,12 +22,7 @@ public sealed class HouseBushes : MonoBehaviour
     private GrandpaTuning tuning;
     private Transform grandpa;
     private Vector3 grandpaBefore;
-    private float nextGrandpaSearch;
     private GrayboxPlayerController slowed;
-
-    public int Count => bushes.Length;
-
-    public float Rustle(int index) => rustle != null && index >= 0 && index < rustle.Length ? rustle[index] : 0f;
 
     private void Awake()
     {
@@ -95,18 +90,12 @@ public sealed class HouseBushes : MonoBehaviour
 
     private void TouchByGrandpa()
     {
-        if (grandpa == null)
+        GrandpaAnimator found = grandpaSearch.Find(gameObject.scene);
+        if (found == null) return;
+        if (grandpa != found.transform)
         {
-            if (Time.unscaledTime < nextGrandpaSearch) return;
-            nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-            foreach (GrandpaAnimator candidate in FindObjectsByType<GrandpaAnimator>())
-            {
-                if (candidate.gameObject.scene != gameObject.scene) continue;
-                grandpa = candidate.transform;
-                grandpaBefore = grandpa.position;
-                break;
-            }
-            if (grandpa == null) return;
+            grandpa = found.transform;
+            grandpaBefore = grandpa.position;
         }
         Vector3 step = grandpa.position - grandpaBefore;
         grandpaBefore = grandpa.position;

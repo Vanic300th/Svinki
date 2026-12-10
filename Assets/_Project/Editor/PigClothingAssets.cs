@@ -11,7 +11,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-/// <summary>Connects the artist's pig-rigged wardrobe and places searchable, unlit-by-default loot.</summary>
 public static class PigClothingAssets
 {
     public const string ScenePath = SvinkiAssetPaths.GameplayScene;
@@ -38,7 +37,6 @@ public static class PigClothingAssets
                 Matrix4x4 toRoot = source.transform.worldToLocalMatrix * skin.transform.localToWorldMatrix;
                 mesh.vertices = mesh.vertices.Select(toRoot.MultiplyPoint3x4).ToArray();
                 mesh.normals = mesh.normals.Select(n => toRoot.MultiplyVector(n).normalized).ToArray();
-                // The artist's outline submesh is for presentation, not permanent pickup glow.
                 for (int i = 0; i < skin.sharedMaterials.Length && i < mesh.subMeshCount; i++)
                     if (skin.sharedMaterials[i] != null && skin.sharedMaterials[i].name.Contains("obvodka"))
                         mesh.SetTriangles(Array.Empty<int>(), i);
@@ -80,9 +78,6 @@ public static class PigClothingAssets
             PickupItem item = root.AddComponent<PickupItem>();
             var pickup = new SerializedObject(item);
             pickup.FindProperty("itemName").stringValue = clothing.DisplayName;
-            pickup.FindProperty("glowStrength").floatValue = 0;
-            pickup.FindProperty("sparkleRate").floatValue = 0;
-            pickup.FindProperty("preserveBaseColor").boolValue = true;
             pickup.ApplyModifiedPropertiesWithoutUndo();
             ClothingPickup wearable = root.AddComponent<ClothingPickup>();
             var data = new SerializedObject(wearable); data.FindProperty("clothing").objectReferenceValue = clothing;
@@ -121,7 +116,6 @@ public static class PigClothingAssets
             if (previousScatter != null) Undo.DestroyObjectImmediate(previousScatter.gameObject);
             var old = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ClothingPickup>(true)).ToArray();
             foreach (var pickup in old) Undo.DestroyObjectImmediate(pickup.gameObject);
-            // Empty stands advertised the old flat cards and made the new loot too obvious.
             foreach (Transform stand in level.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Clothing display pedestal").ToArray())
                 Undo.DestroyObjectImmediate(stand.gameObject);
             var group = new GameObject(ScatterRoot); group.transform.SetParent(level.transform, false);
@@ -227,7 +221,7 @@ public static class PigClothingAssets
         surface.BuildNavMesh();
         NavMeshData data = surface.navMeshData;
         const string path = SvinkiAssetPaths.Settings + "/StoreExpandedNavMesh.asset";
-        data.name = Path.GetFileNameWithoutExtension(path); // asset main object name must match the file name
+        data.name = Path.GetFileNameWithoutExtension(path);
         var saved = AssetDatabase.LoadAssetAtPath<NavMeshData>(path);
         if (saved == null) AssetDatabase.CreateAsset(data, path);
         else if (saved != data)

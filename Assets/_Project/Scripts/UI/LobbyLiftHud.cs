@@ -39,8 +39,8 @@ public sealed class LobbyLiftHud : MonoBehaviour
 
     private void Awake()
     {
-        Show(status, false);
-        Show(countdown, false);
+        ScreenView.Show(status, false);
+        ScreenView.Show(countdown, false);
     }
 
     private void Update()
@@ -51,8 +51,8 @@ public sealed class LobbyLiftHud : MonoBehaviour
             lobby.Results == null && (lobby.Offline || lobby.Snapshot.phase == SessionPhase.Lobby);
         var state = visible ? lift.State : default;
         bool leaving = visible && state.Closing;
-        Show(status, visible && !leaving && !EmoteWheel.IsOpen);
-        Show(countdown, leaving);
+        ScreenView.Show(status, visible && !leaving && !EmoteWheel.IsOpen);
+        ScreenView.Show(countdown, leaving);
         if (!visible) return;
 
         string title = SessionGameModes.Title(lobby.SelectedGame);
@@ -69,8 +69,8 @@ public sealed class LobbyLiftHud : MonoBehaviour
         shownSeconds = -1;
         bool selected = lobby.GameSelected;
         string choosers = offline ? null : Choosers(lobby);
-        Show(picture, selected && !tied);
-        Show(unknown, !selected || tied);
+        ScreenView.Show(picture, selected && !tied);
+        ScreenView.Show(unknown, !selected || tied);
         if (tied)
         {
             line.Clear().Append("Tied: ");
@@ -100,7 +100,7 @@ public sealed class LobbyLiftHud : MonoBehaviour
         inside.text = state.Inside + " / " + state.Required;
         for (int i = 0; i < lamps.Length; i++)
         {
-            Show(lamps[i].gameObject, i < state.Required);
+            ScreenView.Show(lamps[i].gameObject, i < state.Required);
             lamps[i].Select(i < state.Inside);
         }
     }
@@ -124,10 +124,5 @@ public sealed class LobbyLiftHud : MonoBehaviour
         foreach (GameLook look in looks)
             if (look.mode == mode) return look;
         return default;
-    }
-
-    private static void Show(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
     }
 }

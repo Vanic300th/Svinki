@@ -67,7 +67,6 @@ public sealed partial class NetworkLobby
         else Send(SessionAction.ChoosingGame, open);
     }
 
-    // Called through the existing owned-player RPC after the panel's proximity validation.
     public bool SelectLiftGame(PlayerAvatar player, SessionGameMode mode)
     {
         if (!SessionGameModes.IsValid(mode) || player == null || !player.IsAlive ||

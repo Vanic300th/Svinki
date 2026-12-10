@@ -16,8 +16,6 @@ public sealed class PigAnimationSet : ScriptableObject
         [Min(0f)] public float fadeOut = .2f;
         [Range(0f, 1f)] public float weight = 1f;
         [Min(.1f)] public float speed = 1f;
-        [Tooltip("Adds the clip on top of the code pose instead of replacing it.")]
-        public bool additive;
         [Tooltip("While the pig moves, its own steps drive the legs and hips and the clip moves only the upper body.")]
         public bool upperBodyOnMove;
 
@@ -117,7 +115,7 @@ public sealed class PigAnimationSet : ScriptableObject
     public Entry escape = new Entry { fadeIn = .1f, fadeOut = .3f };
 
     [Header("Fear")]
-    public Entry fear = new Entry { additive = true, fadeIn = 0f, fadeOut = 0f };
+    public Entry fear = new Entry { fadeIn = 0f, fadeOut = 0f };
     [Tooltip("Fear starts at this distance from Grandpa, metres.")]
     [Min(.5f)] public float grandpaFearRadius = 8f;
     [Tooltip("Fear starts at this distance from a mannequin, metres.")]

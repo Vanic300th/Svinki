@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>Presentation-only materials preserve the pig's original markings and accessories.</summary>
 public sealed class RunwayGhost : MonoBehaviour
 {
     private readonly List<Material> materials = new List<Material>();
@@ -26,7 +25,6 @@ public sealed class RunwayGhost : MonoBehaviour
                 ghost.enableInstancing = true;
                 materials.Add(ghost); slots[i] = ghost;
             }
-            // Per-slot appearance property blocks remain on the renderer, including tattoos.
             renderer.sharedMaterials = slots;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;

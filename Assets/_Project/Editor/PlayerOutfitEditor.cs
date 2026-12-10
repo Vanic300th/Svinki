@@ -19,7 +19,6 @@ public sealed class PlayerOutfitEditor : Editor
         PrefabStageUtility.OpenPrefab(path);
         EditorApplication.delayCall += () =>
         {
-            if (SvinkiAssetPaths.MigrationActive) return;
             var stage = PrefabStageUtility.GetCurrentPrefabStage();
             if (stage != null)
                 Selection.activeObject = stage.prefabContentsRoot.GetComponent<PlayerOutfit>();

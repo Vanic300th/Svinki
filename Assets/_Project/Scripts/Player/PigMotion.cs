@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-/// <summary>Poses the pig rig directly, with planted hooves and room for the head and snout.</summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(120)]
 public sealed class PigMotion : MonoBehaviour
 {
@@ -309,7 +307,6 @@ public sealed class PigMotion : MonoBehaviour
 
         if (leg.planted)
         {
-            // Release before the short leg runs out of reach, then hand off to the swing arc.
             Vector3 anchoredTip = leg.tip.position + leg.plant - sole;
             if (leg.stance > .83f || Vector3.Distance(upper, anchoredTip) > reach - .008f)
             {
@@ -512,7 +509,6 @@ public sealed class PigMotion : MonoBehaviour
                 }
                 break;
             case PigEmote.Clap:
-                // Three evenly paced claps, with a round approach and a gentle recoil from contact.
                 float clap = Mathf.Clamp01((age - .25f) / 2.65f);
                 float open = .5f + .5f * Mathf.Cos(clap * 6f * Mathf.PI);
                 float closeness = 1f - open;
@@ -691,7 +687,6 @@ public sealed class PigMotion : MonoBehaviour
         float tilt = Mathf.SmoothStep(0f, 1f, (progress - .19f) / .78f);
         float pitch = 87f * tilt;
         float z = .88f * tilt;
-        // Lift slightly as the legs fold, then follow the round back as it rolls onto the floor.
         float seatSupport = .043f * Mathf.SmoothStep(0f, 1f, (progress - .043f) / .173f) *
             Mathf.SmoothStep(1f, 0f, (progress - .247f) / .145f);
         float backSupport = Mathf.SmoothStep(0f, .473f, (progress - .391f) / .576f);
@@ -712,7 +707,6 @@ public sealed class PigMotion : MonoBehaviour
 
     private void FoldLeg(Limb leg, float weight)
     {
-        // The short thighs slide out of the low belly so the knees can take its weight.
         leg.upper.position += visual.TransformVector(new Vector3(leg.side * .041f, -.008f, .097f) * weight);
         Aim(leg.upper, leg.lower, visual.TransformDirection(new Vector3(leg.side * .41f, -.86f, .70f)), weight);
         Aim(leg.lower, leg.tip, visual.TransformDirection(new Vector3(leg.side * .53f, -.047f, -1f)), weight);
@@ -734,8 +728,6 @@ public sealed class PigMotion : MonoBehaviour
     {
         if (!HasPigRig) return;
 
-        // Both hooves rest under bent knees. Use the rest position each frame
-        // because the legacy struggle only writes joint rotations.
         hips.localPosition = rest[hips].position + hips.parent.InverseTransformVector(
             visual.TransformVector(new Vector3(0f, -.135f, -.035f) * weight));
         foreach (Limb leg in legs)
@@ -762,7 +754,6 @@ public sealed class PigMotion : MonoBehaviour
 
     private void KeepArmClear(Limb arm)
     {
-        // Test the foreleg and the hoof, including the volume beyond its wrist pivot.
         Quaternion axes = Quaternion.Inverse(head.rotation * headAxes);
         float scale = Mathf.Max(.001f, visual.lossyScale.x);
         Vector3 elbow = axes * (arm.lower.position - head.position) / scale;
@@ -858,7 +849,6 @@ public sealed class PigMotion : MonoBehaviour
 
     private void UpdateSquash(float target, float deltaTime)
     {
-        // A damped spring gives the pose a soft overshoot even at low frame rates.
         StepSpring(ref squash, ref squashVelocity, target, 22f, 8f, deltaTime);
         float bounded = Mathf.Clamp(squash, -.25f, 1.18f);
         if (bounded != squash) squashVelocity = 0;

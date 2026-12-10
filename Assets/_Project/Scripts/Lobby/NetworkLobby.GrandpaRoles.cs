@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -208,7 +207,6 @@ public sealed partial class NetworkLobby
             return spawn != null ? spawn.position : new Vector3(-5.5f, .05f, 13f);
         }
 
-        // Keep all pigs in one starting group, including when the hunter's lobby slot is in the middle.
         int slot = members.Values.Where(player => player.GrandpaRole == GrandpaRole.Pig)
             .OrderBy(player => player.ColorSlot).ToList().IndexOf(member);
         return HouseLayout.PigSpawn(roundScene, slot);

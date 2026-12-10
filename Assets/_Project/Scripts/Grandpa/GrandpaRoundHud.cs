@@ -83,6 +83,7 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     [SerializeField] private Color caughtInk = new Color(0.84f, 0.15f, 0.18f);
 
     private readonly List<HouseEater> ranking = new List<HouseEater>();
+    private readonly SceneSearch<NetworkGrandpa> grandpaSearch = new SceneSearch<NetworkGrandpa>(LookupSeconds);
     private HouseRound round;
     private NetworkGrandpa grandpa;
     private float nextLookup;
@@ -95,12 +96,12 @@ public sealed class GrandpaRoundHud : MonoBehaviour
 
     private void Awake()
     {
-        Show(clockRoot, false);
-        Show(grandpaRoot, false);
-        Show(quotaRoot, false);
-        Show(burrowRoot, false);
-        Show(hiddenRoot, false);
-        Show(resultsRoot, false);
+        ScreenView.Show(clockRoot, false);
+        ScreenView.Show(grandpaRoot, false);
+        ScreenView.Show(quotaRoot, false);
+        ScreenView.Show(burrowRoot, false);
+        ScreenView.Show(hiddenRoot, false);
+        ScreenView.Show(resultsRoot, false);
     }
 
     private void OnDisable() => ClockShown = ResultsShown = false;
@@ -111,9 +112,7 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         {
             nextLookup = Time.unscaledTime + LookupSeconds;
             if (round == null) round = HouseRound.ForScene(gameObject.scene);
-            if (grandpa == null)
-                foreach (NetworkGrandpa candidate in FindObjectsByType<NetworkGrandpa>())
-                    if (candidate.gameObject.scene == gameObject.scene) { grandpa = candidate; break; }
+            grandpa = grandpaSearch.Find(gameObject.scene);
         }
         NetworkLobby lobby = NetworkLobby.Instance;
         bool visible = round != null && (lobby == null || !lobby.MenuVisible && lobby.Results == null);
@@ -129,16 +128,16 @@ public sealed class GrandpaRoundHud : MonoBehaviour
 
     private void ShowClock(bool shown)
     {
-        Show(clockRoot, shown);
+        ScreenView.Show(clockRoot, shown);
         if (!shown) return;
         int left = Mathf.CeilToInt(round.Remaining);
-        Write(clockTime, left / 60 + ":" + (left % 60).ToString("00"));
+        HudView.Write(clockTime, left / 60 + ":" + (left % 60).ToString("00"));
         ClockDial.Point(clockHand, 1f - round.Remaining / Mathf.Max(1f, GrandpaTuning.Current.levelSeconds));
     }
 
     private void ShowGrandpa(bool shown)
     {
-        Show(grandpaRoot, shown);
+        ScreenView.Show(grandpaRoot, shown);
         if (!shown || card == null) return;
         GrandpaMood mood;
         string title, hint;
@@ -193,14 +192,14 @@ public sealed class GrandpaRoundHud : MonoBehaviour
 
     private void ShowQuota(bool shown)
     {
-        Show(quotaRoot, shown);
+        ScreenView.Show(quotaRoot, shown);
         bool open = shown && round.QuotaMet;
-        Show(burrowRoot, open);
+        ScreenView.Show(burrowRoot, open);
         if (!shown) return;
         GameLanguage.Set(quotaTitle, open ? "Quota met!" : "Shopping list");
-        Write(quotaCount, Whole(round.Eaten).ToString());
-        Write(quotaTotal, "/ " + Whole(round.Quota));
-        Fill(quotaFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
+        HudView.Write(quotaCount, Whole(round.Eaten).ToString());
+        HudView.Write(quotaTotal, "/ " + Whole(round.Quota));
+        HudView.Fill(quotaFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
         if (quotaFillImage != null) quotaFillImage.color = open ? metColor : fillingColor;
         if (!open) return;
         GameLanguage.Set(burrowHint, round.Leaving
@@ -214,13 +213,13 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         if (running)
             foreach (PlayerAvatar pig in PlayerRegistry.Players)
                 if (pig != null && pig.IsLocal) { hidden = HidingSpot.Hiding(pig) != null; break; }
-        Show(hiddenRoot, hidden);
+        ScreenView.Show(hiddenRoot, hidden);
     }
 
     private void ShowResults(bool shown)
     {
         ResultsShown = shown;
-        Show(resultsRoot, shown);
+        ScreenView.Show(resultsRoot, shown);
         if (!shown) return;
         bool won = round.Succeeded;
         bool alone = round.EaterCount <= 1;
@@ -240,16 +239,16 @@ public sealed class GrandpaRoundHud : MonoBehaviour
                 reason = "Not a single pig is left free.";
                 break;
         }
-        Say(resultsLevel, "LEVEL " + round.Level);
-        Say(resultsTitle, title);
+        GameLanguage.Set(resultsLevel, "LEVEL " + round.Level);
+        GameLanguage.Set(resultsTitle, title);
         if (resultsTitle != null) resultsTitle.color = won ? winColor : loseColor;
-        Say(resultsReason, reason);
-        Say(resultsEaten, "Eaten");
-        Write(resultsEatenCount, Whole(round.Eaten).ToString());
-        Write(resultsEatenQuota, "/ " + Whole(round.Quota));
-        Fill(resultsFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
+        GameLanguage.Set(resultsReason, reason);
+        GameLanguage.Set(resultsEaten, "Eaten");
+        HudView.Write(resultsEatenCount, Whole(round.Eaten).ToString());
+        HudView.Write(resultsEatenQuota, "/ " + Whole(round.Quota));
+        HudView.Fill(resultsFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
         if (resultsFillImage != null) resultsFillImage.color = round.QuotaMet ? winColor : loseColor;
-        Say(resultsHeader, "WHO ATE HOW MUCH");
+        GameLanguage.Set(resultsHeader, "WHO ATE HOW MUCH");
 
         Rank();
         float best = ranking.Count > 0 ? ranking[0].Eaten : 0f;
@@ -258,31 +257,31 @@ public sealed class GrandpaRoundHud : MonoBehaviour
             GrandpaResultsRow row = rows[i];
             if (row == null) continue;
             bool used = i < ranking.Count;
-            Show(row.root, used);
+            ScreenView.Show(row.root, used);
             if (!used) continue;
             HouseEater eater = ranking[i];
-            Write(row.rank, (i + 1).ToString());
-            Write(row.name, string.IsNullOrEmpty(eater.Name) ? "?" : eater.Name);
-            Write(row.eaten, Whole(eater.Eaten).ToString());
-            Fill(row.bar, best > 0f ? eater.Eaten / best : 0f);
+            HudView.Write(row.rank, (i + 1).ToString());
+            HudView.Write(row.name, string.IsNullOrEmpty(eater.Name) ? "?" : eater.Name);
+            HudView.Write(row.eaten, Whole(eater.Eaten).ToString());
+            HudView.Fill(row.bar, best > 0f ? eater.Eaten / best : 0f);
             bool top = i == 0 && ranking.Count > 1 && eater.Eaten > 0f;
-            Show(row.badge, top);
-            if (top) Say(row.badgeText, "Top eater");
+            ScreenView.Show(row.badge, top);
+            if (top) GameLanguage.Set(row.badgeText, "Top eater");
             ShowPlace(row, i, ranking.Count > 1);
             ShowPhoto(row, eater);
         }
         FitPhotos();
         int left = Mathf.CeilToInt(round.ResultsRemaining);
-        Say(resultsCountdown, "Back to the lobby in " + left);
+        GameLanguage.Set(resultsCountdown, "Back to the lobby in " + left);
     }
 
     private void ShowPlace(GrandpaResultsRow row, int index, bool ranked)
     {
-        foreach (GameObject part in row.first) Show(part, ranked && index == 0);
+        foreach (GameObject part in row.first) ScreenView.Show(part, ranked && index == 0);
         if (row.place == null) return;
         Sprite magnet = ranked && index >= 1 && index - 1 < placeMagnets.Length ? placeMagnets[index - 1] : null;
         if (magnet != null && row.place.sprite != magnet) row.place.sprite = magnet;
-        Show(row.place.gameObject, magnet != null);
+        ScreenView.Show(row.place.gameObject, magnet != null);
     }
 
     private void ShowPhoto(GrandpaResultsRow row, HouseEater eater)
@@ -295,9 +294,9 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         Texture picture = caught ? caughtPhoto : escaped ? escapedPhoto : insidePhoto;
         if (row.photo != null && row.photo.texture != picture) row.photo.texture = picture;
         bool stamped = caught || escaped;
-        Show(row.stamp, stamped);
+        ScreenView.Show(row.stamp, stamped);
         if (!stamped) return;
-        Say(row.stampText, caught ? "Caught" : "Escaped");
+        GameLanguage.Set(row.stampText, caught ? "Caught" : "Escaped");
         Color ink = caught ? caughtInk : escapedInk;
         foreach (Graphic part in row.stampInk)
             if (part != null && part.color != ink) part.color = ink;
@@ -342,27 +341,4 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     }
 
     private static int Whole(float value) => Mathf.FloorToInt(value + WholeTolerance);
-
-    private static void Fill(RectTransform bar, float share)
-    {
-        if (bar == null) return;
-        bar.anchorMin = Vector2.zero;
-        bar.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
-        bar.offsetMin = bar.offsetMax = Vector2.zero;
-    }
-
-    private static void Say(TMP_Text label, string source)
-    {
-        if (label != null) GameLanguage.Set(label, source);
-    }
-
-    private static void Write(TMP_Text label, string text)
-    {
-        if (label != null && label.text != text) GameLanguage.SetLiteral(label, text);
-    }
-
-    private static void Show(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
-    }
 }

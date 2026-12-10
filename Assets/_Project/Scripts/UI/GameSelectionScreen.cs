@@ -85,9 +85,9 @@ public sealed class GameSelectionScreen : MonoBehaviour
             : "Everyone votes. The game with the most votes goes, a tie is decided by lot.");
         bool open = !entries[previewed].Locked;
         bool votedHere = open && !offline && lobby.LocalGameVote == (int)entries[previewed].Mode;
-        Show(choose.gameObject, open && !votedHere);
-        Show(votedNote, votedHere);
-        Show(lockedNote, !open);
+        ScreenView.Show(choose.gameObject, open && !votedHere);
+        ScreenView.Show(votedNote, votedHere);
+        ScreenView.Show(lockedNote, !open);
         GameLanguage.Set(chooseLabel, offline ? "Choose and go to the lift" : "Vote for this game");
         if (votedHere) GameLanguage.Set(votedText, "You voted for this game");
     }
@@ -102,17 +102,12 @@ public sealed class GameSelectionScreen : MonoBehaviour
         GameLanguage.Set(title, entry.Title);
         GameLanguage.Set(about, entry.About);
         GameLanguage.Set(description, entry.Description);
-        Show(facts, !entry.Locked);
-        Show(lockedFacts, entry.Locked);
+        ScreenView.Show(facts, !entry.Locked);
+        ScreenView.Show(lockedFacts, entry.Locked);
         if (entry.Locked) return;
         bool timed = !string.IsNullOrEmpty(entry.Time);
-        Show(timeChip, timed);
+        ScreenView.Show(timeChip, timed);
         if (timed) GameLanguage.Set(time, entry.Time);
         for (int i = 0; i < difficulty.Length; i++) difficulty[i].Select(i < entry.Difficulty);
-    }
-
-    private static void Show(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
     }
 }

@@ -11,7 +11,7 @@ public struct TelevisionNow
 }
 
 [DisallowMultipleComponent]
-public sealed class TelevisionScreen : MonoBehaviour
+public sealed class TelevisionScreen : LobbyMediaScreen
 {
     public const int SeekStep = 10;
 
@@ -32,55 +32,35 @@ public sealed class TelevisionScreen : MonoBehaviour
     [SerializeField] private GameObject pauseIcon;
     [SerializeField, Tooltip("Jumps ten seconds ahead.")] private Button forward;
 
-    [Header("Volume")]
-    [SerializeField, Tooltip("Volume of the TV only for you.")] private Slider volume;
-    [SerializeField] private Button mute;
-    [SerializeField] private GameObject soundIcon;
-    [SerializeField] private GameObject mutedIcon;
-    [SerializeField] private TMP_Text volumeValue;
-
     [Header("Link")]
     [SerializeField, Tooltip("Link to a YouTube video or a video file.")] private TMP_InputField link;
     [SerializeField, Tooltip("Puts the linked video on the TV for everyone.")] private Button show;
-    [SerializeField, Tooltip("Shown while there is no problem to report.")] private GameObject help;
-    [SerializeField, Tooltip("Problem with the video, shown in place of the help.")] private GameObject notice;
-    [SerializeField] private TMP_Text noticeText;
 
-    [Header("Footer")]
-    [SerializeField] private Button back;
-
-    public event Action Back;
     public event Action<string> Shown;
     public event Action Stop;
     public event Action PlayPause;
     public event Action Forward;
-    public event Action<float> VolumeChanged;
-    public event Action Muted;
 
-    private bool wired, shownVideo, shownLoading;
+    private bool shownVideo, shownLoading;
     private string shownTitle, shownOwner;
-    private int shownElapsed = -2, shownLength = -2, shownPercent = -1;
+    private int shownElapsed = -2, shownLength = -2;
 
     public RawImage Picture => picture;
 
-    private void Wire()
+    protected override void Wire()
     {
-        if (wired) return;
-        wired = true;
+        base.Wire();
         link.onValueChanged.AddListener(text => ScreenView.Enable(show, !string.IsNullOrWhiteSpace(text)));
         link.onSubmit.AddListener(text => { if (!string.IsNullOrWhiteSpace(text)) Shown?.Invoke(text); });
         show.onClick.AddListener(() => Shown?.Invoke(link.text));
         stop.onClick.AddListener(() => Stop?.Invoke());
         playPause.onClick.AddListener(() => PlayPause?.Invoke());
         forward.onClick.AddListener(() => Forward?.Invoke());
-        volume.onValueChanged.AddListener(value => VolumeChanged?.Invoke(value));
-        mute.onClick.AddListener(() => Muted?.Invoke());
-        back.onClick.AddListener(() => Back?.Invoke());
     }
 
     public void Open()
     {
-        Wire();
+        WireOnce();
         ClearLink();
         ShowNotice(null);
         shownTitle = shownOwner = null;
@@ -93,14 +73,6 @@ public sealed class TelevisionScreen : MonoBehaviour
     {
         link.SetTextWithoutNotify("");
         ScreenView.Enable(show, false);
-    }
-
-    public void ShowNotice(string text)
-    {
-        bool visible = !string.IsNullOrEmpty(text);
-        ScreenView.Show(notice, visible);
-        ScreenView.Show(help, !visible);
-        if (visible) GameLanguage.Set(noticeText, text);
     }
 
     public void ShowNow(TelevisionNow now, Texture frame)
@@ -143,16 +115,5 @@ public sealed class TelevisionScreen : MonoBehaviour
         ScreenView.Show(playIcon, !(now.HasVideo && now.Playing));
         ScreenView.Show(pauseIcon, now.HasVideo && now.Playing);
         ScreenView.Enable(forward, now.HasVideo && now.Duration > 0 && now.Position + SeekStep <= now.Duration);
-    }
-
-    public void ShowVolume(float value)
-    {
-        if (!Mathf.Approximately(volume.value, value)) volume.SetValueWithoutNotify(value);
-        ScreenView.Show(soundIcon, value > 0);
-        ScreenView.Show(mutedIcon, value <= 0);
-        int percent = Mathf.RoundToInt(value * 100);
-        if (percent == shownPercent) return;
-        shownPercent = percent;
-        ScreenView.Literal(volumeValue, percent + "%");
     }
 }

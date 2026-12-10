@@ -30,7 +30,6 @@ public sealed class GrandpaBrain : MonoBehaviour
     public GrandpaState State { get; private set; } = GrandpaState.Waiting;
     public PlayerAvatar Target => target;
     public PigCapture Carried => carried;
-    public Vector3 LastKnownPosition => lastKnown;
     public float Anger => anger;
 
     private GrandpaTuning tuning;

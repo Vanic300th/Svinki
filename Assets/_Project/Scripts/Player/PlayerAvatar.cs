@@ -1,10 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Игрок глазами манекенов: где он стоит, откуда и куда смотрит, как быстро двигается, что на нём надето.
-/// Вешается на объект игрока (рядом с GrayboxPlayerController) и сам записывается в PlayerRegistry.
-/// В онлайне его добавляет NetworkPlayer, а взгляд берётся из него (IPlayerViewSource).
-/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(PlayerOutfit))]
 public sealed class PlayerAvatar : MonoBehaviour
@@ -35,10 +30,8 @@ public sealed class PlayerAvatar : MonoBehaviour
         }
     }
 
-    /// <summary>Игроком управляют с этого компьютера. В одиночке — всегда.</summary>
     public bool IsLocal => viewSource == null || viewSource.IsLocalPlayer;
 
-    /// <summary>Камера глаз — только у своего игрока. У чужих в онлайне камеры здесь нет.</summary>
     public Camera EyeCamera
     {
         get
@@ -48,16 +41,11 @@ public sealed class PlayerAvatar : MonoBehaviour
         }
     }
 
-    /// <summary>Точка у ног игрока.</summary>
     public Vector3 Position => transform.position;
     public bool IsAlive => GetComponent<PlayerKnockdown>()?.IsDead != true;
-    /// <summary>Откуда игрок смотрит.</summary>
     public Vector3 EyePosition => TryGetView(out PlayerView view) ? view.Eye : transform.position + Vector3.up * (1.6f * PigScale);
-    /// <summary>Настоящая скорость игрока (м/с).</summary>
     public Vector3 Velocity => characterController != null ? characterController.velocity : Vector3.zero;
-    /// <summary>0 — стоит в полный рост, 1 — полностью присел.</summary>
     public float CrouchAmount => controller != null ? controller.CrouchAmount : 0f;
-    /// <summary>Собранная одежда этого игрока.</summary>
     public PlayerOutfit Outfit => outfit;
 
     private void Awake()
@@ -76,10 +64,6 @@ public sealed class PlayerAvatar : MonoBehaviour
     private void OnEnable() => PlayerRegistry.Register(this);
     private void OnDisable() => PlayerRegistry.Unregister(this);
 
-    /// <summary>
-    /// Куда игрок смотрит прямо сейчас. Свой игрок — по камере (точно), чужой на сервере — по данным из сети.
-    /// false — неизвестно (чужой игрок на обычном клиенте).
-    /// </summary>
     public bool TryGetView(out PlayerView view)
     {
         Camera camera = EyeCamera;

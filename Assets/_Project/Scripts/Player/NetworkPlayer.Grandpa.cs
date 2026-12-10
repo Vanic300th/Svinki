@@ -19,7 +19,6 @@ public sealed partial class NetworkPlayer
 {
     private readonly SyncVar<GrandpaPlayerProfile> grandpaProfile = new SyncVar<GrandpaPlayerProfile>();
     public GrandpaRole HouseRole => grandpaProfile.Value.Role;
-    public string PigClassId => grandpaProfile.Value.PigClassId;
 
     internal void SetGrandpaRole(GrandpaRole role, string pigClassId)
     {

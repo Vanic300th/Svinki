@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-/// <summary>One-shot, isolated garment photos. Four inventory targets are reused until the view is destroyed.</summary>
 public sealed class ClothingIconRenderer : IDisposable
 {
     private const int Layer = 31;
@@ -45,7 +44,6 @@ public sealed class ClothingIconRenderer : IDisposable
             model.transform.SetLocalPositionAndRotation(Vector3.zero, clothing.PigRigged ? Quaternion.identity : Quaternion.Euler(clothing.DisplayRotation));
             foreach (var animator in model.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
             ClothingVisuals.Prepare(model, clothing.FabricMaterial, Layer);
-            // Rig bounds often cover the whole pig. Bake just the garment for a tight, stable thumbnail.
             foreach (var skinned in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (!skinned.enabled || skinned.sharedMesh == null) continue;

@@ -31,7 +31,6 @@ Shader "Svinki/Runway Ghost"
         {
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
-            // Bind-pose coordinates survive skinning, so markings never slide on an animated pig.
             float3 restPosition : TEXCOORD3;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };

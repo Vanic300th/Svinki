@@ -12,14 +12,12 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
 {
     [SerializeField] private ClothingDefinition[] clothingCatalog;
 
-    // Надетые вещи видят все игроки в комнате; сервер остаётся единственным источником изменений.
     private readonly SyncList<string> wornClothing = new SyncList<string>(new SyncTypeSettings(ReadPermission.Observers));
 
     private GrayboxPlayerController motor;
     private PlayerOutfit outfit;
     private MannequinWardrobe wardrobe;
     private WorldOutfitRenderer worldOutfit;
-    // Кадр камеры владельца: нужен серверу, чтобы считать, видит ли игрок манекена
     private float viewFieldOfView = 60f;
     private float viewAspect = 16f / 9f;
     private float sentFieldOfView = -1f;
@@ -78,7 +76,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     private readonly SyncVar<PlayerPose> pose = new SyncVar<PlayerPose>();
     private readonly SyncVar<long> pigFace = new SyncVar<long>();
     private readonly SyncVar<int> hitsTaken = new SyncVar<int>();
-    public int HitsTaken => hitsTaken.Value;
     public bool IsDead => hitsTaken.Value >= 2;
     private readonly SyncVar<KnockdownPose> knockdownPose = new SyncVar<KnockdownPose>();
     private PlayerKnockdown knockdown;
@@ -133,7 +130,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         knockdown = GetComponent<PlayerKnockdown>();
         knockdownPose.OnChange += OnKnockdownChanged;
         hitsTaken.OnChange += (previous, next, asServer) => knockdown?.ApplyHit(next);
-        // Игрок для манекенов (PlayerAvatar) и его комплект (PlayerOutfit) — обычные компоненты, добавляем сами
         if (GetComponent<PlayerAvatar>() == null) gameObject.AddComponent<PlayerAvatar>();
         outfit = GetComponent<PlayerOutfit>();
         worldOutfit = GetComponent<WorldOutfitRenderer>();
@@ -189,7 +185,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         interactor = Camera.main.GetComponent<PlayerPickupInteractor>();
         if (view != null) view.SetTarget(transform);
         if (interactor != null) { interactor.SetLocalPlayer(this); interactor.enabled = true; }
-        // HUD-манекен своей комнаты показывает комплект этого игрока
         wardrobe = FindWardrobe();
         if (wardrobe != null) wardrobe.Bind(outfit);
         ApplyWornClothing();
@@ -254,7 +249,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         yaw = value.Yaw; pitch = value.Pitch;
     }
 
-    // Hit detection belongs to the server; there is no client RPC that can knock somebody down.
     public bool TryKnockDown(Vector3 direction, float seconds = PlayerKnockdown.Duration)
     {
         if (NetworkObject == null || !IsServerInitialized || knockdown == null || !knockdown.CanFall) return false;
@@ -459,7 +453,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         pickup.TryCollect(this);
     }
 
-    /// <summary>Сервер: выдать вещь игроку. Она попадает в его PlayerOutfit, а владельцу приходит список.</summary>
     public bool AwardClothing(ClothingDefinition clothing)
     {
         return IsServerStarted && !IsDead && NetworkLobby.Instance?.CanEditOutfit(this) == true && outfit != null && outfit.TryAdd(clothing);
@@ -475,9 +468,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         ClothingDropper.TryDrop(GetComponent<PlayerAvatar>(), slot, NetworkObject.NetworkManager);
     }
 
-    // ---------- Комплект одежды ----------
-
-    // Сервер: список id повторяет комплект (вещь добавили, Воришка украл)
     private void ServerSyncOutfit()
     {
         if (!IsServerStarted) return;
@@ -496,7 +486,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         foreach (string id in ids) wornClothing.Add(id);
     }
 
-    // Сервер: вещь пропала с подписью («Воришка украл») — показать её владельцу
     private void ServerOutfitRemoved(ClothingDefinition clothing, string reason)
     {
         if (!IsServerStarted || clothing == null || string.IsNullOrEmpty(reason) || !Owner.IsValid) return;
@@ -510,10 +499,9 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         if (wardrobe != null) wardrobe.ShowMessage(text);
     }
 
-    // Клиент-владелец: пришёл новый список — повторяем его в своём PlayerOutfit (HUD обновится сам)
     private void OnWornClothingChanged(SyncListOperation op, int index, string previous, string next, bool asServer)
     {
-        if (asServer || IsServerStarted) return; // на сервере (и у хоста) комплект и так главный
+        if (asServer || IsServerStarted) return;
         ApplyWornClothing();
     }
 
@@ -547,8 +535,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
             if (candidate.gameObject.scene == gameObject.scene) return candidate;
         return FindAnyObjectByType<MannequinWardrobe>();
     }
-
-    // ---------- Взгляд игрока для манекенов (IPlayerViewSource) ----------
 
     bool IPlayerViewSource.IsLocalPlayer => IsOwner;
     bool IPlayerViewSource.HasView => IsServerStarted;

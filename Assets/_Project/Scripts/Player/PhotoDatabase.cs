@@ -5,10 +5,9 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
-/// <summary>Small, local SQLite archive. Room caches and other players' images never write here.</summary>
 public sealed class PhotoDatabase : IDisposable
 {
-    public const int ArchiveCapacity = 120, MaximumBytes = 32768;
+    public const int MaximumBytes = 32768;
     public sealed class Entry { public string Id; public byte[] Jpeg; }
     private readonly object gate = new object();
     private IntPtr database;

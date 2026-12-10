@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>A slow horizontal drift of the artwork; the interface stays still.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(RectTransform))]
 public sealed class ProjectSvinBackgroundMotion : MonoBehaviour
 {

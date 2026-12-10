@@ -157,7 +157,6 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
         }
         else
         {
-            // Retry transient transport errors once. Keep the playback clock stopped until the host has decoded audio.
             for (int attempt = 0; attempt < 2; attempt++)
             {
                 using (var request = UnityWebRequestMultimedia.GetAudioClip(media.Url, media.AudioType))

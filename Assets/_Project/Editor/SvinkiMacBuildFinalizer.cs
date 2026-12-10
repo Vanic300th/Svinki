@@ -6,7 +6,6 @@ using System.Linq;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 
-/// <summary>Sign after EOS and the browser have finished adding native build files.</summary>
 public sealed class SvinkiMacBuildFinalizer : IPostprocessBuildWithReport
 {
     public int callbackOrder => int.MaxValue;
@@ -30,16 +29,12 @@ public sealed class SvinkiMacBuildFinalizer : IPostprocessBuildWithReport
                 string.Equals(Path.GetFileName(path), "Info.plist", StringComparison.OrdinalIgnoreCase));
             if (info != null && Path.GetFileName(info) != "Info.plist")
             {
-                // CEF ships lowercase info.plist, which codesign does not treat
-                // as bundle metadata. Use two moves on case-insensitive disks.
                 string temporary = info + "." + Guid.NewGuid().ToString("N");
                 File.Move(info, temporary);
                 File.Move(temporary, Path.Combine(contents, "Info.plist"));
             }
         }
 
-        // Keep the identity and hardened-runtime setting Unity selected. Its
-        // original seal is invalidated when package callbacks add native files.
         string metadata = Codesign("--display --verbose=2 " + Quote(app));
         string authority = metadata.Split('\n').FirstOrDefault(line => line.StartsWith("Authority=", StringComparison.Ordinal));
         string identity = authority == null ? "-" : authority.Substring("Authority=".Length).Trim();

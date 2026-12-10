@@ -23,8 +23,6 @@ public sealed class HouseFood : NetworkBehaviour
     private const float NoticeDistance = 22f;
     private const FoodPlace Tucked = FoodPlace.Stash | FoodPlace.Fridge;
 
-    private static readonly List<HouseFood> instances = new List<HouseFood>();
-
     [SerializeField] private GrandpaFood[] items = new GrandpaFood[0];
     [Tooltip("Where dishes may be laid out. Each level the host spreads the dishes over these at random.")]
     [SerializeField] private FoodSpot[] spots = new FoodSpot[0];
@@ -75,12 +73,7 @@ public sealed class HouseFood : NetworkBehaviour
     private bool Networked => NetworkObject != null && IsServerInitialized;
     private bool Driving => OfflineMode || Networked;
 
-    public static HouseFood ForScene(Scene scene)
-    {
-        foreach (HouseFood registry in instances)
-            if (registry != null && registry.gameObject.scene == scene) return registry;
-        return null;
-    }
+    public static HouseFood ForScene(Scene scene) => SceneRegistry<HouseFood>.ForScene(scene);
 
     public GrandpaFood Item(int index) => index >= 0 && index < items.Length ? items[index] : null;
 
@@ -121,8 +114,8 @@ public sealed class HouseFood : NetworkBehaviour
         states.OnChange += OnStateChanged;
     }
 
-    private void OnEnable() { if (!instances.Contains(this)) instances.Add(this); }
-    private void OnDisable() => instances.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseFood>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseFood>.Remove(this);
 
     public override void OnStartServer()
     {
@@ -581,5 +574,5 @@ public sealed class HouseFood : NetworkBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instances.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseFood>.Clear();
 }

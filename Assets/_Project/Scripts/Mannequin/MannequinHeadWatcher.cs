@@ -1,18 +1,9 @@
 using UnityEngine;
 
-/// <summary>
-/// «Подглядывающий» манекен: стоит в позе покоя и никуда не ходит.
-/// Пока игрок на него не смотрит — поворачивает голову к игроку.
-/// Как только посмотрел — голова застывает там, где была (если двигалась, доли секунды «дотягивает»).
-/// Поза покоя приходит от MannequinAnimator (тот же кадр, что у обычных манекенов), голова крутится поверх неё.
-/// В онлайне решает сервер (видят ли его игроки комнаты, куда повернуться), а клиенты получают
-/// два угла головы через NetworkHeadWatcher (SetRemote / SetRemoteAngles) и скрип по сигналу.
-/// </summary>
 [RequireComponent(typeof(MannequinVisibility))]
-[DefaultExecutionOrder(200)] // после MannequinVisibility (100): видимость этого кадра уже посчитана
+[DefaultExecutionOrder(200)]
 public class MannequinHeadWatcher : MonoBehaviour
 {
-    // Игрок почти за спиной: в этой зоне голова не перекидывается на другую сторону
     private const float BehindZone = 30f;
 
     [Header("Кости")]
@@ -55,11 +46,8 @@ public class MannequinHeadWatcher : MonoBehaviour
     [Header("Отладка")]
     [SerializeField] private bool showStateLabel = true;
 
-    /// <summary>Голова сейчас двигается.</summary>
     public bool IsTurning { get; private set; }
-    /// <summary>Текущий поворот головы: x — влево/вправо, y — вверх/вниз (градусы, в осях тела).</summary>
     public Vector2 Angles => new Vector2(yaw, pitch);
-    /// <summary>Голова тронулась со скрипом (для сети: сервер шлёт сигнал клиентам).</summary>
     public event System.Action Creaked;
 
     private bool remote;
@@ -84,7 +72,6 @@ public class MannequinHeadWatcher : MonoBehaviour
         if (neckBone == null) neckBone = FindDeep(transform, "neck_01");
         if (headBone == null) Debug.LogWarning("[Mannequin] Watcher: не назначена кость головы", this);
 
-        // Защита: если на этом же объекте оказался мозг живого манекена — он не должен ходить
         var brain = GetComponent<MannequinBrain>();
         if (brain != null)
         {
@@ -98,7 +85,6 @@ public class MannequinHeadWatcher : MonoBehaviour
     {
         if (headBone == null) return;
 
-        // Ждём, пока аниматор выставит позу покоя, и запоминаем её
         if (!restCached)
         {
             if (++warmupFrames < 2) return;
@@ -112,27 +98,19 @@ public class MannequinHeadWatcher : MonoBehaviour
         ApplyHead();
     }
 
-    // ---------- Онлайн (клиент) ----------
-
-    /// <summary>Клиент в онлайне: голову поворачивает сервер, сами не решаем.</summary>
     public void SetRemote(bool value) => remote = value;
 
-    /// <summary>Углы головы, пришедшие с сервера.</summary>
     public void SetRemoteAngles(Vector2 angles) => remoteAngles = angles;
 
-    /// <summary>Скрип шеи по сигналу с сервера.</summary>
     public void PlayCreakRemote() => PlayCreak();
 
     private void UpdateRemote()
     {
-        // Сглаживаем между обновлениями с сервера (они приходят ~20 раз в секунду)
         float remaining = Mathf.Abs(remoteAngles.x - yaw) + Mathf.Abs(remoteAngles.y - pitch);
         yaw = Mathf.SmoothDamp(yaw, remoteAngles.x, ref yawVel, 0.06f);
         pitch = Mathf.SmoothDamp(pitch, remoteAngles.y, ref pitchVel, 0.06f);
         IsTurning = remaining > 0.5f;
     }
-
-    // ---------- Куда и когда поворачивать ----------
 
     private void UpdateAngles()
     {
@@ -142,11 +120,10 @@ public class MannequinHeadWatcher : MonoBehaviour
         if (seen && !wasSeen)
         {
             seenSince = now;
-            caughtMoving = IsTurning; // доворачивает, только если его поймали в движении
+            caughtMoving = IsTurning;
         }
         if (!seen && wasSeen)
         {
-            // Игрок отвернулся — решаем, повернётся ли голова в этот раз и когда
             turnThisTime = Random.value <= turnChance;
             turnAllowedAt = now + Random.Range(startDelay.x, startDelay.y);
             creakPlayed = false;
@@ -158,7 +135,7 @@ public class MannequinHeadWatcher : MonoBehaviour
         {
             float t = catchMotionTime > 0f ? (now - seenSince) / catchMotionTime : 1f;
             if (!caughtMoving || t >= 1f) { Stop(); return; }
-            timeScale = 1f - t; // плавно гаснет до полной остановки
+            timeScale = 1f - t;
         }
         else if (!turnThisTime || now < turnAllowedAt)
         {
@@ -174,7 +151,6 @@ public class MannequinHeadWatcher : MonoBehaviour
         pitch = Mathf.SmoothDamp(pitch, targetPitch, ref pitchVel, smoothTime, turnSpeed, dt);
         IsTurning = remaining > 0.5f;
 
-        // Скрип — когда голова только тронулась (слышно, даже если не смотришь)
         if (!seen && !creakPlayed && remaining > 15f)
         {
             creakPlayed = true;
@@ -190,13 +166,11 @@ public class MannequinHeadWatcher : MonoBehaviour
 
         Vector3 toTarget = LookPoint() - headBone.position;
         if (toTarget.sqrMagnitude > reactDistance * reactDistance)
-            return returnWhenFar; // далеко: либо возвращаемся прямо (0, 0), либо стоим
+            return returnWhenFar;
 
-        // Направление на игрока в осях тела манекена
         Vector3 local = transform.InverseTransformDirection(toTarget);
         float rawYaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
 
-        // Игрок почти за спиной на другой стороне — держим сторону, куда голова уже повёрнута, чтобы не мотало
         if (Mathf.Abs(rawYaw) > 180f - BehindZone && Mathf.Abs(yaw) > 1f && Mathf.Sign(rawYaw) != Mathf.Sign(yaw))
             rawYaw = Mathf.Sign(yaw) * maxYaw;
 
@@ -209,7 +183,6 @@ public class MannequinHeadWatcher : MonoBehaviour
     private Vector3 LookPoint()
     {
         if (lookTarget != null) return lookTarget.position;
-        // Глаза ближайшего игрока своей комнаты (в онлайне на сервере их несколько)
         PlayerAvatar player = PlayerRegistry.Nearest(transform.position, gameObject.scene);
         if (player != null) return player.EyePosition;
         Camera cam = visibility.ObserverCamera != null ? visibility.ObserverCamera : Camera.main;
@@ -223,11 +196,8 @@ public class MannequinHeadWatcher : MonoBehaviour
         IsTurning = false;
     }
 
-    // ---------- Применение к костям ----------
-
     private void ApplyHead()
     {
-        // Каждый кадр от позы покоя — поворот не накапливается
         headBone.localRotation = headRest;
         if (neckBone != null) neckBone.localRotation = neckRest;
         if (Mathf.Abs(yaw) < 0.01f && Mathf.Abs(pitch) < 0.01f) return;
@@ -239,7 +209,6 @@ public class MannequinHeadWatcher : MonoBehaviour
 
     private void RotateBone(Transform bone, float part)
     {
-        // Поворот в осях тела: yaw вокруг его «вверх», pitch вокруг его «вправо»
         Quaternion local = Quaternion.Euler(-pitch * part, yaw * part, 0f);
         Quaternion world = transform.rotation * local * Quaternion.Inverse(transform.rotation);
         bone.rotation = world * bone.rotation;
@@ -278,7 +247,6 @@ public class MannequinHeadWatcher : MonoBehaviour
         string state = visibility.IsSeen ? "Seen" : IsTurning ? "Turning" : "Waiting";
         UnityEditor.Handles.Label(transform.position + Vector3.up * 2.1f, $"Watcher: {state}  yaw {yaw:0}°");
 
-        // Куда сейчас смотрит голова
         Vector3 dir = transform.rotation * Quaternion.Euler(-pitch, yaw, 0f) * Vector3.forward;
         Gizmos.color = IsTurning ? Color.yellow : new Color(0.6f, 0.8f, 1f, 0.6f);
         Gizmos.DrawRay(headBone.position, dir * 1.5f);

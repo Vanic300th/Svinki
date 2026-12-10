@@ -27,8 +27,6 @@ public sealed class HouseNoise : MonoBehaviour
     private const float SourceHeight = 0.6f;
     private const float WallSpacing = 0.6f;
 
-    private static readonly List<HouseNoise> instances = new List<HouseNoise>();
-
     [Tooltip("What muffles sound on its way to Grandpa. Triggers are always ignored.")]
     [SerializeField] private LayerMask muffling = Physics.DefaultRaycastLayers;
 
@@ -51,12 +49,7 @@ public sealed class HouseNoise : MonoBehaviour
         }
     }
 
-    public static HouseNoise ForScene(Scene scene)
-    {
-        foreach (HouseNoise noise in instances)
-            if (noise != null && noise.gameObject.scene == scene) return noise;
-        return null;
-    }
+    public static HouseNoise ForScene(Scene scene) => SceneRegistry<HouseNoise>.ForScene(scene);
 
     public static float GroundSpeed(PlayerAvatar pig)
     {
@@ -75,8 +68,8 @@ public sealed class HouseNoise : MonoBehaviour
     }
 
     private void Awake() => tuning = GrandpaTuning.Current;
-    private void OnEnable() { if (!instances.Contains(this)) instances.Add(this); }
-    private void OnDisable() => instances.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseNoise>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseNoise>.Remove(this);
 
     public void Emit(Vector3 position, float loudness, NoiseKind kind, PlayerAvatar source = null)
     {
@@ -172,5 +165,5 @@ public sealed class HouseNoise : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instances.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseNoise>.Clear();
 }

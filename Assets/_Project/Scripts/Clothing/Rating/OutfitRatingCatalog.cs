@@ -10,7 +10,6 @@ public sealed class ClothingRatingProfile
 {
     public ClothingDefinition clothing;
     public ClothingDefinition[] aliases = Array.Empty<ClothingDefinition>();
-    public string key;
     public Color color = Color.gray;
     public ClothingPattern pattern;
     [Range(0, 1)] public float dressiness;
@@ -27,11 +26,10 @@ public sealed class ReferenceOutfit
 [Serializable]
 public sealed class OutfitRating
 {
-    public int score, matching, palette, patterns, completeness, ratedItems;
+    public int score, matching, palette, patterns, completeness;
     public string verdict, strength, improvement;
 }
 
-/// <summary>Deterministic compatibility rules shared by the original and expanded wardrobe.</summary>
 [CreateAssetMenu(menuName = "Svinki/Оценка образов")]
 public sealed class OutfitRatingCatalog : ScriptableObject
 {
@@ -47,11 +45,10 @@ public sealed class OutfitRatingCatalog : ScriptableObject
 
     public OutfitRating Evaluate(IEnumerable<ClothingDefinition> outfit)
     {
-        // Count a slot once. A caller cannot inflate the score with duplicate items.
         var selected = (outfit ?? Enumerable.Empty<ClothingDefinition>()).Where(c => c != null)
             .OrderBy(c => c.name, StringComparer.Ordinal).GroupBy(c => c.Slot).Select(g => g.First()).ToArray();
         var known = selected.Select(Profile).Where(p => p != null).OrderBy(p => p.clothing.Slot).ToArray();
-        var result = new OutfitRating { ratedItems = known.Length, completeness = selected.Length * 25 };
+        var result = new OutfitRating { completeness = selected.Length * 25 };
         if (known.Length == 0)
         {
             result.verdict = selected.Length == 0 ? "No outfit yet" : "Not rated";
@@ -74,7 +71,6 @@ public sealed class OutfitRatingCatalog : ScriptableObject
             if (match > best) { best = match; bestA = first; bestB = second; }
             if (match < worst) { worst = match; worstA = first; worstB = second; }
         }
-        // A single known garment has no incompatible partner, but cannot exceed 25/100.
         result.matching = pairWeights > 0 ? Mathf.RoundToInt(matching / pairWeights) : 100;
         result.palette = pairWeights > 0 ? Mathf.RoundToInt(colors / pairWeights) : 100;
         result.patterns = patternWeights > 0 ? Mathf.RoundToInt(patterns / patternWeights) : 100;

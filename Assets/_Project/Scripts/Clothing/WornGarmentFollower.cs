@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Сохраняет посадку вещи на модели и повторяет движение выбранной кости.</summary>
 [DefaultExecutionOrder(1100)]
 public sealed class WornGarmentFollower : MonoBehaviour
 {

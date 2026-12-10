@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Live portrait of the local pig, with its own complete mesh and the player's current pose.</summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(300)]
 public sealed class MannequinWardrobe : MonoBehaviour
 {
@@ -26,7 +25,6 @@ public sealed class MannequinWardrobe : MonoBehaviour
     private void EnsurePreview()
     {
         if (preview != null || mannequinRoot == null) return;
-        // Scene copies can predate newly added face/hair options. Always use the current avatar catalog.
         GameObject prefab = Resources.Load<GameObject>("Pigs/PigAvatar");
         if (prefab == null) return;
         foreach (Renderer old in mannequinRoot.GetComponentsInChildren<Renderer>(true)) old.enabled = false;
@@ -49,7 +47,6 @@ public sealed class MannequinWardrobe : MonoBehaviour
         poseLinks.Clear();
         source = bound != null ? bound.GetComponentInChildren<PigAppearance>(true) : null;
         if (source == null || preview == null) return;
-        // Capture the base rig before adding garments: each garment also contains an unused rig.
         var sourceBones = new Dictionary<string, Transform>();
         foreach (Transform part in source.ModelRoot.GetComponentsInChildren<Transform>(true))
             if (!sourceBones.ContainsKey(part.name)) sourceBones.Add(part.name, part);
@@ -84,14 +81,12 @@ public sealed class MannequinWardrobe : MonoBehaviour
     private void FramePortrait()
     {
         if (portraitCamera == null || framingBones.Count == 0) return;
-        // Follow the pose without moving the pig out of its studio, including a sideways fall.
         Bounds pose = new Bounds(framingBones[0].position, Vector3.one * .36f);
         foreach (Transform bone in framingBones)
         {
             pose.Encapsulate(new Bounds(bone.position, Vector3.one * .36f));
             if (bone.name == "Head") pose.Encapsulate(new Bounds(bone.position + bone.up * .2f, Vector3.one * .8f));
         }
-        // Fit the selected meshes too: hair and accessories can extend beyond the rig.
         foreach (Renderer part in preview.GetComponentsInChildren<Renderer>())
             if (part.enabled && part.gameObject.activeInHierarchy) pose.Encapsulate(part.bounds);
         Vector3 direction = new Vector3(.55f, .1f, 4.8f).normalized;
@@ -109,7 +104,7 @@ public sealed class MannequinWardrobe : MonoBehaviour
 
     private void Start()
     {
-        if (bound != null) return; // уже привязали снаружи
+        if (bound != null) return;
         if (outfit == null) outfit = FindLocalOutfit();
         if (outfit != null) Bind(outfit);
     }
@@ -124,7 +119,6 @@ public sealed class MannequinWardrobe : MonoBehaviour
 
     private void OnDestroy() => Bind(null);
 
-    /// <summary>Показывать комплект другого игрока (в онлайне — свой у каждого клиента).</summary>
     public void Bind(PlayerOutfit value)
     {
         if (bound != null)
@@ -132,7 +126,6 @@ public sealed class MannequinWardrobe : MonoBehaviour
             bound.Added -= Equip;
             bound.Removed -= HandleRemoved;
         }
-        // Снимаем всё, что показывали для прошлого комплекта
         foreach (GameObject shown in equipped.Values)
             if (shown != null) Destroy(shown);
         equipped.Clear();
@@ -155,7 +148,6 @@ public sealed class MannequinWardrobe : MonoBehaviour
         if (slot == ClothingSlot.Legs) preview?.ModelRoot.GetComponent<PigClothingMask>()?.Restore();
     }
 
-    /// <summary>Подсказка сверху экрана на пару секунд («Воришка украл: Шапка»).</summary>
     public void ShowMessage(string text)
     {
         if (hud == null) hud = GameHud.Find(this);
@@ -182,7 +174,7 @@ public sealed class MannequinWardrobe : MonoBehaviour
             Destroy(old);
 
         GameObject slotRoot = new GameObject(clothing.Slot + " - " + clothing.DisplayName);
-        slotRoot.layer = 5; // Только камера портрета (UI).
+        slotRoot.layer = 5;
         slotRoot.transform.SetParent(mannequinRoot, false);
         equipped[clothing.Slot] = slotRoot;
         Transform movementSource = bound != null ? bound.transform : mannequinRoot;
@@ -208,20 +200,9 @@ public sealed class MannequinWardrobe : MonoBehaviour
         holder.layer = 5;
         holder.transform.SetParent(parent, false);
 
-        GameObject fabric = Instantiate(clothing.Model, holder.transform);
-        fabric.name = "Fabric";
-        fabric.transform.localPosition = Vector3.zero;
-        fabric.transform.localRotation = Quaternion.Euler(clothing.DisplayRotation);
-        fabric.transform.localScale = Vector3.one;
+        GameObject fabric = ClothingVisuals.Fabric(clothing, holder.transform);
         PrepareModel(fabric, clothing.FabricMaterial);
-
-        Bounds source = LocalBounds(fabric, holder.transform);
-        float width = Mathf.Max(source.size.x, 0.001f);
-        float height = Mathf.Max(source.size.y, 0.001f);
-        float scale = Mathf.Min(clothing.DisplaySize.x / width, clothing.DisplaySize.y / height);
-        float scaleX = mirror ? -scale : scale;
-        holder.transform.localScale = new Vector3(scaleX, scale, scale);
-        holder.transform.localPosition = center - Vector3.Scale(source.center, holder.transform.localScale);
+        ClothingVisuals.Fit(clothing, holder.transform, fabric, center, mirror);
 
         if ((clothing.Slot == ClothingSlot.Torso || clothing.Slot == ClothingSlot.Legs) &&
             clothing.FlutterStrength > 0f)
@@ -235,30 +216,5 @@ public sealed class MannequinWardrobe : MonoBehaviour
         {
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
-    }
-
-    private static Bounds LocalBounds(GameObject model, Transform reference)
-    {
-        Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
-        if (renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.one);
-
-        Bounds result = new Bounds(Vector3.zero, Vector3.zero);
-        bool first = true;
-        foreach (Renderer renderer in renderers)
-        {
-            Bounds world = renderer.bounds;
-            for (int x = 0; x < 2; x++)
-            for (int y = 0; y < 2; y++)
-            for (int z = 0; z < 2; z++)
-            {
-                Vector3 point = reference.InverseTransformPoint(new Vector3(
-                    x == 0 ? world.min.x : world.max.x,
-                    y == 0 ? world.min.y : world.max.y,
-                    z == 0 ? world.min.z : world.max.z));
-                if (first) { result = new Bounds(point, Vector3.zero); first = false; }
-                else result.Encapsulate(point);
-            }
-        }
-        return result;
     }
 }

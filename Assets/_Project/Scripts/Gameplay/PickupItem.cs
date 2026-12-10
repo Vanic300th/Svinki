@@ -6,21 +6,10 @@ using UnityEngine.Events;
 [DisallowMultipleComponent]
 public class PickupItem : MonoBehaviour
 {
-    /// <summary>
-    /// HideObject — предмет прячется (выключаются модель и коллайдеры), но объект остаётся в сцене:
-    /// его можно вернуть на уровень (Воришка), и в онлайне сетевой объект не пропадает.
-    /// </summary>
-    public enum PickupAction { HideObject, DestroyObject }
-
     [Header("Pickup")]
     [SerializeField] private string itemName = "Item";
-    [SerializeField] private PickupAction afterPickup = PickupAction.HideObject;
     [SerializeField] private UnityEvent onPickedUp = new UnityEvent();
 
-    // Kept for compatibility with existing prefab setup tools. Pickups use normal lit materials.
-    [SerializeField, HideInInspector] private float glowStrength;
-    [SerializeField, HideInInspector] private float sparkleRate;
-    [SerializeField, HideInInspector] private bool preserveBaseColor;
     private readonly List<RendererMaterials> materialStates = new List<RendererMaterials>();
     private Renderer[] itemRenderers;
     private bool pickedUp, targeted;
@@ -30,12 +19,9 @@ public class PickupItem : MonoBehaviour
     private bool[] colliderShown;
 
     public string ItemName => itemName;
-    /// <summary>Кто подобрал предмет последним (объект камеры или игрока). null — неизвестно.</summary>
     public GameObject Picker { get; private set; }
-    /// <summary>Предмет лежит на уровне: виден и его можно подобрать.</summary>
     public bool IsAvailable => available;
     public event Action<PickupItem> PickedUp;
-    /// <summary>Предмет спрятали или снова показали.</summary>
     public event Action<PickupItem> AvailabilityChanged;
 
     private sealed class RendererMaterials
@@ -44,7 +30,6 @@ public class PickupItem : MonoBehaviour
         public Material[] Originals, Plain, Highlight;
     }
 
-    // Called when the component is first added in the Inspector.
     private void Reset()
     {
         if (GetComponentInChildren<Collider>() != null) return;
@@ -60,7 +45,6 @@ public class PickupItem : MonoBehaviour
         BoxCollider box = gameObject.AddComponent<BoxCollider>();
         box.center = localBounds.center;
         box.size = localBounds.size;
-        // Триггер: луч подбора его находит, а взгляд манекенов и игрока сквозь него проходит
         box.isTrigger = true;
     }
 
@@ -73,7 +57,6 @@ public class PickupItem : MonoBehaviour
                 meshes.Add(renderer);
         itemRenderers = meshes.ToArray();
 
-        // Запоминаем, что было включено изначально: часть рендеров (старый кубик) выключена специально
         rendererShown = new bool[itemRenderers.Length];
         for (int i = 0; i < itemRenderers.Length; i++) rendererShown[i] = itemRenderers[i].enabled;
         itemColliders = GetComponentsInChildren<Collider>(true);
@@ -104,7 +87,6 @@ public class PickupItem : MonoBehaviour
         ApplyAvailability();
     }
 
-    public bool IsTargeted => targeted;
     public void SetTargeted(bool value)
     {
         value = value && available && isActiveAndEnabled && (GetComponent<ClothingPickup>() != null || GetComponent<PhotoCameraPickup>() != null);
@@ -116,7 +98,6 @@ public class PickupItem : MonoBehaviour
 
     public void PickUp() => PickUp(null);
 
-    /// <summary>Подобрать. picker — кто подобрал (игрок или его камера), чтобы вещь ушла именно ему.</summary>
     public void PickUp(GameObject picker)
     {
         if (pickedUp || !available) return;
@@ -128,16 +109,9 @@ public class PickupItem : MonoBehaviour
         onPickedUp.Invoke();
         Debug.Log("Picked up: " + itemName, this);
 
-        if (afterPickup == PickupAction.HideObject)
-            SetAvailable(false);
-        else
-            Destroy(gameObject);
+        SetAvailable(false);
     }
 
-    /// <summary>
-    /// Спрятать (false) или снова выложить (true) предмет, не выключая объект.
-    /// Спрятанный не виден, не светится и луч подбора его не находит.
-    /// </summary>
     public void SetAvailable(bool value)
     {
         if (available == value) return;

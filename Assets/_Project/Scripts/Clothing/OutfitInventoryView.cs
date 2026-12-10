@@ -20,8 +20,6 @@ public sealed class OutfitInventoryView : MonoBehaviour
     private NetworkLobby lobby;
     private readonly ClothingDefinition[] shown = new ClothingDefinition[4];
     private ClothingIconRenderer iconRenderer;
-    private static int escapeFrame = -1;
-    public static bool ConsumedEscape => escapeFrame == Time.frameCount;
     private PlayerAvatar Player => PlayerRegistry.Players.FirstOrDefault(p => p != null && p.IsLocal);
 
     public void Bind(NetworkLobby session)
@@ -43,8 +41,8 @@ public sealed class OutfitInventoryView : MonoBehaviour
         bool playing = lobby.Results == null && !lobby.IsSpectator && Player != null && (lobby.Offline || lobby.Snapshot.phase == SessionPhase.Round);
         var keys = Keyboard.current;
         if (lobby.InventoryOpen && (!playing || lobby.MenuVisible)) SetOpen(false);
-        if (playing && !lobby.MenuVisible && !lobby.CargoOpen && !HowToPlay.BlocksInput && !PhotoAlbum.BlocksInput && !PlayerChat.BlocksInput && !EmoteWheel.BlocksInput && (keys?.tabKey.wasPressedThisFrame == true || keys?.iKey.wasPressedThisFrame == true)) SetOpen(!lobby.InventoryOpen);
-        if (lobby.InventoryOpen && keys?.escapeKey.wasPressedThisFrame == true) { escapeFrame = Time.frameCount; SetOpen(false); }
+        if (playing && !lobby.MenuVisible && !lobby.CargoOpen && !WindowInput.OverlayBlocksInput && (keys?.tabKey.wasPressedThisFrame == true || keys?.iKey.wasPressedThisFrame == true)) SetOpen(!lobby.InventoryOpen);
+        if (lobby.InventoryOpen && keys?.escapeKey.wasPressedThisFrame == true) { WindowInput.ConsumeEscape(); SetOpen(false); }
         panel.SetActive(lobby.InventoryOpen && playing);
         if (panel.activeSelf)
         {
@@ -95,6 +93,4 @@ public sealed class OutfitInventoryView : MonoBehaviour
         if (!lobby.Offline && network != null) network.RequestDropClothing(slot);
         else if (!ClothingDropper.TryDrop(player, slot) && player.Outfit.Has(slot)) lobby.Report("Could not drop the item here. Try moving away from the wall.");
     }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => escapeFrame = -1;
 }

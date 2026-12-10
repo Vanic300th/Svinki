@@ -47,7 +47,6 @@ Shader "Svinki/Animal Toy"
                 half grey = dot(fabric, half3(.2126,.7152,.0722));
                 fabric = max(0, (lerp(grey.xxx, fabric, _Saturation) - .18h) * _Contrast + .18h) * _VividGain;
                 half3 normal = normalize(input.normalWS) * IS_FRONT_VFACE(face, 1, -1);
-                // A modest ambient floor preserves color in the intentionally dim store.
                 half3 light = max(SampleSH(normal), half3(.5,.5,.5));
                 Light main = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 light += main.color * saturate(dot(normal, main.direction)) * main.distanceAttenuation * main.shadowAttenuation;

@@ -32,7 +32,6 @@ public sealed class HouseRound : NetworkBehaviour
 {
     private const string SoloEater = "solo";
     private const float RosterSeconds = 1f;
-    private static readonly List<HouseRound> rounds = new List<HouseRound>();
 
     private readonly SyncVar<HouseRoundState> state = new SyncVar<HouseRoundState>();
     private readonly SyncList<HouseEater> eaters = new SyncList<HouseEater>();
@@ -64,12 +63,7 @@ public sealed class HouseRound : NetworkBehaviour
     public float ResultsRemaining => Ended ? Mathf.Max(0f, (float)(State.ResultsUntil - Clock)) : 0f;
     public int EaterCount => OfflineMode ? offlineEaters.Count : eaters.Count;
 
-    public static HouseRound ForScene(Scene scene)
-    {
-        foreach (HouseRound round in rounds)
-            if (round != null && round.gameObject.scene == scene) return round;
-        return null;
-    }
+    public static HouseRound ForScene(Scene scene) => SceneRegistry<HouseRound>.ForScene(scene);
 
     public HouseEater Eater(int index)
     {
@@ -77,8 +71,8 @@ public sealed class HouseRound : NetworkBehaviour
         return index >= 0 && index < eaters.Count ? eaters[index] : default;
     }
 
-    private void OnEnable() { if (!rounds.Contains(this)) rounds.Add(this); }
-    private void OnDisable() => rounds.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseRound>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseRound>.Remove(this);
 
     private void Set(HouseRoundState next)
     {
@@ -248,5 +242,5 @@ public sealed class HouseRound : NetworkBehaviour
 #endif
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => rounds.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseRound>.Clear();
 }

@@ -28,8 +28,6 @@ public sealed class HouseTraps : NetworkBehaviour
     private const int RimRays = 6;
     private const int Nearer = 3;
 
-    private static readonly List<HouseTraps> instances = new List<HouseTraps>();
-
     [Tooltip("Spills kept ready in the scene. A dish emptied on the floor takes a free one of its kind, or the oldest.")]
     [SerializeField] private HouseTrap[] slots = new HouseTrap[0];
 
@@ -50,12 +48,7 @@ public sealed class HouseTraps : NetworkBehaviour
     private bool Networked => NetworkObject != null && IsServerInitialized;
     private bool Driving => OfflineMode || Networked;
 
-    public static HouseTraps ForScene(Scene scene)
-    {
-        foreach (HouseTraps registry in instances)
-            if (registry != null && registry.gameObject.scene == scene) return registry;
-        return null;
-    }
+    public static HouseTraps ForScene(Scene scene) => SceneRegistry<HouseTraps>.ForScene(scene);
 
     public HouseTrap Slot(int index) => index >= 0 && index < slots.Length ? slots[index] : null;
 
@@ -86,8 +79,8 @@ public sealed class HouseTraps : NetworkBehaviour
         states.OnChange += OnStateChanged;
     }
 
-    private void OnEnable() { if (!instances.Contains(this)) instances.Add(this); }
-    private void OnDisable() => instances.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseTraps>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseTraps>.Remove(this);
 
     public override void OnStartServer()
     {
@@ -286,5 +279,5 @@ public sealed class HouseTraps : NetworkBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instances.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseTraps>.Clear();
 }

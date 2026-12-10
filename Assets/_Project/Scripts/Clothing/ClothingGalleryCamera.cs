@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>Free camera for inspecting the development clothing gallery.</summary>
 [RequireComponent(typeof(Camera))]
 public sealed class ClothingGalleryCamera : MonoBehaviour
 {

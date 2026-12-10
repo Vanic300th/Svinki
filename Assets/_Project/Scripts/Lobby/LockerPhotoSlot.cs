@@ -1,5 +1,4 @@
 using UnityEngine;
-/// <summary>Display only. Ownership is checked by PlayerLocker; the session owns textures.</summary>
 public sealed class LockerPhotoSlot : MonoBehaviour
 {
     [SerializeField] private int slot;

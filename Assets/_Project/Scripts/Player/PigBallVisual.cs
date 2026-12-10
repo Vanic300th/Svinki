@@ -4,7 +4,6 @@ using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-/// <summary>A compact rolled shape with the pig's own face, coat and tucked hooves.</summary>
 public sealed class PigBallVisual : IDisposable
 {
     private readonly Transform ball;
@@ -67,7 +66,6 @@ public sealed class PigBallVisual : IDisposable
                 skin.BakeMesh(mesh);
                 PlacePart(mesh, skin, model.transform, center, skin == body);
             }
-            // Tusks are already rigid on the head and use the same head mapping as the face.
             var tuskGroup = head.Find("Boar tusks");
             if (tuskGroup != null && tuskGroup.TryGetComponent<MeshFilter>(out var filter))
             {
@@ -98,7 +96,6 @@ public sealed class PigBallVisual : IDisposable
         Vector2 coatUV = Vector2.zero;
         if (face)
         {
-            // The coat uses an undetailed swatch from the same painted skin as the snout.
             var uv = mesh.uv;
             if (uv.Length == vertices.Length && uv.Length > 0)
             {
@@ -111,7 +108,6 @@ public sealed class PigBallVisual : IDisposable
                 Array.Fill(swatch, coatUV);
                 sphere.uv = swatch;
             }
-            // The edge of the painted head sits below the surface of the ball.
             bool InHead(int index) => vertices[index].y > center - .36f && vertices[index].z > .18f;
             for (int sub = 0; sub < mesh.subMeshCount; sub++)
             {

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>The explicitly approved wardrobe; source folders are not an import queue.</summary>
 [CreateAssetMenu(menuName = "Svinki/Clothing import policy")]
 public sealed class ClothingLibraryImportPolicy : ScriptableObject
 {

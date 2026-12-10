@@ -17,8 +17,6 @@ public sealed class Flashlight : MonoBehaviour
     private bool settled;
     private int probeMask;
 
-    public Light Beam => beam;
-
     public static int ProbeMask => Physics.DefaultRaycastLayers &
         ~LayerMask.GetMask("LocalPlayerMirror", "FirstPersonBody", "PigPreview", "UI", "TransparentFX");
 

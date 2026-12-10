@@ -50,7 +50,6 @@ public sealed class PigClipLayer : MonoBehaviour
     private Quaternion foodAim = Quaternion.identity;
     private float aimWeight, fear, fearTarget, fearTime, nextFearScan;
 
-    public bool IsPlaying => active != null || outgoing != null;
     public PigAnimationSet Animations => animations;
     public float Fear => fear;
 

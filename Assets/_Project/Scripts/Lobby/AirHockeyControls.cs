@@ -2,13 +2,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>Local table view. Only normalized paddle targets are sent to the host.</summary>
 [DefaultExecutionOrder(450)]
 public sealed class AirHockeyControls : MonoBehaviour
 {
     private static AirHockeyControls instance;
-    private static int escapeFrame = -1;
-    public static bool ConsumedEscape => escapeFrame == Time.frameCount;
     private AirHockeyTable table;
     private PlayerAvatar player;
     private Camera eye;
@@ -26,7 +23,7 @@ public sealed class AirHockeyControls : MonoBehaviour
         instance.Begin(target, owner);
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { instance = null; escapeFrame = -1; }
+    private static void ResetStatics() => instance = null;
 
     private void Awake()
     {
@@ -66,7 +63,7 @@ public sealed class AirHockeyControls : MonoBehaviour
             lobby != null && (lobby.MenuVisible || lobby.Results != null)) { Close(); return; }
         if (Time.frameCount == openedFrame) return;
         if (Keyboard.current?.escapeKey.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
-        { escapeFrame = Time.frameCount; Close(); return; }
+        { WindowInput.ConsumeEscape(); Close(); return; }
         int seat = table.Seat(player);
         if (seat < 0)
         {
@@ -88,7 +85,6 @@ public sealed class AirHockeyControls : MonoBehaviour
     private void LateUpdate()
     {
         if (table == null || eye == null) return;
-        // Keep the whole surface visible without covering it with a separate interaction window.
         int bodyLayer = LayerMask.NameToLayer("FirstPersonBody");
         if (bodyLayer >= 0) eye.cullingMask &= ~(1 << bodyLayer);
         var center = table.transform.TransformPoint(new Vector3(0, 1.1f, 0));

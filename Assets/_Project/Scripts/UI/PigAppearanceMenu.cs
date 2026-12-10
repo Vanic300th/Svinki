@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Pre-round face editor with a real 3D preview of the modular game prefab.</summary>
 public sealed class PigAppearanceMenu : MonoBehaviour
 {
     [SerializeField, Tooltip("The editor window that opens and closes.")] private GameObject panel;
@@ -173,7 +172,6 @@ public sealed class PigAppearanceMenu : MonoBehaviour
             Rect display = previewImage.GetPixelAdjustedRect();
             if (display.width > 0 && display.height > 0)
             {
-                // Project for the displayed rectangle, even when the shared texture is wider.
                 float textureAspect = (float)previewCamera.targetTexture.width / previewCamera.targetTexture.height;
                 previewCamera.aspect = display.width / display.height;
                 distance *= Mathf.Max(1f, textureAspect / previewCamera.aspect);

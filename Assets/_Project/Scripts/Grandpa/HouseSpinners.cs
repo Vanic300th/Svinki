@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum HouseSpinKind : byte { Free = 0, Spring = 1, Steady = 2 }
@@ -8,8 +7,6 @@ public sealed class HouseSpinners : MonoBehaviour
 {
     private const float PigRadius = 0.5f;
     private const float PigHeight = 2.1f;
-    private const float GrandpaRadius = 0.75f;
-    private const float GrandpaHeight = 3.7f;
     private const float TouchMargin = 0.2f;
     private const float FullPushSpeed = 6f;
     private const float KickDegrees = 420f;
@@ -20,8 +17,6 @@ public sealed class HouseSpinners : MonoBehaviour
     private const float SpringLimit = 150f;
     private const float RestSpeed = 3f;
     private const float RestAngle = 0.5f;
-    private const float GrandpaSearchInterval = 1f;
-    private const float TeleportStep = 1.5f;
 
     [SerializeField] private Transform[] parts = new Transform[0];
     [Tooltip("The turning axis of each part, in the part's own space.")]
@@ -30,20 +25,13 @@ public sealed class HouseSpinners : MonoBehaviour
     [Tooltip("Degrees per second for parts that turn all the time.")]
     [SerializeField] private float[] rates = new float[0];
 
-    private readonly List<PlayerAvatar> walkers = new List<PlayerAvatar>();
-    private readonly Dictionary<Transform, Vector3> before = new Dictionary<Transform, Vector3>();
+    private readonly HouseWalkers walkers = new HouseWalkers(PigRadius, PigHeight);
     private Quaternion[] rests;
     private Vector3[] centres;
     private float[] reaches;
     private float[] angles;
     private float[] speeds;
     private bool[] moving;
-    private Transform grandpa;
-    private float nextGrandpaSearch;
-
-    public int Count => parts.Length;
-
-    public float Speed(int index) => speeds != null && index >= 0 && index < speeds.Length ? speeds[index] : 0f;
 
     private void Awake()
     {
@@ -102,38 +90,16 @@ public sealed class HouseSpinners : MonoBehaviour
     {
         float deltaTime = Time.deltaTime;
         if (deltaTime <= 0f) return;
-        PlayerRegistry.GetPlayers(gameObject.scene, walkers);
-        FindGrandpa();
-        if (before.Count > walkers.Count + 1) before.Clear();
-        foreach (PlayerAvatar walker in walkers)
-            if (walker != null) Touch(walker.transform, PigRadius, PigHeight, deltaTime);
-        if (grandpa != null) Touch(grandpa, GrandpaRadius, GrandpaHeight, deltaTime);
+        walkers.Gather(gameObject.scene, deltaTime);
+        foreach (HouseWalkers.Walker walker in walkers.All) Touch(walker, deltaTime);
         for (int i = 0; i < parts.Length; i++)
             if (moving[i] && parts[i] != null) Step(i, deltaTime);
     }
 
-    private void FindGrandpa()
+    private void Touch(HouseWalkers.Walker walker, float deltaTime)
     {
-        if (grandpa != null || Time.unscaledTime < nextGrandpaSearch) return;
-        nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-        foreach (GrandpaAnimator candidate in FindObjectsByType<GrandpaAnimator>())
-        {
-            if (candidate.gameObject.scene != gameObject.scene) continue;
-            grandpa = candidate.transform;
-            break;
-        }
-    }
-
-    private void Touch(Transform walker, float radius, float height, float deltaTime)
-    {
-        Vector3 position = walker.position;
-        bool known = before.TryGetValue(walker, out Vector3 last);
-        before[walker] = position;
-        if (!known) return;
-        Vector3 step = position - last;
-        step.y = 0f;
-        if (step.sqrMagnitude > TeleportStep * TeleportStep) return;
-        Vector3 velocity = step / deltaTime;
+        Vector3 position = walker.Position;
+        Vector3 velocity = walker.Velocity;
         float push = Mathf.Clamp01(velocity.magnitude / FullPushSpeed);
         if (push <= 0f) return;
         for (int i = 0; i < parts.Length; i++)
@@ -141,10 +107,10 @@ public sealed class HouseSpinners : MonoBehaviour
             Transform part = parts[i];
             if (part == null || kinds[i] == HouseSpinKind.Steady) continue;
             Vector3 centre = part.TransformPoint(centres[i]);
-            if (centre.y + reaches[i] < position.y || centre.y - reaches[i] > position.y + height) continue;
+            if (centre.y + reaches[i] < position.y || centre.y - reaches[i] > position.y + walker.Height) continue;
             Vector3 offset = centre - position;
             offset.y = 0f;
-            if (offset.magnitude > radius + reaches[i]) continue;
+            if (offset.magnitude > walker.Radius + reaches[i]) continue;
             Vector3 axis = part.TransformDirection(axes[i]).normalized;
             float side = Vector3.Dot(Vector3.Cross(axis, offset), velocity);
             speeds[i] = Mathf.Clamp(speeds[i] + Mathf.Sign(side + 0.0001f) * push * KickDegrees * deltaTime * 6f, -FastestDegrees, FastestDegrees);

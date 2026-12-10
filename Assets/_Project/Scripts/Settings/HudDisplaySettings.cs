@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Local display preferences; never change the networked character or map coverage.</summary>
 public static class HudDisplaySettings
 {
     public const string MinimapKey = "svinki.hud.minimapScale";

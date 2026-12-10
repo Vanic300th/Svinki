@@ -7,7 +7,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using SceneManager = UnityEngine.SceneManagement.SceneManager;
 
-/// <summary>Playable social scene using the existing session, ownership and scene pipeline.</summary>
 public sealed partial class NetworkLobby
 {
     public const string FriendslopSceneName = "FriendslopLobby";

@@ -16,7 +16,6 @@ public sealed class PigCapture : MonoBehaviour
     private const float OvenGrateSpacing = 0.12f;
     private const float SpitBodyCenter = 0.75f;
 
-    // Contact points measured in the pig model's unscaled space.
     private static readonly Vector3 CarrySide = new Vector3(-.599f, .733f, .074f);
     private static readonly Vector3 MiniCarrySide = new Vector3(-.507f, .733f, .074f);
     private static readonly Vector3 CatchCheek = new Vector3(.468f, 1.414f, .08f);
@@ -333,8 +332,6 @@ public sealed class PigCapture : MonoBehaviour
                 Vector3 left = intoSocket * (leftPalm - socket.position);
                 Vector3 right = intoSocket * (rightPalm - socket.position);
 
-                // Catch closes both palms near the front of the socket. Carry
-                // keeps the right hand on the stick and the left on the belly.
                 float atCheeks = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.15f, -.47f, right.z));
                 twoHandWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.66f, .93f, atCheeks));
                 Vector3 torso = appearance.IsMinipig ? MiniCarrySide : CarrySide;
@@ -342,16 +339,12 @@ public sealed class PigCapture : MonoBehaviour
                 Vector3 cheek = Vector3.Scale(CatchCheek, modelScale) + Vector3.right * PalmClearance;
                 Vector3 leftCheek = new Vector3(-cheek.x, cheek.y, cheek.z);
 
-                // During the handoff the left palm slides from the cheek to the side.
-                // Keep following the authored socket if a release has separated it from the hand.
                 float detached = (1f - atCheeks) * Mathf.SmoothStep(0f, 1f,
                     Mathf.InverseLerp(1.05f, 1.55f, Vector3.Distance(left, AuthoredCarryPalm)));
                 Vector3 oneHand = Vector3.Lerp(left, AuthoredCarryPalm, detached) - Vector3.Lerp(carry, leftCheek, atCheeks);
                 Vector3 twoHands = (left + right) * .5f - new Vector3(0f, cheek.y, cheek.z);
                 Vector3 wantedOffset = Vector3.Lerp(oneHand, twoHands, twoHandWeight);
 
-                // Keep the socket's authored movement and ease just the added fit
-                // offset as the left hand takes over.
                 if (gripReady && deltaTime > 0f)
                     gripOffset = Vector3.SmoothDamp(gripOffset, wantedOffset, ref gripVelocity,
                         GripSettleSeconds, Mathf.Infinity, deltaTime);
@@ -382,8 +375,6 @@ public sealed class PigCapture : MonoBehaviour
             inOven = place.Kind == ExecutionKind.Stove;
             if (inOven)
             {
-                // A sitting pig is shorter than the standing model used to size this slot.
-                // Keep the minipig at full size and leave room for the larger pigs' ears and clothes.
                 float worldSize = Mathf.Max(.001f, modelScale.x);
                 float compression = Mathf.Lerp(1f, .8f, Mathf.InverseLerp(.4f, .8f, worldSize));
                 float seatedSize = Mathf.Min(worldSize * compression, slot.localScale.x * 1.08f);
@@ -397,7 +388,6 @@ public sealed class PigCapture : MonoBehaviour
             }
             else if (place.Kind == ExecutionKind.Spit)
             {
-                // Align the torso with the middle of the rod at the actual class scale.
                 wantedPosition += slot.up * (SpitBodyCenter * (1f - modelScale.y * slot.localScale.x));
             }
         }
@@ -407,7 +397,6 @@ public sealed class PigCapture : MonoBehaviour
         Vector3 position = Vector3.Lerp(grabPosition, wantedPosition, blend);
         if (inOven)
         {
-            // Turn upright at the opening, then slide through it at the fitted height.
             blend = Mathf.SmoothStep(0f, 1f, progress / .60f);
             float slide = Mathf.SmoothStep(0f, 1f, (progress - .55f) / .45f);
             position = Vector3.Lerp(grabPosition, ovenEntry, blend) + (wantedPosition - ovenEntry) * slide;

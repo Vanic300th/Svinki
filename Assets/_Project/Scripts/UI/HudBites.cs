@@ -18,23 +18,18 @@ public sealed class HudBites : MonoBehaviour
     public void Show(int eaten, int total, float current)
     {
         int shown = Mathf.Clamp(total, 0, pips.Length);
-        Toggle(gameObject, shown > 0);
+        ScreenView.Show(gameObject, shown > 0);
         for (int i = 0; i < pips.Length; i++)
         {
-            Toggle(pips[i].root, i < shown);
+            ScreenView.Show(pips[i].root, i < shown);
             if (i >= shown) continue;
-            Toggle(pips[i].eaten, i < eaten);
+            ScreenView.Show(pips[i].eaten, i < eaten);
             if (pips[i].fill == null) continue;
             bool filling = i == eaten && current > 0;
-            Toggle(pips[i].fill.gameObject, filling);
+            ScreenView.Show(pips[i].fill.gameObject, filling);
             if (filling) pips[i].fill.fillAmount = Mathf.Clamp01(current);
         }
     }
 
-    public void Hide() => Toggle(gameObject, false);
-
-    private static void Toggle(GameObject part, bool visible)
-    {
-        if (part != null && part.activeSelf != visible) part.SetActive(visible);
-    }
+    public void Hide() => ScreenView.Show(gameObject, false);
 }

@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Everyone's shared photos, browsed alongside the round's outfit scores.</summary>
 public sealed class ResultsPhotoAlbumsView : MonoBehaviour
 {
     [SerializeField, Tooltip("Shown while the photo albums are open.")] private GameObject panel;

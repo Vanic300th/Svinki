@@ -6,10 +6,7 @@ using UnityEngine.SceneManagement;
 
 public sealed class HouseExecutions : NetworkBehaviour
 {
-    private const float GrandpaSearchInterval = 1f;
     private const float MissInterval = 0.25f;
-
-    private static readonly List<HouseExecutions> instances = new List<HouseExecutions>();
 
     [SerializeField] private ExecutionPoint[] points = new ExecutionPoint[0];
     [SerializeField] private HousePepper[] peppers = new HousePepper[0];
@@ -19,11 +16,10 @@ public sealed class HouseExecutions : NetworkBehaviour
     private readonly Dictionary<PigCapture, float> nextRescueNoise = new Dictionary<PigCapture, float>();
     private readonly Dictionary<PigCapture, float> nextMiss = new Dictionary<PigCapture, float>();
     private readonly List<PigCapture> pigs = new List<PigCapture>();
+    private readonly SceneSearch<GrandpaBrain> grandpa = new SceneSearch<GrandpaBrain>();
     private GrandpaTuning tuning;
     private HouseRound round;
     private HouseNoise noise;
-    private GrandpaBrain grandpa;
-    private float nextGrandpaSearch;
     private uint offlineTaken;
 
     public int Count => points.Length;
@@ -34,18 +30,11 @@ public sealed class HouseExecutions : NetworkBehaviour
     private bool Driving => OfflineMode || Networked;
     private uint Taken => OfflineMode ? offlineTaken : takenPeppers.Value;
 
-    public static HouseExecutions ForScene(Scene scene)
-    {
-        foreach (HouseExecutions registry in instances)
-            if (registry != null && registry.gameObject.scene == scene) return registry;
-        return null;
-    }
+    public static HouseExecutions ForScene(Scene scene) => SceneRegistry<HouseExecutions>.ForScene(scene);
 
     public ExecutionPoint Point(int index) => index >= 0 && index < points.Length ? points[index] : null;
 
     public int IndexOf(ExecutionPoint point) => System.Array.IndexOf(points, point);
-
-    public HousePepper Pepper(int index) => index >= 0 && index < peppers.Length ? peppers[index] : null;
 
     public bool PepperTaken(int index) => index < 0 || index >= 32 || (Taken & (1u << index)) != 0;
 
@@ -66,8 +55,8 @@ public sealed class HouseExecutions : NetworkBehaviour
             if (peppers[i] != null) peppers[i].Bind(this, i);
     }
 
-    private void OnEnable() { if (!instances.Contains(this)) instances.Add(this); }
-    private void OnDisable() => instances.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseExecutions>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseExecutions>.Remove(this);
 
     private void Update()
     {
@@ -110,17 +99,6 @@ public sealed class HouseExecutions : NetworkBehaviour
         if (pig == null || !pig.isActiveAndEnabled || !pig.IsAlive) return false;
         var player = pig.GetComponent<NetworkPlayer>();
         return player == null || !player.IsSpawned || player.Owner.IsValid;
-    }
-
-    private GrandpaBrain Grandpa()
-    {
-        if (grandpa == null && Time.unscaledTime >= nextGrandpaSearch)
-        {
-            nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-            foreach (GrandpaBrain candidate in FindObjectsByType<GrandpaBrain>())
-                if (candidate.gameObject.scene == gameObject.scene) { grandpa = candidate; break; }
-        }
-        return grandpa;
     }
 
     private bool CanRescue(PlayerAvatar rescuer, PigCapture captive)
@@ -184,7 +162,7 @@ public sealed class HouseExecutions : NetworkBehaviour
         nextRescueNoise.Remove(captive);
         nextMiss.Remove(captive);
         captive.Release(place != null ? place.Exit(slot) : captive.transform.position);
-        Grandpa()?.LeaveAlone(pig, tuning.rescueImmunitySeconds);
+        grandpa.Find(gameObject.scene)?.LeaveAlone(pig, tuning.rescueImmunitySeconds);
     }
 
     public void Escape(PlayerAvatar pig, byte gameRound, bool won)
@@ -230,5 +208,5 @@ public sealed class HouseExecutions : NetworkBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instances.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseExecutions>.Clear();
 }

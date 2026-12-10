@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Shares the pig's actual skeleton, including its squash and ragdoll pose.</summary>
 public static class PigClothingBinding
 {
     public static bool TryAttach(ClothingDefinition clothing, Transform pigModel, Transform holder)
@@ -9,7 +8,6 @@ public static class PigClothingBinding
         if (clothing == null || !clothing.PigRigged || clothing.Model == null || pigModel == null) return false;
         var bones = new Dictionary<string, Transform>();
         foreach (Transform bone in pigModel.GetComponentsInChildren<Transform>(true))
-            // Other equipped garments contain an unused copy of the source rig.
             if (!bones.ContainsKey(bone.name)) bones.Add(bone.name, bone);
 
         holder.SetParent(pigModel, false);

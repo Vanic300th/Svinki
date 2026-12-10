@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-/// <summary>Отражает камеру игрока относительно плоскости зеркала и выводит результат на её поверхность.</summary>
 [DefaultExecutionOrder(1000)]
 [DisallowMultipleComponent]
 public sealed class PlanarMirror : MonoBehaviour
@@ -42,7 +41,6 @@ public sealed class PlanarMirror : MonoBehaviour
         reflectionCamera = cameraObject.AddComponent<Camera>();
         reflectionCamera.enabled = false;
         var data = cameraObject.AddComponent<UniversalAdditionalCameraData>();
-        // Reflections stay HDR; the main camera applies its grading once to the surface.
         data.renderPostProcessing = false;
         data.requiresColorOption = CameraOverrideOption.Off;
         data.requiresDepthOption = CameraOverrideOption.Off;
@@ -77,7 +75,7 @@ public sealed class PlanarMirror : MonoBehaviour
         reflectionCamera.targetTexture = reflectionTexture;
         int localPlayerLayer = LayerMask.NameToLayer("LocalPlayerMirror");
         int mirrorLayer = LayerMask.NameToLayer("MirrorSurface");
-        int mask = view.cullingMask & ~(1 << 5); // HUD находится на слое UI.
+        int mask = view.cullingMask & ~(1 << 5);
         if (localPlayerLayer >= 0) mask |= 1 << localPlayerLayer;
         if (mirrorLayer >= 0) mask &= ~(1 << mirrorLayer);
         int bodyLayer = LayerMask.NameToLayer("FirstPersonBody");
@@ -127,7 +125,6 @@ public sealed class PlanarMirror : MonoBehaviour
         mirrorSurface.SetPropertyBlock(surfaceProperties);
     }
 
-    /// <summary>Uses the shutter camera's lens for reflections, then restores the live view.</summary>
     public static IDisposable ForPhoto(Camera camera, int width, int height)
     {
         var scope = new PhotoReflectionScope();

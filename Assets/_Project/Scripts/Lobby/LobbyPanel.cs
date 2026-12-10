@@ -6,8 +6,6 @@ using UnityEngine.InputSystem;
 public sealed partial class LobbyPanel : MonoBehaviour
 {
     private static LobbyPanel instance;
-    private static int escapeFrame = -1;
-    public static bool ConsumedEscape => escapeFrame == Time.frameCount;
 
     [SerializeField, Tooltip("Shown while any social object window is open.")] private GameObject panel;
     [SerializeField, Tooltip("Window of the TV.")] private TelevisionScreen televisionScreen;
@@ -28,7 +26,7 @@ public sealed partial class LobbyPanel : MonoBehaviour
     public static void Open(LobbyInteractable item, PlayerAvatar owner) { if (instance != null) instance.Show(item, owner); }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { instance = null; escapeFrame = -1; }
+    private static void ResetStatics() => instance = null;
 
     private void Awake()
     {
@@ -140,7 +138,7 @@ public sealed partial class LobbyPanel : MonoBehaviour
             !gamesFromMenu && Vector3.Distance(player.Position, target.transform.position) > 6) { Close(); return; }
         if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
         {
-            escapeFrame = Time.frameCount;
+            WindowInput.ConsumeEscape();
             if (target is LobbyGameSelector) LeaveGameSelection(); else Close();
             return;
         }

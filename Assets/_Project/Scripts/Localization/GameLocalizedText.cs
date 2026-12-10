@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Components;
 
-/// <summary>Preserves the canonical source even when an inactive panel changes locale.</summary>
 [DisallowMultipleComponent]
 public sealed class GameLocalizedText : MonoBehaviour
 {

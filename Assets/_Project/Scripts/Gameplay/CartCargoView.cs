@@ -8,8 +8,6 @@ using UnityEngine.UI;
 public sealed class CartCargoView : MonoBehaviour
 {
     public static CartCargoView Instance { get; private set; }
-    private static int escapeFrame = -1;
-    public static bool ConsumedEscape => escapeFrame == Time.frameCount;
 
     [SerializeField, Tooltip("Shown while a cart's storage is open.")] private GameObject panel;
     [SerializeField] private TMP_Text heading, message;
@@ -55,7 +53,7 @@ public sealed class CartCargoView : MonoBehaviour
         if (panel == null || !panel.activeSelf) return;
         if (cargo == null || !lobby.CargoOpen || lobby.Results != null) { Close(); return; }
         if (!cargo.CanAccess(Player) || lobby.MenuVisible || lobby.IsSpectator || Keyboard.current?.gKey.wasPressedThisFrame == true || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
-        { if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) escapeFrame = Time.frameCount; Close(); return; }
+        { if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) WindowInput.ConsumeEscape(); Close(); return; }
         GameLanguage.Set(heading, "CART STORAGE  " + cargo.Items.Count + " / " + CartCargo.Capacity);
         for (int i = 0; i < names.Length; i++)
         {

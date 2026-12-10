@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>The host chooses the whole group's destination at the freight-lift panel.</summary>
 public sealed class LobbyGameSelector : LobbyInteractable
 {
     public override string Prompt(PlayerAvatar player) => GameLanguage.Code == "ru" ? "E — выбрать игру" : "E — choose game";

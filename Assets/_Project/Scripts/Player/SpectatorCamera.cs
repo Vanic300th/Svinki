@@ -17,7 +17,6 @@ public sealed class SpectatorCamera : MonoBehaviour
     private float arm;
     private readonly RaycastHit[] obstacles = new RaycastHit[12];
     public static NetworkPlayer CurrentTarget => active != null ? active.tracked : null;
-    public Vector3 GhostPosition => position;
     public bool HasTarget => PlayerRegistry.Players.Any(CanTrack);
 
     private void Awake() => lobby = GetComponent<NetworkLobby>();

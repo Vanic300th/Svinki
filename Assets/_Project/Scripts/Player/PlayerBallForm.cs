@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-/// <summary>The host simulates a player's ball; observers display its replicated pose.</summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(220)]
 public sealed class PlayerBallForm : MonoBehaviour
 {

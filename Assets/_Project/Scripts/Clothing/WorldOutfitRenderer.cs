@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 
-/// <summary>Показывает одежду прямо на сетевом персонаже. PlayerOutfit получает изменения от сервера.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(PlayerOutfit))]
 public sealed class WorldOutfitRenderer : MonoBehaviour
 {
@@ -37,8 +35,6 @@ public sealed class WorldOutfitRenderer : MonoBehaviour
     private void ApplyVisibility()
     {
         int mirrorLayer = LayerMask.NameToLayer("LocalPlayerMirror");
-        // The physical root uses Ignore Raycast, which the game camera excludes.
-        // Remote visuals must use Default instead of inheriting that collider layer.
         int bodyLayer = firstPersonHidden && mirrorLayer >= 0 ? mirrorLayer : 0;
         if (characterVisual != null) SetLayerRecursively(characterVisual, bodyLayer);
         foreach (var pair in equipped)
@@ -78,7 +74,6 @@ public sealed class WorldOutfitRenderer : MonoBehaviour
             ApplyVisibility();
             return;
         }
-        // Keep the original display fitting for clothes without the pig skeleton.
         slot.transform.SetParent(transform, false);
 
         Animator animator = characterVisual != null ? characterVisual.GetComponentInChildren<Animator>(true) : null;
@@ -114,18 +109,9 @@ public sealed class WorldOutfitRenderer : MonoBehaviour
     {
         GameObject holder = new GameObject(clothing.DisplayName);
         holder.transform.SetParent(parent, false);
-        GameObject fabric = Instantiate(clothing.Model, holder.transform);
-        fabric.name = "Fabric";
-        fabric.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(clothing.DisplayRotation));
-        fabric.transform.localScale = Vector3.one;
-        Prepare(fabric, clothing.FabricMaterial, parent.gameObject.layer);
-
-        Bounds bounds = LocalBounds(fabric, holder.transform);
-        float width = Mathf.Max(bounds.size.x, .001f);
-        float height = Mathf.Max(bounds.size.y, .001f);
-        float scale = Mathf.Min(clothing.DisplaySize.x / width, clothing.DisplaySize.y / height);
-        holder.transform.localScale = new Vector3(mirror ? -scale : scale, scale, scale);
-        holder.transform.localPosition = center - Vector3.Scale(bounds.center, holder.transform.localScale);
+        GameObject fabric = ClothingVisuals.Fabric(clothing, holder.transform);
+        ClothingVisuals.Prepare(fabric, clothing.FabricMaterial, parent.gameObject.layer);
+        ClothingVisuals.Fit(clothing, holder.transform, fabric, center, mirror);
 
         AddFlutter(clothing, holder);
         return holder;
@@ -136,34 +122,5 @@ public sealed class WorldOutfitRenderer : MonoBehaviour
         if (clothing.Slot != ClothingSlot.Torso && clothing.Slot != ClothingSlot.Legs) return;
         if (clothing.FlutterStrength <= 0f) return;
         holder.AddComponent<WornClothFlutter>().Initialize(clothing.FlutterStrength, holder.transform.root);
-    }
-
-    private static void Prepare(GameObject model, Material material, int layer)
-    {
-        ClothingVisuals.Prepare(model, material, layer);
-    }
-
-    private static Bounds LocalBounds(GameObject model, Transform reference)
-    {
-        Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
-        if (renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.one);
-        Bounds bounds = new Bounds();
-        bool first = true;
-        foreach (Renderer renderer in renderers)
-        {
-            Bounds world = renderer.bounds;
-            for (int x = 0; x < 2; x++)
-            for (int y = 0; y < 2; y++)
-            for (int z = 0; z < 2; z++)
-            {
-                Vector3 point = reference.InverseTransformPoint(new Vector3(
-                    x == 0 ? world.min.x : world.max.x,
-                    y == 0 ? world.min.y : world.max.y,
-                    z == 0 ? world.min.z : world.max.z));
-                if (first) { bounds = new Bounds(point, Vector3.zero); first = false; }
-                else bounds.Encapsulate(point);
-            }
-        }
-        return bounds;
     }
 }

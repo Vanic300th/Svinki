@@ -9,12 +9,9 @@ public sealed class PigFlashlight : MonoBehaviour
     private NetworkPlayer network;
     private PigCapture capture;
     private PlayerKnockdown knockdown;
+    private FlashlightAim aim;
     private Quaternion handRest = Quaternion.identity;
     private float limp;
-    private float aimDistance = 4f;
-    private int aimMask;
-
-    public Flashlight Torch => torch;
 
     private PlayerAvatar Avatar
     {
@@ -30,7 +27,7 @@ public sealed class PigFlashlight : MonoBehaviour
         network = GetComponent<NetworkPlayer>();
         capture = GetComponent<PigCapture>();
         knockdown = GetComponent<PlayerKnockdown>();
-        aimMask = Flashlight.ProbeMask;
+        aim = new FlashlightAim();
         if (torch != null) handRest = torch.transform.localRotation;
     }
 
@@ -54,14 +51,14 @@ public sealed class PigFlashlight : MonoBehaviour
         limp = Mathf.MoveTowards(limp, tuck, Time.deltaTime / tuning.limpBlendSeconds);
         Transform socket = torch.transform.parent;
         Quaternion dangling = socket != null ? socket.rotation * handRest : torch.transform.rotation;
-        Quaternion aimed = limp < 1f ? Aim(local, tuning) : dangling;
+        Quaternion aimed = limp < 1f ? Aim(local) : dangling;
         torch.transform.rotation = Quaternion.Slerp(aimed, dangling, limp);
         bool shining = !local || held;
         torch.Show(true, shining);
         torch.Settle(held ? tuning.carriedBrightness : 1f, transform, gameObject.scene.GetPhysicsScene());
     }
 
-    private Quaternion Aim(bool local, FlashlightTuning tuning)
+    private Quaternion Aim(bool local)
     {
         Vector3 eye;
         Quaternion look;
@@ -81,14 +78,6 @@ public sealed class PigFlashlight : MonoBehaviour
             eye = transform.position + Vector3.up * 1.6f;
             look = transform.rotation;
         }
-        Vector3 forward = look * Vector3.forward;
-        float wanted = tuning.range;
-        if (gameObject.scene.GetPhysicsScene().Raycast(eye, forward, out RaycastHit hit, tuning.range, aimMask,
-                QueryTriggerInteraction.Ignore))
-            wanted = hit.distance;
-        wanted = Mathf.Max(wanted, tuning.aimMinimumDistance);
-        aimDistance = Mathf.Lerp(aimDistance, wanted, 1f - Mathf.Exp(-tuning.aimSmoothing * Time.deltaTime));
-        Vector3 direction = eye + forward * aimDistance - torch.transform.position;
-        return direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction, look * Vector3.up) : look;
+        return aim.Toward(eye, look, torch.transform.position, gameObject.scene.GetPhysicsScene());
     }
 }

@@ -2,12 +2,10 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Stable marking coordinates shared by body, ears and the first-person mesh.</summary>
 public sealed class PigSkinCoordinates : AssetPostprocessor
 {
     private void OnPostprocessModel(GameObject root)
     {
-        if (SvinkiAssetPaths.MigrationActive) return;
         if (assetPath != SvinkiAssetPaths.Characters + "/Pigs/Pig_Modular.fbx") return;
         foreach (var renderer in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {

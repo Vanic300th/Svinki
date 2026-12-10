@@ -29,7 +29,6 @@ public sealed class PlayerAnimation : MonoBehaviour
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         foreach (Transform bone in animator.GetComponentsInChildren<Transform>(true))
             rest[bone] = new Pose(transform.InverseTransformPoint(bone.position), Quaternion.Inverse(transform.rotation) * bone.rotation);
-        // Clothes follow the visible pig, while clips are evaluated on the hidden old rig.
         if (pig != null)
             foreach (Transform bone in pig.ModelRoot.GetComponentsInChildren<Transform>(true))
                 rest[bone] = new Pose(transform.InverseTransformPoint(bone.position), Quaternion.Inverse(transform.rotation) * bone.rotation);
@@ -45,7 +44,6 @@ public sealed class PlayerAnimation : MonoBehaviour
         bool grounded = local ? motor.Grounded : network.Grounded;
         float vertical = local ? motor.VerticalVelocity : network.VerticalSpeed;
         animator.SetFloat(Speed, speed, .1f, Time.deltaTime);
-        // Pig crouch squashes the upright model in PigMotion; keep its walk/idle clips.
         animator.SetFloat(Crouch, pig != null ? 0 : motor.CrouchAmount);
         animator.SetFloat(Vertical, vertical);
         animator.SetBool(Grounded, grounded);
@@ -60,7 +58,6 @@ public sealed class PlayerAnimation : MonoBehaviour
             {
                 torch = FlashlightController.CreateModel(hand, "Held Flashlight");
                 torch.localPosition = new Vector3(0, .03f, .02f);
-                // Align the lamp with this rig's left-hand torch pose.
                 torch.localRotation = Quaternion.Euler(279.61f, 197.28f, 335.15f);
                 torchParts = torch.GetComponentsInChildren<Transform>(true);
             }

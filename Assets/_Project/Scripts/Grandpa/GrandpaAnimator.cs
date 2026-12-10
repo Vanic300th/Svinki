@@ -45,7 +45,6 @@ public sealed class GrandpaAnimator : MonoBehaviour
             ? Vector3.Lerp(wrist.position, (index.position + little.position) * .5f, .58f)
             : wrist.position;
 
-        // Solve in the bend plane of the authored arm and keep the original wrist orientation.
         public void PlacePalm(Vector3 position, float weight)
         {
             Vector3 start = shoulder.position;

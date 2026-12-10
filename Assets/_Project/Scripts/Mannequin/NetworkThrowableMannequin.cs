@@ -7,7 +7,6 @@ public sealed class NetworkThrowableMannequin : NetworkBehaviour
 {
     private readonly SyncVar<NetworkObject> carrier = new SyncVar<NetworkObject>();
     private ThrowableMannequin mannequin;
-    // Offline scene activation happens before FishNet initializes this behaviour.
     public bool ServerActive => NetworkObject != null && IsServerInitialized;
     private void Awake()
     {

@@ -4,7 +4,8 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
-[Serializable] public sealed class GrandpaProbeState
+[Serializable]
+public sealed class GrandpaProbeState
 {
     public bool present, onNavMesh, roundRunning;
     public string state, gait, target, carried;
@@ -26,14 +27,18 @@ using UnityEngine.AI;
     public int atBurrow, living;
     public bool burrowOpen, leaving;
 }
-[Serializable] public sealed class GrandpaThingState
+
+[Serializable]
+public sealed class GrandpaThingState
 {
     public string name;
     public int index;
     public Vector3 position;
     public float turned;
 }
-[Serializable] public sealed class GrandpaPigState
+
+[Serializable]
+public sealed class GrandpaPigState
 {
     public string name;
     public bool local, held, down, controller, hidden;
@@ -63,8 +68,16 @@ public static class GrandpaDevelopmentProbe
 
     public static GrandpaProbeState Read()
     {
-        var result = new GrandpaProbeState { pigs = Array.Empty<GrandpaPigState>(), thingsMoved = Array.Empty<GrandpaThingState>(), doorsOpen = Array.Empty<int>(),
-            peppersTaken = Array.Empty<int>(), places = Array.Empty<string>(), food = Array.Empty<string>(), traps = Array.Empty<string>() };
+        var result = new GrandpaProbeState
+        {
+            pigs = Array.Empty<GrandpaPigState>(),
+            thingsMoved = Array.Empty<GrandpaThingState>(),
+            doorsOpen = Array.Empty<int>(),
+            peppersTaken = Array.Empty<int>(),
+            places = Array.Empty<string>(),
+            food = Array.Empty<string>(),
+            traps = Array.Empty<string>()
+        };
         var grandpa = UnityEngine.Object.FindAnyObjectByType<GrandpaAnimator>();
         if (grandpa == null) return result;
         var brain = grandpa.GetComponent<GrandpaBrain>();
@@ -101,15 +114,15 @@ public static class GrandpaDevelopmentProbe
         var pantry = HouseFood.ForScene(grandpa.gameObject.scene);
         if (pantry != null)
             result.food = Enumerable.Range(0, pantry.Count).Select(pantry.Item).Where(item => item != null).Select(item =>
-                item.Id + ":" + item.name + " " + item.Stage + "/" + item.StageCount + (item.Moved ? " moved" : "") +
-                (item.Present ? "" : " absent") + (pantry.SpotOf(item.Id) != null ? " spot " + pantry.SpotOf(item.Id).name : "") +
-                (item.Holder != null ? " held by " + PigName(item.Holder) : "") + Heard(item) + " at " + item.transform.position.ToString("F2")).ToArray();
+                item.Id + ":" + item.name + " " + item.Stage + "/" + item.StageCount + (item.Moved ? " moved" : "")
+                + (item.Present ? "" : " absent") + (pantry.SpotOf(item.Id) != null ? " spot " + pantry.SpotOf(item.Id).name : "")
+                + (item.Holder != null ? " held by " + PigName(item.Holder) : "") + Heard(item) + " at " + item.transform.position.ToString("F2")).ToArray();
         var spills = HouseTraps.ForScene(grandpa.gameObject.scene);
         if (spills != null)
-            result.traps = Enumerable.Range(0, spills.Count).Select(i => i + ":" + spills.Kind(i) +
-                (spills.Laid(i) ? " laid r " + spills.Radius(i).ToString("0.00") + " at " + spills.Position(i).ToString("F3") : " free") +
-                (spills.Known(i) ? " known" : "") +
-                (spills.Slot(i) != null ? " heard " + spills.Slot(i).LaidCount + "/" + spills.Slot(i).SlipCount : "")).ToArray();
+            result.traps = Enumerable.Range(0, spills.Count).Select(i => i + ":" + spills.Kind(i)
+                + (spills.Laid(i) ? " laid r " + spills.Radius(i).ToString("0.00") + " at " + spills.Position(i).ToString("F3") : " free")
+                + (spills.Known(i) ? " known" : "")
+                + (spills.Slot(i) != null ? " heard " + spills.Slot(i).LaidCount + "/" + spills.Slot(i).SlipCount : "")).ToArray();
         var executions = HouseExecutions.ForScene(grandpa.gameObject.scene);
         if (executions != null)
         {
@@ -124,10 +137,15 @@ public static class GrandpaDevelopmentProbe
             result.things = things.Count;
             result.thingsMoving = things.MovingCount;
             result.thingsMoved = Enumerable.Range(0, things.Count).Select(things.Thing)
-                .Where(t => t != null && (Vector3.Distance(t.transform.position, t.HomePosition) > MovedDistance ||
-                    Quaternion.Angle(t.transform.rotation, t.HomeRotation) > MovedDegrees))
-                .Select(t => new GrandpaThingState { name = t.name, index = t.Index, position = t.transform.position,
-                    turned = Quaternion.Angle(t.transform.rotation, t.HomeRotation) }).ToArray();
+                .Where(t => t != null && (Vector3.Distance(t.transform.position, t.HomePosition) > MovedDistance
+                    || Quaternion.Angle(t.transform.rotation, t.HomeRotation) > MovedDegrees))
+                .Select(t => new GrandpaThingState
+                {
+                    name = t.name,
+                    index = t.Index,
+                    position = t.transform.position,
+                    turned = Quaternion.Angle(t.transform.rotation, t.HomeRotation)
+                }).ToArray();
         }
         var doors = HouseDoors.ForScene(grandpa.gameObject.scene);
         if (doors != null) result.doorsOpen = Enumerable.Range(0, doors.Count).Where(set => doors.IsOpen(set)).ToArray();
@@ -138,27 +156,36 @@ public static class GrandpaDevelopmentProbe
             var appearance = p.GetComponentInChildren<PigAppearance>(true);
             return new GrandpaPigState
             {
-                name = PigName(p), local = p.IsLocal, held = capture != null && capture.IsHeld,
-                down = p.GetComponent<PlayerKnockdown>()?.IsDown == true, hidden = HidingSpot.Hiding(p) != null,
-                crouch = p.CrouchAmount, groundSpeed = HouseNoise.GroundSpeed(p),
+                name = PigName(p),
+                local = p.IsLocal,
+                held = capture != null && capture.IsHeld,
+                down = p.GetComponent<PlayerKnockdown>()?.IsDown == true,
+                hidden = HidingSpot.Hiding(p) != null,
+                crouch = p.CrouchAmount,
+                groundSpeed = HouseNoise.GroundSpeed(p),
                 controller = p.GetComponent<CharacterController>()?.enabled == true,
-                position = p.Position, visual = appearance != null ? appearance.ModelRoot.position : p.Position,
+                position = p.Position,
+                visual = appearance != null ? appearance.ModelRoot.position : p.Position,
                 pigClass = PigClassPreset.For(p)?.Id,
-                alive = p.IsAlive, pepper = capture != null && capture.HasPepper, rescued = capture != null && capture.BeingRescued,
+                alive = p.IsAlive,
+                pepper = capture != null && capture.HasPepper,
+                rescued = capture != null && capture.BeingRescued,
                 stage = capture != null ? capture.Stage.ToString() : null,
                 place = capture != null && capture.Place != null ? capture.Place.Kind.ToString() : null,
                 game = capture != null ? capture.Game.ToString() : null,
-                slot = capture != null ? capture.Slot : 0, placements = capture != null ? capture.Placements : 0,
+                slot = capture != null ? capture.Slot : 0,
+                placements = capture != null ? capture.Placements : 0,
                 gameRound = capture != null ? capture.GameRound : 0,
-                remaining = capture != null ? capture.Remaining : 0f, rescue = capture != null ? capture.RescueShare : 0f
+                remaining = capture != null ? capture.Remaining : 0f,
+                rescue = capture != null ? capture.RescueShare : 0f
             };
         }).ToArray();
         return result;
     }
 
     private static PlayerAvatar Pig(UnityEngine.SceneManagement.Scene scene, string name) =>
-        PlayerRegistry.Players.FirstOrDefault(p => p != null && p.gameObject.scene == scene &&
-            (string.IsNullOrEmpty(name) ? p.IsLocal : PigName(p) == name));
+        PlayerRegistry.Players.FirstOrDefault(p => p != null && p.gameObject.scene == scene
+            && (string.IsNullOrEmpty(name) ? p.IsLocal : PigName(p) == name));
 
     private static void AimAt(PlayerAvatar pig, GrandpaFood dish)
     {
@@ -278,7 +305,9 @@ public static class GrandpaDevelopmentProbe
                 HouseNoise.ForScene(grandpa.gameObject.scene)?.Emit(JsonUtility.FromJson<Vector3>(target), index, NoiseKind.Other);
                 break;
             case "grandpa-trace":
-                HouseTraces.ForScene(grandpa.gameObject.scene)?.Leave(JsonUtility.FromJson<Vector3>(target), index == 1 ? TraceKind.Breakage : TraceKind.Anomaly);
+                HouseTraces.ForScene(grandpa.gameObject.scene)?.Leave(
+                    JsonUtility.FromJson<Vector3>(target),
+                    index == 1 ? TraceKind.Breakage : TraceKind.Anomaly);
                 break;
             case "grandpa-round-quota":
                 HouseRound.ForScene(house)?.ForceQuota(index);

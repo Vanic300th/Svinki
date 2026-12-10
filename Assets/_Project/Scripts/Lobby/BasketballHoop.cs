@@ -8,8 +8,6 @@ public sealed class BasketballHoop : LobbyScore
     private readonly Dictionary<LobbyProp, int> scored = new Dictionary<LobbyProp, int>();
     private void Awake()
     {
-        // The flat backboard top and the narrow gap above the rear rim can
-        // support a stationary ball. Sloped collision caps shed it forward.
         Deflector("Backboard top deflector", new Vector3(0, 3.9f, .25f), new Vector3(1.82f, .04f, .3f));
         Deflector("Rear rim deflector", new Vector3(0, 2.93f, .11f), new Vector3(.9f, .05f, .65f));
     }

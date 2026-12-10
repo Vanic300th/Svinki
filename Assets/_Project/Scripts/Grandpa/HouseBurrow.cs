@@ -6,8 +6,6 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class HouseBurrow : MonoBehaviour
 {
-    private static readonly List<HouseBurrow> burrows = new List<HouseBurrow>();
-
     [Tooltip("Pigs standing inside this box are at the burrow.")]
     [SerializeField] private BoxCollider zone;
     [Tooltip("Turned on only while the burrow is open: the light in the hole and the sign above it.")]
@@ -38,12 +36,7 @@ public sealed class HouseBurrow : MonoBehaviour
 
     public bool Open => open;
 
-    public static HouseBurrow ForScene(Scene scene)
-    {
-        foreach (HouseBurrow burrow in burrows)
-            if (burrow != null && burrow.gameObject.scene == scene) return burrow;
-        return null;
-    }
+    public static HouseBurrow ForScene(Scene scene) => SceneRegistry<HouseBurrow>.ForScene(scene);
 
     private void Awake()
     {
@@ -52,8 +45,8 @@ public sealed class HouseBurrow : MonoBehaviour
         Apply(false);
     }
 
-    private void OnEnable() { if (!burrows.Contains(this)) burrows.Add(this); }
-    private void OnDisable() => burrows.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseBurrow>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseBurrow>.Remove(this);
 
     public int Gather(out int living)
     {
@@ -126,5 +119,5 @@ public sealed class HouseBurrow : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => burrows.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseBurrow>.Clear();
 }

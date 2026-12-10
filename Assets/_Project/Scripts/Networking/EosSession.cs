@@ -27,7 +27,6 @@ public sealed class EosSession : MonoBehaviour
     private ProductUserId user;
     private Task<Result> deviceIdTask;
     private ulong memberNotify, authNotify;
-    // Read only in player builds (#if !UNITY_EDITOR in OnDestroy), so the editor compiler reports them as unused.
 #pragma warning disable 0414
     private bool shuttingDown, applicationQuitting;
     private static bool ownsSdkInitialization;
@@ -45,7 +44,6 @@ public sealed class EosSession : MonoBehaviour
                 string.IsNullOrEmpty(settings.deploymentId) || string.IsNullOrEmpty(settings.clientId) || string.IsNullOrEmpty(settings.clientSecret))
                 throw new InvalidOperationException("Fill in your EOS project settings in svinki-eos.json.");
 #if UNITY_EDITOR_OSX
-            // The SDK selects the Windows binary when a Windows build target is active on macOS.
             if (Common.LIBRARY_NAME != "libEOSSDK-Mac-Shipping")
                 throw new InvalidOperationException("To test EOS in the Editor on Mac, select macOS in File > Build Profiles. Test Windows builds on Windows.");
 #endif
@@ -75,8 +73,6 @@ public sealed class EosSession : MonoBehaviour
             platform.GetConnectInterface().CreateDeviceId(ref device, null,
                 (ref CreateDeviceIdCallbackInfo info) => completion.TrySetResult(info.ResultCode));
         }
-        // A macOS keychain prompt can outlive the connection timeout. Retrying must
-        // await that native request, rather than enqueue another permission prompt.
         Result created = await WithTimeout(deviceIdTask);
         if (created != Result.Success && created != Result.DuplicateNotAllowed)
         {
@@ -151,7 +147,6 @@ public sealed class EosSession : MonoBehaviour
     {
         code = (code ?? "").Trim().ToUpperInvariant();
         if (code.Length != 6) throw new InvalidOperationException("Enter the six-digit lobby code.");
-        // Search verifies the product bucket before joining a lobby with a globally unique override ID.
         var searchOptions = new CreateLobbySearchOptions { MaxResults = 1 };
         Check(Lobby.CreateLobbySearch(ref searchOptions, out LobbySearch search), "Finding lobby");
         try
@@ -237,8 +232,6 @@ public sealed class EosSession : MonoBehaviour
             FishNet.Plugins.FishyEOS.Util.EOS.Platform = null;
             platform.Release(); platform = null;
         }
-        // EOS_Initialize is once per process. Shutdown makes all later SDK calls invalid.
-        // Stopping Play or replacing this component releases only its platform instance.
 #if !UNITY_EDITOR
         if (applicationQuitting && ownsSdkInitialization)
         {

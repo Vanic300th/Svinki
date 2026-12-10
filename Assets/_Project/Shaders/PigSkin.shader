@@ -59,7 +59,6 @@ Shader "Svinki/Pig Skin"
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
             float2 uv : TEXCOORD0;
-            // Bind-pose coordinates survive skinning, so markings never slide on an animated pig.
             float3 restPosition : TEXCOORD3;
             half4 color : COLOR;
             UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -92,8 +91,6 @@ Shader "Svinki/Pig Skin"
         }
         float2 CoatUV(float3 p)
         {
-            // Project by the bind-pose surface normal, including limbs and the top of the head.
-            // 3D spheres used to intersect only occasional patches of the skin.
             float3 n=abs(cross(ddx(p),ddy(p)));
             return n.z>=max(n.x,n.y)?p.xy:n.x>=n.y?p.zy:p.xz;
         }
@@ -308,8 +305,6 @@ Shader "Svinki/Pig Skin"
         }
         half3 GroomSheen(Varyings input, InputData lighting, half3 pigment)
         {
-            // The second UV coordinate runs across the strands. Its derivative
-            // gives a direction on the deformed surface, even on skinned tips.
             float across = input.paintUV.y;
             float3 tangent = ddx(input.positionWS) * ddy(across) - ddy(input.positionWS) * ddx(across);
             tangent -= lighting.normalWS * dot(tangent, lighting.normalWS);

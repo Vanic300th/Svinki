@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Only the host/offline loader shuffles. NetworkPickup replicates the resulting positions.</summary>
 public sealed class RoundClothingLayout : MonoBehaviour
 {
     [SerializeField] private ClothingPickup[] pickups = Array.Empty<ClothingPickup>();
@@ -10,7 +9,6 @@ public sealed class RoundClothingLayout : MonoBehaviour
     [SerializeField] private Quaternion[] rotations = Array.Empty<Quaternion>();
     public int Seed { get; private set; }
     public bool Applied { get; private set; }
-    public int Count => pickups.Length;
 
     public static void Begin(Scene scene)
     {
@@ -37,7 +35,6 @@ public sealed class RoundClothingLayout : MonoBehaviour
         var random = new System.Random(seed);
         for (int i = count - 1; i > 0; i--)
         { int j = random.Next(i + 1); int swap = order[i]; order[i] = order[j]; order[j] = swap; }
-        // Avoid an unchanged layout, even for a tiny map.
         if (count > 1 && Array.TrueForAll(order, i => order[i] == i))
         { int first = order[0]; order[0] = order[1]; order[1] = first; }
         return order;

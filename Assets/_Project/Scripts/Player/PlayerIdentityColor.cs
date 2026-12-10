@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Shared colours for the host-assigned session slots.</summary>
 public static class PlayerIdentityColor
 {
     private static readonly Color[] palette =

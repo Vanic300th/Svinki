@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>A local stage driven by the shared server result snapshot; inventories stay untouched.</summary>
 public sealed class FinalRunwayView : MonoBehaviour
 {
     public const float SecondsPerPlayer = 10;
@@ -100,25 +99,14 @@ public sealed class FinalRunwayView : MonoBehaviour
         ClearPig(); localMovement = entry.movement; jumpVelocity = 0; nextMovementSend = 0;
         previousPresentedPosition = entry.movement.position; presentedVelocity = Vector3.zero;
         GameLanguage.Set(nameLabel, entry.nickname + (entry.eliminated ? " · ghost — eliminated" : " · outfit on show"));
-        var prefab = Resources.Load<GameObject>("Pigs/PigAvatar"); if (prefab == null) return;
-        pig = Instantiate(prefab, stage.transform); pig.name = "Runway Pig";
-        motion = pig.GetComponent<PigMotion>(); if (motion != null) motion.enabled = false;
-        var appearance = pig.GetComponent<PigAppearance>(); appearance.Apply(entry.appearance);
-        var rules = OutfitRatingCatalog.Load();
-        foreach (string id in entry.clothing)
-        {
-            var definition = rules?.FindClothing(id); if (definition == null) continue;
-            var holder = new GameObject(definition.DisplayName);
-            if (!PigClothingBinding.TryAttach(definition, appearance.ModelRoot, holder.transform)) Destroy(holder);
-        }
-        foreach (Transform part in pig.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = stageLayer;
-        if (entry.eliminated) { pig.name = "Runway Ghost Pig"; pig.AddComponent<RunwayGhost>().Apply(); }
+        pig = PresentedPig.Build(entry, stage.transform, stageLayer, "Runway Pig", "Runway Ghost Pig");
+        if (pig != null) motion = pig.GetComponent<PigMotion>();
     }
     private void ReadMovement()
     {
         var keys = UnityEngine.InputSystem.Keyboard.current;
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
-        bool allowed = !EmoteWheel.BlocksInput && !HowToPlay.BlocksInput && !PhotoAlbum.BlocksInput && !PlayerChat.BlocksInput;
+        bool allowed = !WindowInput.OverlayBlocksInput;
         var input = allowed ? GrayboxPlayerController.ReadMoveInput() : Vector2.zero;
         localMovement.crouch = allowed && (keys?.leftCtrlKey.isPressed == true || keys?.rightCtrlKey.isPressed == true) ? 1 : 0;
         localMovement.position += new Vector3(input.x, 0, input.y) * dt * (localMovement.crouch > 0 ? 1 : 2.2f);

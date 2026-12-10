@@ -27,25 +27,20 @@ public sealed class GameVoteBadge : MonoBehaviour
         for (int i = 0; i < faces.Length; i++)
         {
             bool used = i < people.Count;
-            Show(faces[i].gameObject, used);
+            ScreenView.Show(faces[i].gameObject, used);
             if (!used) continue;
             faces[i].Show(people[i].appearance);
             bool sure = decided == null || decided(people[i]);
-            if (ticks != null && i < ticks.Length) Show(ticks[i], decided != null && sure);
+            if (ticks != null && i < ticks.Length) ScreenView.Show(ticks[i], decided != null && sure);
             if (faces[i].TryGetComponent(out CanvasGroup group))
             {
                 float opacity = sure ? 1 : undecidedOpacity;
                 if (!Mathf.Approximately(group.alpha, opacity)) group.alpha = opacity;
             }
         }
-        Show(gameObject, open && people.Count > 0);
+        ScreenView.Show(gameObject, open && people.Count > 0);
         if (count == null || shown == people.Count) return;
         shown = people.Count;
         count.text = people.Count.ToString();
-    }
-
-    private static void Show(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
     }
 }

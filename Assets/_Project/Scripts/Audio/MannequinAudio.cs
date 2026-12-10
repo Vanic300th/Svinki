@@ -1,11 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Звуки бросаемого (витринного) манекена: подъём, скрип при переносе, бросок и удары обо что угодно.
-/// Стоит на дочернем объекте "Audio" каждого манекена (префаб Assets/_Project/Content/Audio/Prefabs/MannequinAudio).
-/// Сеть не трогает: следит за тем, кто держит манекен, и за его движением — это уже синхронизируется,
-/// поэтому звуки слышат все игроки. Бросок — резкий разгон после отпускания, удар — резкая смена скорости.
-/// </summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(160)]
 public sealed class MannequinAudio : MonoBehaviour
 {
@@ -55,8 +49,6 @@ public sealed class MannequinAudio : MonoBehaviour
     public int ThrowCount { get; private set; }
     public int ImpactCount { get; private set; }
 
-    // Скорость считается по окну ~0.04 с, а не по одному кадру: по сети позиция приходит тиками,
-    // и покадровая скорость дёргается даже в ровном полёте.
     private const int Samples = 64;
     private const float Window = 0.03f;
     [Tooltip("Сколько секунд после начала удара ждать, чтобы оценить его полную силу.")]
@@ -83,7 +75,7 @@ public sealed class MannequinAudio : MonoBehaviour
         lastPosition = transform.position;
         wasHeld = mannequin != null && mannequin.IsHeld;
         sampleCount = 0; throwWindowUntil = 0f;
-        quietUntil = Time.time + 1.5f; // старт сцены и подключение к игре: манекены встают на свои места
+        quietUntil = Time.time + 1.5f;
         creakDistanceLeft = creakDistance * Random.Range(0.4f, 1f);
     }
 
@@ -103,7 +95,6 @@ public sealed class MannequinAudio : MonoBehaviour
         }
         if (held) { UpdateCarry(); sampleCount = 0; impactPending = false; return; }
 
-        // Телепорт (вернулся на место после падения под карту) — не удар.
         if (moved.sqrMagnitude > 9f || dt <= 0f) { sampleCount = 0; impactPending = false; quietUntil = Mathf.Max(quietUntil, now + 0.2f); return; }
 
         Push(now, position);
@@ -120,7 +111,6 @@ public sealed class MannequinAudio : MonoBehaviour
         if (!impactPending)
         {
             if (change < lightImpact || now < nextImpactAt) return;
-            // Удар начался: ещё немного копим, чтобы оценить его полную силу.
             impactPending = true; impactPeak = change; impactDecideAt = now + impactMeasureTime;
             return;
         }
@@ -143,7 +133,7 @@ public sealed class MannequinAudio : MonoBehaviour
         else if (change >= mediumImpact) played = Play(impactMedium, volume, $"impact medium {change:0.0}");
         else played = Play(impactLight, volume, $"impact light {change:0.0}");
         if (played) ImpactCount++;
-        sampleCount = 0; // один удар — один звук, без повторов от того же отскока
+        sampleCount = 0;
     }
 
     private void OnGrabbed()
@@ -161,7 +151,6 @@ public sealed class MannequinAudio : MonoBehaviour
     {
         sampleCount = 0;
         throwWindowUntil = now + 0.3f;
-        // Отпускание само по себе резко меняет скорость — не считаем его ударом.
         quietUntil = Mathf.Max(quietUntil, now + 0.12f);
         nextImpactAt = now + 0.12f;
     }
@@ -189,7 +178,6 @@ public sealed class MannequinAudio : MonoBehaviour
         sampleCount = Mathf.Min(sampleCount + 1, Samples);
     }
 
-    /// <summary>Средняя скорость за окно Window, закончившееся age секунд назад.</summary>
     private bool TryVelocity(float now, float age, out Vector3 velocity)
     {
         velocity = Vector3.zero;
@@ -201,7 +189,6 @@ public sealed class MannequinAudio : MonoBehaviour
         return true;
     }
 
-    /// <summary>Последний сохранённый кадр не позже момента time.</summary>
     private bool TrySample(float time, out Vector3 position, out float sampleTime)
     {
         for (int i = 1; i <= sampleCount; i++)

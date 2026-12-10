@@ -2,9 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-/// <summary>Shared theme for existing dynamically created screens, including photo and cargo windows.</summary>
 public sealed class ProjectSvinSkin : MonoBehaviour
 {
     public static bool InGame
@@ -18,7 +16,6 @@ public sealed class ProjectSvinSkin : MonoBehaviour
     private float nextScan;
     private readonly Dictionary<UnityEngine.UI.Button, Vector3> buttonScales = new Dictionary<UnityEngine.UI.Button, Vector3>();
     private readonly Dictionary<TMP_Text, float> buttonTextSizes = new Dictionary<TMP_Text, float>();
-    // Unity restores these baselines when scripts reload during Play Mode.
     [System.Serializable] private sealed class ButtonMetric { public UnityEngine.UI.Button button; public Vector3 scale; }
     [System.Serializable] private sealed class TextMetric { public TMP_Text label; public float size; }
     [SerializeField, HideInInspector] private List<ButtonMetric> buttonMetrics = new List<ButtonMetric>();
@@ -52,9 +49,7 @@ public sealed class ProjectSvinSkin : MonoBehaviour
                 var typography = Bind(text, oldBlue ? ProjectSvinRole.MutedText : ProjectSvinRole.Text);
                 typography.opacity = color.a;
                 typography.Apply();
-                // The crosshair is a graphic symbol, so retain its authored glyph metrics.
                 if (text.name == "Crosshair") { typography.useThemeFont = false; text.font = originalFont; }
-                // Preserve semantic colours while applying the shared font roles to every UI label.
                 if (!oldBlue && !(color.r > .9f && color.g > .9f && color.b > .9f))
                 { typography.useThemeColor = false; text.color = color; }
                 continue;
@@ -127,10 +122,8 @@ public sealed class ProjectSvinSkin : MonoBehaviour
         foreach (var dead in buttonTextSizes.Keys.Where(t => t == null).ToArray()) buttonTextSizes.Remove(dead);
         foreach (var button in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            // The text-only menu owns its authored size and hover animation.
             if (button.GetComponent<ProjectSvinMenuHover>() != null) continue;
             if (button.GetComponent<ProjectSvinElement>()?.keepAuthoredSize == true || Authored(button)) continue;
-            // Templates stay at their authored size so new clones receive the scale exactly once.
             if (!button.gameObject.scene.IsValid() || button.name.IndexOf("template", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
             bool added = !buttonScales.TryGetValue(button, out var originalScale);
             if (added) { originalScale = button.transform.localScale; buttonScales.Add(button, originalScale); buttonMetrics.Add(new ButtonMetric { button = button, scale = originalScale }); }

@@ -1,15 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Только визуал манекена: бег/ходьба, «дотягивание» позы и замирание, атака, поворот головы.
-/// Решений не принимает — команды приходят из мозга (MannequinBrain, ThiefBrain).
-/// В онлайне мозг работает на сервере, а NetworkMannequinAnimation пересылает эти же команды клиентам
-/// (событие Commanded → Execute у клиентов), поэтому манекен выглядит у всех одинаково.
-/// </summary>
 public class MannequinAnimator : MonoBehaviour
 {
-    /// <summary>Команды визуалу — то, что пересылается по сети.</summary>
     public enum Command : byte { None = 0, StartMoving = 1, Settle = 2, Freeze = 3, Attack = 4, Scare = 5 }
     private float scareUntil;
     private Vector3 modelRestPosition;
@@ -61,21 +54,18 @@ public class MannequinAnimator : MonoBehaviour
     private bool hasRestState;
 
     public float AttackLength => GetLength(attackClip, 1f);
-    /// <summary>Последняя скорость движения, которую передал мозг (м/с, уже с поправками мозга).</summary>
     public float MoveSpeed { get; private set; }
-    /// <summary>Скорость проигрывания ходьбы и бега.</summary>
     public float MoveAnimationSpeed { get => moveAnimationSpeed; set => moveAnimationSpeed = value; }
-    /// <summary>Мозг отдал команду (для сети: сервер пересылает её клиентам). Второй параметр — длительность.</summary>
     public event System.Action<Command, float> Commanded;
 
-    private bool hasCommand; // команда уже пришла — Start не должен сбивать её позой покоя
+    private bool hasCommand;
 
     private void Awake()
     {
         if (animator == null) animator = GetComponentInChildren<Animator>();
         modelRestPosition = animator.transform.localPosition;
         animator.applyRootMotion = false;
-        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; // кости нужны для проверки видимости даже за кадром
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
         if (animator.runtimeAnimatorController != null)
             foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
@@ -105,8 +95,6 @@ public class MannequinAnimator : MonoBehaviour
         }
     }
 
-    // ---------- Команды от мозга ----------
-
     public void SetMoveSpeed(float metersPerSecond)
     {
         MoveSpeed = metersPerSecond;
@@ -123,7 +111,6 @@ public class MannequinAnimator : MonoBehaviour
         Commanded?.Invoke(Command.StartMoving, 0f);
     }
 
-    /// <summary>Выполнить команду, пришедшую по сети (клиент повторяет то, что решил сервер).</summary>
     public void Execute(Command command, float duration)
     {
         switch (command)
@@ -136,10 +123,6 @@ public class MannequinAnimator : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Начать «дотягивание». По умолчанию: плавный переход из того, что играет (шаг, бег, удар),
-    /// в позу покоя. keepCurrentPose работает только в режиме случайных поз.
-    /// </summary>
     public void BeginSettle(float duration, Transform lookAt)
     {
         BeginSettle(duration, lookAt, false);
@@ -157,8 +140,6 @@ public class MannequinAnimator : MonoBehaviour
 
         if (!randomFreezePoses)
         {
-            // Анимация играет с полной скоростью, пока текущий шаг затухает и манекен выпрямляется.
-            // Переход заканчивается чуть раньше конца, чтобы поза успела встать полностью.
             settleHoldPart = 1f;
             if (hasRestState)
                 animator.CrossFadeInFixedTime(restPoseState, settleDuration * 0.9f, 0, 0f);
@@ -172,7 +153,6 @@ public class MannequinAnimator : MonoBehaviour
         {
             string pose = freezePoses[Random.Range(0, freezePoses.Length)];
             float t = Random.Range(poseTimeRange.x, poseTimeRange.y) * GetLength(pose, 1f);
-            // Первые 60% времени — быстрый переход в позу, потом плавная остановка
             settleHoldPart = 0.6f;
             animator.CrossFadeInFixedTime(pose, settleDuration * settleHoldPart, 0, t);
         }
@@ -187,10 +167,9 @@ public class MannequinAnimator : MonoBehaviour
         Commanded?.Invoke(Command.Freeze, 0f);
         settling = false;
         if (!randomFreezePoses && hasRestState)
-            SnapToRestPose(); // ровно первый кадр Idle_Loop, одинаковый у всех манекенов
+            SnapToRestPose();
         else
             animator.speed = 0f;
-        // Запоминаем, куда смотрела голова: пока на манекен смотрят, голова больше не двигается
         if (headTarget != null) headLookTarget = headTarget.position;
         headTarget = null;
         headWeight = headWeightTarget;
@@ -211,12 +190,9 @@ public class MannequinAnimator : MonoBehaviour
         Commanded?.Invoke(Command.Scare, 0f);
     }
 
-    // ---------- Внутреннее ----------
-
     private void SnapToRestPose()
     {
         if (!hasRestState) return;
-        // Состояние RestPose само стоит на месте (скорость состояния = 0), поэтому speed аниматора оставляем 1
         animator.speed = 1f;
         animator.Play(restPoseState, 0, 0f);
     }
@@ -227,11 +203,9 @@ public class MannequinAnimator : MonoBehaviour
         settleTimer += Time.deltaTime;
         float t = Mathf.Clamp01(settleTimer / settleDuration);
 
-        // Скорость анимации: держим 1, пока идёт переход в позу, потом плавно гасим до 0
         float slowT = Mathf.InverseLerp(settleHoldPart, 1f, t);
         animator.speed = 1f - slowT * slowT * (3f - 2f * slowT);
 
-        // Голова доворачивается ближе к концу — самый жуткий момент
         headWeight = headWeightTarget * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 1f, t));
     }
 
@@ -242,7 +216,6 @@ public class MannequinAnimator : MonoBehaviour
             float t = Mathf.Clamp01((scareUntil - Time.time) / .45f);
             animator.transform.localPosition = modelRestPosition + Vector3.forward * (.38f * Mathf.Sin(t * Mathf.PI));
         }
-        // Во время движения плавно отпускаем голову обратно анимации
         if (!settling && headWeightTarget == 0f)
             headWeight = Mathf.MoveTowards(headWeight, 0f, Time.deltaTime * 4f);
 

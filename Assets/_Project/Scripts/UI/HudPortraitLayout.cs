@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Scale the portrait at its screen edge, independently of the actual pig model.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(UnityEngine.UI.RawImage))]
 public sealed class HudPortraitLayout : MonoBehaviour
 {

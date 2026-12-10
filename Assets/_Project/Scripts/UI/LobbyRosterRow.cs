@@ -15,24 +15,19 @@ public sealed class LobbyRosterRow : MonoBehaviour
 
     public void Show(string nickname, long appearance, bool own, bool host, bool talking, bool inLift, bool connected)
     {
-        Toggle(gameObject, true);
+        ScreenView.Show(gameObject, true);
         face.Show(appearance);
         if (playerName.text != nickname) playerName.text = nickname;
-        Toggle(ownRing, own);
-        Toggle(hostBadge, host);
-        Toggle(talkBadge, talking);
-        Toggle(liftBadge, inLift);
+        ScreenView.Show(ownRing, own);
+        ScreenView.Show(hostBadge, host);
+        ScreenView.Show(talkBadge, talking);
+        ScreenView.Show(liftBadge, inLift);
         float opacity = connected ? 1f : awayOpacity;
         if (!Mathf.Approximately(fade.alpha, opacity)) fade.alpha = opacity;
     }
 
     public void Hide()
     {
-        Toggle(gameObject, false);
-    }
-
-    private static void Toggle(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
+        ScreenView.Show(gameObject, false);
     }
 }

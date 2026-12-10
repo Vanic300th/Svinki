@@ -1,7 +1,6 @@
 using System.Linq;
 using UnityEngine;
 
-/// <summary>One scheduler for props, labels, assignment and cleanup; the host owns gameplay.</summary>
 public sealed class LobbyActivityManager : MonoBehaviour
 {
     [SerializeField, Range(.05f, .5f)] private float tickInterval = .1f;

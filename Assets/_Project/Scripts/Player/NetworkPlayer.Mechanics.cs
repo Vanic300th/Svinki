@@ -1,9 +1,8 @@
-using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
 
-public struct GhostFlightPose { public Vector3 Position; public float Yaw, Pitch; public bool Active; }
+public struct GhostFlightPose { public Vector3 Position; public bool Active; }
 public struct PlayerBodyAttachment { public NetworkObject Holder, Cart; }
 public struct PlayerBallPose { public bool Active; public Vector3 Position; public Quaternion Rotation; public NetworkObject Holder; }
 
@@ -39,7 +38,7 @@ public sealed partial class NetworkPlayer
         nextGhostRequest = Time.unscaledTime + .035f;
         if (flightMap == null) foreach (var map in FindObjectsByType<StoreMap>()) if (map.gameObject.scene == gameObject.scene) { flightMap = map; break; }
         if (ghostFlight.Value.Active) position = ghostFlight.Value.Position + Vector3.ClampMagnitude(position - ghostFlight.Value.Position, 3);
-        ghostFlight.Value = new GhostFlightPose { Active = true, Position = SpectatorCamera.ClampToMap(position, flightMap), Yaw = yawValue, Pitch = Mathf.Clamp(pitchValue, -85, 85) };
+        ghostFlight.Value = new GhostFlightPose { Active = true, Position = SpectatorCamera.ClampToMap(position, flightMap) };
     }
     private static bool Finite(Vector3 point) => float.IsFinite(point.x) && float.IsFinite(point.y) && float.IsFinite(point.z);
     private void TickMechanics()

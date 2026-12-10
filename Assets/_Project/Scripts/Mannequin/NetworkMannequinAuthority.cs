@@ -3,12 +3,6 @@ using FishNet.Object.Synchronizing;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>
-/// Сталкер в онлайне: мозг, агент и видимость работают только на сервере, клиенты только показывают
-/// (позиция — NetworkTransform, анимация — NetworkMannequinAnimation).
-/// Видимость сервер считает сам (MannequinVisibility проверяет всех игроков своей комнаты по их взгляду),
-/// здесь только выбирается цель — ближайший игрок комнаты.
-/// </summary>
 [DefaultExecutionOrder(-900)]
 [RequireComponent(typeof(MannequinBrain), typeof(MannequinVisibility))]
 public sealed class NetworkMannequinAuthority : NetworkBehaviour
@@ -39,8 +33,6 @@ public sealed class NetworkMannequinAuthority : NetworkBehaviour
 
     private void Start()
     {
-        // Network prefabs start with navigation disabled: guests only display server poses.
-        // Start runs after the scene's NavMeshSurface has registered/baked its data.
         if (agent != null)
             agent.enabled = roundActive.Value && (NetworkLobby.Instance == null || NetworkLobby.Instance.Offline || FishNet.InstanceFinder.IsServerStarted);
     }

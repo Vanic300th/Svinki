@@ -41,7 +41,6 @@ public sealed class HouseThings : NetworkBehaviour
     private const float BreakSpin = 6f;
     private const float ToucherMemory = 5f;
     private const float SettleSeconds = 1f;
-    private const float GrandpaSearchInterval = 1f;
     private const float FollowSharpness = 15f;
     private const float ArrivedDistance = 0.002f;
     private const float ArrivedDegrees = 0.2f;
@@ -53,8 +52,6 @@ public sealed class HouseThings : NetworkBehaviour
     private const float InsideSkins = 1.5f;
     private const float SupportWidth = 0.9f;
     private const float VelocityWindow = 0.15f;
-
-    private static readonly List<HouseThings> instances = new List<HouseThings>();
 
     [SerializeField] private HouseThing[] things = new HouseThing[0];
 
@@ -70,9 +67,9 @@ public sealed class HouseThings : NetworkBehaviour
     private readonly HashSet<Collider> floorsNow = new HashSet<Collider>();
     private readonly HashSet<Collider> inside = new HashSet<Collider>();
     private readonly List<Collider> floorsGone = new List<Collider>();
+    private readonly SceneSearch<GrandpaBrain> grandpaSearch = new SceneSearch<GrandpaBrain>();
     private GrandpaTuning tuning;
     private GrandpaBrain grandpa;
-    private float nextGrandpaSearch;
     private bool simulating;
     private bool charging;
     private float startedAt;
@@ -105,12 +102,7 @@ public sealed class HouseThings : NetworkBehaviour
     private bool Networked => NetworkObject != null && IsServerInitialized;
     private bool Driving => OfflineMode || Networked;
 
-    public static HouseThings ForScene(Scene scene)
-    {
-        foreach (HouseThings registry in instances)
-            if (registry != null && registry.gameObject.scene == scene) return registry;
-        return null;
-    }
+    public static HouseThings ForScene(Scene scene) => SceneRegistry<HouseThings>.ForScene(scene);
 
     public HouseThing Thing(int index) => index >= 0 && index < things.Length ? things[index] : null;
 
@@ -152,8 +144,8 @@ public sealed class HouseThings : NetworkBehaviour
         }
     }
 
-    private void OnEnable() { if (!instances.Contains(this)) instances.Add(this); }
-    private void OnDisable() => instances.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseThings>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseThings>.Remove(this);
 
     public override void OnSpawnServer(NetworkConnection connection)
     {
@@ -215,16 +207,7 @@ public sealed class HouseThings : NetworkBehaviour
             walker.Pig = pig;
             if (walker.Controller == null) walker.Controller = pig.GetComponent<CharacterController>();
         }
-        if (grandpa == null && Time.unscaledTime >= nextGrandpaSearch)
-        {
-            nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-            foreach (GrandpaBrain candidate in FindObjectsByType<GrandpaBrain>())
-            {
-                if (candidate.gameObject.scene != gameObject.scene) continue;
-                grandpa = candidate;
-                break;
-            }
-        }
+        grandpa = grandpaSearch.Find(gameObject.scene);
         if (grandpa != null)
         {
             Walker walker = Meet(grandpa.transform);
@@ -704,5 +687,5 @@ public sealed class HouseThings : NetworkBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instances.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseThings>.Clear();
 }

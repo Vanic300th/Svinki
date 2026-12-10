@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>World labels keep depth testing when localization replaces their font atlas.</summary>
 [DisallowMultipleComponent]
 public sealed class WorldTextDepth : MonoBehaviour
 {

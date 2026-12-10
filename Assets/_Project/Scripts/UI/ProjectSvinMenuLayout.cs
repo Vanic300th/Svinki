@@ -1,18 +1,15 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>Persistent prefab references. Layout, fonts, individual images and text remain editable.</summary>
 public sealed class ProjectSvinMenuLayout : MonoBehaviour
 {
     public GameObject menuPanel, appearancePanel, background;
-    public TMP_Text projectTitle, gameTitle, status, roster, appearanceTitle;
+    public TMP_Text projectTitle, gameTitle, status, appearanceTitle;
     public TMP_InputField nickname, joinCode;
     public UnityEngine.UI.Button[] mainButtons;
-    public RectTransform sessionActions, appearanceChoices, previewRect;
+    public RectTransform appearanceChoices, previewRect;
     public UnityEngine.UI.Button rotateLeft, rotateRight;
-    public UnityEngine.UI.Button[] appearancePresets;
-    public UnityEngine.UI.Button settingsClose;
-    public UnityEngine.UI.Button actionTemplate, appearanceChoiceTemplate;
+    public UnityEngine.UI.Button appearanceChoiceTemplate;
     public UnityEngine.UI.Button playButton, playBackButton;
     public GameObject playOptionsPanel;
     public UnityEngine.UI.Button customizeButton, appearanceClose;

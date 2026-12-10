@@ -1,6 +1,5 @@
 public enum SessionGameMode : byte { BecomeAModel, GrandpasFridge }
 
-/// <summary>Stable mode identifiers shared by the lift, session, and checkpoint.</summary>
 public static class SessionGameModes
 {
     public const string ModelScene = "Foundry";

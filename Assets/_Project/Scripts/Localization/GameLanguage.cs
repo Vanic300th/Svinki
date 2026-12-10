@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,10 +6,8 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
-using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Settings;
 
-/// <summary>Local UI translations. The Unity locale is the only language state.</summary>
 public static class GameLanguage
 {
     public const string PreferenceKey = "svinki.language";
@@ -23,8 +20,6 @@ public static class GameLanguage
         get
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
-            // The menu can read its language before Addressables has finished loading.
-            // SelectedLocale's synchronous getter cannot wait on a Web player.
             var locale = LocalizationSettings.SelectedLocaleAsync;
             return locale.IsDone && locale.Result != null ? locale.Result.Identifier.Code :
                 PlayerPrefs.GetString(PreferenceKey, "en");
@@ -45,7 +40,6 @@ public static class GameLanguage
     private static void Bootstrap() => new GameObject("Game language").AddComponent<GameLanguageLoader>();
     public static string Key(string source)
     {
-        // Stable keys retain identity when a translation is edited.
         ulong hash = 14695981039346656037;
         foreach (byte b in Encoding.UTF8.GetBytes(source)) { hash ^= b; hash *= 1099511628211; }
         return "ui_" + hash.ToString("x16");
@@ -91,7 +85,6 @@ public static class GameLanguage
             result = LocalizationSettings.StringDatabase.GetLocalizedString(Table, key, arguments);
         else if (source.Contains("\n")) result = string.Join("\n", source.Split('\n').Select(Text));
         else result = source;
-        // Only cache static values; counts and player names must not grow this dictionary forever.
         if (exact.ContainsKey(source)) resolved[source] = result;
         return result;
     }

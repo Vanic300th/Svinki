@@ -7,10 +7,8 @@ using UnityEditor.AddressableAssets;
 using UnityEditor.Localization;
 using UnityEngine;
 using UnityEngine.Localization;
-using UnityEngine.Localization.Settings;
 using UnityEngine.Localization.Tables;
 
-/// <summary>Rebuild translation tables from the reviewed English/Russian catalogue.</summary>
 public static class GameLanguageSetup
 {
     public static string Apply()
@@ -42,7 +40,6 @@ public static class GameLanguageSetup
         }
         EditorUtility.SetDirty(collection); EditorUtility.SetDirty(collection.SharedData);
         LocalizationEditorSettings.EditorEvents.RaiseCollectionModified(null,collection);
-        // Older authored labels keep their original table and entry IDs.
         var old = LocalizationEditorSettings.GetStringTableCollection("GameEnglish");
         if (old != null)
         {

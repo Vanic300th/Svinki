@@ -12,8 +12,6 @@ public struct LobbyLiftState
     public double StartedAt;
 }
 
-/// <summary>The existing session manager decides who participates and when a run may start or finish.
-/// Only occupancy changes and the start/cancel of a countdown cross the network.</summary>
 public sealed class LobbyFreightElevator : NetworkBehaviour
 {
     [SerializeField] private Vector3 cabinCenter = new Vector3(0, 1.35f, 0);
@@ -65,7 +63,6 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
     {
         var current = State;
         float amount = current.Closing ? Mathf.Clamp01((float)(Clock - current.StartedAt) / closingSeconds) : 0;
-        // Retract the doors on cancellation so leaving never traps the remaining players.
         float target = amount * 2.75f;
         if (leftDoor != null) leftDoor.localPosition = Vector3.Lerp(leftDoor.localPosition, leftOpen + Vector3.right * target, Time.unscaledDeltaTime * 8);
         if (rightDoor != null) rightDoor.localPosition = Vector3.Lerp(rightDoor.localPosition, rightOpen + Vector3.left * target, Time.unscaledDeltaTime * 8);

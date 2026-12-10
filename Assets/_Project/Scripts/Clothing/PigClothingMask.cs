@@ -1,7 +1,6 @@
 using System.Linq;
 using UnityEngine;
 
-/// <summary>Hides skin beneath trousers and restores the complete pig when they are removed.</summary>
 public sealed class PigClothingMask : MonoBehaviour
 {
     private SkinnedMeshRenderer body;
@@ -23,7 +22,6 @@ public sealed class PigClothingMask : MonoBehaviour
         Matrix4x4 bodyToModel = transform.worldToLocalMatrix * body.transform.localToWorldMatrix;
         if (bareBody.GetBlendShapeIndex("Run_Belly_Compress") >= 0)
         {
-            // These trousers have continuous front, seat and leg panels.
             SetCoverage(hem, waist + .006f);
             shaderCoverage = true;
             return;

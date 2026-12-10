@@ -8,61 +8,83 @@ public struct PigFace
     public int eyes, brows, mustache, glassesStyle, skinColor, pattern, hairColor, patternColor, tattoo;
     public bool beard, earPiercing, browPiercing, nosePiercing;
     public int hairStyle, hairAccentColor, hairTipColor, tattooPlacement, tattooColor;
-    public const int EyesCount=3, BrowsCount=6, MustacheCount=5, GlassesCount=10, HairCount=12;
-    public const int ColorCount=12, SkinColorCount=12, PatternCount=6, TattooCount=6, PlacementCount=4;
-    public const int TattooColorCount=8;
+    public const int EyesCount = 3, BrowsCount = 6, MustacheCount = 5, GlassesCount = 10, HairCount = 12;
+    public const int ColorCount = 12, SkinColorCount = 12, PatternCount = 6, TattooCount = 6, PlacementCount = 4;
+    public const int TattooColorCount = 8;
     private const long AppearanceMask = (1L << 53) - 1;
-    public bool glasses { get=>glassesStyle!=0; set=>glassesStyle=value?Mathf.Max(1,glassesStyle):0; }
-    public bool mohawk { get=>hairStyle==1; set=>hairStyle=value?1:0; }
-    private static long Bits(int value,int maximum,int shift)=>((long)Mathf.Clamp(value,0,maximum))<<shift;
-    // The menu order changes when frames are retired. Saved outfits still use the original IDs.
+    public bool glasses { get => glassesStyle != 0; set => glassesStyle = value ? Mathf.Max(1, glassesStyle) : 0; }
+    public bool mohawk { get => hairStyle == 1; set => hairStyle = value ? 1 : 0; }
+    private static long Bits(int value, int maximum, int shift) => ((long)Mathf.Clamp(value, 0, maximum)) << shift;
     private static readonly int[] GlassesStorageIds = { 0, 1, 2, 4, 5, 6, 7, 8, 9, 12 };
-    private int StoredGlassesStyle => GlassesStorageIds[Mathf.Clamp(glassesStyle,0,GlassesCount-1)];
+    private int StoredGlassesStyle => GlassesStorageIds[Mathf.Clamp(glassesStyle, 0, GlassesCount - 1)];
+
     private static int DecodeGlassesStyle(int stored) =>
-        Mathf.Max(0, Array.IndexOf(GlassesStorageIds,Mathf.Min(stored,GlassesStorageIds[GlassesCount-1])));
-    // Low 30 bits retain v1/v2 fields. Extra choices occupy named, non-overlapping high bits.
+        Mathf.Max(0, Array.IndexOf(GlassesStorageIds, Mathf.Min(stored, GlassesStorageIds[GlassesCount - 1])));
+
     public long Encode()
     {
         int storedFrame = StoredGlassesStyle;
-        int frameBits = Mathf.Max(0,storedFrame-1);
-        return Bits(eyes&1,1,0)|Bits(brows&3,3,1)|Bits(mustache&3,3,3)|
-            (storedFrame>0?32L:0)|(beard?64L:0)|(earPiercing?128L:0)|(browPiercing?256L:0)|
-            Bits(frameBits&7,7,9)|(mohawk?1L<<12:0)|(nosePiercing?1L<<13:0)|
-            Bits(skinColor&7,7,14)|Bits(pattern,PatternCount-1,17)|Bits(hairColor&7,7,20)|
-            Bits(patternColor&7,7,23)|Bits(tattoo,TattooCount-1,26)|Bits(skinColor>>3,1,29)|
-            Bits(frameBits>>3,1,30)|Bits(eyes>>1,1,31)|Bits(brows>>2,1,32)|
-            Bits(mustache>>2,1,33)|Bits(hairStyle>1?hairStyle:0,HairCount-1,34)|
-            Bits(hairAccentColor&7,7,38)|Bits(hairTipColor&7,7,41)|Bits(tattooPlacement,PlacementCount-1,44)|Bits(hairColor>>3,1,46)|Bits(patternColor>>3,1,47)|Bits(hairAccentColor>>3,1,48)|Bits(hairTipColor>>3,1,49)|
-            Bits(tattooColor,TattooColorCount-1,50);
+        int frameBits = Mathf.Max(0, storedFrame - 1);
+        return Bits(eyes & 1, 1, 0) | Bits(brows & 3, 3, 1) | Bits(mustache & 3, 3, 3)
+            | (storedFrame > 0 ? 32L : 0) | (beard ? 64L : 0) | (earPiercing ? 128L : 0) | (browPiercing ? 256L : 0)
+            | Bits(frameBits & 7, 7, 9) | (mohawk ? 1L << 12 : 0) | (nosePiercing ? 1L << 13 : 0)
+            | Bits(skinColor & 7, 7, 14) | Bits(pattern, PatternCount - 1, 17) | Bits(hairColor & 7, 7, 20)
+            | Bits(patternColor & 7, 7, 23) | Bits(tattoo, TattooCount - 1, 26) | Bits(skinColor >> 3, 1, 29)
+            | Bits(frameBits >> 3, 1, 30) | Bits(eyes >> 1, 1, 31) | Bits(brows >> 2, 1, 32)
+            | Bits(mustache >> 2, 1, 33) | Bits(hairStyle > 1 ? hairStyle : 0, HairCount - 1, 34)
+            | Bits(hairAccentColor & 7, 7, 38) | Bits(hairTipColor & 7, 7, 41) | Bits(tattooPlacement, PlacementCount - 1, 44)
+            | Bits(hairColor >> 3, 1, 46) | Bits(patternColor >> 3, 1, 47) | Bits(hairAccentColor >> 3, 1, 48) | Bits(hairTipColor >> 3, 1, 49)
+            | Bits(tattooColor, TattooColorCount - 1, 50);
     }
+
     public static PigFace Decode(long value)
     {
-        int Read(int shift,int mask)=>(int)(value>>shift)&mask;
-        int hair=Read(34,15);
-        return new PigFace {
-            eyes=Mathf.Min(Read(0,1)|(Read(31,1)<<1),EyesCount-1), brows=Mathf.Min(Read(1,3)|(Read(32,1)<<2),BrowsCount-1),
-            mustache=Mathf.Min(Read(3,3)|(Read(33,1)<<2),MustacheCount-1),
-            glassesStyle=(value&32)==0?0:DecodeGlassesStyle((Read(9,7)|(Read(30,1)<<3))+1),
-            beard=(value&64)!=0,earPiercing=(value&128)!=0,browPiercing=(value&256)!=0,nosePiercing=(value&(1L<<13))!=0,
-            hairStyle=hair==0?((value&(1L<<12))!=0?1:0):Mathf.Min(hair,HairCount-1),
-            skinColor=Mathf.Min(Read(14,7)|(Read(29,1)<<3),SkinColorCount-1),pattern=Mathf.Min(Read(17,7),PatternCount-1),
-            hairColor=Mathf.Min(Read(20,7)|(Read(46,1)<<3),ColorCount-1),patternColor=Mathf.Min(Read(23,7)|(Read(47,1)<<3),ColorCount-1),tattoo=Mathf.Min(Read(26,7),TattooCount-1),
-            hairAccentColor=Mathf.Min(Read(38,7)|(Read(48,1)<<3),ColorCount-1),hairTipColor=Mathf.Min(Read(41,7)|(Read(49,1)<<3),ColorCount-1),tattooPlacement=Read(44,3),
-            tattooColor=Read(50,7) };
+        int Read(int shift, int mask) => (int)(value >> shift) & mask;
+        int hair = Read(34, 15);
+        return new PigFace
+        {
+            eyes = Mathf.Min(Read(0, 1) | (Read(31, 1) << 1), EyesCount - 1),
+            brows = Mathf.Min(Read(1, 3) | (Read(32, 1) << 2), BrowsCount - 1),
+            mustache = Mathf.Min(Read(3, 3) | (Read(33, 1) << 2), MustacheCount - 1),
+            glassesStyle = (value & 32) == 0 ? 0 : DecodeGlassesStyle((Read(9, 7) | (Read(30, 1) << 3)) + 1),
+            beard = (value & 64) != 0,
+            earPiercing = (value & 128) != 0,
+            browPiercing = (value & 256) != 0,
+            nosePiercing = (value & (1L << 13)) != 0,
+            hairStyle = hair == 0 ? ((value & (1L << 12)) != 0 ? 1 : 0) : Mathf.Min(hair, HairCount - 1),
+            skinColor = Mathf.Min(Read(14, 7) | (Read(29, 1) << 3), SkinColorCount - 1),
+            pattern = Mathf.Min(Read(17, 7), PatternCount - 1),
+            hairColor = Mathf.Min(Read(20, 7) | (Read(46, 1) << 3), ColorCount - 1),
+            patternColor = Mathf.Min(Read(23, 7) | (Read(47, 1) << 3), ColorCount - 1),
+            tattoo = Mathf.Min(Read(26, 7), TattooCount - 1),
+            hairAccentColor = Mathf.Min(Read(38, 7) | (Read(48, 1) << 3), ColorCount - 1),
+            hairTipColor = Mathf.Min(Read(41, 7) | (Read(49, 1) << 3), ColorCount - 1),
+            tattooPlacement = Read(44, 3),
+            tattooColor = Read(50, 7)
+        };
     }
-    public static long Sanitize(long value)=>Decode(Math.Max(0,value)&AppearanceMask).Encode();
-    public static PigFace Preset(int index)=>index==0?new PigFace{brows=1,glasses=true,mustache=1}:
-        index==1?new PigFace{beard=true,mustache=2}:new PigFace{eyes=1,brows=2,earPiercing=true,browPiercing=true};
-    public static long Selected=>long.TryParse(PlayerPrefs.GetString("svinki.pig.face.v3",""),out long value)?
-        Sanitize(value):Sanitize(PlayerPrefs.GetInt("svinki.pig.face.v1",(int)Preset(0).Encode()));
+
+    public static long Sanitize(long value) => Decode(Math.Max(0, value) & AppearanceMask).Encode();
+
+    public static PigFace Preset(int index) => index == 0 ? new PigFace { brows = 1, glasses = true, mustache = 1 }
+        : index == 1 ? new PigFace
+        {
+            beard = true,
+            mustache = 2
+        }
+        : new PigFace { eyes = 1, brows = 2, earPiercing = true, browPiercing = true };
+
+    public static long Selected => long.TryParse(PlayerPrefs.GetString("svinki.pig.face.v3", ""), out long value)
+        ? Sanitize(value)
+        : Sanitize(PlayerPrefs.GetInt("svinki.pig.face.v1", (int)Preset(0).Encode()));
+
     public static void SaveSelection(long value)
     {
-        PlayerPrefs.SetString("svinki.pig.face.v3",Sanitize(value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        PlayerPrefs.SetString("svinki.pig.face.v3", Sanitize(value).ToString(System.Globalization.CultureInfo.InvariantCulture));
         PlayerPrefs.Save();
     }
 }
 
-/// <summary>Independent accessories on a shared pig rig; no mesh is rebuilt when a face changes.</summary>
 [DisallowMultipleComponent]
 public sealed partial class PigAppearance : MonoBehaviour
 {
@@ -76,36 +98,143 @@ public sealed partial class PigAppearance : MonoBehaviour
     private readonly HashSet<Transform> headwear = new HashSet<Transform>();
     private bool hairCovered;
     private MaterialPropertyBlock colors;
-    public static readonly string[] GlassesOptions = { "", "Round", "Square", "Aviator", "SunRound", "SunSquare", "Heart", "GiantRound", "Pixel", "Spiked" };
-    public static readonly string[] EyesNames={"open","squinting","bulging"};
-    public static readonly string[] BrowsNames={"relaxed","raised","cheeky","unibrow","bushy","angry"};
-    public static readonly string[] HairNames={"none","mohawk","curtains","ponytail","barcode","bowl cut","emo fringe","bob","dreadlocks","pompadour","leopard buzz","long hair"};
-    public static readonly string[] HairOptions={"","Mohawk","Curtains","Ponytail","Barcode","Bowl","Emo","SplitBob","Dreads","Pompadour","LeopardBuzz","Long"};
-    public static readonly int[] HairColorSlots={0,1,1,1,1,1,1,1,1,1,1,1};
-    public static readonly string[] GlassesNames={"none","round","square","aviator","round sunglasses","square sunglasses","hearts","giant round","pixel shades","spiked sunglasses"};
-    public static readonly string[] MustacheNames={"none","curled","straight","very bushy","long curled"};
-    public static readonly string[] PlacementNames={"arm","shoulder blade","leg","back"};
-    public static readonly string[] ColorNames = { "pink", "cream", "chocolate", "grey", "mint", "blue", "lavender", "coral", "ivory", "sand", "cinnamon", "charcoal" };
-    public static readonly string[] HairColorNames = { "brown", "black", "blond", "white", "mint", "blue", "purple", "magenta", "copper", "red", "teal", "navy" };
+
+    public static readonly string[] GlassesOptions =
+    {
+        "",
+        "Round",
+        "Square",
+        "Aviator",
+        "SunRound",
+        "SunSquare",
+        "Heart",
+        "GiantRound",
+        "Pixel",
+        "Spiked"
+    };
+
+    public static readonly string[] EyesNames = { "open", "squinting", "bulging" };
+    public static readonly string[] BrowsNames = { "relaxed", "raised", "cheeky", "unibrow", "bushy", "angry" };
+
+    public static readonly string[] HairNames =
+    {
+        "none",
+        "mohawk",
+        "curtains",
+        "ponytail",
+        "barcode",
+        "bowl cut",
+        "emo fringe",
+        "bob",
+        "dreadlocks",
+        "pompadour",
+        "leopard buzz",
+        "long hair"
+    };
+
+    public static readonly string[] HairOptions =
+    {
+        "",
+        "Mohawk",
+        "Curtains",
+        "Ponytail",
+        "Barcode",
+        "Bowl",
+        "Emo",
+        "SplitBob",
+        "Dreads",
+        "Pompadour",
+        "LeopardBuzz",
+        "Long"
+    };
+
+    public static readonly string[] GlassesNames =
+    {
+        "none",
+        "round",
+        "square",
+        "aviator",
+        "round sunglasses",
+        "square sunglasses",
+        "hearts",
+        "giant round",
+        "pixel shades",
+        "spiked sunglasses"
+    };
+
+    public static readonly string[] MustacheNames = { "none", "curled", "straight", "very bushy", "long curled" };
+    public static readonly string[] PlacementNames = { "arm", "shoulder blade", "leg", "back" };
+
+    public static readonly string[] ColorNames =
+    {
+        "pink",
+        "cream",
+        "chocolate",
+        "grey",
+        "mint",
+        "blue",
+        "lavender",
+        "coral",
+        "ivory",
+        "sand",
+        "cinnamon",
+        "charcoal"
+    };
+
+    public static readonly string[] HairColorNames =
+    {
+        "brown",
+        "black",
+        "blond",
+        "white",
+        "mint",
+        "blue",
+        "purple",
+        "magenta",
+        "copper",
+        "red",
+        "teal",
+        "navy"
+    };
+
     public static readonly string[] PatternNames = { "solid", "spots", "stripes", "leopard", "checkered", "stars" };
     public static readonly string[] TattooNames = { "none", "heart", "star", "dog", "tree", "dagger" };
     public static readonly string[] TattooColorNames = { "black", "ivory", "navy", "red", "teal", "mint", "purple", "copper" };
-    public static readonly Color[] SkinColors = {
-        Hex("ECA4B6"), Hex("F0D8B9"), Hex("8D604B"), Hex("9A9DA8"), Hex("9BC7AD"), Hex("9BBADB"), Hex("BBA9CF"), Hex("E6A28C"), Hex("F3ECDB"), Hex("C4AB90"), Hex("AC7659"), Hex("585259") };
-    public static readonly Color[] HairColors = {
-        Hex("503C32"), Hex("383333"), Hex("D8BE8D"), Hex("EDE8DF"), Hex("ADC9B6"), Hex("A5BCD5"), Hex("B9A3CB"), Hex("D6A5BA"), Hex("D8894B"), Hex("D95E72"), Hex("64AA9D"), Hex("354F86") };
-    public static readonly Color[] TattooColors = {
-        Hex("212B32"), Hex("E9DED0"), Hex("274D78"), Hex("8B343D"), Hex("1B6A69"), Hex("79AC8B"), Hex("664471"), Hex("AC6B3F") };
-    private static Color Hex(string value) { ColorUtility.TryParseHtmlString("#" + value, out var color); return color; }
+
+    public static readonly Color[] SkinColors =
+    {
+        Hex("ECA4B6"), Hex("F0D8B9"), Hex("8D604B"), Hex("9A9DA8"),
+        Hex("9BC7AD"), Hex("9BBADB"), Hex("BBA9CF"), Hex("E6A28C"),
+        Hex("F3ECDB"), Hex("C4AB90"), Hex("AC7659"), Hex("585259")
+    };
+
+    public static readonly Color[] HairColors =
+    {
+        Hex("503C32"), Hex("383333"), Hex("D8BE8D"), Hex("EDE8DF"),
+        Hex("ADC9B6"), Hex("A5BCD5"), Hex("B9A3CB"), Hex("D6A5BA"),
+        Hex("D8894B"), Hex("D95E72"), Hex("64AA9D"), Hex("354F86")
+    };
+
+    public static readonly Color[] TattooColors =
+    {
+        Hex("212B32"), Hex("E9DED0"), Hex("274D78"), Hex("8B343D"),
+        Hex("1B6A69"), Hex("79AC8B"), Hex("664471"), Hex("AC6B3F")
+    };
+
+    private static Color Hex(string value)
+    {
+        ColorUtility.TryParseHtmlString("#" + value, out var color);
+        return color;
+    }
+
     public long FaceCode => faceCode;
     public Transform ModelRoot => modelRoot != null ? modelRoot : transform;
 
-    // The clothing art export names the individual meshes instead of the original option groups.
     public static string OptionName(string partName)
     {
         if (partName.Contains("__")) return partName;
-        if (partName.StartsWith("Glasses_", StringComparison.Ordinal) ||
-            partName.StartsWith("Mustache_", StringComparison.Ordinal))
+        if (partName.StartsWith("Glasses_", StringComparison.Ordinal)
+            || partName.StartsWith("Mustache_", StringComparison.Ordinal))
             return partName.Insert(partName.IndexOf('_'), "_");
 
         return partName switch
@@ -142,6 +271,7 @@ public sealed partial class PigAppearance : MonoBehaviour
         if (!classRigReady) ReadClassRig();
         Apply(faceCode);
     }
+
     public void Bind(Transform model)
     {
         modelRoot = model;
@@ -167,7 +297,11 @@ public sealed partial class PigAppearance : MonoBehaviour
         headwear.RemoveWhere(part => part == null);
         bool covered = false;
         foreach (var garment in headwear)
-            if (garment.gameObject.activeSelf) { covered = true; break; }
+            if (garment.gameObject.activeSelf)
+            {
+                covered = true;
+                break;
+            }
         if (covered == hairCovered) return;
         hairCovered = covered;
         int style = PigFace.Decode(faceCode).hairStyle;
@@ -192,16 +326,16 @@ public sealed partial class PigAppearance : MonoBehaviour
             coloredParts.AddRange(ModelRoot.GetComponentsInChildren<Renderer>(true));
         }
         PigFace face = PigFace.Decode(faceCode);
-        string eyes = "Eyes__" + new[]{"Open","Squint","Bulging"}[face.eyes];
-        string brows = "Brows__" + new[]{"Neutral","Raised","Confident","Unibrow","Thick","Angry"}[face.brows];
+        string eyes = "Eyes__" + new[] { "Open", "Squint", "Bulging" }[face.eyes];
+        string brows = "Brows__" + new[] { "Neutral", "Raised", "Confident", "Unibrow", "Thick", "Angry" }[face.brows];
         foreach (var (name, part) in options)
         {
-            bool visible = name == eyes || name == brows || face.glasses && name == "Glasses__" + GlassesOptions[face.glassesStyle] ||
-                name == "Mustache__Curled" && face.mustache == 1 || name == "Mustache__Classic" && face.mustache == 2 ||
-                name == "Mustache__Bushy" && face.mustache == 3 || name == "Mustache__LongCurled" && face.mustache == 4 ||
-                name == "Beard__Goatee" && face.beard || name == "EarPiercing__Hoop" && face.earPiercing ||
-                name == "BrowPiercing__Bar" && face.browPiercing || !hairCovered && face.hairStyle > 0 && name == "Hair__" + HairOptions[face.hairStyle] ||
-                name == "NosePiercing__Septum" && face.nosePiercing;
+            bool visible = name == eyes || name == brows || face.glasses && name == "Glasses__" + GlassesOptions[face.glassesStyle]
+                || name == "Mustache__Curled" && face.mustache == 1 || name == "Mustache__Classic" && face.mustache == 2
+                || name == "Mustache__Bushy" && face.mustache == 3 || name == "Mustache__LongCurled" && face.mustache == 4
+                || name == "Beard__Goatee" && face.beard || name == "EarPiercing__Hoop" && face.earPiercing
+                || name == "BrowPiercing__Bar" && face.browPiercing || !hairCovered && face.hairStyle > 0 && name == "Hair__" + HairOptions[face.hairStyle]
+                || name == "NosePiercing__Septum" && face.nosePiercing;
             part.SetActive(visible);
         }
         ApplyColors(face);
@@ -222,7 +356,7 @@ public sealed partial class PigAppearance : MonoBehaviour
                 bool skin = name.StartsWith("Pig_Skin", StringComparison.Ordinal);
                 bool ear = name.StartsWith("Pig_InnerEar", StringComparison.Ordinal);
                 bool snout = name.StartsWith("Pig_Snout", StringComparison.Ordinal);
-                bool hair = name.StartsWith("Pig_FacialHair", StringComparison.Ordinal) || name.StartsWith("Pig_Hair",StringComparison.Ordinal);
+                bool hair = name.StartsWith("Pig_FacialHair", StringComparison.Ordinal) || name.StartsWith("Pig_Hair", StringComparison.Ordinal);
                 if (!skin && !ear && !snout && !hair) continue;
                 part.GetPropertyBlock(colors, i);
                 Color color = hair ? HairColors[face.hairColor] : SkinColors[face.skinColor];
@@ -234,7 +368,7 @@ public sealed partial class PigAppearance : MonoBehaviour
                 colors.SetColor("_PatternColor", HairColors[face.patternColor]);
                 colors.SetFloat("_Pattern", skin ? face.pattern : 0);
                 colors.SetFloat("_Tattoo", skin ? face.tattoo : 0);
-                colors.SetFloat("_TattooPlacement",face.tattooPlacement);
+                colors.SetFloat("_TattooPlacement", face.tattooPlacement);
                 if (skin) colors.SetColor("_TattooInk", TattooColors[face.tattooColor]);
                 part.SetPropertyBlock(colors, i);
             }

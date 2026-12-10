@@ -20,8 +20,6 @@ public sealed class LoadingScreen : MonoBehaviour
     private float nextTip;
     private bool wired;
 
-    public bool Visible => screen.activeSelf;
-
     public void Show(bool visible, string message, bool canCancel)
     {
         Wire();

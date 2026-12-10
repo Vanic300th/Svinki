@@ -2,10 +2,6 @@ using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
 
-/// <summary>
-/// Подглядывающий в онлайне. Сервер решает, видят ли его игроки комнаты и куда повернуть голову
-/// (MannequinHeadWatcher работает там как обычно), а клиентам уходят только два угла головы и сигнал скрипа.
-/// </summary>
 [RequireComponent(typeof(MannequinHeadWatcher))]
 public sealed class NetworkHeadWatcher : NetworkBehaviour
 {
@@ -33,7 +29,6 @@ public sealed class NetworkHeadWatcher : NetworkBehaviour
     {
         base.OnStartNetwork();
         if (IsServerStarted) return;
-        // Клиент: голову поворачивает сервер, видимость считать незачем
         watcher.SetRemote(true);
         if (visibility != null) visibility.enabled = false;
     }

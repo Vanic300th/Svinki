@@ -41,10 +41,11 @@ public class PlayerPickupInteractor : MonoBehaviour
     private const float CarryFoodSpeed = .75f;
     private const float EatFoodSpeed = .45f;
     private GrandpaFood HeldFood => localPlayer != null ? localPlayer.HeldGrandpaFood : offlineHeldFood;
-    // Dropping can empty both hands before the flashlight reads F in this frame.
     internal bool FoodUsesF => HeldFood != null || foodDropFrame == Time.frameCount;
+
     private bool InputBlocked => EmoteWheel.BlocksInput || PlayerChat.BlocksInput ||
         NetworkLobby.Instance != null && !NetworkLobby.Instance.InputAllowed;
+
     private PlayerMonkeyCarry MonkeyHands => LocalAvatar != null ? LocalAvatar.GetComponent<PlayerMonkeyCarry>() : null;
     private PlayerPhotoCamera PhotoCamera => LocalAvatar?.GetComponent<PlayerPhotoCamera>();
     private PlayerAvatar LocalAvatar => localPlayer != null ? localPlayer.GetComponent<PlayerAvatar>() : Hands?.GetComponent<PlayerAvatar>();
@@ -129,7 +130,8 @@ public class PlayerPickupInteractor : MonoBehaviour
             spillRoom = food.SpillFits(LocalAvatar);
         }
         bool peas = food.Spill == FoodSpill.Peas;
-        if (!spillRoom) return " · " + (peas ? russian ? "здесь не рассыпать" : "no room to scatter" : russian ? "здесь не вылить" : "no room to pour");
+        if (!spillRoom)
+            return " · " + (peas ? russian ? "здесь не рассыпать" : "no room to scatter" : russian ? "здесь не вылить" : "no room to pour");
         return " · " + (peas ? russian ? "ПКМ — рассыпать" : "RMB — scatter" : russian ? "ПКМ — вылить" : "RMB — pour");
     }
 
@@ -176,18 +178,45 @@ public class PlayerPickupInteractor : MonoBehaviour
     {
         monkeyTarget = null;
         lobbyTarget = null;
-        bodyTarget = null; ballTarget = null; lockerPhotoTarget = null; doorTarget = null;
-        captiveTarget = null; captiveSlot = -1; pepperTarget = null;
-        if (InputBlocked) { ClearPickup(); return; }
+        bodyTarget = null;
+        ballTarget = null;
+        lockerPhotoTarget = null;
+        doorTarget = null;
+        captiveTarget = null;
+        captiveSlot = -1;
+        pepperTarget = null;
+        if (InputBlocked)
+        {
+            ClearPickup();
+            return;
+        }
         var capture = LocalAvatar != null ? LocalAvatar.GetComponent<PigCapture>() : null;
-        if (capture != null && capture.IsHeld) { ClearPickup(); ThrowPepper(capture); return; }
-        if (HeldFood != null) { ClearPickup(); UseDoorsWithFood(); return; }
+        if (capture != null && capture.IsHeld)
+        {
+            ClearPickup();
+            ThrowPepper(capture);
+            return;
+        }
+        if (HeldFood != null)
+        {
+            ClearPickup();
+            UseDoorsWithFood();
+            return;
+        }
         var hands = Hands;
-        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) { ClearPickup(); return; }
+        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true)
+        {
+            ClearPickup();
+            return;
+        }
         if (hands != null && hands.GetComponent<PlayerKnockdown>()?.IsDown == true)
         {
             if (target != null) target.SetTargeted(false);
-            target = null; mannequinTarget = null; finishTarget = null; cartTarget = null; return;
+            target = null;
+            mannequinTarget = null;
+            finishTarget = null;
+            cartTarget = null;
+            return;
         }
         var cart = ShoppingCart.For(LocalAvatar);
         var carriedBall = PlayerBallForm.ForHolder(LocalAvatar);
@@ -196,7 +225,10 @@ public class PlayerPickupInteractor : MonoBehaviour
             ClearPickup();
             bool thrown = Mouse.current?.leftButton.wasPressedThisFrame == true;
             if (thrown || Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
-            { if (localPlayer != null) localPlayer.RequestBallRelease(carriedBall, thrown); else carriedBall.Release(LocalAvatar, thrown); }
+            {
+                if (localPlayer != null) localPlayer.RequestBallRelease(carriedBall, thrown);
+                else carriedBall.Release(LocalAvatar, thrown);
+            }
             return;
         }
         var carriedBody = PlayerBodyCarry.ForHolder(LocalAvatar);
@@ -205,28 +237,42 @@ public class PlayerPickupInteractor : MonoBehaviour
             ClearPickup();
             Ray carryRay = playerCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
             var physics = LocalAvatar.gameObject.scene.GetPhysicsScene();
-            if (physics.Raycast(carryRay.origin, carryRay.direction, out var carryHit, pickupDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (physics.Raycast(carryRay.origin, carryRay.direction, out var carryHit, pickupDistance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 cartTarget = carryHit.collider.GetComponentInParent<ShoppingCart>();
             else cartTarget = null;
             if (Keyboard.current?.eKey.wasPressedThisFrame == true || Mouse.current?.rightButton.wasPressedThisFrame == true)
-            { if (localPlayer != null) localPlayer.RequestBody(carriedBody, cartTarget); else carriedBody.Use(LocalAvatar, cartTarget); }
+            {
+                if (localPlayer != null) localPlayer.RequestBody(carriedBody, cartTarget);
+                else carriedBody.Use(LocalAvatar, cartTarget);
+            }
             return;
         }
         var lobbyHands = LocalAvatar?.GetComponent<PlayerLobbyHands>();
         if (lobbyHands?.Held != null)
         {
             if (target != null) target.SetTargeted(false);
-            target = null; mannequinTarget = null; finishTarget = null; cartTarget = null;
+            target = null;
+            mannequinTarget = null;
+            finishTarget = null;
+            cartTarget = null;
             if (Mouse.current?.leftButton.wasPressedThisFrame == true) lobbyHands.Release(true);
-            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true) lobbyHands.Release(false);
+            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
+                lobbyHands.Release(false);
             return;
         }
         if (cart != null && Keyboard.current?.gKey.wasPressedThisFrame == true)
-        { CartCargoView.Instance?.Open(cart.GetComponent<CartCargo>()); return; }
+        {
+            CartCargoView.Instance?.Open(cart.GetComponent<CartCargo>());
+            return;
+        }
         if (cart != null)
         {
             if (target != null) target.SetTargeted(false);
-            target = null; mannequinTarget = null; finishTarget = null; cartTarget = null;
+            target = null;
+            mannequinTarget = null;
+            finishTarget = null;
+            cartTarget = null;
             if (Keyboard.current?.eKey.wasPressedThisFrame == true || cart.Rider == LocalAvatar && Keyboard.current?.spaceKey.wasPressedThisFrame == true)
                 UseCart(cart, false, false);
             else if (cart.Driver == LocalAvatar && Mouse.current?.leftButton.wasPressedThisFrame == true)
@@ -235,32 +281,46 @@ public class PlayerPickupInteractor : MonoBehaviour
                 cart.SubmitInput(LocalAvatar, GrayboxPlayerController.ReadMoveInput(), Keyboard.current?.leftShiftKey.isPressed == true);
             return;
         }
-        if(PhotoCamera?.Equipped==true)
+        if (PhotoCamera?.Equipped == true)
         {
-            if(target!=null)target.SetTargeted(false);target=null;mannequinTarget=null;finishTarget=null;cartTarget=null;
-            if(Mouse.current?.leftButton.wasPressedThisFrame==true)PhotoCamera.Shoot();
-            else if(Mouse.current?.rightButton.wasPressedThisFrame==true||Keyboard.current?.eKey.wasPressedThisFrame==true)PhotoCamera.Stow();
+            if (target != null) target.SetTargeted(false);
+            target = null;
+            mannequinTarget = null;
+            finishTarget = null;
+            cartTarget = null;
+            if (Mouse.current?.leftButton.wasPressedThisFrame == true) PhotoCamera.Shoot();
+            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
+                PhotoCamera.Stow();
             return;
         }
         if (MonkeyHands?.Held != null)
         {
             if (target != null) target.SetTargeted(false);
-            target = null; mannequinTarget = null; finishTarget = null; cartTarget = null;
+            target = null;
+            mannequinTarget = null;
+            finishTarget = null;
+            cartTarget = null;
             if (Mouse.current?.leftButton.wasPressedThisFrame == true) MonkeyHands.Swing();
-            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true) MonkeyHands.Release();
+            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
+                MonkeyHands.Release();
             return;
         }
         if (hands != null && hands.Held != null)
         {
             if (target != null) target.SetTargeted(false);
-            target = null; mannequinTarget = null; finishTarget = null; cartTarget = null;
+            target = null;
+            mannequinTarget = null;
+            finishTarget = null;
+            cartTarget = null;
             if (Mouse.current?.leftButton.wasPressedThisFrame == true) hands.Release(true);
-            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true) hands.Release(false);
+            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
+                hands.Release(false);
             return;
         }
         PickupItem next = null;
         mannequinTarget = null;
-        finishTarget = null; cartTarget = null;
+        finishTarget = null;
+        cartTarget = null;
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         var avatar = LocalAvatar;
         var scene = avatar != null ? avatar.gameObject.scene : gameObject.scene;
@@ -268,11 +328,19 @@ public class PlayerPickupInteractor : MonoBehaviour
             (localPlayer != null ? localPlayer.HouseRole == GrandpaRole.Pig : NetworkLobby.Instance?.Offline == true);
 
         var physicsScene = scene.GetPhysicsScene();
-        if (StandingAtCaptive(ray.origin, avatar)) { ClearPickup(); return; }
+        if (StandingAtCaptive(ray.origin, avatar))
+        {
+            ClearPickup();
+            return;
+        }
         if (physicsScene.Raycast(ray.origin, ray.direction, out RaycastHit hit, pickupDistance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
-            if (AimAtCaptiveOrPepper(hit, avatar)) { ClearPickup(); return; }
+            if (AimAtCaptiveOrPepper(hit, avatar))
+            {
+                ClearPickup();
+                return;
+            }
             if (canPickUpFood)
             {
                 var food = hit.collider.GetComponentInParent<GrandpaFood>();
@@ -310,24 +378,49 @@ public class PlayerPickupInteractor : MonoBehaviour
         }
 
         if (lockerPhotoTarget?.Image != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        { LockerPhotoViewer.Open(lockerPhotoTarget.Image); return; }
+        {
+            LockerPhotoViewer.Open(lockerPhotoTarget.Image);
+            return;
+        }
         if (bodyTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        { if (localPlayer != null) localPlayer.RequestBody(bodyTarget); else bodyTarget.Use(LocalAvatar); return; }
+        {
+            if (localPlayer != null) localPlayer.RequestBody(bodyTarget);
+            else bodyTarget.Use(LocalAvatar);
+            return;
+        }
         if (ballTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        { if (localPlayer != null) localPlayer.RequestBallGrab(ballTarget); else ballTarget.Grab(LocalAvatar); return; }
+        {
+            if (localPlayer != null) localPlayer.RequestBallGrab(ballTarget);
+            else ballTarget.Grab(LocalAvatar);
+            return;
+        }
         if (cartTarget != null && Keyboard.current?.gKey.wasPressedThisFrame == true)
-        { CartCargoView.Instance?.Open(cartTarget.GetComponent<CartCargo>()); return; }
+        {
+            CartCargoView.Instance?.Open(cartTarget.GetComponent<CartCargo>());
+            return;
+        }
         if (cartTarget != null && (Keyboard.current?.eKey.wasPressedThisFrame == true || Keyboard.current?.rKey.wasPressedThisFrame == true))
         {
-            if (target != null) target.SetTargeted(false); target = null;
-            UseCart(cartTarget, Keyboard.current.rKey.wasPressedThisFrame, false); return;
+            if (target != null) target.SetTargeted(false);
+            target = null;
+            UseCart(cartTarget, Keyboard.current.rKey.wasPressedThisFrame, false);
+            return;
         }
         if (finishTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        { finishTarget.Press(); return; }
+        {
+            finishTarget.Press();
+            return;
+        }
         if (lobbyTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        { lobbyTarget.Interact(LocalAvatar); return; }
+        {
+            lobbyTarget.Interact(LocalAvatar);
+            return;
+        }
         if (doorTarget != null && LocalAvatar != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        { HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Use(doorTarget, LocalAvatar); return; }
+        {
+            HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Use(doorTarget, LocalAvatar);
+            return;
+        }
 
         if (monkeyTarget != null && !monkeyTarget.IsHeld && Keyboard.current?.eKey.wasPressedThisFrame == true)
         {
@@ -353,7 +446,7 @@ public class PlayerPickupInteractor : MonoBehaviour
 
         if (target != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
-            if(target.GetComponent<PhotoCameraPickup>()!=null&&PhotoCamera?.Owned==true)return;
+            if (target.GetComponent<PhotoCameraPickup>() != null && PhotoCamera?.Owned == true) return;
             ClothingPickup clothing = target.GetComponent<ClothingPickup>();
             if (clothing != null && !clothing.CanCollect(gameObject)) return;
             PickupItem collected = target;
@@ -364,11 +457,18 @@ public class PlayerPickupInteractor : MonoBehaviour
             if (localPlayer != null && online)
                 localPlayer.RequestPickup(networkPickup, targetPoint);
             else if (!online)
-                collected.PickUp(gameObject); // одиночка: вещь уходит в комплект того, кто подобрал
+                collected.PickUp(gameObject);
         }
     }
 
-    private void ClearPickup() { if (target != null) target.SetTargeted(false); target = null; mannequinTarget = null; finishTarget = null; cartTarget = null; }
+    private void ClearPickup()
+    {
+        if (target != null) target.SetTargeted(false);
+        target = null;
+        mannequinTarget = null;
+        finishTarget = null;
+        cartTarget = null;
+    }
 
     private void UseDoorsWithFood()
     {
@@ -470,6 +570,7 @@ public class PlayerPickupInteractor : MonoBehaviour
         if (localPlayer != null) localPlayer.RequestRescue(index, slot, holding);
         else executions.Rescue(avatar, index, slot, holding);
     }
+
     private void UseCart(ShoppingCart cart, bool sit, bool launch)
     {
         if (localPlayer != null) localPlayer.RequestCart(cart, sit, launch);
@@ -479,6 +580,7 @@ public class PlayerPickupInteractor : MonoBehaviour
             else cart.TryUse(LocalAvatar, sit);
         }
     }
+
     private void LateUpdate()
     {
         if (hud == null) hud = GameHud.Find(this);
@@ -503,7 +605,11 @@ public class PlayerPickupInteractor : MonoBehaviour
                 : "You're riding! E / Space — hop out • G — storage");
             return;
         }
-        if(PhotoCamera?.Equipped==true){hud.HidePrompt();return;}
+        if (PhotoCamera?.Equipped == true)
+        {
+            hud.HidePrompt();
+            return;
+        }
         if (captiveTarget != null)
         {
             PigCapture captive = captiveTarget.Occupant(captiveSlot);
@@ -556,7 +662,8 @@ public class PlayerPickupInteractor : MonoBehaviour
         }
         string text = null;
         if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) text = "Space / Ctrl — leave ball form";
-        else if (PlayerBodyCarry.ForHolder(LocalAvatar) != null) text = cartTarget != null ? "E — place body in cart" : "E / RMB — put down body";
+        else if (PlayerBodyCarry.ForHolder(LocalAvatar) != null)
+            text = cartTarget != null ? "E — place body in cart" : "E / RMB — put down body";
         else if (PlayerBallForm.ForHolder(LocalAvatar) != null) text = "LMB — throw player ball · E / RMB — put down";
         else if (lockerPhotoTarget?.Image != null) text = "E — enlarge photo";
         else if (bodyTarget != null) text = "E — carry body · put it in a loaded cart and bring it to the lift";
@@ -594,14 +701,21 @@ public class PlayerPickupInteractor : MonoBehaviour
 
     private void OnDisable()
     {
-        captiveTarget = null; captiveSlot = -1; pepperTarget = null;
+        captiveTarget = null;
+        captiveSlot = -1;
+        pepperTarget = null;
         HoldRescue(LocalAvatar);
         foodTarget = null;
         ResetFoodInteraction();
         if (target != null) target.SetTargeted(false);
         target = null;
         mannequinTarget = null;
-        finishTarget = null; cartTarget = null;
-        if (hud != null) { hud.SetCrosshair(false); hud.HidePrompt(); }
+        finishTarget = null;
+        cartTarget = null;
+        if (hud != null)
+        {
+            hud.SetCrosshair(false);
+            hud.HidePrompt();
+        }
     }
 }

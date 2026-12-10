@@ -1,0 +1,18 @@
+using TMPro;
+using UnityEngine;
+
+public static class HudView
+{
+    public static void Fill(RectTransform bar, float share)
+    {
+        if (bar == null) return;
+        bar.anchorMin = Vector2.zero;
+        bar.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
+        bar.offsetMin = bar.offsetMax = Vector2.zero;
+    }
+
+    public static void Write(TMP_Text label, string text)
+    {
+        if (label != null && label.text != text) GameLanguage.SetLiteral(label, text);
+    }
+}

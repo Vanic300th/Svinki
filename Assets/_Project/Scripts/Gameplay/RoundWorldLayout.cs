@@ -5,8 +5,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-/// <summary>The host selects reachable, clear positions once per scene load. Existing network
-/// transforms replicate NPC/cart poses; dynamically spawned toys/cameras carry their spawn pose.</summary>
 public sealed class RoundWorldLayout : MonoBehaviour
 {
     public struct Placement { public string Name; public Vector3 Position; public float Radius; }
@@ -20,7 +18,6 @@ public sealed class RoundWorldLayout : MonoBehaviour
     private NavMeshPath path;
     private Vector3 entrance;
     public int Seed { get; private set; }
-    public IReadOnlyList<Placement> Placements => placements;
     public static RoundWorldLayout Begin(Scene scene)
     {
         if (NetworkLobby.Instance != null && !NetworkLobby.Instance.Offline && !NetworkLobby.Instance.IsHost) return null;
@@ -56,14 +53,13 @@ public sealed class RoundWorldLayout : MonoBehaviour
         if (!NavMesh.SamplePosition(new Vector3(0, 0, -3), out var start, 4, NavMesh.AllAreas))
             throw new InvalidOperationException("Round spawn requires a connected store NavMesh.");
         entrance = start.position;
-        // Large carts are placed first, so they get enough clearance for their basket and handle.
         foreach (var target in targets.OrderByDescending(t => t.GetComponent<ShoppingCart>() != null))
         {
             bool cart = target.GetComponent<ShoppingCart>() != null;
             if (!TryTakePoint(target.name, cart ? 1.5f : .65f, out var point))
                 throw new InvalidOperationException("Could not find a safe round spawn for " + target.name);
             var rotation = Quaternion.Euler(0, (float)random.NextDouble() * 360, 0);
-            point.y += pivotHeights[target]; // Preserve authored pivot height, not an arbitrary model centre.
+            point.y += pivotHeights[target];
             var agent = target.GetComponent<NavMeshAgent>();
             if (agent != null && agent.enabled && agent.isOnNavMesh) agent.Warp(point);
             target.SetPositionAndRotation(point, rotation);

@@ -11,7 +11,6 @@ public sealed class LobbyTelevision : LobbyMediaPlayer
     private YouTubePlayback youtube;
     private int youtubeVersion = -1;
     private float nextBrowserFrame;
-    public bool UsesYouTube => youtube != null;
     public override Texture LocalPreview => target;
     public override LobbyMediaKind Kind => LobbyMediaKind.Video;
     protected override void Awake()
@@ -46,14 +45,12 @@ public sealed class LobbyTelevision : LobbyMediaPlayer
         var local = PlayerRegistry.Players.FirstOrDefault(p => p != null && p.IsLocal);
         if (visible && local != null && (youtube.NativeIntent == 1 && !State.Playing || youtube.NativeIntent == 2 && State.Playing)) Request(local, LobbyAction.PlayPause);
         if (visible && local != null && youtube.NativeIntent == 3 && State.Duration > 0 && System.Math.Abs(youtube.NativePosition - Position) > 2) Request(local, LobbyAction.Seek, index: Mathf.Clamp(Mathf.RoundToInt((float)youtube.NativePosition), 0, Mathf.FloorToInt((float)State.Duration)));
-        // The host owns completion; clients can independently pause when the screen leaves their view.
         if (Authority && State.Playing && State.Duration > 0 && Position >= State.Duration) Finished();
         return true;
     }
     private bool VisibleTo(Camera camera)
     {
         if (!GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(camera), screen.bounds)) return false;
-        // Require at least half of the projected screen to be inside the viewport before autoplay.
         var bounds = screen.bounds; var minimum = new Vector2(float.PositiveInfinity, float.PositiveInfinity); var maximum = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
         for (int i = 0; i < 8; i++)
         {

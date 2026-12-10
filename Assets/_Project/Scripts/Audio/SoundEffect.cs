@@ -1,10 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Один игровой звук: варианты клипа + разброс громкости и высоты тона.
-/// Создаётся как ассет (Create → Svinki → Audio → Sound Effect) и настраивается в инспекторе.
-/// Проигрывается через AudioSource, который стоит на объекте в префабе или сцене.
-/// </summary>
 [CreateAssetMenu(fileName = "New Sound", menuName = "Svinki/Audio/Sound Effect")]
 public sealed class SoundEffect : ScriptableObject
 {
@@ -24,7 +19,6 @@ public sealed class SoundEffect : ScriptableObject
 
     public bool HasClips => clips != null && clips.Length > 0;
 
-    /// <summary>Проиграть случайный вариант на источнике. volumeScale умножает громкость.</summary>
     public bool Play(AudioSource source, float volumeScale = 1f)
     {
         if (source == null || !source.isActiveAndEnabled || !HasClips) return false;

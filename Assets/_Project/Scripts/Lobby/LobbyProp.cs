@@ -65,7 +65,6 @@ public sealed class LobbyProp : LobbyInteractable
         body.interpolation = RigidbodyInterpolation.Interpolate;
         if (kind == LobbyPropKind.Puck)
         {
-            // A box catches on rails as it spins; use a flat, round convex collider.
             var box = shape as BoxCollider;
             if (box != null)
             {
@@ -168,7 +167,6 @@ public sealed class LobbyProp : LobbyInteractable
             if (!playBounds.Contains(transform.position)) { outsideSince += delta; if (transform.position.y < -8 || outsideSince >= resetAfterSeconds) ResetHome(); }
             else outsideSince = 0;
             if (kind == LobbyPropKind.Dart && !body.isKinematic && body.linearVelocity.sqrMagnitude > 1) body.rotation = Quaternion.LookRotation(body.linearVelocity);
-            // Sleeping props have no pose changes, hence no traffic. Moving props are sampled by one manager at 10 Hz.
             if (NetworkObject != null && IsServerInitialized && (pose.Value.Position - transform.position).sqrMagnitude > .0001f ||
                 NetworkObject != null && IsServerInitialized && Quaternion.Angle(pose.Value.Rotation, transform.rotation) > .5f) SendPose();
         }
@@ -211,8 +209,6 @@ public sealed class LobbyProp : LobbyInteractable
     {
         if (kind == LobbyPropKind.Puck && Authority && holder == null && !body.isKinematic)
         {
-            // Unity suppresses restitution below the global bounce threshold.
-            // Keep slow hockey shots bouncing without changing other lobby physics.
             for (int i = 0; i < collision.contactCount; i++)
             {
                 var contact = collision.GetContact(i);

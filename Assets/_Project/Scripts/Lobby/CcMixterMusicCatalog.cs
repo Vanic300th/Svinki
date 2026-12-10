@@ -4,9 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
-using UnityEngine.Networking;
 
-/// <summary>Official Query API. Only CC BY full audio; no HTML scraping or account keys.</summary>
 public sealed class CcMixterMusicCatalog : IMusicCatalogProvider
 {
     private const string Api = "https://ccmixter.org/api/query?f=json&lic=by&limit=12";
@@ -36,7 +34,6 @@ public sealed class CcMixterMusicCatalog : IMusicCatalogProvider
         yield return Json(Api + "&ids=" + input.Id, (rows, error) =>
         {
             CatalogTrack track = rows?.Count == 1 ? Read(rows[0]) : null;
-            // The host validates the actual license and file, never client-supplied metadata.
             if (track != null && track.Url != input.Url) track = null;
             result(track, error ?? (track == null ? "Track unavailable, unsupported, or not licensed CC BY" : null));
         });
@@ -71,41 +68,23 @@ public sealed class CcMixterMusicCatalog : IMusicCatalogProvider
                 int duration = minutes * 60 + seconds;
                 if (duration < 30 || duration > 1800) continue;
                 string featuring = row["upload_extra"]?.Value<string>("featuring");
-                string credit = Limit(artist, 120) + (string.IsNullOrWhiteSpace(featuring) ? "" : " feat. " + Limit(featuring, 160));
+                string credit = MusicCatalogs.Limit(artist, 120)
+                    + (string.IsNullOrWhiteSpace(featuring) ? "" : " feat. " + MusicCatalogs.Limit(featuring, 160));
                 string version = uri.AbsolutePath.Split('/')[3];
-                return new CatalogTrack { Id = media.Id, Title = Limit(title, 160), Artist = Limit(artist, 120), Credit = credit,
+                return new CatalogTrack { Id = media.Id, Title = MusicCatalogs.Limit(title, 160), Artist = MusicCatalogs.Limit(artist, 120), Credit = credit,
                     Url = media.Url, Source = media.Url, StreamUrl = audio, Duration = duration,
                     LicenseUrl = "https://creativecommons.org" + uri.AbsolutePath, LicenseName = "CC BY " + version };
             }
         }
-        catch (Exception) { } // Untrusted metadata must fail closed, including unexpected JSON types.
+        catch (Exception) { }
         return null;
     }
 
-    private static string Limit(string value, int size) => value.Length > size ? value.Substring(0, size) : value;
     private static bool SafeAudioUrl(string value) => value != null && value.Length <= 2048 &&
         Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.IsDefaultPort &&
         uri.Host == "ccmixter.org" && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0 &&
         uri.AbsolutePath.StartsWith("/content/", StringComparison.Ordinal) && uri.AbsolutePath.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase);
 
-    private static IEnumerator Json(string url, Action<JArray, string> result)
-    {
-        using (var request = UnityWebRequest.Get(url))
-        {
-            request.timeout = 12; request.redirectLimit = 3;
-            request.SetRequestHeader("Accept", "application/json");
-            var operation = request.SendWebRequest();
-            while (!operation.isDone)
-            {
-                if (request.downloadedBytes > 512 * 1024) { request.Abort(); break; }
-                yield return null;
-            }
-            if (request.result != UnityWebRequest.Result.Success || request.downloadedBytes > 512 * 1024)
-            { result(null, "ccMixter unavailable. Try again later."); yield break; }
-            JArray rows = null; string error = null;
-            try { rows = JArray.Parse(request.downloadHandler.text); }
-            catch (Exception) { error = "ccMixter returned an invalid response"; }
-            result(rows, error);
-        }
-    }
+    private static IEnumerator Json(string url, Action<JArray, string> result) => MusicCatalogs.Fetch(url, JArray.Parse,
+        "ccMixter unavailable. Try again later.", "ccMixter returned an invalid response", result);
 }

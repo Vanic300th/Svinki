@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using System.Collections.Generic;
 
-// A local headless skin shares the world character's bones; peers and mirrors keep the full model.
 [DisallowMultipleComponent, DefaultExecutionOrder(200)]
 public sealed class FirstPersonBody : MonoBehaviour
 {

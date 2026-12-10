@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Shows the captured end-of-round outfits rather than the players' live inventory.</summary>
 public sealed class OutfitResultsView : MonoBehaviour
 {
     [Serializable] private sealed class Metric
@@ -102,22 +101,8 @@ public sealed class OutfitResultsView : MonoBehaviour
         }
         for (int i = 0; i < players.Length; i++) players[i].targetGraphic.color = ProjectSvinSkin.Selection(i == index);
         ClearModel();
-        var prefab = Resources.Load<GameObject>("Pigs/PigAvatar");
-        if (prefab == null) return;
-        model = Instantiate(prefab, studio.transform);
-        model.name = "Presented outfit";
-        var motion = model.GetComponent<PigMotion>(); if (motion != null) motion.enabled = false;
-        var appearance = model.GetComponent<PigAppearance>();
-        appearance?.Apply(entry.appearance);
-        var rules = OutfitRatingCatalog.Load();
-        foreach (string asset in entry.clothing)
-        {
-            var definition = rules?.FindClothing(asset); if (definition == null) continue;
-            var holder = new GameObject(definition.DisplayName);
-            if (!PigClothingBinding.TryAttach(definition, appearance.ModelRoot, holder.transform)) Destroy(holder);
-        }
-        foreach (Transform part in model.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = studioLayer;
-        if (entry.eliminated) { model.name = "Presented ghost pig"; model.AddComponent<RunwayGhost>().Apply(); }
+        model = PresentedPig.Build(entry, studio.transform, studioLayer, "Presented outfit", "Presented ghost pig");
+        if (model == null) return;
         yaw = 0; Rotate(0);
     }
 

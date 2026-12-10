@@ -40,12 +40,10 @@ public sealed partial class NetworkLobby : MonoBehaviour
     public int LastLobbyAnomalyRound { get; set; }
     public int LobbyAnomalyChoice { get; set; }
     public const float ReconnectGrace = 60f;
-    public const int ProtocolVersion = 49;
+    public const int ProtocolVersion = 50;
     public static NetworkLobby Instance { get; private set; }
     [SerializeField] private NetworkObject playerPrefab;
     [SerializeField] private GameObject offlinePlayerPrefab;
-    [SerializeField] private Font menuFont;
-    public Font MenuFont => menuFont;
     [SerializeField] private ushort defaultPort = 7770;
     public SessionSnapshot Snapshot { get; private set; } = new SessionSnapshot();
     public string Status { get; private set; } = "Create a lobby or join with a friend's code.";
@@ -55,8 +53,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
     public bool Busy { get; private set; }
     public bool Offline { get; private set; }
     private OutfitRoundResults roundResults, offlineResults;
-    // JsonUtility materializes empty inline classes when a null result crosses the wire.
-    // The session phase determines whether that payload is an actual report.
     public OutfitRoundResults Results => Offline ? (offlineResults != null && offlineResults.round > 0 ? offlineResults : null) :
         Snapshot.phase == SessionPhase.Results || Snapshot.phase == SessionPhase.Returning ? Snapshot.results : null;
     public bool MenuVisible { get; set; } = true;
@@ -116,7 +112,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         manager = GetComponent<NetworkManager>(); multipass = GetComponent<Multipass>();
-        // Cleanup can run before online authentication selects the EOS transport.
         multipass.SetClientTransport<Tugboat>();
         eos = gameObject.AddComponent<EosSession>();
         eos.SessionClosed += EndFromService;
@@ -241,21 +236,13 @@ public sealed partial class NetworkLobby : MonoBehaviour
         }
         catch (Exception error) { Busy = false; EndFromService(error.Message); }
     }
-    private string DebugIdentity()
-    {
-        string[] args = Environment.GetCommandLineArgs(); int i = Array.IndexOf(args, "--profile");
-        string key = "svinki.local-id." + (i >= 0 && i + 1 < args.Length ? args[i + 1] : Application.isEditor ? "editor" : "build");
-        string id = PlayerPrefs.GetString(key, "");
-        if (string.IsNullOrEmpty(id)) { id = Guid.NewGuid().ToString("N"); PlayerPrefs.SetString(key, id); PlayerPrefs.Save(); }
-        return id;
-    }
+    private string DebugIdentity() => LocalProfile.StoredId("svinki.local-id." + LocalProfile.Name(Application.isEditor ? "editor" : "build"));
     private static string CleanNickname(string value) => string.IsNullOrWhiteSpace(value) ? "Pig" : new string(value.Trim().Where(c => !char.IsControl(c) && c != '<' && c != '>').Take(24).ToArray());
     public void Ready(bool value) => Send(SessionAction.Ready, value);
     public void StartRound() => Send(SessionAction.Start);
     public void EndRound() => FinishReady(true);
     public void FinishReady(bool value)
     {
-        // Readiness is physical occupancy. Legacy UI/network requests cannot bypass the lift countdown.
     }
 
     private void PresentOfflineOutfit()
@@ -375,15 +362,11 @@ public sealed partial class NetworkLobby : MonoBehaviour
                 }
                 break;
             case SessionAction.Ready:
-                // Readiness is physical lift occupancy, checked by the host.
-                // A client cannot bypass it with the old menu broadcast.
                 break;
             case SessionAction.Start:
-                // Only the server lift countdown may start a run.
                 break;
             case SessionAction.EndRound:
             case SessionAction.FinishReady:
-                // The host derives finish readiness from lift occupancy, never client requests.
                 break;
             case SessionAction.RunwayReact:
                 if (phase == SessionPhase.Results && Time.unscaledTime >= caller.NextReaction && ReactionText(request.Target).Length > 0)
@@ -468,7 +451,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
         DespawnSessionAvatars();
         ResetRoundPhotos();
         foreach (Member member in members.Values) { member.Spectator = false; member.FinishReady = false; member.Eliminated = false; }
-        // One host runs one round. NavMesh collider collection requires the default physics world.
         var data = new SceneLoadData(SelectedGameScene) { ReplaceScenes = ReplaceOption.OnlineOnly };
         data.Options.AllowStacking = false;
         manager.SceneManager.LoadConnectionScenes(connections.Keys.ToArray(), data);
@@ -476,7 +458,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
     }
     private void OnLoadEnd(SceneLoadEndEventArgs args)
     {
-        // Additive FishNet loads otherwise keep the bright Lobby RenderSettings active.
         Scene presentation = args.LoadedScenes.FirstOrDefault(scene => SessionGameModes.IsGameplayScene(scene.name) || scene.name == FriendslopSceneName);
         if (!presentation.IsValid())
             foreach (string skipped in args.SkippedSceneNames.Where(SessionGameModes.IsGameplayScene))
@@ -546,7 +527,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
     {
         var rules = OutfitRatingCatalog.Load();
         if (rules == null) { Report("Outfit rating rules could not be found."); return; }
-        // Capture the server's inventories before anything is despawned or a thief changes them.
         var entries = members.Values.Where(p => !p.Spectator && p.Avatar != null).Select(p =>
             OutfitRoundResults.Rate(rules, p.Id, p.Name, p.Appearance, p.Avatar.GetComponent<PlayerOutfit>().Items,
                 p.Eliminated || p.Avatar.GetComponent<NetworkPlayer>().IsDead))
@@ -640,7 +620,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
                 colorSlot = p.ColorSlot,
                 wantsGrandpa = p.WantsGrandpa, grandpaClassReady = p.GrandpaClassReady, grandpaRole = p.GrandpaRole, pigClassId = p.PigClassId, classPreviewId = p.ClassPreviewId,
                 connected = p.Connection != null, ready = p.Ready, spectator = p.Spectator,
-                reservation = Mathf.Max(0f, p.ReservedUntil - Time.unscaledTime), appearance = p.Appearance, finishReady = p.FinishReady, eliminated = p.Eliminated,
+                appearance = p.Appearance, finishReady = p.FinishReady, eliminated = p.Eliminated,
                 gameVote = p.GameVote, choosingGame = p.ChoosingGame }).ToArray()
         };
         string json = JsonUtility.ToJson(snapshot);
@@ -681,7 +661,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         }
         if (awaitingHello && Time.unscaledTime > connectionDeadline)
         { awaitingHello = false; EndFromService("The host did not respond. Check the code and connection, then try again."); }
-        if (Results == null && !ChoosingGrandpaRole && !ChoosingGrandpaClass && !SessionMenu.ConsumedEscape && !LockerPhotoViewer.ConsumedEscape && !LobbyPanel.ConsumedEscape && !AirHockeyControls.ConsumedEscape && !HowToPlay.ConsumedEscape && !PhotoAlbum.ConsumedEscape && !OutfitInventoryView.ConsumedEscape && !CartCargoView.ConsumedEscape && !InventoryOpen && !CargoOpen && !PlayerChat.ConsumedEscape && !EmoteWheel.ConsumedEscape && UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true && (Snapshot.phase == SessionPhase.Round || Snapshot.phase == SessionPhase.Lobby || Offline))
+        if (Results == null && !ChoosingGrandpaRole && !ChoosingGrandpaClass && !SessionMenu.ConsumedEscape && !WindowInput.EscapeConsumed && !InventoryOpen && !CargoOpen && UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true && (Snapshot.phase == SessionPhase.Round || Snapshot.phase == SessionPhase.Lobby || Offline))
         {
             MenuVisible = !MenuVisible;
             Cursor.lockState = MenuVisible ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = MenuVisible;
@@ -725,7 +705,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
             manager.ClientManager.StopConnection();
             if (hosting) manager.ServerManager.StopConnection(true);
         }
-        // FishNet resets its scene bookkeeping on shutdown; client-loaded scenes still need explicit cleanup.
         var stale = new List<Scene>();
         for (int i = 0; i < SceneManager.sceneCount; i++) { var scene = SceneManager.GetSceneAt(i); if (SessionGameModes.IsGameplayScene(scene.name) || scene.name == FriendslopSceneName) stale.Add(scene); }
         foreach (Scene scene in stale) if (scene.IsValid() && scene.isLoaded) await UnloadOffline(scene);

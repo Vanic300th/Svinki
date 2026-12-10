@@ -15,8 +15,6 @@ public sealed class HouseTrace
 [DisallowMultipleComponent]
 public sealed class HouseTraces : MonoBehaviour
 {
-    private static readonly List<HouseTraces> instances = new List<HouseTraces>();
-
     private readonly List<HouseTrace> traces = new List<HouseTrace>();
     private GrandpaTuning tuning;
 
@@ -31,16 +29,11 @@ public sealed class HouseTraces : MonoBehaviour
         }
     }
 
-    public static HouseTraces ForScene(Scene scene)
-    {
-        foreach (HouseTraces registry in instances)
-            if (registry != null && registry.gameObject.scene == scene) return registry;
-        return null;
-    }
+    public static HouseTraces ForScene(Scene scene) => SceneRegistry<HouseTraces>.ForScene(scene);
 
     private void Awake() => tuning = GrandpaTuning.Current;
-    private void OnEnable() { if (!instances.Contains(this)) instances.Add(this); }
-    private void OnDisable() => instances.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseTraces>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseTraces>.Remove(this);
 
     public HouseTrace Leave(Vector3 position, TraceKind kind)
     {
@@ -60,5 +53,5 @@ public sealed class HouseTraces : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instances.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseTraces>.Clear();
 }

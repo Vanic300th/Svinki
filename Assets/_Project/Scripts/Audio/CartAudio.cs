@@ -1,12 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Звуки тележки: качение (зацикленный звук, громкость и тон зависят от скорости)
-/// и скрип колёс поверх него раз в несколько секунд.
-/// Стоит на дочернем объекте "Audio" префаба тележки (Assets/_Project/Prefabs/Shopping Cart).
-/// Сеть не трогает: скорость берётся из ShoppingCart.Speed — у хоста из физики, у остальных игроков
-/// из движения тележки, которое уже синхронизируется. Поэтому тележку слышат все.
-/// </summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(180)]
 public sealed class CartAudio : MonoBehaviour
 {
@@ -39,11 +32,7 @@ public sealed class CartAudio : MonoBehaviour
     [Header("Отладка")]
     [SerializeField] private bool logEvents;
     public int SqueakCount { get; private set; }
-    /// <summary>Сглаженная скорость, по которой считается звук (для проверки).</summary>
-    public float AudibleSpeed => speed;
 
-    // Тележку переставляют на новое место в начале раунда и при падении под карту:
-    // у остальных игроков это выглядит как огромная скорость на пару кадров. Такое не озвучиваем.
     private const float TeleportSpeed = 15f;
 
     private ShoppingCart cart;
@@ -59,7 +48,7 @@ public sealed class CartAudio : MonoBehaviour
     private void OnEnable()
     {
         speed = 0f; wasMoving = false;
-        quietUntil = Time.time + 1f; // старт сцены и подключение к игре: тележки встают на свои места
+        quietUntil = Time.time + 1f;
         if (rolling != null) { rolling.volume = 0f; rolling.Stop(); }
     }
 
@@ -89,14 +78,13 @@ public sealed class CartAudio : MonoBehaviour
             if (rolling.isPlaying) rolling.Stop();
             return;
         }
-        // Плавно входим от нуля на половине минимальной скорости, чтобы звук не включался щелчком.
         float fadeIn = Mathf.InverseLerp(minSpeed * 0.5f, minSpeed, speed);
         rolling.volume = Mathf.Lerp(volume.x, volume.y, t) * fadeIn;
         rolling.pitch = Mathf.Lerp(pitch.x, pitch.y, t);
         if (!rolling.isPlaying)
         {
             rolling.clip = rollingLoop;
-            rolling.time = Random.Range(0f, rollingLoop.length); // разные тележки не звучат одинаково
+            rolling.time = Random.Range(0f, rollingLoop.length);
             rolling.Play();
         }
     }
@@ -104,7 +92,6 @@ public sealed class CartAudio : MonoBehaviour
     private void UpdateSqueak(float now, float t)
     {
         bool moving = speed >= squeakMinSpeed;
-        // Первый скрип — не сразу после старта, а через случайную паузу.
         if (moving && !wasMoving) nextSqueak = now + Random.Range(0.4f, Mathf.Max(0.4f, squeakInterval.x));
         wasMoving = moving;
         if (!moving || now < nextSqueak) return;

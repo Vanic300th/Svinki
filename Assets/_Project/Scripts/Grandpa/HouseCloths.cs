@@ -28,22 +28,12 @@ public sealed class HouseCloths : MonoBehaviour
         public bool Unusable;
     }
 
-    private struct Walker
-    {
-        public Vector3 Position;
-        public Vector3 Velocity;
-        public float Radius;
-        public float Height;
-    }
-
     private const int FewestFolds = 4;
     private const int MostFolds = 16;
     private const int ColumnsPerFold = 2;
     private const float ColumnStep = 0.01f;
     private const float PigRadius = 0.45f;
     private const float PigHeight = 2f;
-    private const float GrandpaRadius = 0.75f;
-    private const float GrandpaHeight = 3.7f;
     private const float Gravity = 9.81f;
     private const float ShortestLength = 0.3f;
     private const float PinnedBelow = 0.02f;
@@ -53,9 +43,7 @@ public sealed class HouseCloths : MonoBehaviour
     private const float Catch = 10f;
     private const float LongestStep = 0.05f;
     private const float SidewaysEnough = 0.05f;
-    private const float TeleportStep = 1.5f;
     private const float WallSearch = 1f;
-    private const float GrandpaSearchInterval = 1f;
 
     [SerializeField] private MeshFilter[] cloths = new MeshFilter[0];
     [Tooltip("Where each cloth can be touched, in world space. Same order as the cloths.")]
@@ -65,9 +53,7 @@ public sealed class HouseCloths : MonoBehaviour
     [Tooltip("Hangs all the way around a table, so its two ends are neighbours. Same order as the cloths.")]
     [SerializeField] private bool[] rings = new bool[0];
 
-    private readonly List<PlayerAvatar> pigs = new List<PlayerAvatar>();
-    private readonly List<Walker> walkers = new List<Walker>();
-    private readonly Dictionary<Transform, Vector3> before = new Dictionary<Transform, Vector3>();
+    private readonly HouseWalkers walkers = new HouseWalkers(PigRadius, PigHeight);
     private readonly List<Vector2> marks = new List<Vector2>();
     private readonly HashSet<int> columns = new HashSet<int>();
     private readonly Vector3[] local = new Vector3[MostFolds];
@@ -75,18 +61,6 @@ public sealed class HouseCloths : MonoBehaviour
     private readonly int[] counts = new int[MostFolds];
     private Cloth[] states;
     private GrandpaTuning tuning;
-    private Transform grandpa;
-    private float nextGrandpaSearch;
-
-    public int Count => cloths.Length;
-
-    public float Stir(int index)
-    {
-        if (states == null || index < 0 || index >= states.Length || states[index] == null || !states[index].Awake) return 0f;
-        float most = 0f;
-        foreach (Vector3 offset in states[index].Offsets) most = Mathf.Max(most, offset.magnitude);
-        return most;
-    }
 
     private void Awake()
     {
@@ -112,7 +86,7 @@ public sealed class HouseCloths : MonoBehaviour
     {
         float deltaTime = Mathf.Min(Time.deltaTime, LongestStep);
         if (deltaTime <= 0f) return;
-        Gather(deltaTime);
+        walkers.Gather(gameObject.scene, deltaTime);
         for (int i = 0; i < cloths.Length; i++)
         {
             Cloth cloth = states[i];
@@ -127,48 +101,10 @@ public sealed class HouseCloths : MonoBehaviour
         }
     }
 
-    private void Gather(float deltaTime)
-    {
-        walkers.Clear();
-        PlayerRegistry.GetPlayers(gameObject.scene, pigs);
-        if (before.Count > pigs.Count + 1) before.Clear();
-        foreach (PlayerAvatar pig in pigs)
-            if (pig != null) Note(pig.transform, PigRadius, PigHeight, deltaTime);
-        if (grandpa == null && Time.unscaledTime >= nextGrandpaSearch)
-        {
-            nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-            foreach (GrandpaAnimator candidate in FindObjectsByType<GrandpaAnimator>())
-            {
-                if (candidate.gameObject.scene != gameObject.scene) continue;
-                grandpa = candidate.transform;
-                break;
-            }
-        }
-        if (grandpa != null) Note(grandpa, GrandpaRadius, GrandpaHeight, deltaTime);
-    }
-
-    private void Note(Transform body, float radius, float height, float deltaTime)
-    {
-        Vector3 position = body.position;
-        Vector3 velocity = Vector3.zero;
-        if (before.TryGetValue(body, out Vector3 last))
-        {
-            Vector3 step = position - last;
-            step.y = 0f;
-            if (step.sqrMagnitude <= TeleportStep * TeleportStep) velocity = step / deltaTime;
-        }
-        before[body] = position;
-        walkers.Add(new Walker { Position = position, Velocity = velocity, Radius = radius, Height = height });
-    }
-
     private bool Touched(int index)
     {
-        foreach (Walker walker in walkers)
-        {
-            var body = new Bounds(walker.Position + Vector3.up * (walker.Height * 0.5f),
-                new Vector3(walker.Radius * 2f, walker.Height, walker.Radius * 2f));
-            if (areas[index].Intersects(body)) return true;
-        }
+        foreach (HouseWalkers.Walker walker in walkers.All)
+            if (areas[index].Intersects(walker.Body)) return true;
         return false;
     }
 
@@ -289,7 +225,7 @@ public sealed class HouseCloths : MonoBehaviour
             speed += pull * deltaTime;
 
             Vector3 point = cloth.Anchors[fold] + offset;
-            foreach (Walker walker in walkers)
+            foreach (HouseWalkers.Walker walker in walkers.All)
             {
                 if (walker.Position.y > area.max.y || walker.Position.y + walker.Height < area.min.y) continue;
                 Vector3 away = point - walker.Position;

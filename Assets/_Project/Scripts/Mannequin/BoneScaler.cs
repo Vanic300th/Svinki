@@ -1,11 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Меняет пропорции модели: каждый кадр после анимации выставляет выбранным костям свой масштаб.
-/// Масштаб кости тянет за собой всё, что ниже по иерархии: голова ×1.25 — крупная голова,
-/// бедро ×0 — нога «схлопывается». Множитель считается от исходного масштаба кости в префабе.
-/// </summary>
-[DefaultExecutionOrder(50)] // после анимации и MannequinAnimator, до проверки видимости (100)
+[DefaultExecutionOrder(50)]
 public sealed class BoneScaler : MonoBehaviour
 {
     [System.Serializable]

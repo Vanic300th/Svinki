@@ -32,8 +32,6 @@ public static partial class PigClothingFit
                 Vector3.Lerp(Rebound, other.Rebound, t));
     }
 
-    // Fit a continuous cloth panel using the skin's actual shoulder and sleeve junctions.
-    // The neckline, cuffs and hem are the only openings cut into the panel.
     private static void BuildTorsoShell(Mesh mesh, Matrix4x4 toRoot, Material[] materials, string style,
         Transform[] bones, Vector3[] body, Vector3[] normals, BoneWeight[] bodyWeights,
         Transform[] bodyBones, int[] triangles, Mesh bodyMesh, Matrix4x4 bodyToPig)

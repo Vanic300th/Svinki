@@ -2,7 +2,6 @@ using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
 
-/// <summary>One quiet anomaly choice between rounds. No roaming brain or combat component.</summary>
 public sealed class LobbyAnomalyManager : NetworkBehaviour
 {
     [SerializeField] private LobbyAnomalyEvent[] events;

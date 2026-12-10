@@ -59,7 +59,7 @@ public sealed class LockerPhotoViewer : MonoBehaviour
     {
         if (!panel.activeSelf) return;
         if (photo.texture == null) { Close(); return; }
-        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) { escapeFrame = Time.frameCount; Close(); }
+        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) { escapeFrame = Time.frameCount; WindowInput.ConsumeEscape(); Close(); }
     }
 
     private void Close()

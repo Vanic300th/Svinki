@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Server-approved physics fall and automatic recovery, with a short stun immunity.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(PlayerRagdoll)), DefaultExecutionOrder(150)]
 public sealed class PlayerKnockdown : MonoBehaviour
 {
@@ -22,7 +21,6 @@ public sealed class PlayerKnockdown : MonoBehaviour
     public Vector3 HeadPosition => head != null ? head.position : transform.position + Vector3.up * (.45f * PigScale);
     public Vector3 EyePosition => Vector3.Lerp(transform.position + Vector3.up * (GrayboxPlayerController.StandingEye * PigScale),
         HeadPosition + Vector3.up * (.15f * PigScale), VisualAmount);
-    public float EyeHeight => Mathf.Clamp(EyePosition.y - transform.position.y, .2f * PigScale, GrayboxPlayerController.StandingEye * PigScale);
     public bool CanFall => !IsDead && !IsDown && Time.time >= immuneUntil && isActiveAndEnabled;
 
     private void Awake()
@@ -44,7 +42,6 @@ public sealed class PlayerKnockdown : MonoBehaviour
         return true;
     }
 
-    // Called only by an authoritative NPC attack, never by a client damage RPC.
     public bool TryMannequinHit(Vector3 impactDirection)
     {
         if (!CanFall || NetworkLobby.Instance?.Results != null) return false;
@@ -103,7 +100,7 @@ public sealed class PlayerKnockdown : MonoBehaviour
     {
         if (frame.FallId < FallId) return;
         if (IsDown && frame.FallId == FallId) ragdoll.Receive(frame);
-        else if (frame.FallId > FallId) pendingFrame = frame; // RPC may arrive before the SyncVar.
+        else if (frame.FallId > FallId) pendingFrame = frame;
     }
 
     public RagdollFrame CaptureRagdoll() => ragdoll.Capture(FallId);

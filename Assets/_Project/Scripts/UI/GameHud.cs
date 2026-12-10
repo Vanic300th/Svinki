@@ -2,10 +2,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// HUD поверх игры (префаб Assets/_Project/Prefabs/UI/GameHUD): прицел, подсказка, фонарик, уведомления.
-/// Объекты собраны в префабе руками; скрипты игры только меняют текст и включают/выключают их.
-/// </summary>
 [DisallowMultipleComponent]
 public sealed class GameHud : MonoBehaviour
 {
@@ -35,7 +31,6 @@ public sealed class GameHud : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => active.Clear();
 
-    /// <summary>HUD из той же сцены, что и объект; если такого нет — любой включённый.</summary>
     public static GameHud Find(Component near)
     {
         GameHud any = null;
@@ -50,14 +45,13 @@ public sealed class GameHud : MonoBehaviour
 
     private void Awake()
     {
-        // В префабе всё включено, чтобы было видно при редактировании; в игре показываем по запросу.
-        Show(crosshair, false);
+        ScreenView.Show(crosshair, false);
         ProjectSvinConsole.Hud(prompt);
         ProjectSvinConsole.Hud(flashlight);
         ProjectSvinConsole.Hud(notification);
-        Show(prompt, false);
-        Show(flashlight, false);
-        Show(notification, false);
+        ScreenView.Show(prompt, false);
+        ScreenView.Show(flashlight, false);
+        ScreenView.Show(notification, false);
     }
 
     private void OnEnable() { if (!active.Contains(this)) active.Add(this); }
@@ -74,22 +68,21 @@ public sealed class GameHud : MonoBehaviour
             notification.SetActive(false);
     }
 
-    public void SetCrosshair(bool visible) => Show(crosshair, visible);
+    public void SetCrosshair(bool visible) => ScreenView.Show(crosshair, visible);
 
-    /// <summary>Подсказка под прицелом. Пустая строка или null — спрятать.</summary>
     public void ShowPrompt(string text, float? eatingProgress = null, Vector2Int? foodBites = null)
     {
         if (string.IsNullOrEmpty(text)) { HidePrompt(); return; }
         if (promptView != null) promptView.Show(text, eatingProgress.HasValue);
         else SetText(promptText, text);
-        Show(prompt, true);
+        ScreenView.Show(prompt, true);
         SetEatingProgress(eatingProgress);
         SetBites(foodBites, eatingProgress);
     }
 
     public void HidePrompt()
     {
-        Show(prompt, false);
+        ScreenView.Show(prompt, false);
         SetEatingProgress(null);
         SetBites(null, null);
     }
@@ -107,7 +100,7 @@ public sealed class GameHud : MonoBehaviour
             BuildEatingRing();
         if (eatingProgressFill == null) return;
         if (progress.HasValue) eatingProgressFill.fillAmount = Mathf.Clamp01(progress.Value);
-        Show(eatingProgressFill.transform.parent.gameObject, progress.HasValue);
+        ScreenView.Show(eatingProgressFill.transform.parent.gameObject, progress.HasValue);
     }
 
     private void BuildEatingRing()
@@ -155,24 +148,18 @@ public sealed class GameHud : MonoBehaviour
     {
         if (visible && flashlightState != null) { if (flashlightState.Selected != isOn) flashlightState.Select(isOn); }
         else if (visible) SetText(flashlightText, isOn ? flashlightOn : flashlightOff);
-        Show(flashlight, visible);
+        ScreenView.Show(flashlight, visible);
     }
 
-    /// <summary>Сообщение сверху экрана на несколько секунд («Thief stole: …»).</summary>
     public void ShowNotification(string text, float seconds)
     {
         SetText(notificationText, text);
         notificationUntil = Time.time + seconds;
-        Show(notification, true);
+        ScreenView.Show(notification, true);
     }
 
     private static void SetText(TMP_Text label, string text)
     {
         if (label != null && label.text != text) GameLanguage.Set(label, text);
-    }
-
-    private static void Show(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
     }
 }

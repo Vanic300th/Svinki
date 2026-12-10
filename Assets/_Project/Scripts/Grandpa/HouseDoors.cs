@@ -6,27 +6,23 @@ using UnityEngine.SceneManagement;
 
 public sealed class HouseDoors : NetworkBehaviour
 {
-    private const float GrandpaSearchInterval = 1f;
     private const float BumpInterval = 0.2f;
     private const float BumpReach = 0.35f;
     private const float BumpHeight = 2.5f;
     private const float SwingStep = 0.01f;
     private const float SwingRest = 0.001f;
 
-    private static readonly List<HouseDoors> instances = new List<HouseDoors>();
-
     [SerializeField] private HouseDoor[] leaves = new HouseDoor[0];
 
     private readonly List<PlayerAvatar> pigs = new List<PlayerAvatar>();
+    private readonly SceneSearch<GrandpaBrain> grandpaSearch = new SceneSearch<GrandpaBrain>();
     private GrandpaTuning tuning;
-    private GrandpaBrain grandpa;
     private int[][] members = new int[0][];
     private bool[] open = new bool[0];
     private float[] shares = new float[0];
     private float[] speeds = new float[0];
     private bool[] heavy = new bool[0];
     private float[] busyUntil = new float[0];
-    private float nextGrandpaSearch;
     private float nextBump;
 
     public int Count => open.Length;
@@ -35,12 +31,7 @@ public sealed class HouseDoors : NetworkBehaviour
     private bool Networked => NetworkObject != null && IsServerInitialized;
     private bool Driving => OfflineMode || Networked;
 
-    public static HouseDoors ForScene(Scene scene)
-    {
-        foreach (HouseDoors registry in instances)
-            if (registry != null && registry.gameObject.scene == scene) return registry;
-        return null;
-    }
+    public static HouseDoors ForScene(Scene scene) => SceneRegistry<HouseDoors>.ForScene(scene);
 
     public bool IsOpen(HouseDoor leaf) => leaf != null && leaf.Set >= 0 && leaf.Set < open.Length && open[leaf.Set];
 
@@ -109,8 +100,8 @@ public sealed class HouseDoors : NetworkBehaviour
         }
     }
 
-    private void OnEnable() { if (!instances.Contains(this)) instances.Add(this); }
-    private void OnDisable() => instances.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseDoors>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseDoors>.Remove(this);
 
     public override void OnSpawnServer(NetworkConnection connection)
     {
@@ -176,16 +167,7 @@ public sealed class HouseDoors : NetworkBehaviour
 
     private void Bump()
     {
-        if (grandpa == null && Time.unscaledTime >= nextGrandpaSearch)
-        {
-            nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-            foreach (GrandpaBrain candidate in FindObjectsByType<GrandpaBrain>())
-            {
-                if (candidate.gameObject.scene != gameObject.scene) continue;
-                grandpa = candidate;
-                break;
-            }
-        }
+        GrandpaBrain grandpa = grandpaSearch.Find(gameObject.scene);
         if (grandpa == null || grandpa.State == GrandpaState.CheckHide) return;
         Vector3 feet = grandpa.transform.position;
         for (int set = 0; set < open.Length; set++)
@@ -283,5 +265,5 @@ public sealed class HouseDoors : NetworkBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instances.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseDoors>.Clear();
 }

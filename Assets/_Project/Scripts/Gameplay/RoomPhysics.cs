@@ -1,7 +1,6 @@
 using FishNet;
 using UnityEngine;
 
-// A stacked room has its own physics world on the server.
 public sealed class RoomPhysics : MonoBehaviour
 {
     private void OnEnable()

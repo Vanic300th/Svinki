@@ -30,8 +30,6 @@ public sealed class AirHockeyTable : LobbyInteractable
     public override bool Validate(PlayerAvatar player) => CanPlayFrom(player) && base.Validate(player);
     public int PreferredSide(PlayerAvatar player) => transform.InverseTransformPoint(player.Position).z <= 0 ? 0 : 1;
     public int Seat(PlayerAvatar player) => State.A == Identity(player) ? 0 : State.B == Identity(player) ? 1 : -1;
-    // Leave a puck diameter between a fully extended paddle and the rail.
-    // Otherwise the kinematic paddle can pin it against the static wall.
     private float HorizontalLimit => Mathf.Max(.1f, halfSize.x - .4f);
     private float EndLimit => Mathf.Max(.25f, halfSize.y - .3f);
     public Vector2 EncodePointer(Vector3 local, int side) => new Vector2(Mathf.InverseLerp(-HorizontalLimit, HorizontalLimit, local.x),
@@ -74,8 +72,6 @@ public sealed class AirHockeyTable : LobbyInteractable
         var next = State;
         if (Authority)
         {
-            // Closing the panel after walking away cannot send a proximity-validated Reset.
-            // Release stale seats here so a connected player cannot reserve a paddle forever.
             if (!CanKeepPaddle(next.A)) next.A = null;
             if (!CanKeepPaddle(next.B)) next.B = null;
             if (next.A != State.A || next.B != State.B) Set(next);

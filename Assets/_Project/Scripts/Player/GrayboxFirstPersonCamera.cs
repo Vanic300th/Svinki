@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(200)]
 public class GrayboxFirstPersonCamera : MonoBehaviour
@@ -55,7 +54,6 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
 
     private void Awake()
     {
-        // Своя 3D-модель остаётся видимой зеркалу, но не закрывает обзор от первого лица.
         int mirrorLayer = LayerMask.NameToLayer("LocalPlayerMirror");
         view = GetComponent<Camera>();
         carriedBlockers = Physics.DefaultRaycastLayers & ~LayerMask.GetMask("LocalPlayerMirror", "FirstPersonBody", "PigPreview", "UI", "TransparentFX");

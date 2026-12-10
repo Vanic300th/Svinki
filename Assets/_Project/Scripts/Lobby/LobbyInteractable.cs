@@ -3,7 +3,6 @@ using UnityEngine;
 
 public enum LobbyAction : byte { Toggle, AssignPhoto, ClearPhoto, PlayPause, Load, Seek, Stop, Skip, Reset, ClearBoard, Stroke, WearMemory, SelectGame, Previous }
 
-/// <summary>Routes new social objects through the existing player's owned FishNet RPC.</summary>
 public abstract class LobbyInteractable : NetworkBehaviour
 {
     public bool Authority => NetworkLobby.Instance?.Offline == true || NetworkObject != null && IsServerInitialized;
@@ -31,7 +30,6 @@ public abstract class LobbyInteractable : NetworkBehaviour
         Vector3 point = collider != null ? collider.ClosestPoint(player.EyePosition) : transform.position;
         var direction = point - player.EyePosition;
         if (!float.IsFinite(direction.x) || !float.IsFinite(direction.y) || !float.IsFinite(direction.z) || direction.sqrMagnitude > 4 * 4) return false;
-        // Distance alone would allow controlling the TV or somebody's locker through a wall.
         return direction.sqrMagnitude < .01f || !gameObject.scene.GetPhysicsScene().Raycast(player.EyePosition, direction.normalized,
             out var hit, direction.magnitude + .05f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || OwnsInteractionHit(hit.collider);
     }

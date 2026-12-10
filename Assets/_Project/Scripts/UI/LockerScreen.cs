@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
-public sealed class LockerScreen : MonoBehaviour
+public sealed class LockerScreen : LobbyScreen
 {
     [Header("Saved photos")]
     [SerializeField, Tooltip("The chosen saved photo. Clicking it enlarges it.")] private RawImage photo;
@@ -31,15 +31,6 @@ public sealed class LockerScreen : MonoBehaviour
     [SerializeField] private Button nextOutfit;
     [SerializeField] private Button wear;
 
-    [Header("Problems")]
-    [SerializeField, Tooltip("Problem with saved photos or outfits, shown in place of the help line.")] private GameObject notice;
-    [SerializeField] private TMP_Text noticeText;
-    [SerializeField, Tooltip("Shown while there is no problem to report.")] private GameObject help;
-
-    [Header("Footer")]
-    [SerializeField] private Button back;
-
-    public event Action Back;
     public event Action Enlarge;
     public event Action PreviousPhoto;
     public event Action NextPhoto;
@@ -52,16 +43,14 @@ public sealed class LockerScreen : MonoBehaviour
     public event Action NextOutfit;
     public event Action Wear;
 
-    private bool wired;
     private int shownIndex = -2, shownCount = -1, shownOutfit = -2, shownOutfits = -1, shownRound = -1, shownDoor = -1;
     private string shownItems, shownLanguage;
 
     public int SlotCount => slots.Length;
 
-    private void Wire()
+    protected override void Wire()
     {
-        if (wired) return;
-        wired = true;
+        base.Wire();
         enlarge.onClick.AddListener(() => Enlarge?.Invoke());
         previousPhoto.onClick.AddListener(() => PreviousPhoto?.Invoke());
         nextPhoto.onClick.AddListener(() => NextPhoto?.Invoke());
@@ -77,12 +66,11 @@ public sealed class LockerScreen : MonoBehaviour
         previousOutfit.onClick.AddListener(() => PreviousOutfit?.Invoke());
         nextOutfit.onClick.AddListener(() => NextOutfit?.Invoke());
         wear.onClick.AddListener(() => Wear?.Invoke());
-        back.onClick.AddListener(() => Back?.Invoke());
     }
 
     public void Open()
     {
-        Wire();
+        WireOnce();
         shownIndex = shownOutfit = -2;
         shownCount = shownOutfits = shownRound = shownDoor = -1;
         shownItems = shownLanguage = null;
@@ -128,13 +116,5 @@ public sealed class LockerScreen : MonoBehaviour
         shownOutfit = index; shownOutfits = count; shownRound = round; shownItems = items; shownLanguage = GameLanguage.Code;
         GameLanguage.Set(outfitTitle, "Outfit " + (index + 1) + " of " + count + " · round " + round);
         ScreenView.Literal(outfitItems, items);
-    }
-
-    public void ShowNotice(string text)
-    {
-        bool visible = !string.IsNullOrEmpty(text);
-        ScreenView.Show(notice, visible);
-        ScreenView.Show(help, !visible);
-        if (visible) GameLanguage.Set(noticeText, text);
     }
 }

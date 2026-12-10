@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
 
-[Serializable] public struct LobbyStroke { public uint Id; public string Player; public Vector2[] Points; public byte Brush; public bool Erase; }
+[Serializable] public struct LobbyStroke { public uint Id; public Vector2[] Points; public byte Brush; public bool Erase; }
 public sealed class DrawingBoard : LobbyInteractable
 {
     [SerializeField] private Renderer surface;
@@ -35,7 +35,6 @@ public sealed class DrawingBoard : LobbyInteractable
         string id = Identity(player);
         if (action == LobbyAction.ClearBoard)
         {
-            // Clearing everyone else's strokes is a host action. Eraser remains available to everyone.
             if (NetworkLobby.Instance?.Offline != true && id != NetworkLobby.Instance.Snapshot.host) return;
             if (NetworkLobby.Instance?.Offline == true) offlineStrokes.Clear(); else strokes.Clear();
             usedPoints = 0; sequence++; Rebuild(); return;
@@ -46,7 +45,7 @@ public sealed class DrawingBoard : LobbyInteractable
         foreach (var point in points)
             if (!float.IsFinite(point.x) || !float.IsFinite(point.y) || point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) return;
         nextStroke[id] = Time.unscaledTime + .09f;
-        var command = new LobbyStroke { Id = ++sequence, Player = id, Points = points, Brush = (byte)index, Erase = text == "erase" };
+        var command = new LobbyStroke { Id = ++sequence, Points = points, Brush = (byte)index, Erase = text == "erase" };
         usedPoints += points.Length;
         if (NetworkLobby.Instance?.Offline == true) { offlineStrokes.Add(command); Paint(command); }
         else strokes.Add(command);

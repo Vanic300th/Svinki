@@ -1,17 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Отвечает на один вопрос: видит ли этого манекена хоть один игрок его комнаты прямо сейчас.
-/// Для каждого игрока (PlayerRegistry, только своя сцена):
-/// 1) Точка тела попадает в кадр его глаз (с небольшим запасом по краям).
-/// 2) Луч от глаз до точки не упирается в стену — в физике своей сцены
-///    (в онлайне у каждой комнаты на сервере физика отдельная).
-/// Свой игрок проверяется по камере, чужой на сервере — по взгляду, который пришёл по сети.
-/// Отдельный слой для стен не нужен: обзор закрывает ЛЮБОЙ коллайдер,
-/// кроме слоя Ignore Raycast (на нём игрок) и самого манекена.
-/// </summary>
-[DefaultExecutionOrder(250)] // после камеры, чтобы проверять актуальный поворот взгляда
+[DefaultExecutionOrder(250)]
 public class MannequinVisibility : MonoBehaviour
 {
     [Header("Кто смотрит")]
@@ -36,13 +26,9 @@ public class MannequinVisibility : MonoBehaviour
     [Header("Отладка")]
     [SerializeField] private bool drawDebugLines = true;
 
-    /// <summary>Итоговое значение с задержкой: манекена видит хоть один игрок.</summary>
     public bool IsSeen { get; private set; }
-    /// <summary>Сырой результат этого кадра без задержки.</summary>
     public bool IsSeenRaw { get; private set; }
-    /// <summary>Кто из игроков видит его в этом кадре (первый найденный). null — никто или проверка камерой.</summary>
     public PlayerAvatar SeenBy { get; private set; }
-    /// <summary>Камера для поворота головы к игроку (своя камера этого компьютера).</summary>
     public Camera ObserverCamera => observerCamera != null ? observerCamera : Camera.main;
 
     private readonly RaycastHit[] hits = new RaycastHit[16];
@@ -72,14 +58,12 @@ public class MannequinVisibility : MonoBehaviour
         seenBy = null;
         hasLastEye = false;
 
-        // Отладка: одна заданная камера
         if (observerCamera != null)
             return CheckView(PlayerView.FromCamera(observerCamera), null);
 
         PlayerRegistry.GetPlayers(gameObject.scene, roomPlayers);
         if (roomPlayers.Count == 0 && PlayerRegistry.Players.Count == 0)
         {
-            // Старые сцены без игроков в реестре — как раньше, главной камерой
             Camera main = Camera.main;
             return main != null && main.gameObject.scene == gameObject.scene && CheckView(PlayerView.FromCamera(main), null);
         }
@@ -89,12 +73,11 @@ public class MannequinVisibility : MonoBehaviour
             if (!player.TryGetView(out PlayerView view)) continue;
             if (!CheckView(view, player.transform)) continue;
             seenBy = player;
-            return true; // хватит одного
+            return true;
         }
         return false;
     }
 
-    /// <summary>Видна ли хоть одна точка тела этому взгляду. ignore — коллайдеры самого смотрящего.</summary>
     private bool CheckView(PlayerView view, Transform ignore)
     {
         Vector3 eye = view.Eye;
@@ -104,7 +87,6 @@ public class MannequinVisibility : MonoBehaviour
         Quaternion toLocal = Quaternion.Inverse(view.Rotation);
         float tanHalfV = Mathf.Tan(view.FieldOfView * 0.5f * Mathf.Deg2Rad);
         float tanHalfH = tanHalfV * view.Aspect;
-        // Запас по краям: 0.03 ширины кадра с каждой стороны = границы шире на 2 × 0.03
         float limit = 1f + 2f * (view.IsRemote ? networkScreenMargin : screenMargin);
         PhysicsScene physics = gameObject.scene.GetPhysicsScene();
 
@@ -119,13 +101,11 @@ public class MannequinVisibility : MonoBehaviour
             float distance = toTarget.magnitude;
             if (distance > maxViewDistance || distance < 0.001f) continue;
 
-            // 1) В кадре ли точка
             Vector3 local = toLocal * toTarget;
             if (local.z <= 0.05f) continue;
             if (Mathf.Abs(local.x / local.z) > tanHalfH * limit ||
                 Mathf.Abs(local.y / local.z) > tanHalfV * limit) continue;
 
-            // 2) Не закрыта ли стеной
             if (IsBlocked(physics, eye, toTarget / distance, distance, ignore)) continue;
 
             pointVisible[i] = true;
@@ -141,7 +121,6 @@ public class MannequinVisibility : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Transform hit = hits[i].collider.transform;
-            // Собственные коллайдеры манекена и тело смотрящего обзор не закрывают
             if (hit.IsChildOf(transform)) continue;
             if (ignore != null && hit.IsChildOf(ignore)) continue;
             return true;

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>Editor-baked floor and wall footprints. No second scene camera is rendered.</summary>
 public sealed class StoreMap : MonoBehaviour
 {
     [Serializable] public struct Footprint { public Vector2 center, size; public float angle; }

@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>A display mannequin: carried kinematically, thrown with authoritative physics.</summary>
 [DefaultExecutionOrder(270), DisallowMultipleComponent, RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
 public sealed class ThrowableMannequin : MonoBehaviour
 {
@@ -36,7 +35,6 @@ public sealed class ThrowableMannequin : MonoBehaviour
 
     private IEnumerator Start()
     {
-        // Let the imported animation establish its idle pose, then freeze this display.
         yield return null;
         foreach (Animator animator in GetComponentsInChildren<Animator>()) animator.enabled = false;
     }
@@ -46,7 +44,6 @@ public sealed class ThrowableMannequin : MonoBehaviour
     public void SetClientPhysics()
     {
         body.isKinematic = true;
-        // NetworkTransform already interpolates observers; physics interpolation would compete with it.
         body.interpolation = RigidbodyInterpolation.None;
     }
 
@@ -95,7 +92,6 @@ public sealed class ThrowableMannequin : MonoBehaviour
 
     private void LateUpdate()
     {
-        // The owning guest follows their camera immediately; observers use NetworkTransform.
         if (!HasAuthority && holder != null && holder.IsLocal) SetHeldPose(true);
     }
 
@@ -113,7 +109,6 @@ public sealed class ThrowableMannequin : MonoBehaviour
         if (physics.CapsuleCast(view.Eye + axis, view.Eye - axis, radius, travel.normalized,
             out RaycastHit hit, travel.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             center = view.Eye + travel.normalized * Mathf.Max(.2f, hit.distance - .05f);
-        // Also handle an initial overlap at a doorway: shorten the reach until the body fits.
         for (int step = 0; step < 5; step++)
         {
             int count = physics.OverlapCapsule(center + axis, center - axis, radius, obstacles,
@@ -154,8 +149,6 @@ public sealed class ThrowableMannequin : MonoBehaviour
     private void CheckThrownHit()
     {
         if (body.isKinematic || dangerousUntil <= 0 || Time.time > dangerousUntil || body.linearVelocity.sqrMagnitude < 25) return;
-        // CharacterControllers do not reliably provide Rigidbody collision callbacks. Sweep the
-        // next physics step, including Ignore Raycast (the player layer), with walls blocking hits.
         float scale = Mathf.Abs(transform.lossyScale.y);
         float radius = capsule.radius * scale;
         Vector3 center = body.position + body.rotation * Vector3.Scale(capsule.center, transform.lossyScale);
@@ -197,7 +190,6 @@ public sealed class ThrowableMannequin : MonoBehaviour
     {
         if (!HasAuthority || IsHeld || player == thrower || dangerousUntil <= 0 || Time.time > dangerousUntil || velocity.sqrMagnitude < 25) return;
         player.GetComponent<PlayerKnockdown>()?.TryFall(velocity.normalized);
-        // One throw causes one impact; rolling or bouncing bodies cannot repeatedly stun players.
         dangerousUntil = 0;
     }
 

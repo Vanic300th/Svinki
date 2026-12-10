@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// All clothes share plain materials that respond to scene lighting.
 public static class ClothingVisuals
 {
     private static readonly Dictionary<Material, Material> plain = new Dictionary<Material, Material>();
@@ -41,6 +40,49 @@ public static class ClothingVisuals
             renderer.sharedMaterials = materials;
         }
     }
+    public static GameObject Fabric(ClothingDefinition clothing, Transform holder)
+    {
+        GameObject fabric = Object.Instantiate(clothing.Model, holder);
+        fabric.name = "Fabric";
+        fabric.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(clothing.DisplayRotation));
+        fabric.transform.localScale = Vector3.one;
+        return fabric;
+    }
+
+    public static void Fit(ClothingDefinition clothing, Transform holder, GameObject fabric, Vector3 center, bool mirror)
+    {
+        Bounds bounds = LocalBounds(fabric, holder);
+        float width = Mathf.Max(bounds.size.x, .001f);
+        float height = Mathf.Max(bounds.size.y, .001f);
+        float scale = Mathf.Min(clothing.DisplaySize.x / width, clothing.DisplaySize.y / height);
+        holder.localScale = new Vector3(mirror ? -scale : scale, scale, scale);
+        holder.localPosition = center - Vector3.Scale(bounds.center, holder.localScale);
+    }
+
+    private static Bounds LocalBounds(GameObject model, Transform reference)
+    {
+        Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.one);
+        Bounds bounds = new Bounds();
+        bool first = true;
+        foreach (Renderer renderer in renderers)
+        {
+            Bounds world = renderer.bounds;
+            for (int x = 0; x < 2; x++)
+            for (int y = 0; y < 2; y++)
+            for (int z = 0; z < 2; z++)
+            {
+                Vector3 point = reference.InverseTransformPoint(new Vector3(
+                    x == 0 ? world.min.x : world.max.x,
+                    y == 0 ? world.min.y : world.max.y,
+                    z == 0 ? world.min.z : world.max.z));
+                if (first) { bounds = new Bounds(point, Vector3.zero); first = false; }
+                else bounds.Encapsulate(point);
+            }
+        }
+        return bounds;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset()
     {

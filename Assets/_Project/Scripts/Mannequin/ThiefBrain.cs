@@ -2,16 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-/// <summary>
-/// Воришка — маленький манекен, который не убивает, а крадёт одежду.
-///  • Правило взгляда как у сталкера: пока на него смотрят — стоит, отвернулись — бежит.
-///  • Сначала тащит к себе в гнездо вещи, лежащие на уровне. В гнезде их снова можно подобрать.
-///  • Если на уровне брать нечего — подкрадывается к игроку и выхватывает одну собранную вещь.
-///  • Если он замер с вещью, а игрок подошёл вплотную — роняет её под ноги.
-/// Здесь только решения. Позы, бег и замирание делает MannequinAnimator, как у сталкера.
-/// В онлайне мозг работает только на сервере (NetworkThief): клиентам уходят позиция, анимация
-/// (NetworkMannequinAnimation) и какую вещь он несёт (CarriedChanged → ShowCarried у клиентов).
-/// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(MannequinVisibility))]
 [RequireComponent(typeof(MannequinAnimator))]
@@ -75,9 +65,6 @@ public class ThiefBrain : MonoBehaviour
 
     public State CurrentState { get; private set; } = State.Frozen;
     public Goal CurrentGoal { get; private set; } = Goal.None;
-    /// <summary>Вещь, которую он сейчас несёт (null — руки пустые).</summary>
-    public ClothingPickup Carried => carried;
-    /// <summary>Взял вещь или положил (null). Для сети: сервер сообщает клиентам, что показать в руках.</summary>
     public event System.Action<ClothingDefinition> CarriedChanged;
 
     private NavMeshAgent agent;
@@ -93,7 +80,7 @@ public class ThiefBrain : MonoBehaviour
     private PlayerAvatar targetPlayer;
     private ClothingPickup carried;
     private GameObject carriedVisual;
-    private readonly HashSet<ClothingPickup> stash = new HashSet<ClothingPickup>(); // что уже лежит в гнезде
+    private readonly HashSet<ClothingPickup> stash = new HashSet<ClothingPickup>();
     private readonly List<PlayerAvatar> roomPlayers = new List<PlayerAvatar>();
 
     private float stateTimer, repathTimer, thinkTimer, grabTime, nextPlayerSteal;
@@ -105,7 +92,6 @@ public class ThiefBrain : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         visibility = GetComponent<MannequinVisibility>();
         anim = GetComponent<MannequinAnimator>();
-        // Awake работает и у выключенного мозга (на клиентах), так что бег у всех проигрывается одинаково
         anim.MoveAnimationSpeed = runAnimationSpeed;
     }
 
@@ -123,9 +109,8 @@ public class ThiefBrain : MonoBehaviour
 
         agent.speed = runSpeed;
         agent.stoppingDistance = 0.2f;
-        if (!agent.isOnNavMesh && NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
-            agent.Warp(hit.position);
-        StopAgent();
+        MannequinSteering.SnapToNavMesh(agent);
+        MannequinSteering.Stop(agent);
     }
 
     private void Update()
@@ -141,13 +126,12 @@ public class ThiefBrain : MonoBehaviour
         switch (CurrentState)
         {
             case State.Frozen:
-                // Бежит, только если на него не смотрят и есть зачем
                 if (!seen && Think() != Goal.None) EnterMoving();
                 break;
 
             case State.Moving:
                 if (seen) { EnterSettling(); break; }
-                if (Think() == Goal.None) { EnterSettling(); break; } // делать нечего — встаёт и ждёт
+                if (Think() == Goal.None) { EnterSettling(); break; }
                 Steer();
                 break;
 
@@ -156,7 +140,7 @@ public class ThiefBrain : MonoBehaviour
                 break;
 
             case State.Grabbing:
-                if (seen) { EnterSettling(); break; } // поймали на краже — замирает, вещь не взял
+                if (seen) { EnterSettling(); break; }
                 FaceGoal();
                 if (!grabDone && stateTimer >= grabTime * grabMoment)
                 {
@@ -171,8 +155,6 @@ public class ThiefBrain : MonoBehaviour
                 break;
         }
     }
-
-    // ---------- Куда бежать ----------
 
     private Goal Think(bool force = false)
     {
@@ -197,10 +179,8 @@ public class ThiefBrain : MonoBehaviour
         targetItem = null;
         targetPlayer = null;
 
-        // 1) Несёт добычу — в гнездо
         if (carried != null) { SetGoal(Goal.Nest, deliveryPosition); return; }
 
-        // 2) На уровне лежит вещь — за ней
         if (FindLooseItem(out ClothingPickup item, out Vector3 itemPoint))
         {
             targetItem = item;
@@ -208,7 +188,6 @@ public class ThiefBrain : MonoBehaviour
             return;
         }
 
-        // 3) Брать нечего — к игроку, у которого есть что украсть
         if (Time.time >= nextPlayerSteal)
         {
             PlayerAvatar victim = FindVictim();
@@ -220,7 +199,6 @@ public class ThiefBrain : MonoBehaviour
             }
         }
 
-        // 4) Ничего — домой, ждать
         if (FlatDistance(nestPosition) > NestArriveDistance) SetGoal(Goal.Nest, nestPosition);
         else SetGoal(Goal.None, transform.position);
     }
@@ -240,10 +218,9 @@ public class ThiefBrain : MonoBehaviour
         foreach (ClothingPickup pickup in ClothingPickup.All)
         {
             if (pickup == null || !pickup.IsOnFloor || !pickup.CanBeStolen || stash.Contains(pickup)) continue;
-            if (pickup.gameObject.scene != gameObject.scene) continue; // вещи только своей комнаты
+            if (pickup.gameObject.scene != gameObject.scene) continue;
             float sqr = FlatSqr(pickup.transform.position);
             if (sqr >= bestSqr) continue;
-            // Точка на полу под вещью. Нет NavMesh рядом — не дотянется, пропускаем
             if (!NavMesh.SamplePosition(pickup.transform.position, out NavMeshHit hit, pickup.HoverHeight + 1.5f, NavMesh.AllAreas))
                 continue;
             best = pickup;
@@ -257,7 +234,7 @@ public class ThiefBrain : MonoBehaviour
     {
         PlayerAvatar best = null;
         float bestSqr = playerRange * playerRange;
-        PlayerRegistry.GetPlayers(gameObject.scene, roomPlayers); // игроки только своей комнаты
+        PlayerRegistry.GetPlayers(gameObject.scene, roomPlayers);
         foreach (PlayerAvatar player in roomPlayers)
         {
             if (player == null || player.Outfit == null || player.Outfit.IsEmpty) continue;
@@ -269,7 +246,7 @@ public class ThiefBrain : MonoBehaviour
 
     private void Steer()
     {
-        if (CurrentGoal == Goal.Player) goalPoint = targetPlayer.Position; // игрок ходит — догоняем
+        if (CurrentGoal == Goal.Player) goalPoint = targetPlayer.Position;
 
         repathTimer -= Time.deltaTime;
         if (repathTimer <= 0f)
@@ -301,8 +278,6 @@ public class ThiefBrain : MonoBehaviour
         Think(true);
     }
 
-    // ---------- Кража ----------
-
     private void CompleteGrab()
     {
         if (CurrentGoal == Goal.Item)
@@ -310,7 +285,7 @@ public class ThiefBrain : MonoBehaviour
             if (targetItem != null && targetItem.IsOnFloor &&
                 FlatDistance(targetItem.transform.position) <= grabReach * 1.5f)
             {
-                targetItem.TakeAway(); // прячем с уровня; в комплект игроку не попадает
+                targetItem.TakeAway();
                 Carry(targetItem);
             }
         }
@@ -361,7 +336,6 @@ public class ThiefBrain : MonoBehaviour
         }
     }
 
-    /// <summary>Показать вещь в руке (шапку — на голове). null — убрать. Клиенты в онлайне вызывают это по сигналу сервера.</summary>
     public void ShowCarried(ClothingDefinition clothing)
     {
         if (carriedVisual != null) Destroy(carriedVisual);
@@ -373,7 +347,6 @@ public class ThiefBrain : MonoBehaviour
         if (PlayerRegistry.Nearest(transform.position, gameObject.scene, dropWhenCornered) != null) DropCarried(false);
     }
 
-    /// <summary>Положить вещь: в гнездо (россыпью вокруг) или прямо перед собой.</summary>
     private void DropCarried(bool intoNest)
     {
         if (carried == null) return;
@@ -399,7 +372,6 @@ public class ThiefBrain : MonoBehaviour
         else stash.Remove(item);
     }
 
-    /// <summary>Копия модели вещи у него в руке (или шапка на голове).</summary>
     private GameObject CreateCarriedVisual(ClothingDefinition clothing)
     {
         if (clothing == null || clothing.Model == null) return null;
@@ -418,7 +390,6 @@ public class ThiefBrain : MonoBehaviour
         ClothingVisuals.Prepare(model, clothing.FabricMaterial, 0);
         if (renderers.Length == 0) return holder;
 
-        // Размер — в метрах мира: сокет сидит на уменьшенных костях, поэтому меряем по настоящим границам
         Bounds b = WorldBounds(renderers);
         float biggest = Mathf.Max(b.size.x, b.size.y, b.size.z);
         if (biggest > 0.0001f) holder.transform.localScale *= (onHead ? hatSize : carriedSize) / biggest;
@@ -427,8 +398,6 @@ public class ThiefBrain : MonoBehaviour
         holder.transform.position += target - b.center;
         return holder;
     }
-
-    // ---------- Переходы ----------
 
     private void EnterMoving()
     {
@@ -445,7 +414,7 @@ public class ThiefBrain : MonoBehaviour
     {
         CurrentState = State.Settling;
         stateTimer = 0f;
-        StopAgent();
+        MannequinSteering.Stop(agent);
         agent.updateRotation = true;
         anim.BeginSettle(settleDuration, null);
     }
@@ -454,7 +423,7 @@ public class ThiefBrain : MonoBehaviour
     {
         CurrentState = State.Frozen;
         stateTimer = 0f;
-        StopAgent();
+        MannequinSteering.Stop(agent);
         anim.Freeze();
     }
 
@@ -464,30 +433,17 @@ public class ThiefBrain : MonoBehaviour
         stateTimer = 0f;
         grabDone = false;
         grabTime = Mathf.Clamp(anim.AttackLength, 0.3f, Mathf.Max(0.3f, maxGrabTime));
-        StopAgent();
+        MannequinSteering.Stop(agent);
         agent.updateRotation = false;
-        anim.PlayAttack(); // клип «атаки» у Воришки — это движение рукой за вещью
+        anim.PlayAttack();
     }
-
-    // ---------- Помощники ----------
 
     private void FaceGoal()
     {
         Vector3 point = goalPoint;
         if (CurrentGoal == Goal.Item && targetItem != null) point = targetItem.transform.position;
         else if (CurrentGoal == Goal.Player && targetPlayer != null) point = targetPlayer.Position;
-
-        Vector3 d = point - transform.position;
-        d.y = 0f;
-        if (d.sqrMagnitude < 0.0001f) return;
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 720f * Time.deltaTime);
-    }
-
-    private void StopAgent()
-    {
-        if (!agent.isOnNavMesh) return;
-        agent.isStopped = true;
-        agent.velocity = Vector3.zero;
+        MannequinSteering.Face(transform, point, 720f);
     }
 
     private float FlatSqr(Vector3 point)
@@ -508,7 +464,6 @@ public class ThiefBrain : MonoBehaviour
 
     private void OnDisable()
     {
-        // Воришку выключили или удалили с вещью в руках — вещь не должна пропасть с уровня
         if (carried != null && !quitting && gameObject.scene.isLoaded) DropCarried(false);
     }
 
@@ -527,7 +482,7 @@ public class ThiefBrain : MonoBehaviour
     {
         Vector3 nestPoint = Application.isPlaying ? nestPosition : nest != null ? nest.position : transform.position;
         Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.6f);
-        Gizmos.DrawWireSphere(nestPoint, nestDropRadius); // гнездо
+        Gizmos.DrawWireSphere(nestPoint, nestDropRadius);
 
         if (!Application.isPlaying || !showStateLabel) return;
         string label = $"{CurrentState} / {CurrentGoal}";
@@ -536,7 +491,7 @@ public class ThiefBrain : MonoBehaviour
 
         if (CurrentGoal != Goal.None)
         {
-            Gizmos.color = Color.yellow; // куда бежит
+            Gizmos.color = Color.yellow;
             Gizmos.DrawLine(transform.position + Vector3.up * 0.5f, goalPoint + Vector3.up * 0.5f);
         }
     }

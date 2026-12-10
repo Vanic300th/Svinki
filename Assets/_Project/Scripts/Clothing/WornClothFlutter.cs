@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Лёгкое колыхание надетой одежды. Меняет только копии сеток в этом экземпляре,
-/// поэтому исходный FBX и другие варианты одежды не затрагиваются.
-/// </summary>
 [DisallowMultipleComponent]
 public sealed class WornClothFlutter : MonoBehaviour
 {

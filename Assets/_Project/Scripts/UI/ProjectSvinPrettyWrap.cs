@@ -17,7 +17,7 @@ public sealed class ProjectSvinPrettyWrap : MonoBehaviour
 
     struct Piece
     {
-        public int start, cut, line;
+        public int cut, line;
         public float width, gap;
         public bool spaced;
     }
@@ -102,7 +102,7 @@ public sealed class ProjectSvinPrettyWrap : MonoBehaviour
                 var space = info.characterInfo[at[i]];
                 gap = space.xAdvance - space.origin;
             }
-            pieces.Add(new Piece { start = start, cut = i, line = head.lineNumber, width = tail.xAdvance - head.origin, gap = gap, spaced = spaced });
+            pieces.Add(new Piece { cut = i, line = head.lineNumber, width = tail.xAdvance - head.origin, gap = gap, spaced = spaced });
             start = i + 1;
         }
         return pieces.Count > 1;

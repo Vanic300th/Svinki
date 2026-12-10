@@ -87,8 +87,6 @@ public sealed class FoodDefinition : ScriptableObject
     public Color Colour => colour;
     public Material Material => material;
 
-    public float TotalSatiety => SatietyFrom(0);
-
     public float SatietyFrom(int stage)
     {
         float total = 0f;

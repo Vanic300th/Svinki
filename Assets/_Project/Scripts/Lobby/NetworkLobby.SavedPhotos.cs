@@ -7,7 +7,6 @@ using FishNet.Connection;
 using FishNet.Transporting;
 using UnityEngine;
 
-// No claimed player identity: the host derives the owner from the authenticated room connection.
 public struct SavedLockerUpload : IBroadcast
 { public int slot, total, offset; public string token; public bool restore; public byte[] bytes; }
 public sealed partial class NetworkLobby
@@ -124,7 +123,6 @@ public sealed partial class NetworkLobby
     }
     private void PersistOwnLockerImage(string player, int slot, byte[] bytes)
     {
-        // An initial room snapshot must never overwrite this computer's pins before restoration.
         if (Offline || string.IsNullOrEmpty(identity) || player != identity || !pendingLocalPins.TryGetValue(slot,out var expected) ||
             expected != (bytes == null ? "" : PhotoDatabase.ContentId(bytes))) return;
         pendingLocalPins.Remove(slot); PhotoAlbum.Instance?.CommitLockerPhoto(slot, bytes);

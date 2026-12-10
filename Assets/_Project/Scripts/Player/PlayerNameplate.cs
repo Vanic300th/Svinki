@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Screen overlay deliberately remains visible through geometry.</summary>
 [DisallowMultipleComponent, DefaultExecutionOrder(1200)]
 public sealed class PlayerNameplate : MonoBehaviour
 {
@@ -22,8 +21,6 @@ public sealed class PlayerNameplate : MonoBehaviour
     private Renderer[] avatarParts;
     private PlayerNameplateView view;
     private TextMeshProUGUI label;
-
-    public TextMeshProUGUI Nickname => label;
 
     private void Awake()
     {

@@ -68,7 +68,6 @@ public sealed class FoodAudio : MonoBehaviour
 
     public int BiteCount { get; private set; }
     public int ChewCount { get; private set; }
-    public float AudibleSpeed => speed;
     public bool Scraping => scrape != null && scrape.isPlaying;
 
     private void Awake()

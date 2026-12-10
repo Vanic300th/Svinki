@@ -10,8 +10,7 @@ public sealed class HowToPlay : MonoBehaviour
     public static HowToPlay Instance { get; private set; }
     public static bool IsOpen => Instance != null && Instance.root != null && Instance.root.activeSelf;
     public static bool BlocksInput => IsOpen || dismissedFrame == Time.frameCount;
-    public static bool ConsumedEscape => escapeFrame == Time.frameCount;
-    private static int dismissedFrame = -1, escapeFrame = -1;
+    private static int dismissedFrame = -1;
 
     private const int LobbyPage = 0, ModelPage = 1, GrandpaPage = 2;
 
@@ -29,10 +28,9 @@ public sealed class HowToPlay : MonoBehaviour
     private bool previousVisible;
     public int Page { get; private set; }
     public int PageCount => pages.Length;
-    public bool Acknowledged => acknowledged;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { Instance = null; dismissedFrame = escapeFrame = -1; }
+    private static void ResetStatics() { Instance = null; dismissedFrame = -1; }
 
     private void Awake()
     {
@@ -87,7 +85,7 @@ public sealed class HowToPlay : MonoBehaviour
         var keys = Keyboard.current; if (keys == null || lobby == null) return;
         if (IsOpen)
         {
-            if (keys.escapeKey.wasPressedThisFrame) { escapeFrame = Time.frameCount; Close(); }
+            if (keys.escapeKey.wasPressedThisFrame) { WindowInput.ConsumeEscape(); Close(); }
             else if (keys.f1Key.wasPressedThisFrame) Close();
             else if (keys.rightArrowKey.wasPressedThisFrame) SelectPage((Page + 1) % pages.Length);
             else if (keys.leftArrowKey.wasPressedThisFrame) SelectPage((Page + pages.Length - 1) % pages.Length);

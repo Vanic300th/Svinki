@@ -31,17 +31,17 @@ public sealed class PlayerKeyHints : MonoBehaviour
         var local = LocalPlayer();
         bool shown = lobby != null && local != null && !lobby.MenuVisible && lobby.Results == null && !lobby.InventoryOpen && !lobby.CargoOpen &&
             !EmoteWheel.IsOpen && !LobbyPanel.IsOpen && !PhotoAlbum.IsOpen && !LockerPhotoViewer.IsOpen;
-        Show(row, shown);
+        ScreenView.Show(row, shown);
         if (!shown) return;
         bool typing = PlayerChat.IsOpen;
-        Show(emotes, !typing && EmoteWheel.Available);
-        Show(chat, typing || PlayerChat.Available);
-        Show(history, typing);
+        ScreenView.Show(emotes, !typing && EmoteWheel.Available);
+        ScreenView.Show(chat, typing || PlayerChat.Available);
+        ScreenView.Show(history, typing);
         GameLanguage.Set(chatLabel, typing ? "send" : "chat");
         GameLanguage.Set(menuLabel, typing ? "close" : "menu");
         var network = local.GetComponent<NetworkPlayer>();
         bool talking = !typing && !lobby.Offline && network != null;
-        Show(voice, talking);
+        ScreenView.Show(voice, talking);
         if (talking) ShowVoice(network);
     }
 
@@ -67,10 +67,5 @@ public sealed class PlayerKeyHints : MonoBehaviour
         foreach (var player in PlayerRegistry.Players)
             if (player != null && player.IsLocal) return player;
         return null;
-    }
-
-    private static void Show(GameObject part, bool visible)
-    {
-        if (part != null && part.activeSelf != visible) part.SetActive(visible);
     }
 }

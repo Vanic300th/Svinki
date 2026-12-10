@@ -34,17 +34,17 @@ public sealed class SessionPlayerRow : MonoBehaviour
     public void Show(string id, string nickname, long appearance, string stateSource, bool host, bool own, bool canKick)
     {
         Wire();
-        Toggle(gameObject, true);
+        ScreenView.Show(gameObject, true);
         face.Show(appearance);
         if (playerName.text != nickname) playerName.text = nickname;
         bool stated = !string.IsNullOrEmpty(stateSource);
-        Toggle(state.gameObject, stated);
+        ScreenView.Show(state.gameObject, stated);
         if (stated) GameLanguage.Set(state, stateSource);
-        Toggle(hostBadge, host);
-        Toggle(ownRing, own);
-        Toggle(ownNote, own);
-        Toggle(voice, !own);
-        Toggle(kick.gameObject, canKick);
+        ScreenView.Show(hostBadge, host);
+        ScreenView.Show(ownRing, own);
+        ScreenView.Show(ownNote, own);
+        ScreenView.Show(voice, !own);
+        ScreenView.Show(kick.gameObject, canKick);
         if (shown == id) return;
         shown = id;
         volume.SetValueWithoutNotify(Mathf.Round(PlayerVoiceVolume.Level(id) * 100f));
@@ -53,7 +53,7 @@ public sealed class SessionPlayerRow : MonoBehaviour
 
     public void Hide()
     {
-        Toggle(gameObject, false);
+        ScreenView.Show(gameObject, false);
     }
 
     private void Wire()
@@ -83,10 +83,5 @@ public sealed class SessionPlayerRow : MonoBehaviour
         volumeValue.text = Mathf.RoundToInt(volume.value).ToString();
         volumeGroup.alpha = muted ? mutedOpacity : 1f;
         muteLook.Select(muted);
-    }
-
-    private static void Toggle(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
     }
 }

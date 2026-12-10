@@ -1,19 +1,16 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>The existing finish anchor, now connected to the factory return lift.</summary>
 public sealed class RoundFinishStation : MonoBehaviour
 {
     [SerializeField] private Vector3 zoneCenterOffset = new Vector3(0, -.95f, -2.2f);
     [SerializeField] private float radius = 3.3f;
-    private static readonly List<RoundFinishStation> stations = new List<RoundFinishStation>();
     public LobbyFreightElevator Elevator => GetComponent<LobbyFreightElevator>();
     public Vector3 Center => Elevator != null ? Elevator.transform.position : transform.position + zoneCenterOffset;
-    private void OnEnable() { if (!stations.Contains(this)) stations.Add(this); }
-    private void OnDisable() => stations.Remove(this);
-    public static RoundFinishStation ForScene(Scene scene) => stations.Find(s => s != null && s.gameObject.scene == scene);
+    private void OnEnable() => SceneRegistry<RoundFinishStation>.Add(this);
+    private void OnDisable() => SceneRegistry<RoundFinishStation>.Remove(this);
+    public static RoundFinishStation ForScene(Scene scene) => SceneRegistry<RoundFinishStation>.ForScene(scene);
     public bool Contains(PlayerAvatar player)
     {
         if (player == null || !player.IsAlive || player.gameObject.scene != gameObject.scene || player.GetComponent<PlayerKnockdown>()?.IsDown == true) return false;
@@ -38,5 +35,5 @@ public sealed class RoundFinishStation : MonoBehaviour
         label.rectTransform.sizeDelta = new Vector2(.43f, .23f);
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => stations.Clear();
+    private static void ResetStatics() => SceneRegistry<RoundFinishStation>.Clear();
 }

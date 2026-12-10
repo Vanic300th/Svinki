@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(205)]
 public sealed class FlashlightController : MonoBehaviour
@@ -17,9 +16,8 @@ public sealed class FlashlightController : MonoBehaviour
     private GrayboxPlayerController motor;
     private PigCapture capture;
     private PlayerBallForm ball;
+    private FlashlightAim aim;
     private float lowered = 1f, stride;
-    private float aimDistance = 4f;
-    private int aimMask;
 
     public bool IsOn => isOn;
     public void SetOn(bool value) => isOn = value;
@@ -40,7 +38,7 @@ public sealed class FlashlightController : MonoBehaviour
         view = GetComponentInParent<Camera>();
         Light sceneLight = GetComponent<Light>();
         if (sceneLight != null) sceneLight.enabled = false;
-        aimMask = Flashlight.ProbeMask;
+        aim = new FlashlightAim();
         isOn = startOn;
     }
 
@@ -66,27 +64,14 @@ public sealed class FlashlightController : MonoBehaviour
         Vector3 sway = new Vector3(Mathf.Clamp(-mouse.x * 0.00015f, -0.015f, 0.015f),
             Mathf.Sin(stride) * bob - lowered * lowered * 0.3f, 0f);
         transform.localPosition = Vector3.Lerp(transform.localPosition, tuning.firstPersonGrip + sway, Time.deltaTime * 12f);
-        Quaternion aim = Quaternion.Inverse(view.transform.rotation) * Aim(tuning);
-        Quaternion target = aim * Quaternion.Euler(lowered * 50f + Mathf.Clamp(mouse.y * 0.015f, -2f, 2f),
+        PhysicsScene physics = (motor != null ? motor.gameObject.scene : view.gameObject.scene).GetPhysicsScene();
+        Transform eye = view.transform;
+        Quaternion toward = Quaternion.Inverse(eye.rotation) * aim.Toward(eye.position, eye.rotation, transform.position, physics);
+        Quaternion target = toward * Quaternion.Euler(lowered * 50f + Mathf.Clamp(mouse.y * 0.015f, -2f, 2f),
             Mathf.Clamp(-mouse.x * 0.015f, -2f, 2f), Mathf.Sin(stride * 0.5f) * bob * 80f);
         transform.localRotation = Quaternion.Slerp(transform.localRotation, target, Time.deltaTime * 12f);
         torch.Show(isOn, true);
-        Scene physicsOwner = motor != null ? motor.gameObject.scene : view.gameObject.scene;
-        torch.Settle(1f, motor != null ? motor.transform : null, physicsOwner.GetPhysicsScene());
-    }
-
-    private Quaternion Aim(FlashlightTuning tuning)
-    {
-        Transform eye = view.transform;
-        float wanted = tuning.range;
-        Scene physicsOwner = motor != null ? motor.gameObject.scene : view.gameObject.scene;
-        if (physicsOwner.GetPhysicsScene().Raycast(eye.position, eye.forward, out RaycastHit hit, tuning.range, aimMask,
-                QueryTriggerInteraction.Ignore))
-            wanted = hit.distance;
-        wanted = Mathf.Max(wanted, tuning.aimMinimumDistance);
-        aimDistance = Mathf.Lerp(aimDistance, wanted, 1f - Mathf.Exp(-tuning.aimSmoothing * Time.deltaTime));
-        Vector3 direction = eye.position + eye.forward * aimDistance - transform.position;
-        return direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction, eye.up) : eye.rotation;
+        torch.Settle(1f, motor != null ? motor.transform : null, physics);
     }
 
     private void FindLocalPig()
@@ -142,7 +127,6 @@ public sealed class FlashlightController : MonoBehaviour
         isOn = !isOn;
     }
 
-    // Статус фонарика рисует HUD (префаб GameHUD).
     private void UpdateHud()
     {
         if (hud == null) hud = GameHud.Find(this);

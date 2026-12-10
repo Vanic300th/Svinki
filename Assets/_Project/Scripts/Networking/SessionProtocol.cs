@@ -1,6 +1,5 @@
 using FishNet.Broadcast;
 using System;
-using UnityEngine;
 public enum SessionPhase : byte { Menu, Lobby, Loading, Round, Returning, Results, ChoosingGrandpaRoles, ChoosingGrandpaClasses }
 public enum SessionAction : byte { Hello, Ready, Start, EndRound, ToggleAdmission, Kick, Leave, Appearance, Continue, FinishReady, RunwayReact, RunwayPose, RunwayControl, ReturnToLobby, GrandpaVolunteer, GrandpaConfirmClass, GrandpaPreviewClass, ChoosingGame }
 public struct SessionRequest : IBroadcast
@@ -37,7 +36,6 @@ public struct SessionMessage : IBroadcast
 {
     public string id, nickname;
     public bool ready, connected, spectator, finishReady, eliminated;
-    public float reservation;
     public long appearance;
     public int colorSlot;
     public bool wantsGrandpa, grandpaClassReady;

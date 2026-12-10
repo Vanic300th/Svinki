@@ -9,7 +9,6 @@ public sealed class ExecutionPoint : MonoBehaviour
     private const float DoorSeconds = 0.35f;
     private const float DoorHoldSeconds = 1.1f;
     private const float GrandpaDoorDistance = 1.6f;
-    private const float GrandpaSearchInterval = 1f;
 
     [SerializeField] private ExecutionKind kind;
     [Tooltip("Where Grandpa stands to put a pig in. He faces the way the point looks.")]
@@ -30,11 +29,10 @@ public sealed class ExecutionPoint : MonoBehaviour
     [SerializeField] private Color firstTimerColor = new Color(1f, 0.86f, 0.3f);
     [SerializeField] private Color secondTimerColor = new Color(1f, 0.36f, 0.3f);
 
+    private readonly SceneSearch<NetworkGrandpa> grandpaSearch = new SceneSearch<NetworkGrandpa>();
     private PigCapture[] occupants = new PigCapture[0];
     private Quaternion doorClosed;
     private float doorShare, doorOpenUntil;
-    private NetworkGrandpa grandpa;
-    private float nextGrandpaSearch;
     private bool shown;
 
     public ExecutionKind Kind => kind;
@@ -87,17 +85,6 @@ public sealed class ExecutionPoint : MonoBehaviour
         if (index < 0 || index >= occupants.Length || occupants[index] != pig) return;
         occupants[index] = null;
         doorOpenUntil = Time.time + DoorHoldSeconds;
-    }
-
-    public string HeldTitle(bool russian)
-    {
-        switch (kind)
-        {
-            case ExecutionKind.Stove: return russian ? "ТЫ В ПЕЧИ" : "YOU ARE IN THE OVEN";
-            case ExecutionKind.Spit: return russian ? "ТЫ НА ВЕРТЕЛЕ" : "YOU ARE ON THE SPIT";
-            case ExecutionKind.Table: return russian ? "ТЫ НА БЛЮДЕ" : "YOU ARE ON THE PLATTER";
-            default: return russian ? "ТЫ НА ДЫБЕ" : "YOU ARE ON THE RACK";
-        }
     }
 
     public string RescuePrompt(bool russian)
@@ -161,12 +148,7 @@ public sealed class ExecutionPoint : MonoBehaviour
     private void SwingDoor()
     {
         if (door == null) return;
-        if (grandpa == null && Time.unscaledTime >= nextGrandpaSearch)
-        {
-            nextGrandpaSearch = Time.unscaledTime + GrandpaSearchInterval;
-            foreach (NetworkGrandpa candidate in FindObjectsByType<NetworkGrandpa>())
-                if (candidate.gameObject.scene == gameObject.scene) { grandpa = candidate; break; }
-        }
+        NetworkGrandpa grandpa = grandpaSearch.Find(gameObject.scene);
         if (grandpa != null && grandpa.State == GrandpaState.Release &&
             (grandpa.transform.position - StandPosition).sqrMagnitude < GrandpaDoorDistance * GrandpaDoorDistance)
             doorOpenUntil = Mathf.Max(doorOpenUntil, Time.time + 0.2f);

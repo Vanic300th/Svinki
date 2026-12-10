@@ -72,7 +72,6 @@ public class GrayboxPlayerController : MonoBehaviour
 
     private void Update()
     {
-        // NetworkPlayer drives the owning client; remote transforms arrive through FishNet.
         if (GetComponent<NetworkPlayer>() != null) return;
         if (knockdown != null && knockdown.IsDown)
         { Simulate(Vector2.zero, transform.eulerAngles.y, false, false, false, Time.deltaTime); return; }

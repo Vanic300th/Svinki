@@ -34,7 +34,6 @@ public static class SvinkiMultiplayerSetup
             return;
         }
 
-        // Keep the existing cylinder, movement settings and collider as the player prefab.
         PreparePrefabInstance(player.gameObject);
         if (player.GetComponent<NetworkObject>() == null) player.gameObject.AddComponent<NetworkObject>();
         NetworkTransform playerTransform = player.GetComponent<NetworkTransform>();
@@ -155,13 +154,12 @@ public static class SvinkiMultiplayerSetup
             locationPathName = destination,
             target = BuildTarget.StandaloneOSX,
             options = BuildOptions.Development,
-            extraScriptingDefines = new[] { "EOS_DISABLE" } // Local integration test needs no EOS credentials.
+            extraScriptingDefines = new[] { "EOS_DISABLE" }
         };
         var namedTarget = UnityEditor.Build.NamedBuildTarget.Standalone;
         string previous = PlayerSettings.GetScriptingDefineSymbols(namedTarget);
         if (!previous.Split(';').Contains("EOS_DISABLE"))
         {
-            // The EOS config validator has no runtime EOS_DISABLE guard; reload its editor assembly first.
             SessionState.SetString("Svinki.LocalBuild.PreviousDefines", previous);
             SessionState.SetBool("Svinki.LocalBuild.Pending", true);
             PlayerSettings.SetScriptingDefineSymbols(namedTarget, previous + ";EOS_DISABLE");
@@ -182,12 +180,8 @@ public static class SvinkiMultiplayerSetup
     [InitializeOnLoadMethod]
     private static void ContinueLocalBuild()
     {
-        if (SvinkiAssetPaths.MigrationActive) return;
         if (SessionState.GetBool("Svinki.LocalBuild.Pending", false))
-            EditorApplication.delayCall += () =>
-            {
-                if (!SvinkiAssetPaths.MigrationActive) BuildMacTestClient();
-            };
+            EditorApplication.delayCall += () => BuildMacTestClient();
     }
 
     private static void SetServerAuthority(NetworkTransform component)

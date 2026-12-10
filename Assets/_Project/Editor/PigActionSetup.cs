@@ -92,7 +92,6 @@ public static class PigActionSetup
         Fill(set.carryHeavy, built, "Pig_Carry_Heavy");
         Fill(set.carryDrag, built, "Pig_Carry_Drag");
         Fill(set.fear, built, "Pig_Fear");
-        set.fear.additive = true;
         Fill(set.eatWalk, animator, "Pig_Eat_Walk", AnimatorModel);
         Fill(set.eatJog, animator, "Pig_Eat_Jog", AnimatorModel);
         Fill(set.eatSprint, animator, "Pig_Eat_Sprint", AnimatorModel);

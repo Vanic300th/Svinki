@@ -4,7 +4,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Transfers the pig skin weights and separates overlapping clothing surfaces.</summary>
 public static partial class PigClothingFit
 {
     private const string Root = SvinkiAssetPaths.ClothingGenerated;
@@ -16,23 +15,36 @@ public static partial class PigClothingFit
     {
         var definitions = ClothingLibraryImporter.ApprovedDefinitions().Where(c => c.PigRigged).ToArray();
         if (definitions.Length == 0) throw new InvalidOperationException("Create the approved clothing catalog first.");
-        foreach (ClothingDefinition clothing in definitions) { Prepare(clothing, true); EditorUtility.SetDirty(clothing); }
+        foreach (ClothingDefinition clothing in definitions)
+        {
+            Prepare(clothing, true);
+            EditorUtility.SetDirty(clothing);
+        }
         AssetDatabase.SaveAssets();
         return "Prepared fitted meshes for " + definitions.Length + " pig garments.";
     }
 
     public static void Prepare(ClothingDefinition clothing, bool force = false)
     {
-        if (ClothingLibraryImporter.RebuildSuspended) throw new InvalidOperationException("Clothing import is suspended during asset migration.");
+        if (ClothingLibraryImporter.RebuildSuspended)
+            throw new InvalidOperationException("Clothing import is suspended during asset migration.");
         if (clothing == null || clothing.Model == null) throw new ArgumentException("Clothing requires a source model.", nameof(clothing));
-        string id = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(clothing.Model)).Substring(0,8);
+        string id = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(clothing.Model)).Substring(0, 8);
         string path = Models + "/" + clothing.Model.name + " " + id + ".prefab";
         var savedModel = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-        if (savedModel != null && !force) { Assign(clothing, savedModel); return; }
+        if (savedModel != null && !force)
+        {
+            Assign(clothing, savedModel);
+            return;
+        }
         foreach (string folder in new[] { Meshes, Models })
             SvinkiAssetPaths.EnsureFolder(folder);
         var importer = (ModelImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clothing.Model));
-        if (!importer.isReadable) { importer.isReadable = true; importer.SaveAndReimport(); }
+        if (!importer.isReadable)
+        {
+            importer.isReadable = true;
+            importer.SaveAndReimport();
+        }
         var pig = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Pigs/PigAvatar.prefab");
         Transform pigModel = pig.GetComponent<PigAppearance>().ModelRoot;
         var body = pig.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(s => s.name == "Body");
@@ -49,23 +61,26 @@ public static partial class PigClothingFit
         var contour = rounded && clothing.Slot == ClothingSlot.Legs
             ? new TorsoContour(bodyPoints, triangles, bodyWeights, body.bones)
             : null;
-        var cells = new Dictionary<Vector3Int,List<int>>();
+        var cells = new Dictionary<Vector3Int, List<int>>();
         for (int t = 0; t < triangles.Length; t += 3)
         {
-            Vector3Int min = Cell(Vector3.Min(bodyPoints[triangles[t]], Vector3.Min(bodyPoints[triangles[t+1]],bodyPoints[triangles[t+2]])));
-            Vector3Int max = Cell(Vector3.Max(bodyPoints[triangles[t]], Vector3.Max(bodyPoints[triangles[t+1]],bodyPoints[triangles[t+2]])));
-            for(int x=min.x;x<=max.x;x++) for(int y=min.y;y<=max.y;y++) for(int z=min.z;z<=max.z;z++)
-            {
-                var cell = new Vector3Int(x,y,z);
-                if (!cells.TryGetValue(cell, out var list)) cells[cell] = list = new List<int>();
-                list.Add(t);
-            }
+            Vector3Int min = Cell(Vector3.Min(bodyPoints[triangles[t]], Vector3.Min(bodyPoints[triangles[t + 1]], bodyPoints[triangles[t + 2]])));
+            Vector3Int max = Cell(Vector3.Max(bodyPoints[triangles[t]], Vector3.Max(bodyPoints[triangles[t + 1]], bodyPoints[triangles[t + 2]])));
+            for (int x = min.x; x <= max.x; x++)
+                for (int y = min.y; y <= max.y; y++)
+                    for (int z = min.z; z <= max.z; z++)
+                    {
+                        var cell = new Vector3Int(x, y, z);
+                        if (!cells.TryGetValue(cell, out var list)) cells[cell] = list = new List<int>();
+                        list.Add(t);
+                    }
         }
         var model = UnityEngine.Object.Instantiate(clothing.Model);
         try
         {
             model.name = clothing.Model.name + " fitted";
-            model.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); model.transform.localScale = Vector3.one;
+            model.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            model.transform.localScale = Vector3.one;
             int part = 0;
             foreach (SkinnedMeshRenderer skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
@@ -81,9 +96,10 @@ public static partial class PigClothingFit
                         bodyPoints, bodyNormals, bodyWeights, body.bones, triangles, body.sharedMesh, bodyToPig);
                 else if (soft)
                 {
-                    if(clothing.Slot == ClothingSlot.Torso) Subdivide(mesh);
-                    var vertices = mesh.vertices; var weights = mesh.boneWeights;
-                    var indices = skin.bones.Select((b,i) => (b.name,i)).ToDictionary(p => p.name,p => p.i);
+                    if (clothing.Slot == ClothingSlot.Torso) Subdivide(mesh);
+                    var vertices = mesh.vertices;
+                    var weights = mesh.boneWeights;
+                    var indices = skin.bones.Select((b, i) => (b.name, i)).ToDictionary(p => p.name, p => p.i);
                     int[] boneMap = body.bones.Select(b => indices.TryGetValue(b.name, out int index) ? index : -1).ToArray();
                     float gap = clothing.Slot == ClothingSlot.Torso ? .07f : .035f;
                     for (int i = 0; i < vertices.Length; i++)
@@ -91,13 +107,17 @@ public static partial class PigClothingFit
                         Vector3 point = toRoot.MultiplyPoint3x4(vertices[i]);
                         int nearest = Nearest(point, bodyPoints, triangles, cells, out Vector3 closest, out Vector3 bary);
                         if (nearest < 0) continue;
-                        Vector3 normal = (bodyNormals[triangles[nearest]] * bary.x + bodyNormals[triangles[nearest+1]] * bary.y + bodyNormals[triangles[nearest+2]] * bary.z).normalized;
+                        Vector3 normal = (bodyNormals[triangles[nearest]] * bary.x
+                            + bodyNormals[triangles[nearest + 1]] * bary.y
+                            + bodyNormals[triangles[nearest + 2]] * bary.z).normalized;
                         float distance = Vector3.Dot(point - closest, normal);
                         if (distance < gap)
                             vertices[i] += toRoot.inverse.MultiplyVector(normal * Mathf.Min(.115f, gap - distance));
-                        BoneWeight w = Blend(bodyWeights[triangles[nearest]],bodyWeights[triangles[nearest+1]],bodyWeights[triangles[nearest+2]],bary);
-                        w.boneIndex0 = boneMap[w.boneIndex0]; w.boneIndex1 = boneMap[w.boneIndex1];
-                        w.boneIndex2 = boneMap[w.boneIndex2]; w.boneIndex3 = boneMap[w.boneIndex3];
+                        BoneWeight w = Blend(bodyWeights[triangles[nearest]], bodyWeights[triangles[nearest + 1]], bodyWeights[triangles[nearest + 2]], bary);
+                        w.boneIndex0 = boneMap[w.boneIndex0];
+                        w.boneIndex1 = boneMap[w.boneIndex1];
+                        w.boneIndex2 = boneMap[w.boneIndex2];
+                        w.boneIndex3 = boneMap[w.boneIndex3];
                         weights[i] = w;
                     }
                     if (clothing.Slot == ClothingSlot.Legs)
@@ -106,28 +126,47 @@ public static partial class PigClothingFit
                         for (int i = 0; i < weights.Length; i++)
                         {
                             BoneWeight w = weights[i];
-                            int Keep(int index) => skin.bones[index].name.Contains("Arm") || skin.bones[index].name.Contains("Forearm") || skin.bones[index].name.Contains("Hand") ? hips : index;
-                            w.boneIndex0 = Keep(w.boneIndex0); w.boneIndex1 = Keep(w.boneIndex1);
-                            w.boneIndex2 = Keep(w.boneIndex2); w.boneIndex3 = Keep(w.boneIndex3); weights[i] = w;
+                            int Keep(int index) => skin.bones[index].name.Contains("Arm")
+                                || skin.bones[index].name.Contains("Forearm")
+                                || skin.bones[index].name.Contains("Hand")
+                                ? hips
+                                : index;
+                            w.boneIndex0 = Keep(w.boneIndex0);
+                            w.boneIndex1 = Keep(w.boneIndex1);
+                            w.boneIndex2 = Keep(w.boneIndex2);
+                            w.boneIndex3 = Keep(w.boneIndex3);
+                            weights[i] = w;
                         }
                     }
-                    mesh.vertices = vertices; mesh.boneWeights = weights;
-                    mesh.RecalculateNormals(); mesh.RecalculateTangents();
+                    mesh.vertices = vertices;
+                    mesh.boneWeights = weights;
+                    mesh.RecalculateNormals();
+                    mesh.RecalculateTangents();
                 }
                 for (int i = 0; i < mesh.subMeshCount && i < skin.sharedMaterials.Length; i++)
-                    if (skin.sharedMaterials[i] != null && (skin.sharedMaterials[i].name.Contains("obvodka") ||
-                        clothing.Slot == ClothingSlot.Legs && skin.sharedMaterials[i].name.EndsWith("_Light", StringComparison.Ordinal)))
-                        mesh.SetTriangles(Array.Empty<int>(),i);
+                    if (skin.sharedMaterials[i] != null && (skin.sharedMaterials[i].name.Contains("obvodka")
+                        || clothing.Slot == ClothingSlot.Legs && skin.sharedMaterials[i].name.EndsWith("_Light", StringComparison.Ordinal)))
+                        mesh.SetTriangles(Array.Empty<int>(), i);
                 mesh.RecalculateBounds();
                 string meshPath = Meshes + "/" + clothing.Model.name + " " + id + " " + part++ + ".asset";
-                mesh.name = System.IO.Path.GetFileNameWithoutExtension(meshPath); // asset main object name must match the file name
+                mesh.name = System.IO.Path.GetFileNameWithoutExtension(meshPath);
                 var savedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
-                if (savedMesh == null) { AssetDatabase.CreateAsset(mesh,meshPath); savedMesh=mesh; }
-                else { CopyMesh(mesh,savedMesh); UnityEngine.Object.DestroyImmediate(mesh); EditorUtility.SetDirty(savedMesh); }
-                skin.sharedMesh = savedMesh; skin.updateWhenOffscreen = true;
+                if (savedMesh == null)
+                {
+                    AssetDatabase.CreateAsset(mesh, meshPath);
+                    savedMesh = mesh;
+                }
+                else
+                {
+                    CopyMesh(mesh, savedMesh);
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                    EditorUtility.SetDirty(savedMesh);
+                }
+                skin.sharedMesh = savedMesh;
+                skin.updateWhenOffscreen = true;
             }
-            savedModel = PrefabUtility.SaveAsPrefabAsset(model,path);
-            Assign(clothing,savedModel);
+            savedModel = PrefabUtility.SaveAsPrefabAsset(model, path);
+            Assign(clothing, savedModel);
         }
         finally { UnityEngine.Object.DestroyImmediate(model); }
     }
@@ -142,7 +181,6 @@ public static partial class PigClothingFit
 
         int Map(int index, float amount)
         {
-            // Accessory bones can be present in the FBX without deforming the garment.
             if (amount <= 0f) return 0;
             int mapped = boneMap[index];
             if (mapped < 0) throw new InvalidOperationException("A garment vertex uses a missing pig rig bone.");
@@ -161,17 +199,17 @@ public static partial class PigClothingFit
         Matrix4x4 toSkin = toRoot.inverse;
         int hips = Array.FindIndex(bones, b => b.name == "Hips");
         int fabric = Enumerable.Range(0, mesh.subMeshCount)
-            .Where(i => i < materials.Length && materials[i] != null &&
-                !materials[i].name.Contains("obvodka") && !materials[i].name.EndsWith("_Light", StringComparison.Ordinal))
+            .Where(i => i < materials.Length && materials[i] != null
+                && !materials[i].name.Contains("obvodka") && !materials[i].name.EndsWith("_Light", StringComparison.Ordinal))
             .OrderByDescending(i => mesh.GetIndexCount(i)).DefaultIfEmpty(0).First();
         if (hips < 0) throw new InvalidOperationException("The tailored trousers require the pig's hips.");
 
-        int style = styleName.Aggregate(0,(value,c) => (value * 17 + c) % 29);
+        int style = styleName.Aggregate(0, (value, c) => (value * 17 + c) % 29);
         float fullness = Mathf.Lerp(.0f, .026f, style / 28f);
         float waist = .699f + (style % 5 - 2) * .010f;
         float cuff = .092f + (style % 4) * .008f;
         float seat = .281f;
-        var rings = new[] { waist, waist-.012f, waist-.033f, waist-.060f, .550f,.458f,.365f,seat };
+        var rings = new[] { waist, waist - .012f, waist - .033f, waist - .060f, .550f, .458f, .365f, seat };
         Vector3 WaistPoint(float y, float theta, int row)
         {
             float taper = row == 0 ? -.013f : row <= 2 ? .009f : 0f;
@@ -183,20 +221,21 @@ public static partial class PigClothingFit
         {
             int id = points.Count;
             points.Add(toSkin.MultiplyPoint3x4(p));
-            // The broad front and seat use the original fabric texture at garment scale.
-            uv.Add(new Vector2(.51f + p.x * .64f + .15f * Mathf.Min(0f,p.z), .14f + p.y * 1.10f));
+            uv.Add(new Vector2(.51f + p.x * .64f + .15f * Mathf.Min(0f, p.z), .14f + p.y * 1.10f));
             var w = new BoneWeight { boneIndex0 = hips, weight0 = 1f };
             if (side != 0 && legWeight > 0f)
             {
                 string suffix = side > 0 ? "_L" : "_R";
-                int thigh = Array.FindIndex(bones, b => b.name == "Thigh"+suffix);
-                int shin = Array.FindIndex(bones, b => b.name == "Shin"+suffix);
+                int thigh = Array.FindIndex(bones, b => b.name == "Thigh" + suffix);
+                int shin = Array.FindIndex(bones, b => b.name == "Shin" + suffix);
                 if (thigh >= 0 && shin >= 0)
                 {
-                    float shinBlend = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.21f,.09f,p.y));
-                    w.weight0 = 1f-legWeight;
-                    w.boneIndex1 = thigh; w.weight1 = legWeight*(1f-shinBlend);
-                    w.boneIndex2 = shin; w.weight2 = legWeight*shinBlend;
+                    float shinBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.21f, .09f, p.y));
+                    w.weight0 = 1f - legWeight;
+                    w.boneIndex1 = thigh;
+                    w.weight1 = legWeight * (1f - shinBlend);
+                    w.boneIndex2 = shin;
+                    w.weight2 = legWeight * shinBlend;
                 }
             }
             weights.Add(w);
@@ -207,38 +246,46 @@ public static partial class PigClothingFit
         {
             for (int i = 0; i < a.Length; i++)
             {
-                int j = (i+1)%a.Length;
-                faces.Add(a[i]); faces.Add(b[i]); faces.Add(b[j]);
-                faces.Add(a[i]); faces.Add(b[j]); faces.Add(a[j]);
+                int j = (i + 1) % a.Length;
+                faces.Add(a[i]);
+                faces.Add(b[i]);
+                faces.Add(b[j]);
+                faces.Add(a[i]);
+                faces.Add(b[j]);
+                faces.Add(a[j]);
             }
         }
 
         var restPoints = new List<Vector3>(640);
-        int RestPoint(Vector3 p,int side=0,float w=0f) { restPoints.Add(p); return Add(p,side,w); }
+        int RestPoint(Vector3 p, int side = 0, float w = 0f)
+        {
+            restPoints.Add(p);
+            return Add(p, side, w);
+        }
         int[] previous = null;
         for (int row = 0; row < rings.Length; row++)
         {
-            int[] current = Enumerable.Range(0,steps)
-                .Select(i => RestPoint(WaistPoint(rings[row], i*2f*Mathf.PI/steps, row))).ToArray();
-            if (previous != null) Bridge(current,previous);
+            int[] current = Enumerable.Range(0, steps)
+                .Select(i => RestPoint(WaistPoint(rings[row], i * 2f * Mathf.PI / steps, row))).ToArray();
+            if (previous != null) Bridge(current, previous);
             previous = current;
         }
 
-        int front = steps/4, back = steps*3/4;
+        int front = steps / 4, back = steps * 3 / 4;
         var seam = new List<int>();
         for (int j = 1; j < bridgeSteps; j++)
         {
-            float t = (float)j/bridgeSteps;
-            Vector3 p = Vector3.Lerp(restPoints[previous[front]],restPoints[previous[back]],t);
+            float t = (float)j / bridgeSteps;
+            Vector3 p = Vector3.Lerp(restPoints[previous[front]], restPoints[previous[back]], t);
             p.x = 0f;
-            p.y = .082f + (seat-.082f)*Mathf.Pow(Mathf.Abs(2f*t-1f),1.25f);
+            p.y = .082f + (seat - .082f) * Mathf.Pow(Mathf.Abs(2f * t - 1f), 1.25f);
             seam.Add(RestPoint(p));
         }
 
         foreach (int side in new[] { -1, 1 })
         {
             int start = side > 0 ? back : front;
-            int[] arc = Enumerable.Range(0, steps/2+1).Select(i => previous[(start+i)%steps])
+            int[] arc = Enumerable.Range(0, steps / 2 + 1).Select(i => previous[(start + i) % steps])
                 .Concat(side > 0 ? seam : seam.AsEnumerable().Reverse()).ToArray();
             int[] upper = arc;
             for (int row = 0; row < 5; row++)
@@ -247,19 +294,30 @@ public static partial class PigClothingFit
                 for (int i = 0; i < arc.Length; i++)
                 {
                     Vector3 p = restPoints[arc[i]];
-                    float centerX = side*.300f;
-                    float a = Mathf.Atan2(p.z-.060f,p.x-centerX);
-                    float y = row == 0 ? Mathf.Min(.211f,p.y-.012f) : row==1 ? Mathf.Min(.169f,p.y-.019f) : row==2 ? cuff+.024f : row==3 ? cuff+.010f : cuff;
-                    y = Mathf.Max(.064f,y);
-                    float rx = row==0 ? .179f+fullness : row==1 ? .148f+fullness : .122f+fullness;
-                    float rz = row==0 ? .215f+fullness : row==1 ? .185f+fullness : .153f+fullness;
-                    if (row==3) { rx+=.008f; rz+=.007f; }
-                    var q = new Vector3(centerX+rx*Mathf.Cos(a), y, .064f+rz*Mathf.Sin(a));
-                    // Ease the saddle into each leg, especially along the inner seam.
-                    if (row==0) { q.x=Mathf.Lerp(p.x,q.x,.68f); q.z=Mathf.Lerp(p.z,q.z,.68f); }
-                    next[i] = RestPoint(q,side,Mathf.Lerp(.30f,.93f,row/4f));
+                    float centerX = side * .300f;
+                    float a = Mathf.Atan2(p.z - .060f, p.x - centerX);
+                    float y = row == 0 ? Mathf.Min(.211f, p.y - .012f)
+                        : row == 1 ? Mathf.Min(.169f, p.y - .019f)
+                        : row == 2 ? cuff + .024f
+                        : row == 3 ? cuff + .010f
+                        : cuff;
+                    y = Mathf.Max(.064f, y);
+                    float rx = row == 0 ? .179f + fullness : row == 1 ? .148f + fullness : .122f + fullness;
+                    float rz = row == 0 ? .215f + fullness : row == 1 ? .185f + fullness : .153f + fullness;
+                    if (row == 3)
+                    {
+                        rx += .008f;
+                        rz += .007f;
+                    }
+                    var q = new Vector3(centerX + rx * Mathf.Cos(a), y, .064f + rz * Mathf.Sin(a));
+                    if (row == 0)
+                    {
+                        q.x = Mathf.Lerp(p.x, q.x, .68f);
+                        q.z = Mathf.Lerp(p.z, q.z, .68f);
+                    }
+                    next[i] = RestPoint(q, side, Mathf.Lerp(.30f, .93f, row / 4f));
                 }
-                Bridge(next,upper);
+                Bridge(next, upper);
                 upper = next;
             }
         }
@@ -268,11 +326,11 @@ public static partial class PigClothingFit
         var binds = mesh.bindposes;
         mesh.Clear();
         mesh.SetVertices(points);
-        mesh.SetUVs(0,uv);
+        mesh.SetUVs(0, uv);
         mesh.boneWeights = weights.ToArray();
         mesh.bindposes = binds;
         mesh.subMeshCount = subMeshes;
-        mesh.SetTriangles(faces,fabric);
+        mesh.SetTriangles(faces, fabric);
         mesh.RecalculateNormals();
         mesh.RecalculateTangents();
     }
@@ -288,8 +346,6 @@ public static partial class PigClothingFit
             + w.weight2 * IsArm(w.boneIndex2) + w.weight3 * IsArm(w.boneIndex3);
     }
 
-    // Measure the actual horizontal sections rather than guessing how much wider the
-    // round belly is. Sleeves retain their own shoulder fit and bone influences.
     private sealed class TorsoContour
     {
         private const int Rows = 57, Directions = 72;
@@ -322,9 +378,12 @@ public static partial class PigClothingFit
                         if ((from.y <= y) == (to.y <= y)) return;
                         Vector3 point = Vector3.LerpUnclamped(from, to, (y - from.y) / (to.y - from.y));
                         var section = new Vector2(point.x, point.z - CenterZ);
-                        if (hits++ == 0) start = section; else end = section;
+                        if (hits++ == 0) start = section;
+                        else end = section;
                     }
-                    Slice(p,q); Slice(q,r); Slice(r,p);
+                    Slice(p, q);
+                    Slice(q, r);
+                    Slice(r, p);
                     if (hits != 2) continue;
                     Vector2 edge = end - start;
                     for (int angle = 0; angle < Directions; angle++)
@@ -334,24 +393,26 @@ public static partial class PigClothingFit
                         if (Mathf.Abs(cross) < .000001f) continue;
                         float part = Cross(start, d) / cross;
                         if (part < 0f || part > 1f) continue;
-                        radius[row,angle] = Mathf.Max(radius[row,angle], Cross(start, edge) / cross);
+                        radius[row, angle] = Mathf.Max(radius[row, angle], Cross(start, edge) / cross);
                     }
                 }
             }
         }
 
         public float Arm(int bone) => arm[bone] ? 1f : 0f;
+
         private float ArmShare(BoneWeight w) => w.weight0 * Arm(w.boneIndex0) + w.weight1 * Arm(w.boneIndex1)
             + w.weight2 * Arm(w.boneIndex2) + w.weight3 * Arm(w.boneIndex3);
+
         private static float Row(float y) => (y - Bottom) * (Rows - 1) / (Top - Bottom);
         private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 
         public Vector3 FabricPoint(float y, float angle, float gap)
         {
-            int row = Mathf.Clamp(Mathf.RoundToInt(Row(y)),0,Rows-1);
-            int column = Mathf.RoundToInt(angle * Directions / (2f*Mathf.PI)) % Directions;
-            float depth = radius[row,column] + gap;
-            return new Vector3(Mathf.Cos(angle)*depth,y,CenterZ+Mathf.Sin(angle)*depth);
+            int row = Mathf.Clamp(Mathf.RoundToInt(Row(y)), 0, Rows - 1);
+            int column = Mathf.RoundToInt(angle * Directions / (2f * Mathf.PI)) % Directions;
+            float depth = radius[row, column] + gap;
+            return new Vector3(Mathf.Cos(angle) * depth, y, CenterZ + Mathf.Sin(angle) * depth);
         }
 
 
@@ -380,18 +441,18 @@ public static partial class PigClothingFit
         {
             BoneWeight w = weights[i];
             Vector3 point = points[i];
-            Vector3 fit = sourceToRound[w.boneIndex0].MultiplyPoint3x4(point) * w.weight0 +
-                          sourceToRound[w.boneIndex1].MultiplyPoint3x4(point) * w.weight1 +
-                          sourceToRound[w.boneIndex2].MultiplyPoint3x4(point) * w.weight2 +
-                          sourceToRound[w.boneIndex3].MultiplyPoint3x4(point) * w.weight3;
-            float central = (trunk[w.boneIndex0] ? w.weight0 : 0f) + (trunk[w.boneIndex1] ? w.weight1 : 0f) +
-                            (trunk[w.boneIndex2] ? w.weight2 : 0f) + (trunk[w.boneIndex3] ? w.weight3 : 0f);
+            Vector3 fit = sourceToRound[w.boneIndex0].MultiplyPoint3x4(point) * w.weight0
+                + sourceToRound[w.boneIndex1].MultiplyPoint3x4(point) * w.weight1
+                + sourceToRound[w.boneIndex2].MultiplyPoint3x4(point) * w.weight2
+                + sourceToRound[w.boneIndex3].MultiplyPoint3x4(point) * w.weight3;
+            float central = (trunk[w.boneIndex0] ? w.weight0 : 0f) + (trunk[w.boneIndex1] ? w.weight1 : 0f)
+                + (trunk[w.boneIndex2] ? w.weight2 : 0f) + (trunk[w.boneIndex3] ? w.weight3 : 0f);
             if (slot == ClothingSlot.Torso || slot == ClothingSlot.Legs)
             {
                 var authored = toRoot.MultiplyPoint3x4(point);
                 fit.y = Mathf.Lerp(fit.y, authored.y, slot == ClothingSlot.Legs ? .9f : central);
                 if (slot == ClothingSlot.Torso)
-                    fit.y -= .091f * central * (1f - Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.62f,.98f,authored.y)));
+                    fit.y -= .091f * central * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.62f, .98f, authored.y)));
                 fit.x *= 1f + .38f * central;
                 fit.z *= 1f + (slot == ClothingSlot.Torso ? .60f : .40f) * central;
             }
@@ -403,8 +464,8 @@ public static partial class PigClothingFit
             else if (slot == ClothingSlot.Feet)
             {
                 float anchor = fit.x >= 0f ? .300f : -.300f;
-                fit.x = anchor + (fit.x-anchor)*1.09f;
-                fit.z = .064f + (fit.z-.064f)*1.11f;
+                fit.x = anchor + (fit.x - anchor) * 1.09f;
+                fit.z = .064f + (fit.z - .064f) * 1.11f;
             }
             points[i] = toSkin.MultiplyPoint3x4(fit);
         }
@@ -417,115 +478,178 @@ public static partial class PigClothingFit
     private static void Assign(ClothingDefinition clothing, GameObject model)
     {
         if (clothing.WornModel == model) return;
-        var data = new SerializedObject(clothing); data.FindProperty("pigWornModel").objectReferenceValue = model;
-        data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(clothing);
+        var data = new SerializedObject(clothing);
+        data.FindProperty("pigWornModel").objectReferenceValue = model;
+        data.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(clothing);
     }
 
-    private static Vector3Int Cell(Vector3 p) => new Vector3Int(Mathf.FloorToInt(p.x/CellSize),Mathf.FloorToInt(p.y/CellSize),Mathf.FloorToInt(p.z/CellSize));
+    private static Vector3Int Cell(Vector3 p) => new Vector3Int(
+        Mathf.FloorToInt(p.x / CellSize),
+        Mathf.FloorToInt(p.y / CellSize),
+        Mathf.FloorToInt(p.z / CellSize));
 
     private static void CopyMesh(Mesh source, Mesh target)
     {
-        target.Clear(false); target.indexFormat=source.indexFormat;target.name=source.name;
-        target.vertices=source.vertices;target.normals=source.normals;target.uv=source.uv;target.tangents=source.tangents;
-        target.boneWeights=source.boneWeights;target.bindposes=source.bindposes;
-        target.subMeshCount=source.subMeshCount;
-        for(int i=0;i<source.subMeshCount;i++)target.SetTriangles(source.GetTriangles(i),i);
+        target.Clear(false);
+        target.indexFormat = source.indexFormat;
+        target.name = source.name;
+        target.vertices = source.vertices;
+        target.normals = source.normals;
+        target.uv = source.uv;
+        target.tangents = source.tangents;
+        target.boneWeights = source.boneWeights;
+        target.bindposes = source.bindposes;
+        target.subMeshCount = source.subMeshCount;
+        for (int i = 0; i < source.subMeshCount; i++) target.SetTriangles(source.GetTriangles(i), i);
         if (source.blendShapeCount > 0)
         {
             var positions = new Vector3[source.vertexCount];
             var normals = new Vector3[source.vertexCount];
             var tangents = new Vector3[source.vertexCount];
             for (int shape = 0; shape < source.blendShapeCount; shape++)
-            for (int frame = 0; frame < source.GetBlendShapeFrameCount(shape); frame++)
-            {
-                source.GetBlendShapeFrameVertices(shape, frame, positions, normals, tangents);
-                target.AddBlendShapeFrame(source.GetBlendShapeName(shape), source.GetBlendShapeFrameWeight(shape, frame),
-                    positions, normals, tangents);
-            }
+                for (int frame = 0; frame < source.GetBlendShapeFrameCount(shape); frame++)
+                {
+                    source.GetBlendShapeFrameVertices(shape, frame, positions, normals, tangents);
+                    target.AddBlendShapeFrame(source.GetBlendShapeName(shape), source.GetBlendShapeFrameWeight(shape, frame),
+                        positions, normals, tangents);
+                }
         }
-        target.bounds=source.bounds; target.UploadMeshData(false);
+        target.bounds = source.bounds;
+        target.UploadMeshData(false);
     }
 
-    // Give the joint bends enough vertices to follow the pig's rounded skin.
     private static void Subdivide(Mesh mesh)
     {
-        var points=mesh.vertices.ToList(); var normals=mesh.normals.ToList(); var uv=mesh.uv.ToList();
-        var weights=mesh.boneWeights.ToList(); var bindposes=mesh.bindposes;
-        var edges=new Dictionary<ulong,int>();
-        int Mid(int a,int b)
+        var points = mesh.vertices.ToList();
+        var normals = mesh.normals.ToList();
+        var uv = mesh.uv.ToList();
+        var weights = mesh.boneWeights.ToList();
+        var bindposes = mesh.bindposes;
+        var edges = new Dictionary<ulong, int>();
+        int Mid(int a, int b)
         {
-            ulong key=((ulong)(uint)Mathf.Min(a,b)<<32)|(uint)Mathf.Max(a,b);
-            if(edges.TryGetValue(key,out int index))return index;
-            index=points.Count; edges.Add(key,index);
-            points.Add((points[a]+points[b])*.5f); normals.Add((normals[a]+normals[b]).normalized);
-            uv.Add((uv[a]+uv[b])*.5f); weights.Add(Blend(weights[a],weights[b],weights[a],new Vector3(.5f,.5f,0)));
+            ulong key = ((ulong)(uint)Mathf.Min(a, b) << 32) | (uint)Mathf.Max(a, b);
+            if (edges.TryGetValue(key, out int index)) return index;
+            index = points.Count;
+            edges.Add(key, index);
+            points.Add((points[a] + points[b]) * .5f);
+            normals.Add((normals[a] + normals[b]).normalized);
+            uv.Add((uv[a] + uv[b]) * .5f);
+            weights.Add(Blend(weights[a], weights[b], weights[a], new Vector3(.5f, .5f, 0)));
             return index;
         }
-        var submeshes=new List<int[]>();
-        for(int sub=0;sub<mesh.subMeshCount;sub++)
+        var submeshes = new List<int[]>();
+        for (int sub = 0; sub < mesh.subMeshCount; sub++)
         {
-            int[] source=mesh.GetTriangles(sub);var faces=new List<int>(source.Length*4);
-            for(int i=0;i<source.Length;i+=3)
+            int[] source = mesh.GetTriangles(sub);
+            var faces = new List<int>(source.Length * 4);
+            for (int i = 0; i < source.Length; i += 3)
             {
-                int a=source[i],b=source[i+1],c=source[i+2],ab=Mid(a,b),bc=Mid(b,c),ca=Mid(c,a);
-                faces.AddRange(new[]{a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca});
+                int a = source[i], b = source[i + 1], c = source[i + 2], ab = Mid(a, b), bc = Mid(b, c), ca = Mid(c, a);
+                faces.AddRange(new[] { a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca });
             }
             submeshes.Add(faces.ToArray());
         }
-        mesh.Clear();mesh.indexFormat=points.Count>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16;
-        mesh.SetVertices(points);mesh.SetNormals(normals);mesh.SetUVs(0,uv);mesh.boneWeights=weights.ToArray();mesh.bindposes=bindposes;
-        mesh.subMeshCount=submeshes.Count;for(int sub=0;sub<submeshes.Count;sub++)mesh.SetTriangles(submeshes[sub],sub);
+        mesh.Clear();
+        mesh.indexFormat = points.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+        mesh.SetVertices(points);
+        mesh.SetNormals(normals);
+        mesh.SetUVs(0, uv);
+        mesh.boneWeights = weights.ToArray();
+        mesh.bindposes = bindposes;
+        mesh.subMeshCount = submeshes.Count;
+        for (int sub = 0; sub < submeshes.Count; sub++) mesh.SetTriangles(submeshes[sub], sub);
     }
 
-    private static int Nearest(Vector3 point, Vector3[] points, int[] triangles, Dictionary<Vector3Int,List<int>> cells, out Vector3 closest, out Vector3 bary)
+    private static int Nearest(Vector3 point, Vector3[] points, int[] triangles, Dictionary<Vector3Int, List<int>> cells, out Vector3 closest, out Vector3 bary)
     {
-        Vector3Int center = Cell(point); int nearest = -1; float distance = float.PositiveInfinity;
+        Vector3Int center = Cell(point);
+        int nearest = -1;
+        float distance = float.PositiveInfinity;
         closest = bary = Vector3.zero;
         var seen = new HashSet<int>();
-        for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) for (int z = -2; z <= 2; z++)
-            if (cells.TryGetValue(center + new Vector3Int(x,y,z),out var candidates))
-                foreach (int index in candidates)
-                {
-                    if(!seen.Add(index)) continue;
-                    Vector3 b = ClosestBarycentric(point,points[triangles[index]],points[triangles[index+1]],points[triangles[index+2]]);
-                    Vector3 p = points[triangles[index]]*b.x+points[triangles[index+1]]*b.y+points[triangles[index+2]]*b.z;
-                    float d = (p-point).sqrMagnitude;
-                    if (d < distance) { distance=d; nearest=index; closest=p; bary=b; }
-                }
+        for (int x = -2; x <= 2; x++)
+            for (int y = -2; y <= 2; y++)
+                for (int z = -2; z <= 2; z++)
+                    if (cells.TryGetValue(center + new Vector3Int(x, y, z), out var candidates))
+                        foreach (int index in candidates)
+                        {
+                            if (!seen.Add(index)) continue;
+                            Vector3 b = ClosestBarycentric(point, points[triangles[index]], points[triangles[index + 1]], points[triangles[index + 2]]);
+                            Vector3 p = points[triangles[index]] * b.x + points[triangles[index + 1]] * b.y + points[triangles[index + 2]] * b.z;
+                            float d = (p - point).sqrMagnitude;
+                            if (d < distance)
+                            {
+                                distance = d;
+                                nearest = index;
+                                closest = p;
+                                bary = b;
+                            }
+                        }
         return nearest;
     }
 
     private static BoneWeight Blend(BoneWeight a, BoneWeight b, BoneWeight c, Vector3 bary)
     {
         var values = new float[16];
-        Add(values,a,bary.x); Add(values,b,bary.y); Add(values,c,bary.z);
-        var top = Enumerable.Range(0,16).OrderByDescending(i=>values[i]).Take(4).ToArray();
-        float sum = top.Sum(i=>values[i]);
-        return new BoneWeight {boneIndex0=top[0],boneIndex1=top[1],boneIndex2=top[2],boneIndex3=top[3],
-            weight0=values[top[0]]/sum,weight1=values[top[1]]/sum,weight2=values[top[2]]/sum,weight3=values[top[3]]/sum};
+        Add(values, a, bary.x);
+        Add(values, b, bary.y);
+        Add(values, c, bary.z);
+        var top = Enumerable.Range(0, 16).OrderByDescending(i => values[i]).Take(4).ToArray();
+        float sum = top.Sum(i => values[i]);
+        return new BoneWeight
+        {
+            boneIndex0 = top[0],
+            boneIndex1 = top[1],
+            boneIndex2 = top[2],
+            boneIndex3 = top[3],
+            weight0 = values[top[0]] / sum,
+            weight1 = values[top[1]] / sum,
+            weight2 = values[top[2]] / sum,
+            weight3 = values[top[3]] / sum
+        };
     }
+
     private static void Add(float[] values, BoneWeight w, float factor)
     {
-        values[w.boneIndex0]+=w.weight0*factor; values[w.boneIndex1]+=w.weight1*factor;
-        values[w.boneIndex2]+=w.weight2*factor; values[w.boneIndex3]+=w.weight3*factor;
+        values[w.boneIndex0] += w.weight0 * factor;
+        values[w.boneIndex1] += w.weight1 * factor;
+        values[w.boneIndex2] += w.weight2 * factor;
+        values[w.boneIndex3] += w.weight3 * factor;
     }
-    // Closest point on a triangle, expressed in barycentric coordinates.
+
     private static Vector3 ClosestBarycentric(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
     {
-        Vector3 ab=b-a, ac=c-a, ap=p-a;
-        float d1=Vector3.Dot(ab,ap), d2=Vector3.Dot(ac,ap);
-        if(d1<=0 && d2<=0) return new Vector3(1,0,0);
-        Vector3 bp=p-b; float d3=Vector3.Dot(ab,bp), d4=Vector3.Dot(ac,bp);
-        if(d3>=0 && d4<=d3) return new Vector3(0,1,0);
-        float vc=d1*d4-d3*d2;
-        if(vc<=0 && d1>=0 && d3<=0) { float v=d1/(d1-d3); return new Vector3(1-v,v,0); }
-        Vector3 cp=p-c; float d5=Vector3.Dot(ab,cp), d6=Vector3.Dot(ac,cp);
-        if(d6>=0 && d5<=d6) return new Vector3(0,0,1);
-        float vb=d5*d2-d1*d6;
-        if(vb<=0 && d2>=0 && d6<=0) { float w=d2/(d2-d6); return new Vector3(1-w,0,w); }
-        float va=d3*d6-d5*d4;
-        if(va<=0 && d4-d3>=0 && d5-d6>=0) { float w=(d4-d3)/((d4-d3)+(d5-d6)); return new Vector3(0,1-w,w); }
-        float denom=1/(va+vb+vc); float v2=vb*denom,w2=vc*denom;
-        return new Vector3(1-v2-w2,v2,w2);
+        Vector3 ab = b - a, ac = c - a, ap = p - a;
+        float d1 = Vector3.Dot(ab, ap), d2 = Vector3.Dot(ac, ap);
+        if (d1 <= 0 && d2 <= 0) return new Vector3(1, 0, 0);
+        Vector3 bp = p - b;
+        float d3 = Vector3.Dot(ab, bp), d4 = Vector3.Dot(ac, bp);
+        if (d3 >= 0 && d4 <= d3) return new Vector3(0, 1, 0);
+        float vc = d1 * d4 - d3 * d2;
+        if (vc <= 0 && d1 >= 0 && d3 <= 0)
+        {
+            float v = d1 / (d1 - d3);
+            return new Vector3(1 - v, v, 0);
+        }
+        Vector3 cp = p - c;
+        float d5 = Vector3.Dot(ab, cp), d6 = Vector3.Dot(ac, cp);
+        if (d6 >= 0 && d5 <= d6) return new Vector3(0, 0, 1);
+        float vb = d5 * d2 - d1 * d6;
+        if (vb <= 0 && d2 >= 0 && d6 <= 0)
+        {
+            float w = d2 / (d2 - d6);
+            return new Vector3(1 - w, 0, w);
+        }
+        float va = d3 * d6 - d5 * d4;
+        if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0)
+        {
+            float w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+            return new Vector3(0, 1 - w, w);
+        }
+        float denom = 1 / (va + vb + vc);
+        float v2 = vb * denom, w2 = vc * denom;
+        return new Vector3(1 - v2 - w2, v2, w2);
     }
 }

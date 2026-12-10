@@ -5,8 +5,6 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class HouseLayout : MonoBehaviour
 {
-    private static readonly List<HouseLayout> layouts = new List<HouseLayout>();
-
     [SerializeField] private Transform[] pigSpawns = new Transform[0];
     [SerializeField] private Transform grandpaSpawn;
     [SerializeField] private Transform[] patrolPoints = new Transform[0];
@@ -15,14 +13,8 @@ public sealed class HouseLayout : MonoBehaviour
 
     public IReadOnlyList<Transform> PatrolPoints => patrolPoints;
     public IReadOnlyList<Transform> DozePoints => dozePoints;
-    public Transform GrandpaSpawn => grandpaSpawn;
 
-    public static HouseLayout ForScene(Scene scene)
-    {
-        foreach (HouseLayout layout in layouts)
-            if (layout != null && layout.gameObject.scene == scene) return layout;
-        return null;
-    }
+    public static HouseLayout ForScene(Scene scene) => SceneRegistry<HouseLayout>.ForScene(scene);
 
     public static Vector3 PigSpawn(Scene scene, int slot)
     {
@@ -36,9 +28,9 @@ public sealed class HouseLayout : MonoBehaviour
         return new Vector3((slot % 3 - 1) * 1.5f, .05f, -3 + slot / 3 * 1.5f);
     }
 
-    private void OnEnable() { if (!layouts.Contains(this)) layouts.Add(this); }
-    private void OnDisable() => layouts.Remove(this);
+    private void OnEnable() => SceneRegistry<HouseLayout>.Add(this);
+    private void OnDisable() => SceneRegistry<HouseLayout>.Remove(this);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => layouts.Clear();
+    private static void ResetStatics() => SceneRegistry<HouseLayout>.Clear();
 }

@@ -4,7 +4,6 @@ using FishNet.Object;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Returns a worn garment to the level, reusing its hidden pickup whenever possible.</summary>
 public static class ClothingDropper
 {
     private static readonly RaycastHit[] hits = new RaycastHit[24];
@@ -15,19 +14,11 @@ public static class ClothingDropper
         var pickup = ClothingPickup.FindPickedUp(clothing, player.gameObject.scene);
         if (pickup == null && clothing.PickupPrefab == null) return false;
         if (!FloorPoint(player, slot, out Vector3 floor)) return false;
-        if (pickup == null)
-        {
-            var obj = Object.Instantiate(clothing.PickupPrefab, floor + Vector3.up * .025f, Quaternion.identity);
-            SceneManager.MoveGameObjectToScene(obj, player.gameObject.scene);
-            pickup = obj.GetComponent<ClothingPickup>();
-            if (server != null) server.ServerManager.Spawn(obj.GetComponent<NetworkObject>(), null, player.gameObject.scene);
-            else { obj.GetComponent<NetworkPickup>().enabled = false; obj.GetComponent<NetworkObject>().enabled = false; }
-        }
+        if (pickup == null) pickup = Spawn(clothing, floor, player, server);
         if (!player.Outfit.Remove(slot, "Dropped", out _)) return false;
-        pickup.PlaceAt(floor); pickup.ProtectFromThieves(3);
+        Lay(pickup, floor);
         return true;
     }
-    /// <summary>Plan every placement before removing anything, so transformation never hides worn clothes.</summary>
     public static bool TryDropAll(PlayerAvatar player, NetworkManager server = null)
     {
         if (player == null || player.GetComponent<PlayerKnockdown>()?.IsDown == true) return false;
@@ -41,21 +32,9 @@ public static class ClothingDropper
         foreach (var plan in plans)
         {
             var pickup = plan.pickup;
-            if (pickup == null)
-            {
-                var obj = Object.Instantiate(plan.clothing.PickupPrefab, plan.floor + Vector3.up * .025f, Quaternion.identity);
-                SceneManager.MoveGameObjectToScene(obj, player.gameObject.scene);
-                pickup = obj.GetComponent<ClothingPickup>();
-                if (server != null) server.ServerManager.Spawn(obj.GetComponent<NetworkObject>(), null, player.gameObject.scene);
-                else
-                {
-                    if (obj.TryGetComponent<NetworkPickup>(out var networkPickup)) networkPickup.enabled = false;
-                    if (obj.TryGetComponent<NetworkObject>(out var networkObject)) { networkObject.SetIsNetworked(false); networkObject.enabled = false; }
-                }
-            }
+            if (pickup == null) pickup = Spawn(plan.clothing, plan.floor, player, server);
             player.Outfit.Remove(plan.clothing.Slot, "Dropped", out _);
-            pickup.PlaceAt(plan.floor);
-            pickup.ProtectFromThieves(3);
+            Lay(pickup, plan.floor);
         }
         return true;
     }
@@ -63,17 +42,30 @@ public static class ClothingDropper
     public static bool TryPlace(ClothingDefinition clothing, PlayerAvatar player, NetworkManager server = null)
     {
         if (clothing == null || clothing.PickupPrefab == null || player == null || !FloorPoint(player, clothing.Slot, out Vector3 floor)) return false;
+        Lay(Spawn(clothing, floor, player, server), floor);
+        return true;
+    }
+
+    private static ClothingPickup Spawn(ClothingDefinition clothing, Vector3 floor, PlayerAvatar player, NetworkManager server)
+    {
         var obj = Object.Instantiate(clothing.PickupPrefab, floor + Vector3.up * .025f, Quaternion.identity);
         SceneManager.MoveGameObjectToScene(obj, player.gameObject.scene);
         var pickup = obj.GetComponent<ClothingPickup>();
         if (server != null) server.ServerManager.Spawn(obj.GetComponent<NetworkObject>(), null, player.gameObject.scene);
         else
         {
-            if (obj.TryGetComponent<NetworkPickup>(out var np)) np.enabled = false;
-            if (obj.TryGetComponent<NetworkObject>(out var no)) { no.SetIsNetworked(false); no.enabled = false; }
+            if (obj.TryGetComponent<NetworkPickup>(out var networkPickup)) networkPickup.enabled = false;
+            if (obj.TryGetComponent<NetworkObject>(out var networkObject)) { networkObject.SetIsNetworked(false); networkObject.enabled = false; }
         }
-        pickup.PlaceAt(floor); pickup.ProtectFromThieves(3); return true;
+        return pickup;
     }
+
+    private static void Lay(ClothingPickup pickup, Vector3 floor)
+    {
+        pickup.PlaceAt(floor);
+        pickup.ProtectFromThieves(3);
+    }
+
     private static bool FloorPoint(PlayerAvatar player, ClothingSlot slot, out Vector3 floor)
     {
         var physics = player.gameObject.scene.GetPhysicsScene();

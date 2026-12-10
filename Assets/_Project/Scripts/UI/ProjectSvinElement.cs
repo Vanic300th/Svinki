@@ -8,7 +8,6 @@ public enum ProjectSvinRole
 }
 public enum ProjectSvinFontRole { Auto, Body, Heading, Logo, Input, Brand, Strong, Display }
 
-/// <summary>Each element can follow the shared theme or be customized independently in the Inspector.</summary>
 [ExecuteAlways, DisallowMultipleComponent]
 public sealed class ProjectSvinElement : MonoBehaviour
 {
@@ -49,7 +48,6 @@ public sealed class ProjectSvinElement : MonoBehaviour
     }
     private void LateUpdate()
     {
-        // Selected tabs can replace their tint every frame. Keep that tint and cap its surface alpha.
         if (!translucent || !useThemeColor || surface == null || surface.color.a <= surfaceAlpha) return;
         var color = surface.color; color.a = surfaceAlpha; surface.color = color;
     }
@@ -131,7 +129,6 @@ public sealed class ProjectSvinElement : MonoBehaviour
         var label = GetComponent<TMP_Text>();
         if (label != null && useThemeFont && ResolvedFont != null && label.font != ResolvedFont)
         {
-            // Physical signs keep their previous footprint with the wider display face.
             Vector2 previous = label is TextMeshPro ? label.GetPreferredValues(label.text, Mathf.Infinity, Mathf.Infinity) : Vector2.zero;
             label.font = ResolvedFont;
             if (label is TextMeshPro && !preserveFontSize)
@@ -145,11 +142,10 @@ public sealed class ProjectSvinElement : MonoBehaviour
         }
         var graphic = GetComponent<UnityEngine.UI.Graphic>();
         if (graphic == null) return;
-        bool console = surface != null && GetComponentInParent<ProjectSvinConsole>(true) != null;
         Color color = RoleColor(theme, role);
         color.a *= opacity;
         float surfaceOpacity = 1;
-        if (translucent && !console)
+        if (translucent)
         {
             if (role == ProjectSvinRole.Panel) surfaceOpacity = theme.inGamePanelOpacity;
             else if (role == ProjectSvinRole.Button || role == ProjectSvinRole.PrimaryButton) surfaceOpacity = theme.inGameButtonOpacity;
@@ -162,8 +158,7 @@ public sealed class ProjectSvinElement : MonoBehaviour
         {
             if (useThemeSprite)
             {
-                Sprite sprite = console ? ProjectSvinConsole.ResolveSprite(image, theme, role) : null;
-                sprite ??= role == ProjectSvinRole.Snout ? theme.snout :
+                Sprite sprite = role == ProjectSvinRole.Snout ? theme.snout :
                     role == ProjectSvinRole.Background ? theme.menuBackground :
                     role == ProjectSvinRole.Panel ? theme.panelShape :
                     role == ProjectSvinRole.Button || role == ProjectSvinRole.PrimaryButton ? theme.buttonShape : null;

@@ -56,7 +56,6 @@ public sealed partial class NetworkLobby
     }
     public void PinLockerPhoto(string player, int slot, int photo)
     {
-        // Only called after PlayerLocker checks the requester's identity and proximity.
         if (!Offline && !hosting || slot < 0 || slot >= 6 || photo < -1) return;
         byte[] bytes = null;
         if (photo >= 0)

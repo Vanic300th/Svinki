@@ -4,7 +4,6 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Idempotent installation through Unity's asset/prefab APIs, never raw YAML edits.</summary>
 public static class PigAvatarSetup
 {
     private const string Model = SvinkiAssetPaths.Characters + "/Pigs/Pig_Modular.fbx";
@@ -289,7 +288,6 @@ public static class PigAvatarSetup
             var body = FindBody(pig.gameObject);
             bool painted = HasPaintedBody(body);
             firstPerson.FindProperty("source").objectReferenceValue = body;
-            // Share the imported blend-shape buffers with the world renderer.
             firstPerson.FindProperty("bodyMesh").objectReferenceValue = painted ? body.sharedMesh : AssetDatabase.LoadAssetAtPath<Mesh>(Headless);
             Transform model = pig.GetComponent<PigAppearance>().ModelRoot;
             firstPerson.FindProperty("paintedHeadCutoff").floatValue = painted

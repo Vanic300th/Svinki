@@ -21,9 +21,9 @@ public sealed class JukeboxQueueRow : MonoBehaviour
         shown = true;
         shownTitle = trackTitle; shownPlayer = player; shownAppearance = appearance; shownSeconds = seconds;
         face.Show(appearance);
-        JukeboxScreen.Literal(title, trackTitle);
+        ScreenView.Literal(title, trackTitle);
         GameLanguage.Set(addedBy, "added by " + player);
-        JukeboxScreen.Literal(duration, JukeboxScreen.Clock(seconds));
+        ScreenView.Literal(duration, ScreenView.Clock(seconds));
     }
 
     public void Hide()

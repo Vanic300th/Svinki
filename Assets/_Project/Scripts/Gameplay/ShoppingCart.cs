@@ -36,7 +36,6 @@ public sealed class ShoppingCart : MonoBehaviour
     {
         body.isKinematic = !authority;
         body.useGravity = authority;
-        // NetworkTransform interpolates guests; Rigidbody interpolation would compete with it.
         body.interpolation = authority ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
         previousPosition = transform.position; remoteSpeed = 0;
     }
@@ -97,7 +96,6 @@ public sealed class ShoppingCart : MonoBehaviour
         if (body.isKinematic) EnablePhysics(true);
         if (Driver != null && (Unavailable(Driver) || NetworkLobby.Instance?.Results != null)) Release(Driver, false);
         if (Rider != null && (Unavailable(Rider) || NetworkLobby.Instance?.Results != null)) Release(Rider, false);
-        // Destroyed/despawned avatars compare equal to null; clear the replicated references too.
         if (Driver == null && Rider == null) Sync();
         Vector3 velocity = body.linearVelocity;
         Vector3 planar = Vector3.ProjectOnPlane(velocity, Vector3.up);
@@ -111,7 +109,6 @@ public sealed class ShoppingCart : MonoBehaviour
         }
         else planar = Vector3.MoveTowards(planar, Vector3.zero, .9f * Time.fixedDeltaTime);
         body.linearVelocity = planar + Vector3.up * velocity.y;
-        // Walls stop the cart through physics; occupants stay attached during a crash.
         if (planar.magnitude > 4) StrikePlayers(planar);
         if (transform.position.y < -8 || Vector3.Distance(transform.position, home) > 200)
         {

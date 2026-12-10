@@ -25,7 +25,6 @@ public sealed class PlayerChatHistory : MonoBehaviour
     private string room;
     private float restY;
 
-    public int Count => rows.Count;
     public string[] Messages { get { var values = new List<string>(); foreach (var row in rows) values.Add(row.text); return values.ToArray(); } }
 
     private void Awake()

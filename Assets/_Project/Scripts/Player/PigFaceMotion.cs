@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Drives the sculpted eye lids, gaze and expressions on each modular face.</summary>
 internal sealed class PigFaceMotion
 {
     private static readonly string[] ShapeNames =

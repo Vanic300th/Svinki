@@ -12,8 +12,7 @@ public sealed class EmoteWheel : MonoBehaviour
     public static bool IsOpen => Instance != null && Instance.panel != null && Instance.panel.activeSelf;
     public static bool Available => Instance != null && Instance.available;
     public static bool BlocksInput => IsOpen || dismissedFrame == Time.frameCount;
-    public static bool ConsumedEscape => escapeFrame == Time.frameCount;
-    private static int dismissedFrame = -1, escapeFrame = -1;
+    private static int dismissedFrame = -1;
     private static readonly string[] Names = { "Wave", "Cheer", "Clap", "Dance", "Laugh", "Shrug", "Ball", "Kneel", "Lie Back" };
 
     [SerializeField, Tooltip("The darkened screen with the wheel, shown while V is held.")] private GameObject panel;
@@ -32,7 +31,7 @@ public sealed class EmoteWheel : MonoBehaviour
     private bool oldVisible, available;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { Instance = null; dismissedFrame = escapeFrame = -1; }
+    private static void ResetStatics() { Instance = null; dismissedFrame = -1; }
 
     private void Awake()
     {
@@ -80,7 +79,7 @@ public sealed class EmoteWheel : MonoBehaviour
         if (hint != null && hint.gameObject.activeSelf) hint.gameObject.SetActive(false);
         if (!CanOpen(actor) || keys == null) { Close(false); return; }
         if (keys.escapeKey.wasPressedThisFrame || mouse?.rightButton.wasPressedThisFrame == true)
-        { if (keys.escapeKey.wasPressedThisFrame) escapeFrame = Time.frameCount; Close(false); return; }
+        { if (keys.escapeKey.wasPressedThisFrame) WindowInput.ConsumeEscape(); Close(false); return; }
         if (mouse != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(wheel, mouse.position.ReadValue(), null, out var point))
         {
             float segment = 360f / Names.Length;

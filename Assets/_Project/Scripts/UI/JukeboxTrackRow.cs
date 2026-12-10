@@ -56,27 +56,27 @@ public sealed class JukeboxTrackRow : MonoBehaviour, IPointerEnterHandler, IPoin
     public void Show(string trackTitle, string trackArtist, int seconds, JukeboxListenState state, JukeboxAddState adding)
     {
         Wire();
-        Toggle(gameObject, true);
-        Toggle(web.gameObject, hovered);
+        ScreenView.Show(gameObject, true);
+        ScreenView.Show(web.gameObject, hovered);
         if (shown && trackTitle == shownTitle && trackArtist == shownArtist && seconds == shownSeconds && state == shownState && adding == shownAdding) return;
         shown = true;
         shownTitle = trackTitle; shownArtist = trackArtist; shownSeconds = seconds; shownState = state; shownAdding = adding;
-        JukeboxScreen.Literal(title, trackTitle);
-        JukeboxScreen.Literal(artist, trackArtist);
-        JukeboxScreen.Literal(duration, JukeboxScreen.Clock(seconds));
+        ScreenView.Literal(title, trackTitle);
+        ScreenView.Literal(artist, trackArtist);
+        ScreenView.Literal(duration, ScreenView.Clock(seconds));
         bool lit = state != JukeboxListenState.Idle;
         if (look.Selected != lit) look.Select(lit);
-        Toggle(listening, state == JukeboxListenState.Playing);
-        Toggle(loading, state == JukeboxListenState.Loading);
+        ScreenView.Show(listening, state == JukeboxListenState.Playing);
+        ScreenView.Show(loading, state == JukeboxListenState.Loading);
         bool done = adding == JukeboxAddState.Queued || adding == JukeboxAddState.Playing;
         if (addLook.Selected != done) addLook.Select(done);
         bool ready = adding == JukeboxAddState.Ready;
         if (add.interactable != ready) add.interactable = ready;
-        Toggle(readyIcon, ready);
-        Toggle(waitIcon, adding == JukeboxAddState.Pending);
+        ScreenView.Show(readyIcon, ready);
+        ScreenView.Show(waitIcon, adding == JukeboxAddState.Pending);
         GameLanguage.Set(readyLabel, adding == JukeboxAddState.Pending ? "Adding…" : "Queue");
-        Toggle(queuedIcon, adding == JukeboxAddState.Queued);
-        Toggle(playingIcon, adding == JukeboxAddState.Playing);
+        ScreenView.Show(queuedIcon, adding == JukeboxAddState.Queued);
+        ScreenView.Show(playingIcon, adding == JukeboxAddState.Playing);
         GameLanguage.Set(doneLabel, adding == JukeboxAddState.Playing ? "Playing" : "Queued");
     }
 
@@ -84,24 +84,19 @@ public sealed class JukeboxTrackRow : MonoBehaviour, IPointerEnterHandler, IPoin
     {
         hovered = false;
         shown = false;
-        Toggle(gameObject, false);
+        ScreenView.Show(gameObject, false);
     }
 
     public void OnPointerEnter(PointerEventData data)
     {
         hovered = true;
-        Toggle(web.gameObject, true);
+        ScreenView.Show(web.gameObject, true);
     }
 
     public void OnPointerExit(PointerEventData data)
     {
         if (!data.fullyExited) return;
         hovered = false;
-        Toggle(web.gameObject, false);
-    }
-
-    private static void Toggle(GameObject target, bool visible)
-    {
-        if (target != null && target.activeSelf != visible) target.SetActive(visible);
+        ScreenView.Show(web.gameObject, false);
     }
 }
