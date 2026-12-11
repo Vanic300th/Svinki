@@ -25,6 +25,8 @@ using UnityEngine.AI;
     public string[] eaters;
     public int atBurrow, living;
     public bool burrowOpen, leaving;
+    public string voiceHeard, music;
+    public int voiceLines;
 }
 [Serializable] public sealed class GrandpaThingState
 {
@@ -75,6 +77,11 @@ public static class GrandpaDevelopmentProbe
         result.present = true;
         result.state = (network != null ? network.State : brain.State).ToString();
         result.anger = network != null ? network.Anger : brain.Anger;
+        var voice = grandpa.GetComponent<GrandpaVoice>();
+        result.voiceHeard = voice != null ? voice.Heard.ToString() : "";
+        result.voiceLines = voice != null ? voice.Lines : 0;
+        var music = UnityEngine.Object.FindAnyObjectByType<GrandpaMusic>();
+        result.music = music != null && music.Current != null ? music.Current.name : "";
         var registry = HouseTraces.ForScene(grandpa.gameObject.scene);
         result.traces = registry != null ? registry.All.Count : 0;
         result.tracesNoticed = registry != null ? registry.All.Count(t => t.Noticed) : 0;

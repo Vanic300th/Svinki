@@ -1,0 +1,13 @@
+var t=UnityEngine.Object.FindAnyObjectByType<AirHockeyTable>();
+var p=PlayerRegistry.Players.First(a=>a.IsLocal);
+var cc=p.GetComponent<CharacterController>();cc.enabled=false;p.transform.position=t.transform.TransformPoint(new Vector3(0,.05f,-3.1f));cc.enabled=true;
+var eye=p.EyeCamera;var look=eye.GetComponent<GrayboxFirstPersonCamera>();look.enabled=false;
+eye.transform.position=p.Position+Vector3.up*1.65f;
+var topRay=new Ray(t.transform.TransformPoint(new Vector3(.6f,3,0)),-t.transform.up);
+p.gameObject.scene.GetPhysicsScene().Raycast(topRay.origin,topRay.direction,out var topHit,4,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+var sideRay=new Ray(t.transform.TransformPoint(new Vector3(3,.6f,0)),-t.transform.right);
+p.gameObject.scene.GetPhysicsScene().Raycast(sideRay.origin,sideRay.direction,out var sideHit,4,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+if(!t.IsTopHit(p,topHit)||t.IsTopHit(p,sideHit))throw new Exception("Hockey top-only interaction failed");
+look.enabled=true;look.SetTarget(p.transform);
+AirHockeyControls.Open(t,p);
+return new{seat=t.Seat(p),top=true,side=false,topHit=topHit.collider.name,sideHit=sideHit.collider.name,frame=Time.frameCount};

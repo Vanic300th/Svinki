@@ -13,9 +13,7 @@ public interface IMediaSourceProvider
 /// <summary>Providers resolve metadata/compatible sources locally. No media bytes enter FishNet/EOS.</summary>
 public static class MediaSourceProvider
 {
-    private static readonly List<IMediaSourceProvider> providers = new List<IMediaSourceProvider> { new YouTubeMediaProvider(), new CcMixterMediaProvider(), new AudiusMediaProvider(), new DirectMediaProvider() };
-    public static string YouTubeSearchUrl(string query) =>
-        "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString((query ?? "").Trim());
+    private static readonly List<IMediaSourceProvider> providers = new List<IMediaSourceProvider> { new YouTubeMediaProvider(), new DirectMediaProvider() };
     public static void Register(IMediaSourceProvider provider) { if (provider != null && !providers.Contains(provider)) providers.Insert(0, provider); }
     public static bool TryResolve(string input, LobbyMediaKind kind, out ResolvedMedia media)
     {
@@ -30,7 +28,7 @@ public static class MediaSourceProvider
         public bool TryResolve(string url, LobbyMediaKind kind, out ResolvedMedia media)
         {
             var uri = new Uri(url); string extension = Path.GetExtension(uri.AbsolutePath).ToLowerInvariant();
-            if (YouTubeMediaProvider.IsHost(uri.Host) || CcMixterMediaProvider.IsHost(uri.Host) || uri.Host == "audius.co" || uri.Host == "www.audius.co" || uri.Host == "api.audius.co") { media = default; return false; }
+            if (YouTubeMediaProvider.IsHost(uri.Host)) { media = default; return false; }
             var audio = extension == ".mp3" ? AudioType.MPEG : extension == ".ogg" ? AudioType.OGGVORBIS : extension == ".wav" ? AudioType.WAV : AudioType.UNKNOWN;
             bool supported = kind == LobbyMediaKind.Audio ? audio != AudioType.UNKNOWN : extension == ".mp4" || extension == ".webm" || extension == ".ogv" || extension == ".mov";
             media = supported ? new ResolvedMedia { Url = uri.AbsoluteUri, Title = Uri.UnescapeDataString(Path.GetFileName(uri.AbsolutePath)), AudioType = audio } : default;

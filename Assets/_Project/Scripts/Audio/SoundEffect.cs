@@ -25,13 +25,17 @@ public sealed class SoundEffect : ScriptableObject
     public bool HasClips => clips != null && clips.Length > 0;
 
     /// <summary>Проиграть случайный вариант на источнике. volumeScale умножает громкость.</summary>
-    public bool Play(AudioSource source, float volumeScale = 1f)
+    public bool Play(AudioSource source, float volumeScale = 1f) => Play(source, out _, volumeScale);
+
+    public bool Play(AudioSource source, out float seconds, float volumeScale = 1f)
     {
+        seconds = 0f;
         if (source == null || !source.isActiveAndEnabled || !HasClips) return false;
         AudioClip clip = Pick();
         if (clip == null) return false;
         source.pitch = Random.Range(Mathf.Min(pitch.x, pitch.y), Mathf.Max(pitch.x, pitch.y));
         source.PlayOneShot(clip, Random.Range(Mathf.Min(volume.x, volume.y), Mathf.Max(volume.x, volume.y)) * volumeScale);
+        seconds = clip.length / Mathf.Max(.1f, source.pitch);
         return true;
     }
 

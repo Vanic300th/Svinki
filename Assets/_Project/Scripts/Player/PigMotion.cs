@@ -45,14 +45,18 @@ public sealed class PigMotion : MonoBehaviour
     private float earPitch, earPitchVelocity, earRoll, earRollVelocity, earSpeed;
     private Limb leftArm, rightArm, leftLeg, rightLeg;
     private Limb[] arms, legs;
-    private Quaternion headAxes;
+    private Quaternion headAxes, hipsAxes, spineAxes;
+    private Vector3 hipsRest, spineRest;
     private Vector3 basePosition, baseScale, previousPosition, previousPosePosition;
     private Quaternion baseRotation;
     private Quaternion UprightRotation => visual.parent != null ? visual.parent.rotation * baseRotation : baseRotation;
     private Vector2 travel = Vector2.up;
     private float phase, gait, air, torchWeight, carryWeight;
     private float squash, squashVelocity, lastVertical;
-    private float runWeight, belly, bellyVelocity;
+    private float runWeight, belly, bellyVelocity, jiggle, jiggleVelocity, lurch, lurchVelocity;
+    private float runPose, runPoseVelocity, airArms, airArmsVelocity, carryVelocity, torchVelocity, kneelVelocity, reclineVelocity;
+    private float poseVertical, poseVerticalVelocity, emoteFade, fadingAge, gestureFade = 1f;
+    private PigEmote fadingEmote;
     private SkinnedMeshRenderer bellySkin;
     private int bellyCompress = -1, bellyRebound = -1;
     private readonly List<(SkinnedMeshRenderer skin, int compress, int rebound)> bellyClothing = new();
@@ -62,6 +66,13 @@ public sealed class PigMotion : MonoBehaviour
     private float lifeSpeed, lifeHeight, lifeLift, lifeYaw, leftEarSide = -1f, rightEarSide = 1f;
     private bool lifeReady;
     private PigAnimationSet.Life Life => clipLayer != null && clipLayer.Animations != null ? clipLayer.Animations.life : DefaultLife;
+    private float ArmTwistLimit => clipLayer != null && clipLayer.Animations != null ? clipLayer.Animations.armTwistLimit : 70f;
+    private float Heft => motor != null ? Mathf.Clamp(motor.PigScale / StandardScale, .6f, 1.3f) : 1f;
+    private const float StandardScale = .65f, BellyStretch = 1.7f;
+    private static readonly Vector3 HeadCenter = new Vector3(0f, .319f, .039f);
+    private static readonly Vector3 BellyCenter = new Vector3(0f, .6f, .1f), BellySize = new Vector3(.628f, .55f, .58f);
+    private static readonly Vector3 ChestCenter = new Vector3(0f, 1f, .07f), ChestSize = new Vector3(.49f, .3f, .44f);
+    private const float ArmThickness = .07f, BellyBulge = .065f;
 
     public bool HasPigRig => leftArm != null && rightArm != null && leftLeg != null && rightLeg != null && hips != null && spine != null && head != null;
     public Quaternion RestRotation(Transform bone) => bone != null && rest.TryGetValue(bone, out var pose) ? pose.rotation : bone != null ? bone.localRotation : Quaternion.identity;
@@ -70,6 +81,9 @@ public sealed class PigMotion : MonoBehaviour
     private const float LieDownTime = 1.24f, SitUpTime = 1.02f;
     public static float Duration(PigEmote emote) => emote == PigEmote.LieBack ? 4.4f : emote == PigEmote.Clap ? 3.35f : EmoteDuration;
     public float ReclineAmount => reclining;
+    public float StepPhase => phase;
+    public float StepAmount => gait * (1f - air);
+    public float RunAmount => runPose;
     public Vector3 ReclineCenter => visual != null ? visual.TransformPoint(new Vector3(0f, .84f, .04f)) : transform.position;
     private float emoteStarted;
     private float kneeling, reclining;
@@ -128,6 +142,16 @@ public sealed class PigMotion : MonoBehaviour
         rightLeg = ReadLimb("Thigh_R", "Shin_R", "Foot_R");
         legs = new[] { leftLeg, rightLeg };
         if (head != null) headAxes = Quaternion.Inverse(head.rotation) * visual.rotation;
+        if (hips != null)
+        {
+            hipsAxes = Quaternion.Inverse(hips.rotation) * visual.rotation;
+            hipsRest = visual.InverseTransformPoint(hips.position);
+        }
+        if (spine != null)
+        {
+            spineAxes = Quaternion.Inverse(spine.rotation) * visual.rotation;
+            spineRest = visual.InverseTransformPoint(spine.position);
+        }
         if (bellySkin != null && bellySkin.sharedMesh != null)
         {
             bellyCompress = bellySkin.sharedMesh.GetBlendShapeIndex("Run_Belly_Compress");
@@ -182,8 +206,8 @@ public sealed class PigMotion : MonoBehaviour
         Vector3 direction = Quaternion.Inverse(UprightRotation) * delta;
         if (delta.sqrMagnitude > 1f || delta.sqrMagnitude < .0000001f) direction = Vector3.zero;
         float dt = Time.deltaTime;
-        torchWeight = Mathf.MoveTowards(torchWeight, torch && free ? 1f : 0f, dt * 6f);
-        carryWeight = Mathf.MoveTowards(carryWeight, free ? 0f : 1f, dt * 7f);
+        Release(ref torchWeight, ref torchVelocity, torch && free ? 1f : 0f, 6f, 1f, dt);
+        Release(ref carryWeight, ref carryVelocity, free ? 0f : 1f, 7f, 1f, dt);
         RenderPose(speed, direction, crouch, grounded, vertical, sprint, pitch, camera, oneHand, ActiveEmote, age, dt, Time.time);
     }
 
@@ -212,21 +236,36 @@ public sealed class PigMotion : MonoBehaviour
         gait = Mathf.MoveTowards(gait, walk, dt * 6f);
         runWeight = Mathf.MoveTowards(runWeight, sprint, dt * 7f);
         air = Mathf.MoveTowards(air, grounded ? 0f : 1f, dt * 12f);
+        Release(ref runPose, ref runPoseVelocity, runWeight, float.PositiveInfinity, 1f, dt);
+        Release(ref airArms, ref airArmsVelocity, air, float.PositiveInfinity, 1f, dt);
+        if (grounded) poseVertical = Mathf.SmoothDamp(poseVertical, 0f, ref poseVerticalVelocity, ReleaseSmoothing(1f), Mathf.Infinity, dt);
+        else { poseVertical = vertical; poseVerticalVelocity = 0f; }
         phase = Mathf.Repeat(phase + dt * Mathf.Lerp(4.5f, 14.5f, Mathf.InverseLerp(0, 10, speed)) * gait, 2f * Mathf.PI);
         float swing = Mathf.Sin(phase), contact = Mathf.Cos(2f * phase);
         float breath = Mathf.Sin(time * 2.6f);
+        var life = Life;
+        float heft = Heft;
+        float bellyAmount = life.bellyJiggle * heft;
         if (grounded && lastVertical < -2.7f && squash < crouch + .16f)
             squashVelocity += Mathf.Min(4.5f, -lastVertical * .4f);
+        if (grounded && lastVertical < -1.5f)
+            jiggleVelocity += Mathf.Min(-lastVertical, 12f) * 5f * bellyAmount;
+        else if (!grounded && lastVertical == 0f && vertical > 1f)
+            jiggleVelocity += Mathf.Min(vertical, 12f) * 2f * bellyAmount;
         lastVertical = grounded ? 0 : vertical;
         UpdateSquash(crouch, dt);
+        float walking = gait * (1f - runPose);
+        float waddle = life.waddle * heft * walking;
+        float leanBack = life.runLeanBack * heft * runPose;
         float settle = .5f + .5f * contact;
-        float load = (.023f + .008f * runWeight + .020f * settle) * gait;
-        MoveHips(new Vector3(leftLeg.side * (.025f - .011f * runWeight) * swing * gait, -.004f - load + .004f * breath * (1f - gait),
-            -.012f * runWeight));
-        Rotate(hips, 2.3f * gait * along.z, 7f * swing * gait, 5f * swing * gait);
-        Rotate(spine, Mathf.Lerp(4f * gait, -18f + 2.5f * contact, runWeight) + 10f * crouch + 1.5f * breath * (1f - gait),
-            -10f * swing * gait, -6.5f * swing * gait);
-        Rotate(head, Mathf.Clamp(pitch, -35f, 35f) * .22f - 3f * gait + 7f * runWeight, 3f * swing * gait, 3f * swing * gait);
+        float load = (.023f + .008f * runPose + .020f * settle) * gait + .02f * waddle * settle;
+        MoveHips(new Vector3(leftLeg.side * ((.025f - .011f * runPose) * gait + .04f * waddle) * swing,
+            -.004f - load + .004f * breath * (1f - gait), -.012f * runPose + .03f * leanBack));
+        Rotate(hips, 2.3f * gait * along.z - 4f * leanBack, 7f * swing * gait, (5f * gait + 10f * waddle) * swing);
+        Rotate(spine, Mathf.Lerp(4f * gait, -18f + 2.5f * contact, runPose) - 9f * leanBack + 10f * crouch + 1.5f * breath * (1f - gait),
+            -10f * swing * gait, (-6.5f * gait + 4.5f * waddle) * swing);
+        Rotate(head, Mathf.Clamp(pitch, -35f, 35f) * .22f - 3f * gait + 7f * runPose - 15f * leanBack + 4f * leanBack * contact,
+            3f * swing * gait, (3f * gait - 6f * waddle) * swing);
 
         Step(leftLeg, phase / (2f * Mathf.PI), along, crouch, vertical);
         Step(rightLeg, phase / (2f * Mathf.PI) + .5f, along, crouch, vertical);
@@ -234,24 +273,45 @@ public sealed class PigMotion : MonoBehaviour
         MoveArm(leftArm, -armCounterSwing, contact, along.z, crouch);
         MoveArm(rightArm, armCounterSwing, contact, along.z, crouch);
         PoseArmsForItems(camera, oneHand);
-        AddLife(speed, swing, vertical, emote, dt, time);
+        AddLife(speed, swing, poseVertical, emote, dt, time);
 
         if (emote == PigEmote.Kneel)
+        {
             kneeling = Mathf.SmoothStep(0f, 1f, age / .55f) * Mathf.SmoothStep(0f, 1f, (EmoteDuration - age) / .55f);
+            kneelVelocity = 0f;
+        }
         else
-            kneeling = Mathf.MoveTowards(kneeling, 0f, dt * 5f);
+            Release(ref kneeling, ref kneelVelocity, 0f, 0f, 1.2f, dt);
         if (emote == PigEmote.LieBack)
+        {
             reclining = Mathf.Clamp01(Mathf.Min(age / LieDownTime, (Duration(emote) - age) / SitUpTime));
+            reclineVelocity = 0f;
+        }
         else
-            reclining = Mathf.MoveTowards(reclining, 0f, dt * 3.2f);
+            Release(ref reclining, ref reclineVelocity, 0f, 0f, 1.5f, dt);
 
+        if (emote != PigEmote.None)
+        {
+            fadingEmote = emote == PigEmote.Kneel || emote == PigEmote.LieBack || emote == PigEmote.Ball ? PigEmote.None : emote;
+            fadingAge = age;
+            emoteFade = 1f;
+        }
+        else if (emoteFade > 0f)
+        {
+            fadingAge += dt;
+            emoteFade = Mathf.MoveTowards(emoteFade, 0f, dt / Mathf.Max(.05f, life.releaseTime));
+        }
+
+        PigEmote shown = emote != PigEmote.None ? emote : emoteFade > 0f ? fadingEmote : PigEmote.None;
+        float shownAge = emote != PigEmote.None ? age : fadingAge;
+        gestureFade = emote != PigEmote.None ? 1f : Mathf.SmoothStep(0f, 1f, emoteFade);
         if (kneeling > 0f) Kneel(kneeling * (1f - reclining), age);
         if (reclining > 0f) LieBack(reclining, time);
-        else if (emote != PigEmote.None && emote != PigEmote.Kneel && emote != PigEmote.Ball)
-            Gesture(emote, age);
+        else if (shown != PigEmote.None && shown != PigEmote.Kneel && shown != PigEmote.Ball)
+            Gesture(shown, shownAge);
 
-        KeepArmClear(leftArm);
-        KeepArmClear(rightArm);
+        KeepArmClear(leftArm, 1f);
+        KeepArmClear(rightArm, 1f);
         float compression = squash * (1f - kneeling) * (1f - reclining);
         visual.localScale = Vector3.Scale(baseScale, new Vector3(1f + compression * .40f,
             1f - compression * (compression >= 0f ? .42f : .75f), 1f + compression * .28f));
@@ -261,11 +321,13 @@ public sealed class PigMotion : MonoBehaviour
         RefineFootContact(rightLeg, plantedGait, dt);
         MoveEars(speed, dt);
         JiggleEars(vertical, dt);
-        PoseEmoteEars(emote, age);
-        faceMotion?.Apply(emote, age, time, dt, travel.x * gait, runWeight, clipLayer != null ? clipLayer.Fear : 0f);
-        float wobble = runWeight * (.54f * Mathf.Sin(2f * phase - .74f) + .16f * Mathf.Sin(4f * phase + .3f))
-            + gait * (1f - runWeight) * .13f * Mathf.Sin(2f * phase - .9f);
+        PoseEmoteEars(shown, shownAge);
+        faceMotion?.Apply(emote, age, time, dt, travel.x * gait, runPose, clipLayer != null ? clipLayer.Fear : 0f);
+        float wobble = runPose * (.54f * Mathf.Sin(2f * phase - .74f) + .16f * Mathf.Sin(4f * phase + .3f))
+            + walking * (.13f + .2f * life.waddle * heft) * Mathf.Sin(2f * phase - .9f);
         StepSpring(ref belly, ref bellyVelocity, wobble, 32f, 9.5f, dt);
+        StepSpring(ref jiggle, ref jiggleVelocity, -.45f * air * bellyAmount, 15f, 2.6f, dt);
+        jiggle = Mathf.Clamp(jiggle, -BellyStretch, BellyStretch);
         SetBellyWeights();
     }
 
@@ -355,13 +417,13 @@ public sealed class PigMotion : MonoBehaviour
         float acceleration = Mathf.Clamp((speed - earSpeed) / Mathf.Max(dt, .016f), -15f, 15f);
         earSpeed = speed;
         float pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, lag.x), -14f, 14f) * .68f - .22f * acceleration +
-            runWeight * (-3.4f + 2.9f * Mathf.Sin(2f * phase - .84f));
+            runPose * (-3.4f - 14f * Life.runLeanBack + 2.9f * Mathf.Sin(2f * phase - .84f));
         float roll = Mathf.Clamp(Mathf.DeltaAngle(0f, lag.z), -12f, 12f) * .72f;
         StepSpring(ref earPitch, ref earPitchVelocity, pitch, 26f, 8f, dt);
         StepSpring(ref earRoll, ref earRollVelocity, roll, 23f, 8f, dt);
         float yaw = Mathf.Clamp(Mathf.DeltaAngle(0f, lag.y) * .42f, -7f, 7f);
-        Rotate(leftEar, earPitch, yaw, earRoll + runWeight * (1.1f + 1.8f * Mathf.Sin(phase - .64f)));
-        Rotate(rightEar, earPitch * .83f, yaw * .88f, earRoll - runWeight * (1.5f + 1.3f * Mathf.Sin(phase - 1.04f)));
+        Rotate(leftEar, earPitch, yaw, earRoll + runPose * (1.1f + 1.8f * Mathf.Sin(phase - .64f)));
+        Rotate(rightEar, earPitch * .83f, yaw * .88f, earRoll - runPose * (1.5f + 1.3f * Mathf.Sin(phase - 1.04f)));
     }
 
     private void AddLife(float speed, float swing, float vertical, PigEmote emote, float dt, float time)
@@ -382,6 +444,8 @@ public sealed class PigMotion : MonoBehaviour
         float lift = (height - lifeHeight) / dt;
         float kick = Mathf.Clamp(lift - lifeLift, -8f, 8f);
         float accel = Mathf.Clamp((speed - lifeSpeed) / dt, -14f, 14f);
+        float drop = Mathf.Min(Mathf.Max(0f, lifeSpeed - speed), 12f);
+        float heft = Heft;
         float turn = Mathf.Clamp(Mathf.DeltaAngle(lifeYaw, yaw) / dt, -360f, 360f);
         lifeHeight = height;
         lifeLift = lift;
@@ -393,13 +457,18 @@ public sealed class PigMotion : MonoBehaviour
         headNodVelocity += kick * 55f * life.headBob;
         StepSpring(ref headNod, ref headNodVelocity, 0f, 20f, 6f, dt);
         headNod = Mathf.Clamp(headNod, -14f, 14f);
-        StepSpring(ref lean, ref leanVelocity, accel * .9f * life.bodyLean, 11f, 6f, dt);
+        float braking = accel < 0f ? Mathf.Clamp01(1f - life.stopLurch) : 1f;
+        StepSpring(ref lean, ref leanVelocity, accel * .9f * life.bodyLean * braking, 11f, 6f, dt);
         lean = Mathf.Clamp(lean, -10f, 10f);
+        lurchVelocity += drop * 30f * life.stopLurch * heft * travel.y;
+        jiggleVelocity += drop * .9f * life.bellyJiggle * heft;
+        StepSpring(ref lurch, ref lurchVelocity, 0f, 7f, 2.6f, dt);
+        lurch = Mathf.Clamp(lurch, -20f, 28f);
 
         float free = emote == PigEmote.None ? 1f : 0f;
         float bob = Mathf.Sin(2f * phase - 1.1f) * gait;
-        Rotate(spine, lean * free, 0f, Mathf.Clamp(turn * .018f, -7f, 7f) * gait * life.bodyLean);
-        Rotate(head, headNod + 2.2f * bob * (1f + runWeight) * life.headBob,
+        Rotate(spine, (lean + lurch) * free, 0f, Mathf.Clamp(turn * .018f, -7f, 7f) * gait * life.bodyLean);
+        Rotate(head, headNod - .3f * lurch * free + 2.2f * bob * (1f + runPose) * life.headBob,
             Mathf.Clamp(turn * .03f, -12f, 12f) * gait * life.headBob, -2.5f * swing * gait * life.headBob);
 
         float hands = (1f - carryWeight) * life.handFlop * gait * free;
@@ -408,7 +477,7 @@ public sealed class PigMotion : MonoBehaviour
         Rotate(leftArm.tip, -14f * flop * leftHand, 0f, 6f * leftArm.side * flop * leftHand);
         Rotate(rightArm.tip, 14f * flop * hands, 0f, -6f * rightArm.side * flop * hands);
 
-        float airy = air * life.airPose * (1f - carryWeight) * free;
+        float airy = airArms * life.airPose * (1f - carryWeight) * free;
         if (airy <= .01f) return;
         float rising = Mathf.Clamp01(vertical / 4f), falling = Mathf.Clamp01(-vertical / 6f);
         float flail = Mathf.Sin(time * 17f) * falling;
@@ -423,8 +492,8 @@ public sealed class PigMotion : MonoBehaviour
     {
         if (leftEar == null || rightEar == null || dt <= 0f) return;
         var life = Life;
-        float walk = gait * (1f - runWeight);
-        float rest = life.earRunFlap * (runWeight * 10f * Mathf.Sin(2f * phase - 1.4f) + walk * 4f * Mathf.Sin(2f * phase - 1.2f)) +
+        float walk = gait * (1f - runPose);
+        float rest = life.earRunFlap * (runPose * 10f * Mathf.Sin(2f * phase - 1.4f) + walk * 4f * Mathf.Sin(2f * phase - 1.2f)) +
             air * Mathf.Clamp(-vertical * 5f, -28f, 34f) * life.earBounce;
         float frequency = Mathf.Max(5f, life.earSpringFrequency);
         float damping = Mathf.Clamp(life.earSpringDamping, .5f, frequency * .8f);
@@ -432,7 +501,7 @@ public sealed class PigMotion : MonoBehaviour
         StepSpring(ref earFlapR, ref earFlapVelocityR, rest * .9f, frequency * 1.12f, damping * 1.1f, dt);
         ClampEar(ref earFlapL, ref earFlapVelocityL);
         ClampEar(ref earFlapR, ref earFlapVelocityR);
-        float back = -runWeight * 12f * life.earRunFlap;
+        float back = -runPose * 12f * life.earRunFlap;
         Rotate(leftEar, back, 0f, -leftEarSide * earFlapL);
         Rotate(rightEar, back * .9f, 0f, -rightEarSide * earFlapR);
     }
@@ -466,14 +535,15 @@ public sealed class PigMotion : MonoBehaviour
         float sweep = stride * Mathf.Lerp(.46f, .69f, Mathf.Abs(forward));
         Vector3 upper = new Vector3(.80f, -.56f + .09f * contact * gait, .12f + sweep);
         Vector3 lower = new Vector3(.74f, -.69f + .12f * stride, .22f + sweep * 1.4f);
-        upper = Vector3.Lerp(upper, new Vector3(.51f, -.38f, -.89f + .12f * stride), runWeight);
-        lower = Vector3.Lerp(lower, new Vector3(.35f, -.31f + .15f * stride, -.98f + .17f * contact), runWeight);
+        float fling = Life.runLeanBack;
+        upper = Vector3.Lerp(upper, new Vector3(.51f + .12f * fling, -.38f + .16f * fling, -.89f + .12f * stride * (1f + fling)), runPose);
+        lower = Vector3.Lerp(lower, new Vector3(.35f + .1f * fling, -.31f + .12f * fling + .15f * stride * (1f + fling), -.98f + .17f * contact), runPose);
         upper.y += .14f * crouch;
         lower.y += .13f * crouch;
-        upper = Vector3.Lerp(upper, new Vector3(.85f, -.34f, -.06f), air * .75f);
-        lower = Vector3.Lerp(lower, new Vector3(.82f, -.41f, .44f), air * .75f);
+        upper = Vector3.Lerp(upper, new Vector3(.85f, -.34f, -.06f), airArms * .75f);
+        lower = Vector3.Lerp(lower, new Vector3(.82f, -.41f, .44f), airArms * .75f);
         Arm(arm, upper, lower, 1f);
-        Rotate(arm.tip, -8f * stride, 12f * arm.side * stride * runWeight, 8f * arm.side * stride);
+        Rotate(arm.tip, -8f * stride, 12f * arm.side * stride * runPose, 8f * arm.side * stride);
     }
 
     private void PoseArmsForItems(bool camera, bool oneHand)
@@ -568,8 +638,8 @@ public sealed class PigMotion : MonoBehaviour
         }
     }
 
-    private static float GestureWeight(PigEmote emote, float age) =>
-        Mathf.SmoothStep(0f, 1f, Mathf.Min(age / .27f, (Duration(emote) - age) / .40f));
+    private float GestureWeight(PigEmote emote, float age) =>
+        gestureFade * Mathf.SmoothStep(0f, 1f, Mathf.Min(age / .27f, (Duration(emote) - age) / .40f));
 
     private void ShiftStance(float sway, float dip, float twist, float weight)
     {
@@ -577,8 +647,9 @@ public sealed class PigMotion : MonoBehaviour
         Rotate(hips, dip * 100f * weight, twist * weight, -sway * 150f * weight);
         foreach (var leg in legs)
         {
-            BendTo(leg, leg.neutralTip, Vector3.forward + Vector3.right * (leg.side * .16f), weight);
-            Rotate(leg.tip, Mathf.Max(0f, -dip * 450f) * weight, leg.side * twist * weight, 0f);
+            float planted = weight * (1f - Mathf.Max(gait, air));
+            BendTo(leg, leg.neutralTip, Vector3.forward + Vector3.right * (leg.side * .16f), planted);
+            Rotate(leg.tip, Mathf.Max(0f, -dip * 450f) * planted, leg.side * twist * planted, 0f);
         }
     }
 
@@ -606,7 +677,7 @@ public sealed class PigMotion : MonoBehaviour
         {
             Arm(arm, new Vector3(.41f, -.66f, .64f), new Vector3(-.48f, -.33f, .82f), gather);
             Rotate(arm.tip, 22f * gather, -arm.side * 30f * gather, 0f);
-            KeepArmClear(arm);
+            KeepArmClear(arm, 1f);
         }
         FoldLeg(leftLeg, gather);
         FoldLeg(rightLeg, gather);
@@ -753,24 +824,126 @@ public sealed class PigMotion : MonoBehaviour
         }
     }
 
-    internal void KeepCapturedArmsClear()
+    internal void KeepCapturedArmsClear() => KeepClipArmsClear(1f, 1f);
+
+    internal void KeepClipArmsClear(float weight, float bodyWeight)
     {
         if (!HasPigRig) return;
-        KeepArmClear(leftArm);
-        KeepArmClear(rightArm);
+        foreach (Limb arm in arms)
+        {
+            if (weight > 0f)
+            {
+                LimitTwist(arm.upper, arm.lower, weight);
+                LimitTwist(arm.lower, arm.tip, weight);
+                KeepArmClear(arm, weight);
+            }
+            if (bodyWeight > 0f) KeepArmClear(arm, bodyWeight, true);
+        }
     }
 
-    private void KeepArmClear(Limb arm)
+    private void KeepArmClear(Limb arm, float weight, bool body = false)
     {
-        // Test the foreleg and the hoof, including the volume beyond its wrist pivot.
-        Quaternion axes = Quaternion.Inverse(head.rotation * headAxes);
-        float scale = Mathf.Max(.001f, visual.lossyScale.x);
-        Vector3 elbow = axes * (arm.lower.position - head.position) / scale;
-        Vector3 wrist = axes * (arm.tip.position - head.position) / scale;
-        Vector3 hoof = wrist + (wrist - elbow).normalized * .085f;
-        if (HeadClearance(elbow) && HeadClearance(Vector3.Lerp(elbow, wrist, .5f)) &&
-            HeadClearance(wrist) && HeadClearance(hoof)) return;
-        Arm(arm, new Vector3(.94f, -.33f, .10f), new Vector3(.80f, -.56f, .26f), 1f);
+        if (!ArmInside(arm, body, out Vector3 probe)) return;
+        Quaternion start = arm.upper.rotation;
+        Vector3 shoulder = arm.upper.position;
+        Vector3 reach = probe - shoulder;
+        Vector3 away = Vector3.ProjectOnPlane(body ? BodyAway(probe) :
+            probe - (head.position + head.rotation * headAxes * (HeadCenter * Mathf.Max(.001f, visual.lossyScale.x))), reach);
+        if (away.sqrMagnitude < 1e-8f) away = Vector3.ProjectOnPlane(visual.right * arm.side, reach);
+        Vector3 axis = Vector3.Cross(reach, away);
+        if (axis.sqrMagnitude < 1e-10f)
+        {
+            Arm(arm, new Vector3(.94f, -.33f, .10f), new Vector3(.80f, -.56f, .26f), weight);
+            return;
+        }
+        axis.Normalize();
+        float inside = 0f, clear = -1f;
+        for (float angle = 8f; angle <= 120f; angle += 8f)
+        {
+            arm.upper.rotation = Quaternion.AngleAxis(angle, axis) * start;
+            if (!ArmInside(arm, body, out _)) { clear = angle; break; }
+            inside = angle;
+        }
+        if (clear < 0f)
+        {
+            arm.upper.rotation = start;
+            Arm(arm, new Vector3(.94f, -.33f, .10f), new Vector3(.80f, -.56f, .26f), weight);
+            return;
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            float middle = (inside + clear) * .5f;
+            arm.upper.rotation = Quaternion.AngleAxis(middle, axis) * start;
+            if (ArmInside(arm, body, out _)) inside = middle;
+            else clear = middle;
+        }
+        arm.upper.rotation = Quaternion.AngleAxis(clear * weight, axis) * start;
+    }
+
+    private bool ArmInside(Limb arm, bool body, out Vector3 probe)
+    {
+        Vector3 elbow = arm.lower.position, wrist = arm.tip.position;
+        probe = elbow;
+        if (!Clear(probe, body)) return true;
+        probe = Vector3.Lerp(elbow, wrist, .5f);
+        if (!Clear(probe, body)) return true;
+        probe = wrist;
+        if (!Clear(probe, body)) return true;
+        probe = wrist + (wrist - elbow).normalized * (.085f * Mathf.Max(.001f, visual.lossyScale.x));
+        return !Clear(probe, body);
+    }
+
+    private bool Clear(Vector3 point, bool body)
+    {
+        if (body) return BodyClearance(point);
+        return HeadClearance(Quaternion.Inverse(head.rotation * headAxes) * (point - head.position) / Mathf.Max(.001f, visual.lossyScale.x));
+    }
+
+    private bool BodyClearance(Vector3 point)
+    {
+        float bulge = BellyBulge * Mathf.Min(Mathf.Abs(belly + jiggle), BellyStretch);
+        return Outside(BodyPoint(hips, hipsAxes, hipsRest, point) - BellyCenter, BellySize + new Vector3(0f, 0f, bulge)) &&
+            Outside(BodyPoint(spine, spineAxes, spineRest, point) - ChestCenter, ChestSize);
+    }
+
+    private Vector3 BodyPoint(Transform bone, Quaternion axes, Vector3 restPosition, Vector3 point)
+    {
+        Vector3 scale = visual.lossyScale;
+        Vector3 local = Quaternion.Inverse(bone.rotation * axes) * (point - bone.position);
+        return restPosition + new Vector3(local.x / Mathf.Max(.001f, scale.x), local.y / Mathf.Max(.001f, scale.y), local.z / Mathf.Max(.001f, scale.z));
+    }
+
+    private Vector3 BodyAway(Vector3 point)
+    {
+        Quaternion frame = spine.rotation * spineAxes;
+        Vector3 center = spine.position + frame * Vector3.Scale(ChestCenter - spineRest, visual.lossyScale);
+        return Vector3.ProjectOnPlane(point - center, frame * Vector3.up);
+    }
+
+    private static bool Outside(Vector3 offset, Vector3 size)
+    {
+        size += Vector3.one * ArmThickness;
+        return new Vector3(offset.x / size.x, offset.y / size.y, offset.z / size.z).sqrMagnitude >= 1f;
+    }
+
+    private void LimitTwist(Transform bone, Transform child, float weight)
+    {
+        Vector3 length = child.localPosition;
+        if (length.sqrMagnitude < 1e-10f) return;
+        Quaternion restRotation = RestRotation(bone);
+        Quaternion delta = Quaternion.Inverse(restRotation) * bone.localRotation;
+        Vector3 part = Vector3.Project(new Vector3(delta.x, delta.y, delta.z), length.normalized);
+        var twist = new Quaternion(part.x, part.y, part.z, delta.w);
+        float size = Mathf.Sqrt(twist.x * twist.x + twist.y * twist.y + twist.z * twist.z + twist.w * twist.w);
+        if (size < 1e-6f) return;
+        twist = new Quaternion(twist.x / size, twist.y / size, twist.z / size, twist.w / size);
+        twist.ToAngleAxis(out float angle, out Vector3 twistAxis);
+        if (angle > 180f) angle -= 360f;
+        float limit = ArmTwistLimit;
+        if (Mathf.Abs(angle) <= limit) return;
+        Quaternion swing = delta * Quaternion.Inverse(twist);
+        Quaternion limited = restRotation * swing * Quaternion.AngleAxis(Mathf.Sign(angle) * limit, twistAxis);
+        bone.localRotation = Quaternion.Slerp(bone.localRotation, limited, weight);
     }
 
     private static bool HeadClearance(Vector3 point)
@@ -826,7 +999,7 @@ public sealed class PigMotion : MonoBehaviour
     private void SetBellyWeights()
     {
         if (bellySkin == null) return;
-        float compress = Mathf.Clamp01(belly) * 100f, rebound = Mathf.Clamp01(-belly) * 100f;
+        float compress = BellyWeight(belly + jiggle), rebound = BellyWeight(-belly - jiggle);
         if (bellyCompress >= 0) bellySkin.SetBlendShapeWeight(bellyCompress, compress);
         if (bellyRebound >= 0) bellySkin.SetBlendShapeWeight(bellyRebound, rebound);
         for (int i = bellyClothing.Count - 1; i >= 0; i--)
@@ -846,14 +1019,37 @@ public sealed class PigMotion : MonoBehaviour
         int rebound = mesh.GetBlendShapeIndex("Run_Belly_Rebound");
         if (compress < 0 || rebound < 0) return;
         bellyClothing.Add((garment, compress, rebound));
-        garment.SetBlendShapeWeight(compress, Mathf.Clamp01(belly) * 100f);
-        garment.SetBlendShapeWeight(rebound, Mathf.Clamp01(-belly) * 100f);
+        garment.SetBlendShapeWeight(compress, BellyWeight(belly + jiggle));
+        garment.SetBlendShapeWeight(rebound, BellyWeight(-belly - jiggle));
     }
+
+    private static float BellyWeight(float amount) => Mathf.Clamp(amount, 0f, BellyStretch) * 100f;
 
     private void ResetSprint()
     {
-        runWeight = belly = bellyVelocity = 0f;
+        runWeight = belly = bellyVelocity = jiggle = jiggleVelocity = lurch = lurchVelocity = 0f;
+        runPose = runPoseVelocity = airArms = airArmsVelocity = carryVelocity = torchVelocity = kneelVelocity = reclineVelocity = 0f;
+        poseVertical = poseVerticalVelocity = emoteFade = 0f;
         SetBellyWeights();
+    }
+
+    private float ReleaseSmoothing(float scale) => Mathf.Max(.02f, Life.releaseTime * scale * .42f);
+
+    private void Release(ref float value, ref float velocity, float target, float rise, float scale, float dt)
+    {
+        if (target >= value)
+        {
+            value = float.IsPositiveInfinity(rise) ? target : Mathf.MoveTowards(value, target, rise * dt);
+            velocity = 0f;
+            return;
+        }
+
+        value = Mathf.SmoothDamp(value, target, ref velocity, ReleaseSmoothing(scale), Mathf.Infinity, dt);
+        if (value - target < .001f)
+        {
+            value = target;
+            velocity = 0f;
+        }
     }
 
     private void UpdateSquash(float target, float deltaTime)

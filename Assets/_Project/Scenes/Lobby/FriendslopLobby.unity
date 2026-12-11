@@ -3380,6 +3380,7 @@ MonoBehaviour:
   commandCooldown: 0.6
   maxAudioMegabytes: 32
   duckedVolume: 0.2
+  library: {fileID: 11400000, guid: a227151e7af6446ea9f61409ef9e27e8, type: 2}
   maxQueue: 12
   perPlayerLimit: 3
   enqueueCooldown: 2
@@ -9852,7 +9853,7 @@ MonoBehaviour:
   suppressWhilePlaying:
   - {fileID: 1308342071}
   - {fileID: 234207544}
-  fadeSeconds: 1
+  fadeSeconds: 2.5
 --- !u!82 &708795572
 AudioSource:
   m_ObjectHideFlags: 0
@@ -25943,6 +25944,9 @@ MonoBehaviour:
   lookDownLean: 0.15
   lookDownDrop: 0.06
   eyeWallMargin: 0.1
+  runShake: 1
+  runShakeRoll: 1
+  walkShake: 0.5
   carriedDistance: 3.2
   carriedPivotLift: 0.3
   carriedMinPitch: -15

@@ -31,8 +31,8 @@ public class GrayboxPlayerController : MonoBehaviour
     private const float PigHeight = 1.86f;
     private const float PigRadius = .47f;
     private const float MiniRadius = .39f;
-    public const float StandingEye = 1.58f;
-    public const float CrouchedEye = .96f;
+    public const float StandingEye = 1.76f;
+    public const float CrouchedEye = 1.1f;
     public float PigScale { get; private set; } = 1f;
     private bool fittedPig;
     public float ViewYaw => cameraView != null ? cameraView.LookYaw : cameraTransform != null ? cameraTransform.eulerAngles.y : transform.eulerAngles.y;

@@ -21,6 +21,12 @@ MonoBehaviour:
     bodyLean: 1
     handFlop: 1
     airPose: 1
+    waddle: 1
+    runLeanBack: 1
+    stopLurch: 1
+    bellyJiggle: 1
+    releaseTime: 0.35
+  armTwistLimit: 70
   pickup:
     clip: {fileID: 7400000, guid: 9f1da6ece513040ab8db7e8c67417017, type: 2}
     bones:
@@ -40,8 +46,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 1
     fadeIn: 0.1
-    fadeOut: 0.2
+    fadeOut: 0.45
     weight: 1
     speed: 1
     additive: 0
@@ -64,8 +71,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 1
     fadeIn: 0.05
-    fadeOut: 0.2
+    fadeOut: 0.45
     weight: 1
     speed: 1
     additive: 0
@@ -89,8 +97,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 1
     fadeIn: 0.3
-    fadeOut: 0.3
+    fadeOut: 0.5
     weight: 1
     speed: 1
     additive: 0
@@ -114,8 +123,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 0
     fadeIn: 0.3
-    fadeOut: 0.3
+    fadeOut: 0.5
     weight: 1
     speed: 1
     additive: 0
@@ -138,8 +148,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 1
     fadeIn: 0.3
-    fadeOut: 0.3
+    fadeOut: 0.5
     weight: 1
     speed: 1
     additive: 0
@@ -162,15 +173,16 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 1
     fadeIn: 0.3
-    fadeOut: 0.3
+    fadeOut: 0.5
     weight: 1
     speed: 1
     additive: 0
     upperBodyOnMove: 0
   idleDelay: {x: 6, y: 10}
   stillSpeed: 0.05
-  cancelFade: 0.15
+  cancelFade: 0.35
   eatCrunchy:
     clip: {fileID: 7400000, guid: acb68e82567af44a68444f257465106c, type: 2}
     bones:
@@ -185,8 +197,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     movesHips: 0
+    keepArmsClear: 0
     fadeIn: 0.2
-    fadeOut: 0.25
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -205,8 +218,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     movesHips: 0
+    keepArmsClear: 0
     fadeIn: 0.2
-    fadeOut: 0.25
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -225,8 +239,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     movesHips: 0
+    keepArmsClear: 0
     fadeIn: 0.25
-    fadeOut: 0.3
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -245,8 +260,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     movesHips: 0
+    keepArmsClear: 0
     fadeIn: 0.25
-    fadeOut: 0.3
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -265,8 +281,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     movesHips: 0
+    keepArmsClear: 0
     fadeIn: 0.25
-    fadeOut: 0.3
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -300,8 +317,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.25
-    fadeOut: 0.25
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -325,8 +343,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.25
-    fadeOut: 0.25
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -350,8 +369,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.25
-    fadeOut: 0.25
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -375,8 +395,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.25
-    fadeOut: 0.25
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -400,8 +421,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.25
-    fadeOut: 0.25
+    fadeOut: 0.4
     weight: 1
     speed: 1
     additive: 0
@@ -422,8 +444,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.3
-    fadeOut: 0.3
+    fadeOut: 0.45
     weight: 1
     speed: 1
     additive: 0
@@ -442,8 +465,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R
     - Pig_Rig/Root/Hips/Spine/UpperArm_R/Forearm_R/Hand_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.3
-    fadeOut: 0.3
+    fadeOut: 0.45
     weight: 1
     speed: 1
     additive: 0
@@ -467,6 +491,7 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.15
     fadeOut: 0.2
     weight: 1
@@ -490,6 +515,7 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.15
     fadeOut: 0.2
     weight: 1
@@ -515,6 +541,7 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.15
     fadeOut: 0.2
     weight: 1
@@ -540,6 +567,7 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.15
     fadeOut: 0.2
     weight: 1
@@ -563,6 +591,7 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0.15
     fadeOut: 0.2
     weight: 1
@@ -588,8 +617,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 1
     fadeIn: 0
-    fadeOut: 0.3
+    fadeOut: 0.45
     weight: 1
     speed: 1
     additive: 0
@@ -613,8 +643,9 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R
     - Pig_Rig/Root/Hips/Thigh_R/Shin_R/Foot_R
     movesHips: 1
+    keepArmsClear: 1
     fadeIn: 0.1
-    fadeOut: 0.3
+    fadeOut: 0.45
     weight: 1
     speed: 1
     additive: 0
@@ -627,6 +658,7 @@ MonoBehaviour:
     - Pig_Rig/Root/Hips/Spine/Head/EarHinge_L
     - Pig_Rig/Root/Hips/Spine/Head/EarHinge_R
     movesHips: 0
+    keepArmsClear: 1
     fadeIn: 0
     fadeOut: 0
     weight: 1

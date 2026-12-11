@@ -23,6 +23,7 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
     [SerializeField, Min(1)] private float commandCooldown = .6f;
     [SerializeField, Min(1)] private int maxAudioMegabytes = 32;
     [SerializeField, Range(0, 1), Tooltip("Share of the local volume left while this player listens to a track on its own.")] private float duckedVolume = .2f;
+    [SerializeField, Min(0), Tooltip("Seconds each music track fades in at its start and out at its end.")] private float trackFadeSeconds = 2;
     protected readonly SyncVar<LobbyMediaState> state = new SyncVar<LobbyMediaState>();
     protected LobbyMediaState offlineState;
     private readonly Dictionary<string, float> nextControl = new Dictionary<string, float>();
@@ -35,7 +36,6 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
     public abstract LobbyMediaKind Kind { get; }
     public LobbyMediaState State => NetworkLobby.Instance?.Offline == true ? offlineState : state.Value;
     public string LocalError { get; protected set; }
-    public CatalogTrack LocalCatalogTrack { get; private set; }
     public virtual Texture LocalPreview => video != null ? video.targetTexture : null;
     public double Clock => NetworkObject != null && IsSpawned ? TimeManager.TicksToTime(TimeManager.Tick) : Time.unscaledTimeAsDouble;
     public bool IsPreparing => !string.IsNullOrEmpty(State.Url) && (loading != null || Kind == LobbyMediaKind.Audio && !State.Ready);
@@ -44,8 +44,14 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
     private float localVolume;
     public float LocalVolume { get => localVolume; set { localVolume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(VolumeKey, localVolume); ApplyMusicVolume(); } }
     public bool Ducked { get; set; }
-    protected virtual bool Silenced => false;
-    private void ApplyMusicVolume() => speaker.volume = Silenced ? 0 : localVolume * (Ducked ? duckedVolume : 1) * (Kind == LobbyMediaKind.Audio ? MusicSettings.Volume : 1);
+    private void ApplyMusicVolume() => speaker.volume = localVolume * (Ducked ? duckedVolume : 1) * (Kind == LobbyMediaKind.Audio ? MusicSettings.Volume * TrackFade() : 1);
+    private float TrackFade()
+    {
+        if (trackFadeSeconds <= 0 || speaker.clip == null) return 1;
+        float level = Mathf.Clamp01(Mathf.Min(speaker.time, speaker.clip.length - speaker.time) / trackFadeSeconds);
+        return level * level * (3f - 2f * level);
+    }
+    private void Update() { if (Kind == LobbyMediaKind.Audio) ApplyMusicVolume(); }
     protected virtual void Awake()
     {
         speaker.spatialBlend = 1; speaker.minDistance = 2; speaker.maxDistance = 22; speaker.rolloffMode = AudioRolloffMode.Logarithmic;
@@ -127,27 +133,31 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
     }
     protected void ResetLocalPlayback()
     {
-        appliedVersion = State.Version; if (!string.IsNullOrEmpty(State.Url)) LocalError = null; audioStarted = false; LocalCatalogTrack = null;
+        appliedVersion = State.Version; if (!string.IsNullOrEmpty(State.Url)) LocalError = null; audioStarted = false;
         if (loading != null) StopCoroutine(loading); loading = null;
         if (video != null) video.Stop(); speaker.Stop();
         if (audioClip != null) Destroy(audioClip); audioClip = null; speaker.clip = null;
     }
     protected virtual bool ExternalTick(float delta) => false;
+    protected virtual AudioClip LocalClip(string url) => null;
     protected void SetDuration(double duration)
     { if (Authority && double.IsFinite(duration) && duration > 0 && duration <= 86400 && State.Duration != duration) { var current = State; current.Duration = duration; SetState(current); } }
     private IEnumerator Prepare(int version)
     {
         yield return null;
-        if (!MediaSourceProvider.TryResolve(State.Url, Kind, out var media)) { LocalError = "Unsupported direct media URL"; loading = null; yield break; }
-        if (media.Backend == LobbyMediaBackend.CcMixter)
+        var local = LocalClip(State.Url);
+        if (local != null)
         {
-            CatalogTrack track = null; string error = null;
-            yield return new CcMixterMusicCatalog().Resolve(media, (t, e) => { track = t; error = e; });
+            if (local.loadState == AudioDataLoadState.Unloaded) local.LoadAudioData();
+            float deadline = Time.unscaledTime + loadTimeout;
+            while (local.loadState == AudioDataLoadState.Loading && Time.unscaledTime < deadline && State.Version == version) yield return null;
             if (State.Version != version) yield break;
-            if (track == null) { LocalError = error; loading = null; if (Authority) Finished(); yield break; }
-            LocalCatalogTrack = track; media.Url = track.StreamUrl;
+            if (local.loadState != AudioDataLoadState.Loaded) { LocalError = "The audio format could not be decoded"; loading = null; if (Authority) Finished(); yield break; }
+            speaker.clip = local;
+            if (Authority) { var current = State; current.Ready = true; current.StartedAt = Clock + .35; SetState(current); }
+            loading = null; nextCorrection = 0; yield break;
         }
-        else if (media.Backend == LobbyMediaBackend.Audius) StartCoroutine(Describe(media, version));
+        if (!MediaSourceProvider.TryResolve(State.Url, Kind, out var media)) { LocalError = "Unsupported direct media URL"; loading = null; yield break; }
         if (video != null)
         {
             video.source = VideoSource.Url; video.url = media.Url; video.Prepare();
@@ -162,7 +172,6 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
             {
                 using (var request = UnityWebRequestMultimedia.GetAudioClip(media.Url, media.AudioType))
                 {
-                    if (media.Backend == LobbyMediaBackend.CcMixter && LocalCatalogTrack != null) request.SetRequestHeader("Referer", LocalCatalogTrack.Source);
                     var operation = request.SendWebRequest();
                     ulong received = 0;
                     float stalledAt = Time.unscaledTime + loadTimeout;
@@ -200,12 +209,6 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
             }
         }
         loading = null; nextCorrection = 0;
-    }
-    private IEnumerator Describe(ResolvedMedia media, int version)
-    {
-        CatalogTrack track = null;
-        yield return new AudiusMusicCatalog().Resolve(media, (t, e) => track = t);
-        if (track != null && track.Url == media.Url && State.Version == version && appliedVersion == version) LocalCatalogTrack = track;
     }
     protected virtual void OnDestroy()
     {
