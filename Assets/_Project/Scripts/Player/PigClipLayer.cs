@@ -42,7 +42,10 @@ public sealed class PigClipLayer : MonoBehaviour
     private PlayerLobbyHands lobbyHands;
     private PlayerMonkeyCarry monkey;
     private PlayerMannequinCarry mannequin;
-    private Layer active, outgoing, loop, loopOut;
+    private Layer active, loop;
+    private readonly List<Layer> fadingLoops = new List<Layer>();
+    private readonly List<Layer> fadingShots = new List<Layer>();
+    private static readonly System.Predicate<Layer> Faded = layer => layer.weight <= 0f;
     private Object lastHeld;
     private bool handsReady, restReady;
     private float stillFor, nextFidget, footing = 1f, pace;
@@ -92,7 +95,9 @@ public sealed class PigClipLayer : MonoBehaviour
         MeasureFear(dt, !blocked && (network == null || network.HouseRole != GrandpaRole.Hunter));
         if (blocked)
         {
-            active = outgoing = loop = loopOut = null;
+            active = loop = null;
+            fadingLoops.Clear();
+            fadingShots.Clear();
             lastHeld = CurrentHeld();
             stillFor = aimWeight = 0f;
             foodAim = Quaternion.identity;
@@ -106,19 +111,40 @@ public sealed class PigClipLayer : MonoBehaviour
         GrandpaFood food = GrandpaFood.HeldBy(avatar);
         bool eating = Eating(food);
         SwitchLoop(LoopFor(food, eating, out float rate), rate);
-        Advance(loopOut, dt);
+        Fade(fadingLoops, dt);
         Advance(loop, dt);
-        Advance(outgoing, dt);
+        Fade(fadingShots, dt);
         Advance(active, dt);
-        if (loopOut != null && loopOut.weight <= 0f) loopOut = null;
-        if (outgoing != null && outgoing.weight <= 0f) outgoing = null;
-        if (active != null && active.weight <= 0f && (active.leaving || active.time >= active.track.entry.Length)) active = null;
-        Apply(loopOut);
+        if (active != null && active.time >= active.track.entry.Length) Leave(active, active.track.entry.fadeOut);
+        foreach (var layer in fadingLoops) Apply(layer);
         Apply(loop);
-        Apply(outgoing);
+        foreach (var layer in fadingShots) Apply(layer);
         Apply(active);
         AimAtFood(food, eating, dt);
         ApplyFear(dt);
+        motion.KeepClipArmsClear(GuardWeight(true), GuardWeight(false));
+    }
+
+    private static float Blend(Layer layer) => Mathf.SmoothStep(0f, 1f, layer.weight) * layer.track.entry.weight;
+
+    private float GuardWeight(bool head) =>
+        Mathf.Max(Mathf.Max(GuardWeight(fadingLoops, head), GuardWeight(loop, head)),
+            Mathf.Max(GuardWeight(fadingShots, head), GuardWeight(active, head)));
+
+    private static float GuardWeight(Layer layer, bool head) =>
+        layer != null && (!head || layer.track.entry.keepArmsClear) ? Mathf.Clamp01(Blend(layer)) : 0f;
+
+    private static float GuardWeight(List<Layer> layers, bool head)
+    {
+        float weight = 0f;
+        foreach (var layer in layers) weight = Mathf.Max(weight, GuardWeight(layer, head));
+        return weight;
+    }
+
+    private static void Fade(List<Layer> layers, float dt)
+    {
+        foreach (var layer in layers) Advance(layer, dt);
+        layers.RemoveAll(Faded);
     }
 
     private void PrepareRest()
@@ -186,14 +212,7 @@ public sealed class PigClipLayer : MonoBehaviour
         }
 
         Track track = TrackFor(want);
-        if (loop != null)
-        {
-            loop.leaving = true;
-            float fade = loop.track.entry.fadeOut;
-            loop.fadeSpeed = fade > 0f ? 1f / fade : float.PositiveInfinity;
-            if (loopOut == null || loopOut.weight < loop.weight) loopOut = loop;
-            loop = null;
-        }
+        if (loop != null) Leave(loop, loop.track.entry.fadeOut);
 
         if (track != null) loop = new Layer { track = track, looping = true, rate = rate };
     }
@@ -233,7 +252,7 @@ public sealed class PigClipLayer : MonoBehaviour
     private void WatchStillness(float dt)
     {
         bool still = IsStill();
-        if (active != null && !active.leaving && IsFidget(active.track.entry) && !still) Leave(active, animations.cancelFade);
+        if (active != null && IsFidget(active.track.entry) && !still) Leave(active, animations.cancelFade);
         if (!still || active != null)
         {
             if (!still) stillFor = 0f;
@@ -272,8 +291,13 @@ public sealed class PigClipLayer : MonoBehaviour
         layer.fadeSpeed = fade > 0f ? 1f / fade : float.PositiveInfinity;
         if (layer == active)
         {
-            outgoing = layer;
+            fadingShots.Add(layer);
             active = null;
+        }
+        else if (layer == loop)
+        {
+            fadingLoops.Add(layer);
+            loop = null;
         }
     }
 
@@ -287,17 +311,8 @@ public sealed class PigClipLayer : MonoBehaviour
             return;
         }
 
-        var entry = layer.track.entry;
-        if (layer.looping)
-        {
-            layer.weight = entry.fadeIn > 0f ? Mathf.Min(1f, layer.weight + dt / entry.fadeIn) : 1f;
-            return;
-        }
-
-        float length = entry.Length;
-        float rise = entry.fadeIn > 0f ? Mathf.Clamp01(layer.time / entry.fadeIn) : 1f;
-        float fall = entry.fadeOut > 0f ? Mathf.Clamp01((length - layer.time) / entry.fadeOut) : layer.time < length ? 1f : 0f;
-        layer.weight = Mathf.SmoothStep(0f, 1f, Mathf.Min(rise, fall));
+        float fadeIn = layer.track.entry.fadeIn;
+        layer.weight = fadeIn > 0f ? Mathf.Min(1f, layer.weight + dt / fadeIn) : 1f;
     }
 
     private float SampleTime(Layer layer)
@@ -312,7 +327,7 @@ public sealed class PigClipLayer : MonoBehaviour
         if (layer == null || layer.weight <= 0f) return;
         var track = layer.track;
         var entry = track.entry;
-        float weight = (layer.looping ? Mathf.SmoothStep(0f, 1f, layer.weight) : layer.weight) * entry.weight;
+        float weight = Blend(layer);
         Vector3 hipsBefore = hips.localPosition;
         for (int i = 0; i < track.bones.Length; i++) track.cache[i] = track.bones[i].localRotation;
         entry.clip.SampleAnimation(visual.gameObject, SampleTime(layer));

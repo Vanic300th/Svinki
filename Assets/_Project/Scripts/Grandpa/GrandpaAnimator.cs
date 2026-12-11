@@ -75,6 +75,7 @@ public sealed class GrandpaAnimator : MonoBehaviour
     private float smoothedSpeed, gaitBlend;
 
     public event Action<GrandpaAction, float> Played;
+    public event Action<GrandpaAction> Executed;
     public event Action<GrandpaGait> GaitChanged;
 
     public Transform PigSocket => pigSocket;
@@ -167,6 +168,7 @@ public sealed class GrandpaAnimator : MonoBehaviour
 
     public void Execute(GrandpaAction action, float offsetSeconds)
     {
+        Executed?.Invoke(action);
         if (animator == null || !animator.isActiveAndEnabled) return;
         string state = StateName(action, out int layer);
         if (state == null)

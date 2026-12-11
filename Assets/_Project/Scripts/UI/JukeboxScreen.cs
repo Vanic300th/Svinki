@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public struct JukeboxNow
 {
-    public bool HasTrack, Playing, Loading, CanGoBack, Voted, HasLinks, Hidden;
+    public bool HasTrack, Playing, Loading, CanGoBack, Voted, HasLinks;
     public string Title, Artist, AddedBy, License;
     public double Position, Duration;
     public int Votes, Needed;
@@ -17,10 +17,9 @@ public sealed class JukeboxScreen : LobbyMediaScreen
     [Header("Search")]
     [SerializeField] private TMP_InputField search;
     [SerializeField, Tooltip("The magnifier in the search field. Starts the search like Enter.")] private Button searchButton;
-    [SerializeField, Tooltip("Says where the search looks for music: all of Audius, or only music free for streams.")] private TMP_Text catalogNote;
+    [SerializeField, Tooltip("Says whose music the jukebox plays and under which license.")] private TMP_Text catalogNote;
     [SerializeField, Tooltip("Rows for found tracks, top to bottom.")] private JukeboxTrackRow[] rows;
     [SerializeField, Tooltip("Shown in place of the rows while searching or when nothing is found.")] private TMP_Text listStatus;
-    [SerializeField, Tooltip("Opens a YouTube search for the typed words in the browser.")] private Button youtube;
 
     [Header("Now playing")]
     [SerializeField, Tooltip("Record that turns while the music plays.")] private ProjectSvinSpin disc;
@@ -47,7 +46,6 @@ public sealed class JukeboxScreen : LobbyMediaScreen
     [SerializeField, Tooltip("Says that the queue is empty or how many more tracks wait.")] private TMP_Text queueStatus;
 
     public event Action<string> Searched;
-    public event Action YouTube;
     public event Action<int> Listened;
     public event Action<int> Added;
     public event Action<int> PageOpened;
@@ -60,7 +58,6 @@ public sealed class JukeboxScreen : LobbyMediaScreen
     private string shownOwner;
     private int shownElapsed = -2, shownLength = -2, shownVotes = -1, shownNeeded = -1, shownHidden = -2;
 
-    public string Query => search.text;
     public int RowCount => rows.Length;
     public int QueueCount => queue.Length;
 
@@ -68,9 +65,7 @@ public sealed class JukeboxScreen : LobbyMediaScreen
     {
         base.Wire();
         search.onSubmit.AddListener(text => Searched?.Invoke(text));
-        search.onValueChanged.AddListener(text => ScreenView.Enable(youtube, !string.IsNullOrWhiteSpace(text)));
         searchButton.onClick.AddListener(() => Searched?.Invoke(search.text));
-        youtube.onClick.AddListener(() => YouTube?.Invoke());
         for (int i = 0; i < rows.Length; i++)
         {
             int index = i;
@@ -98,10 +93,9 @@ public sealed class JukeboxScreen : LobbyMediaScreen
     public void ClearQuery()
     {
         search.SetTextWithoutNotify("");
-        ScreenView.Enable(youtube, false);
     }
 
-    public void ShowCatalog(bool freeForStreams) => GameLanguage.Set(catalogNote, freeForStreams ? "for streams: CC BY only" : "music from Audius");
+    public void ShowCatalog(string credit) => ScreenView.Literal(catalogNote, credit);
 
     public void ShowRow(int index, string trackTitle, string trackArtist, int seconds, JukeboxListenState listen, JukeboxAddState adding) =>
         rows[index].Show(trackTitle, trackArtist, seconds, listen, adding);
@@ -120,8 +114,7 @@ public sealed class JukeboxScreen : LobbyMediaScreen
         if (now.HasTrack)
         {
             ScreenView.Literal(title, now.Title);
-            if (now.Hidden) GameLanguage.Set(artist, "Muted for you: streamer music is on");
-            else ScreenView.Literal(artist, now.Artist);
+            ScreenView.Literal(artist, now.Artist);
         }
         else
         {

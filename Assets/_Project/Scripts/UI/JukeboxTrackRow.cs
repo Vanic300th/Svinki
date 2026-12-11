@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public enum JukeboxListenState : byte { Idle, Loading, Playing }
+public enum JukeboxListenState : byte { Idle, Playing }
 public enum JukeboxAddState : byte { Ready, Pending, Queued, Playing }
 
 [DisallowMultipleComponent]
@@ -14,7 +14,6 @@ public sealed class JukeboxTrackRow : MonoBehaviour, IPointerEnterHandler, IPoin
     [SerializeField, Tooltip("Plays the track only for you, so you can hear it before adding it.")] private Button listen;
     [SerializeField, Tooltip("Lit look of the row while the track plays only for you.")] private ProjectSvinChoice look;
     [SerializeField, Tooltip("Shown on the lit button while the track plays.")] private GameObject listening;
-    [SerializeField, Tooltip("Shown on the lit button while the track loads.")] private GameObject loading;
 
     [Header("Track")]
     [SerializeField] private TMP_Text title;
@@ -67,7 +66,6 @@ public sealed class JukeboxTrackRow : MonoBehaviour, IPointerEnterHandler, IPoin
         bool lit = state != JukeboxListenState.Idle;
         if (look.Selected != lit) look.Select(lit);
         ScreenView.Show(listening, state == JukeboxListenState.Playing);
-        ScreenView.Show(loading, state == JukeboxListenState.Loading);
         bool done = adding == JukeboxAddState.Queued || adding == JukeboxAddState.Playing;
         if (addLook.Selected != done) addLook.Select(done);
         bool ready = adding == JukeboxAddState.Ready;

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1edf50ae975af408aab6892e8bdf07a6, type: 3}
+  m_Name: LobbyMusicLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::LobbyMusicLibrary
+  artist: Purrple Cat
+  license: CC BY 4.0
+  licenseUrl: https://creativecommons.org/licenses/by/4.0/
+  tracks:
+  - id: purrple-cat/happy-place/daydreams
+    title: Daydreams
+    album: Happy Place
+    page: https://purrplecat.itch.io/happy-place
+    clip: {fileID: 8300000, guid: 7ac2ce8ed902c47688faf55b30ca1470, type: 3}
+  - id: purrple-cat/happy-place/strawberry-lemonade
+    title: Strawberry Lemonade
+    album: Happy Place
+    page: https://purrplecat.itch.io/happy-place
+    clip: {fileID: 8300000, guid: c75601fda4e7f46129897416f662a769, type: 3}
+  - id: purrple-cat/happy-place/double-rainbow
+    title: Double Rainbow
+    album: Happy Place
+    page: https://purrplecat.itch.io/happy-place
+    clip: {fileID: 8300000, guid: 8a9a39cfa700f4ff3828214a2401a0d1, type: 3}
+  - id: purrple-cat/cat-nap/cat-nap
+    title: Cat Nap
+    album: Cat Nap
+    page: https://purrplecat.itch.io/cat-nap
+    clip: {fileID: 8300000, guid: 26c988909cac04726939ca212855c3e6, type: 3}
+  - id: purrple-cat/cat-nap/treat-time
+    title: Treat Time
+    album: Cat Nap
+    page: https://purrplecat.itch.io/cat-nap
+    clip: {fileID: 8300000, guid: 4cd42c6b6fb544354b473519e10f42f3, type: 3}

@@ -92,9 +92,6 @@ public static partial class CribKitBuilder
         Round(listenLit, "Body", Role.Accent);
         var pause = Picture(listenLit, "Pause", Icon("Pause"), Role.PrimaryText);
         Place(pause.rectTransform, Center, Center, 0, 0, 22, 22);
-        var spinner = Spinner(listenLit, Role.PrimaryText, 22);
-        Place(spinner.rectTransform, Center, Center, 0, 0, 22, 22);
-        spinner.gameObject.SetActive(false);
         var listenHover = Round(listen, "Hover", Role.Heading, .06f);
         QuietButton(listen.gameObject, listenHover);
 
@@ -154,7 +151,7 @@ public static partial class CribKitBuilder
 
         var row = root.gameObject.AddComponent<JukeboxTrackRow>();
         Set(row, "listen", listen.GetComponent<Button>()); Set(row, "look", look);
-        Set(row, "listening", pause.gameObject); Set(row, "loading", spinner.gameObject);
+        Set(row, "listening", pause.gameObject);
         Set(row, "title", title); Set(row, "artist", artist); Set(row, "duration", duration);
         Set(row, "web", web.GetComponent<Button>());
         Set(row, "add", add.GetComponent<Button>()); Set(row, "addLook", addLook);

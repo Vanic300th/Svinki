@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using FishNet.Object;
@@ -16,6 +15,7 @@ public struct LobbyTrack
 [RequireComponent(typeof(AudioSource))]
 public sealed class LobbyJukebox : LobbyMediaPlayer
 {
+    [SerializeField, Tooltip("Tracks of the jukebox. While nobody has queued a track, it plays them in random order.")] private LobbyMusicLibrary library;
     [SerializeField, Range(1, 24)] private int maxQueue = 12;
     [SerializeField, Range(1, 6)] private int perPlayerLimit = 3;
     [SerializeField, Min(1)] private float enqueueCooldown = 2;
@@ -28,8 +28,12 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
     private readonly List<LobbyTrack> offlineHistory = new List<LobbyTrack>();
     private LobbyTrack offlineCurrent;
     private readonly Dictionary<string, float> nextEnqueue = new Dictionary<string, float>();
-    private readonly Dictionary<string, int> resolving = new Dictionary<string, int>();
+    private readonly List<string> shuffle = new List<string>();
+    private string lastRadio;
+    private bool radioOff;
     public override LobbyMediaKind Kind => LobbyMediaKind.Audio;
+    public LobbyMusicLibrary Library => library;
+    public LobbyMusicLibrary.Track LibraryTrack => library != null ? library.Find(State.Url) : null;
     private static bool Offline => NetworkLobby.Instance?.Offline == true;
     public IEnumerable<LobbyTrack> Queue => Waiting;
     public int QueueCount => Count;
@@ -44,13 +48,8 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
     public LobbyTrack Current => Offline ? offlineCurrent : current.Value;
     public bool HasHistory => Played.Count > 0;
     public int SkipVotes => Offline ? 0 : skipVotes.Count;
-    public int SkipNeeded => Offline ? 1 : Math.Max(1, (Listeners + 1) / 2);
+    public int SkipNeeded => Offline || string.IsNullOrEmpty(State.PlayerId) ? 1 : Math.Max(1, (Listeners + 1) / 2);
     public bool HasVoted(string id) => !Offline && skipVotes.Contains(id);
-
-    public bool HiddenForStreams => MusicSettings.StreamerSafe && !string.IsNullOrEmpty(State.Url)
-        && !(LocalCatalogTrack != null && LocalCatalogTrack.Url == State.Url && MusicLicense.FreeForStreams(LocalCatalogTrack.LicenseName));
-
-    protected override bool Silenced => HiddenForStreams;
     private IList<LobbyTrack> Waiting => Offline ? (IList<LobbyTrack>)offlineQueue : queue;
     private IList<LobbyTrack> Played => Offline ? (IList<LobbyTrack>)offlineHistory : history;
 
@@ -69,6 +68,7 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
     private int Count => Waiting.Count;
     private bool Playing(LobbyTrack track) => !string.IsNullOrEmpty(track.Url) && track.Url == State.Url;
     private int Owned(string id) => (State.PlayerId == id && !string.IsNullOrEmpty(State.Url) ? 1 : 0) + Queue.Count(t => t.PlayerId == id);
+    protected override AudioClip LocalClip(string url) => library != null ? library.Find(url)?.clip : null;
 
     public override void Apply(PlayerAvatar player, LobbyAction action, string text, int index, Vector2[] points)
     {
@@ -82,16 +82,30 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
             if (AllowControl(player)) Previous();
             return;
         }
+        if (action == LobbyAction.Stop)
+        {
+            if (AllowControl(player))
+            {
+                radioOff = true;
+                Silence();
+            }
+            return;
+        }
+        if (action == LobbyAction.PlayPause && string.IsNullOrEmpty(State.Url))
+        {
+            if (AllowControl(player)) radioOff = false;
+            return;
+        }
         if (action != LobbyAction.Load)
         {
             base.Apply(player, action, text, index, points);
             return;
         }
         string id = Identity(player);
-        int pending = resolving.TryGetValue(id, out int n) ? n : 0;
-        if (!MediaSourceProvider.TryResolve(text, Kind, out var media))
+        var track = library != null ? library.Find(text) : null;
+        if (track == null)
         {
-            Notice(id, "Unsupported audio URL");
+            Notice(id, "Track unavailable");
             return;
         }
         if (nextEnqueue.TryGetValue(id, out float deadline) && Time.unscaledTime < deadline)
@@ -99,67 +113,31 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
             Notice(id, "Wait a moment before adding another track");
             return;
         }
-        if (Count + resolving.Values.Sum() >= maxQueue || Owned(id) + pending >= perPlayerLimit)
-        {
-            Notice(id, "Queue or player track limit reached");
-            return;
-        }
-        nextEnqueue[id] = Time.unscaledTime + enqueueCooldown;
-        if (media.Backend == LobbyMediaBackend.Audius || media.Backend == LobbyMediaBackend.CcMixter)
-        {
-            resolving[id] = pending + 1;
-            Notice(id, "Checking music source…");
-            StartCoroutine(ResolveTrack(player, id, media));
-        }
-        else Enqueue(new LobbyTrack { Url = media.Url, Title = media.Title, Player = Nickname(player), PlayerId = id });
-    }
-
-    private IEnumerator ResolveTrack(PlayerAvatar player, string id, ResolvedMedia input)
-    {
-        IMusicCatalogProvider catalog = input.Backend == LobbyMediaBackend.CcMixter ? new CcMixterMusicCatalog() : new AudiusMusicCatalog();
-        CatalogTrack track = null;
-        string error = null;
-        yield return catalog.Resolve(input, (t, e) =>
-        {
-            track = t;
-            error = e;
-        });
-        if (resolving.TryGetValue(id, out int n))
-        {
-            if (n <= 1) resolving.Remove(id);
-            else resolving[id] = n - 1;
-        }
-        if (!Authority || player == null || Identity(player) != id || !Validate(player)) yield break;
-        if (track == null)
-        {
-            Notice(id, error ?? "Track unavailable");
-            yield break;
-        }
-        if (!MediaSourceProvider.TryResolve(track.Url, Kind, out var media))
-        {
-            Notice(id, "Unsupported catalog stream");
-            yield break;
-        }
-        Enqueue(new LobbyTrack
-        {
-            Url = media.Url,
-            Title = track.Title,
-            Artist = track.Artist,
-            License = track.LicenseName,
-            Duration = track.Duration,
-            Player = Nickname(player),
-            PlayerId = id
-        });
-    }
-
-    private void Enqueue(LobbyTrack track)
-    {
-        string id = track.PlayerId;
         if (Count >= maxQueue || Owned(id) >= perPlayerLimit)
         {
             Notice(id, "Queue or player track limit reached");
             return;
         }
+        nextEnqueue[id] = Time.unscaledTime + enqueueCooldown;
+        radioOff = false;
+        Enqueue(Entry(track, Nickname(player), id));
+    }
+
+    private LobbyTrack Entry(LobbyMusicLibrary.Track track, string player, string id) =>
+     new LobbyTrack
+     {
+         Url = track.Url,
+         Title = track.title,
+         Artist = library.Artist,
+         License = library.License,
+         Duration = track.Seconds,
+         Player = player,
+         PlayerId = id
+     };
+
+    private void Enqueue(LobbyTrack track)
+    {
+        string id = track.PlayerId;
         if (track.Url == State.Url || Queue.Any(t => t.Url == track.Url))
         {
             Notice(id, "This track is already queued");
@@ -182,7 +160,7 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
 
     private void Skip(string id)
     {
-        if (string.IsNullOrEmpty(State.Url) || Offline || id == State.PlayerId || SkipNeeded <= 1)
+        if (string.IsNullOrEmpty(State.Url) || Offline || string.IsNullOrEmpty(State.PlayerId) || id == State.PlayerId || SkipNeeded <= 1)
         {
             Next();
             return;
@@ -197,7 +175,11 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
         var track = Played[Played.Count - 1];
         Played.RemoveAt(Played.Count - 1);
         for (int i = Count - 1; i >= 0; i--) if (Waiting[i].Url == track.Url) Waiting.RemoveAt(i);
-        if (Playing(Current)) Waiting.Insert(0, Current);
+        if (Playing(Current))
+        {
+            if (string.IsNullOrEmpty(Current.PlayerId)) shuffle.Add(Current.Url);
+            else Waiting.Insert(0, Current);
+        }
         Play(track);
     }
 
@@ -211,7 +193,9 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
         }
         if (Count == 0)
         {
-            Silence();
+            var radio = Radio();
+            if (radio != null) Play(Entry(radio, "", ""));
+            else Silence();
             return;
         }
         var track = Waiting[0];
@@ -219,17 +203,45 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
         Play(track);
     }
 
+    private LobbyMusicLibrary.Track Radio()
+    {
+        if (radioOff || library == null) return null;
+        if (shuffle.Count == 0) Shuffle();
+        while (shuffle.Count > 0)
+        {
+            var track = library.Find(shuffle[shuffle.Count - 1]);
+            shuffle.RemoveAt(shuffle.Count - 1);
+            if (track != null)
+            {
+                lastRadio = track.Url;
+                return track;
+            }
+        }
+        return null;
+    }
+
+    private void Shuffle()
+    {
+        foreach (var track in library.Playable) shuffle.Add(track.Url);
+        for (int i = shuffle.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            (shuffle[i], shuffle[j]) = (shuffle[j], shuffle[i]);
+        }
+        int last = shuffle.Count - 1;
+        if (last > 0 && shuffle[last] == lastRadio) (shuffle[0], shuffle[last]) = (shuffle[last], shuffle[0]);
+    }
+
     private void Play(LobbyTrack track)
     {
         if (!Offline) skipVotes.Clear();
-        if (!MediaSourceProvider.TryResolve(track.Url, Kind, out var media))
+        if (LocalClip(track.Url) == null)
         {
             Silence();
             return;
         }
-        media.Title = Caption(track);
         SetCurrent(track);
-        Load(media, track.Player, track.PlayerId);
+        Load(new ResolvedMedia { Url = track.Url, Title = Caption(track) }, track.Player, track.PlayerId);
     }
 
     private void Silence()
@@ -251,7 +263,13 @@ public sealed class LobbyJukebox : LobbyMediaPlayer
     public override void LobbyTick(float delta)
     {
         base.LobbyTick(delta);
-        if (!Authority || Offline || skipVotes.Count == 0) return;
+        if (!Authority) return;
+        if (string.IsNullOrEmpty(State.Url) && Count == 0)
+        {
+            var radio = Radio();
+            if (radio != null) Play(Entry(radio, "", ""));
+        }
+        if (Offline || skipVotes.Count == 0) return;
         for (int i = skipVotes.Count - 1; i >= 0; i--) if (!Connected(skipVotes[i])) skipVotes.RemoveAt(i);
         if (skipVotes.Count > 0 && skipVotes.Count >= SkipNeeded && !string.IsNullOrEmpty(State.Url)) Next();
     }

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c641d4fa7638247489b6dba5cad4db90, type: 3}
+  m_Name: Grandpa_Notice
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffect
+  clips:
+  - {fileID: 8300000, guid: 528fe707c8fc940f99800707a512ad8f, type: 3}
+  - {fileID: 8300000, guid: d0c89394a33aa4fb386dd1f9d5952b40, type: 3}
+  - {fileID: 8300000, guid: 6460cc6811ccd4d71a86221b37c57502, type: 3}
+  - {fileID: 8300000, guid: b9427c27e7e794cc9af06766346e3200, type: 3}
+  volume: {x: 0.95, y: 1}
+  pitch: {x: 0.97, y: 1.03}
+  avoidRepeat: 1

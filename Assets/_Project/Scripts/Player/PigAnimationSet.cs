@@ -12,6 +12,8 @@ public sealed class PigAnimationSet : ScriptableObject
         public string[] bones = Array.Empty<string>();
         [Tooltip("The clip lowers or shifts the hips.")]
         public bool movesHips;
+        [Tooltip("Pushes the forelegs out of the head and limits how far they twist. Off for clips that touch the face on purpose.")]
+        public bool keepArmsClear = true;
         [Min(0f)] public float fadeIn = .15f;
         [Min(0f)] public float fadeOut = .2f;
         [Range(0f, 1f)] public float weight = 1f;
@@ -42,10 +44,24 @@ public sealed class PigAnimationSet : ScriptableObject
         [Range(0f, 3f)] public float handFlop = 1f;
         [Tooltip("Arms up and flapping while airborne.")]
         [Range(0f, 3f)] public float airPose = 1f;
+        [Tooltip("Heavy side-to-side waddle at a walk: the weight rolls over the standing hoof.")]
+        [Range(0f, 3f)] public float waddle = 1f;
+        [Tooltip("Leaning back while running, belly first, with the head, forelegs and ears trailing behind.")]
+        [Range(0f, 3f)] public float runLeanBack = 1f;
+        [Tooltip("Body thrown forward and springing back after a sudden stop.")]
+        [Range(0f, 3f)] public float stopLurch = 1f;
+        [Tooltip("Belly bounce on take-off, landing and sudden stops.")]
+        [Range(0f, 3f)] public float bellyJiggle = 1f;
+        [Tooltip("Seconds the upper body takes to settle after running, landing, carrying or a cancelled emote. Kneeling and lying down take a little longer.")]
+        [Range(.1f, 1f)] public float releaseTime = .35f;
     }
 
     [Header("Walk, run and jump")]
     public Life life = new Life();
+
+    [Header("Forelegs")]
+    [Tooltip("Largest twist of a foreleg bone around its own length, in degrees, after a clip poses it.")]
+    [Range(20f, 180f)] public float armTwistLimit = 70f;
 
     [Header("Hands")]
     public Entry pickup = new Entry();

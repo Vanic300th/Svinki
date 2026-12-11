@@ -5,11 +5,11 @@ using UnityEngine.SceneManagement;
 public sealed class RoundBackgroundMusic : MonoBehaviour
 {
     [SerializeField] private LobbyMediaPlayer[] suppressWhilePlaying = new LobbyMediaPlayer[0];
-    [SerializeField, Min(.05f)] private float fadeSeconds = 1;
+    [SerializeField, Min(.05f)] private float fadeSeconds = 2.5f;
     private AudioSource source;
     private float nextCheck;
     private AudioClip failedClip;
-    private float backgroundVolume;
+    private float backgroundVolume, level;
     private bool mediaPlaying, pausedForMedia;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -40,6 +40,8 @@ public sealed class RoundBackgroundMusic : MonoBehaviour
         nextCheck = 0;
         failedClip = null;
         backgroundVolume = source.volume;
+        source.volume = 0;
+        level = 0;
         mediaPlaying = false;
         pausedForMedia = false;
     }
@@ -58,7 +60,7 @@ public sealed class RoundBackgroundMusic : MonoBehaviour
         if (check)
         {
             nextCheck = Time.unscaledTime + .5f;
-            mediaPlaying = false;
+            mediaPlaying = NetworkLobby.Instance != null && NetworkLobby.Instance.Results != null;
             foreach (var media in suppressWhilePlaying)
                 if (media != null && media.isActiveAndEnabled && media.State.Playing && !string.IsNullOrEmpty(media.State.Url))
                 {
@@ -68,9 +70,9 @@ public sealed class RoundBackgroundMusic : MonoBehaviour
         }
         if (source != null)
         {
-            source.volume = Mathf.MoveTowards(source.volume, mediaPlaying ? 0 : backgroundVolume * MusicSettings.Volume,
-                Time.unscaledDeltaTime * backgroundVolume / fadeSeconds);
-            if (mediaPlaying && source.volume <= 0)
+            level = MusicFade.Step(level, !mediaPlaying && (source.isPlaying || pausedForMedia), fadeSeconds);
+            source.volume = MusicFade.Volume(backgroundVolume, level);
+            if (mediaPlaying && level <= 0)
             {
                 if (source.isPlaying)
                 {
@@ -86,7 +88,7 @@ public sealed class RoundBackgroundMusic : MonoBehaviour
             }
         }
         if (!check) return;
-        if (source == null || !source.enabled || source.clip == null || source.mute || source.volume <= 0
+        if (source == null || !source.enabled || source.clip == null || source.mute || backgroundVolume * MusicSettings.Volume <= 0
             || AudioListener.pause && !source.ignoreListenerPause) return;
         var clip = source.clip;
         if (clip.loadState == AudioDataLoadState.Failed)
