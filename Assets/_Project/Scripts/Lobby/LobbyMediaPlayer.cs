@@ -6,7 +6,8 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.Video;
 
-[Serializable] public struct LobbyMediaState
+[Serializable]
+public struct LobbyMediaState
 {
     public string Url, Title, AddedBy, PlayerId;
     public int Version;
@@ -42,31 +43,74 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
     public double Position => State.Position + (State.Playing && (Kind != LobbyMediaKind.Audio || State.Ready) ? Math.Max(0, Clock - State.StartedAt) : 0);
     private string VolumeKey => "svinki.lobby." + Kind + ".volume";
     private float localVolume;
-    public float LocalVolume { get => localVolume; set { localVolume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(VolumeKey, localVolume); ApplyMusicVolume(); } }
+
+    public float LocalVolume
+    {
+        get => localVolume;
+        set
+        {
+            localVolume = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(VolumeKey, localVolume);
+            ApplyMusicVolume();
+        }
+    }
+
     public bool Ducked { get; set; }
     protected virtual bool Silenced => false;
-    private void ApplyMusicVolume() => speaker.volume = Silenced ? 0 : localVolume * (Ducked ? duckedVolume : 1) * (Kind == LobbyMediaKind.Audio ? MusicSettings.Volume : 1);
+    private void ApplyMusicVolume() => speaker.volume = Silenced ? 0
+        : localVolume * (Ducked ? duckedVolume : 1) * (Kind == LobbyMediaKind.Audio ? MusicSettings.Volume : 1);
+
     protected virtual void Awake()
     {
-        speaker.spatialBlend = 1; speaker.minDistance = 2; speaker.maxDistance = 22; speaker.rolloffMode = AudioRolloffMode.Logarithmic;
-        speaker.playOnAwake = false; localVolume = PlayerPrefs.GetFloat(VolumeKey, .35f); ApplyMusicVolume();
+        speaker.spatialBlend = 1;
+        speaker.minDistance = 2;
+        speaker.maxDistance = 22;
+        speaker.rolloffMode = AudioRolloffMode.Logarithmic;
+        speaker.playOnAwake = false;
+        localVolume = PlayerPrefs.GetFloat(VolumeKey, .35f);
+        ApplyMusicVolume();
         video = GetComponent<VideoPlayer>();
-        if (video != null) { video.playOnAwake = false; video.errorReceived += VideoFailed; video.loopPointReached += VideoEnded; }
+        if (video != null)
+        {
+            video.playOnAwake = false;
+            video.errorReceived += VideoFailed;
+            video.loopPointReached += VideoEnded;
+        }
     }
-    public override string Prompt(PlayerAvatar player) => "E — " + (Kind == LobbyMediaKind.Video ? "TV · YouTube / video URL" : "jukebox · music search / audio URL");
+
+    public override string Prompt(PlayerAvatar player) => "E — "
+        + (Kind == LobbyMediaKind.Video ? "TV · YouTube / video URL" : "jukebox · music search / audio URL");
     public override void Interact(PlayerAvatar player) => LobbyPanel.Open(this, player);
-    protected void SetState(LobbyMediaState next) { if (NetworkLobby.Instance?.Offline == true) offlineState = next; else state.Value = next; }
+
+    protected void SetState(LobbyMediaState next)
+    {
+        if (NetworkLobby.Instance?.Offline == true) offlineState = next;
+        else state.Value = next;
+    }
+
     protected void Load(ResolvedMedia media, string player, string id)
     {
-        SetState(new LobbyMediaState { Url = media.Url, Title = media.Title, PlayerId = id, AddedBy = player, Version = State.Version + 1,
-            Playing = true, Ready = Kind != LobbyMediaKind.Audio, StartedAt = Clock });
+        SetState(new LobbyMediaState
+        {
+            Url = media.Url,
+            Title = media.Title,
+            PlayerId = id,
+            AddedBy = player,
+            Version = State.Version + 1,
+            Playing = true,
+            Ready = Kind != LobbyMediaKind.Audio,
+            StartedAt = Clock
+        });
     }
+
     protected bool AllowControl(PlayerAvatar player)
     {
         string id = Identity(player);
         if (nextControl.TryGetValue(id, out float deadline) && Time.unscaledTime < deadline) return false;
-        nextControl[id] = Time.unscaledTime + commandCooldown; return true;
+        nextControl[id] = Time.unscaledTime + commandCooldown;
+        return true;
     }
+
     public override void Apply(PlayerAvatar player, LobbyAction action, string text, int index, Vector2[] points)
     {
         if (!AllowControl(player)) return;
@@ -76,16 +120,35 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
             if (MediaSourceProvider.TryResolve(text, Kind, out var media)) Load(media, Nickname(player), Identity(player));
         }
         else if (action == LobbyAction.PlayPause && !string.IsNullOrEmpty(current.Url))
-        { current.Position = Position; current.StartedAt = Clock; current.Playing = !current.Playing; SetState(current); }
+        {
+            current.Position = Position;
+            current.StartedAt = Clock;
+            current.Playing = !current.Playing;
+            SetState(current);
+        }
         else if (action == LobbyAction.Seek && current.Duration > 0 && index >= 0 && index <= current.Duration)
-        { current.Position = index; current.StartedAt = Clock; SetState(current); }
+        {
+            current.Position = index;
+            current.StartedAt = Clock;
+            SetState(current);
+        }
         else if (action == LobbyAction.Stop) StopMedia();
     }
+
     protected void StopMedia() => SetState(new LobbyMediaState { Version = State.Version + 1 });
     protected virtual void Finished() { if (Authority) StopMedia(); }
-    private bool CurrentVideo(VideoPlayer player) => MediaSourceProvider.TryResolve(State.Url, Kind, out var media) && media.Backend == LobbyMediaBackend.Direct && player.url == media.Url;
-    private void VideoFailed(VideoPlayer player, string error) { if (!CurrentVideo(player)) return; LocalError = "Video could not load: " + error; if (Authority) Finished(); }
+    private bool CurrentVideo(VideoPlayer player) => MediaSourceProvider.TryResolve(State.Url, Kind, out var media)
+        && media.Backend == LobbyMediaBackend.Direct && player.url == media.Url;
+
+    private void VideoFailed(VideoPlayer player, string error)
+    {
+        if (!CurrentVideo(player)) return;
+        LocalError = "Video could not load: " + error;
+        if (Authority) Finished();
+    }
+
     private void VideoEnded(VideoPlayer player) { if (CurrentVideo(player) && Authority) Finished(); }
+
     public override void LobbyTick(float delta)
     {
         ApplyMusicVolume();
@@ -100,8 +163,17 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
         if (!prepared || Kind == LobbyMediaKind.Audio && !State.Ready) return;
         if (State.Playing && Clock < State.StartedAt) return;
         double duration = video != null ? video.length : speaker.clip.length;
-        if (Authority && State.Duration == 0 && double.IsFinite(duration) && duration > 0) { var current = State; current.Duration = duration; SetState(current); }
-        if (Authority && State.Playing && duration > 0 && Position >= duration) { Finished(); return; }
+        if (Authority && State.Duration == 0 && double.IsFinite(duration) && duration > 0)
+        {
+            var current = State;
+            current.Duration = duration;
+            SetState(current);
+        }
+        if (Authority && State.Playing && duration > 0 && Position >= duration)
+        {
+            Finished();
+            return;
+        }
         double desired = Math.Max(0, Math.Min(Position, Math.Max(0, duration - .05)));
         double actual = video != null ? video.time : speaker.time;
         bool playing = video != null ? video.isPlaying : speaker.isPlaying;
@@ -114,46 +186,100 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
                 else if (video == null) speaker.time = (float)desired;
             }
         }
-        if (video != null) { if (State.Playing && !video.isPlaying) video.Play(); else if (!State.Playing && video.isPlaying) video.Pause(); }
+        if (video != null)
+        {
+            if (State.Playing && !video.isPlaying) video.Play();
+            else if (!State.Playing && video.isPlaying) video.Pause();
+        }
         else
         {
             if (State.Playing && !speaker.isPlaying)
             {
-                if (!audioStarted) { speaker.Play(); speaker.time = (float)desired; audioStarted = true; }
-                else { speaker.UnPause(); speaker.time = (float)desired; }
+                if (!audioStarted)
+                {
+                    speaker.Play();
+                    speaker.time = (float)desired;
+                    audioStarted = true;
+                }
+                else
+                {
+                    speaker.UnPause();
+                    speaker.time = (float)desired;
+                }
             }
             else if (!State.Playing && speaker.isPlaying) speaker.Pause();
         }
     }
+
     protected void ResetLocalPlayback()
     {
-        appliedVersion = State.Version; if (!string.IsNullOrEmpty(State.Url)) LocalError = null; audioStarted = false; LocalCatalogTrack = null;
-        if (loading != null) StopCoroutine(loading); loading = null;
-        if (video != null) video.Stop(); speaker.Stop();
-        if (audioClip != null) Destroy(audioClip); audioClip = null; speaker.clip = null;
+        appliedVersion = State.Version;
+        if (!string.IsNullOrEmpty(State.Url)) LocalError = null;
+        audioStarted = false;
+        LocalCatalogTrack = null;
+        if (loading != null) StopCoroutine(loading);
+        loading = null;
+        if (video != null) video.Stop();
+        speaker.Stop();
+        if (audioClip != null) Destroy(audioClip);
+        audioClip = null;
+        speaker.clip = null;
     }
+
     protected virtual bool ExternalTick(float delta) => false;
+
     protected void SetDuration(double duration)
-    { if (Authority && double.IsFinite(duration) && duration > 0 && duration <= 86400 && State.Duration != duration) { var current = State; current.Duration = duration; SetState(current); } }
+    {
+        if (Authority && double.IsFinite(duration) && duration > 0 && duration <= 86400 && State.Duration != duration)
+        {
+            var current = State;
+            current.Duration = duration;
+            SetState(current);
+        }
+    }
+
     private IEnumerator Prepare(int version)
     {
         yield return null;
-        if (!MediaSourceProvider.TryResolve(State.Url, Kind, out var media)) { LocalError = "Unsupported direct media URL"; loading = null; yield break; }
+        if (!MediaSourceProvider.TryResolve(State.Url, Kind, out var media))
+        {
+            LocalError = "Unsupported direct media URL";
+            loading = null;
+            yield break;
+        }
         if (media.Backend == LobbyMediaBackend.CcMixter)
         {
-            CatalogTrack track = null; string error = null;
-            yield return new CcMixterMusicCatalog().Resolve(media, (t, e) => { track = t; error = e; });
+            CatalogTrack track = null;
+            string error = null;
+            yield return new CcMixterMusicCatalog().Resolve(media, (t, e) =>
+            {
+                track = t;
+                error = e;
+            });
             if (State.Version != version) yield break;
-            if (track == null) { LocalError = error; loading = null; if (Authority) Finished(); yield break; }
-            LocalCatalogTrack = track; media.Url = track.StreamUrl;
+            if (track == null)
+            {
+                LocalError = error;
+                loading = null;
+                if (Authority) Finished();
+                yield break;
+            }
+            LocalCatalogTrack = track;
+            media.Url = track.StreamUrl;
         }
         else if (media.Backend == LobbyMediaBackend.Audius) StartCoroutine(Describe(media, version));
         if (video != null)
         {
-            video.source = VideoSource.Url; video.url = media.Url; video.Prepare();
+            video.source = VideoSource.Url;
+            video.url = media.Url;
+            video.Prepare();
             float deadline = Time.unscaledTime + loadTimeout;
             while (!video.isPrepared && LocalError == null && Time.unscaledTime < deadline && State.Version == version) yield return null;
-            if (!video.isPrepared && State.Version == version) { LocalError = "Video timed out or the codec is unsupported"; if (Authority) Finished(); }
+            if (!video.isPrepared && State.Version == version)
+            {
+                LocalError = "Video timed out or the codec is unsupported";
+                if (Authority) Finished();
+            }
         }
         else
         {
@@ -161,31 +287,56 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
             {
                 using (var request = UnityWebRequestMultimedia.GetAudioClip(media.Url, media.AudioType))
                 {
-                    if (media.Backend == LobbyMediaBackend.CcMixter && LocalCatalogTrack != null) request.SetRequestHeader("Referer", LocalCatalogTrack.Source);
+                    if (media.Backend == LobbyMediaBackend.CcMixter && LocalCatalogTrack != null)
+                        request.SetRequestHeader("Referer", LocalCatalogTrack.Source);
                     var operation = request.SendWebRequest();
                     ulong received = 0;
                     float stalledAt = Time.unscaledTime + loadTimeout;
                     bool stalled = false;
                     while (!operation.isDone)
                     {
-                        if (request.downloadedBytes > (ulong)maxAudioMegabytes * 1024 * 1024) { request.Abort(); break; }
-                        if (request.downloadedBytes != received) { received = request.downloadedBytes; stalledAt = Time.unscaledTime + loadTimeout; }
-                        else if (Time.unscaledTime > stalledAt) { stalled = true; request.Abort(); break; }
+                        if (request.downloadedBytes > (ulong)maxAudioMegabytes * 1024 * 1024)
+                        {
+                            request.Abort();
+                            break;
+                        }
+                        if (request.downloadedBytes != received)
+                        {
+                            received = request.downloadedBytes;
+                            stalledAt = Time.unscaledTime + loadTimeout;
+                        }
+                        else if (Time.unscaledTime > stalledAt)
+                        {
+                            stalled = true;
+                            request.Abort();
+                            break;
+                        }
                         yield return null;
                     }
                     if (State.Version != version) yield break;
                     bool oversized = request.downloadedBytes > (ulong)maxAudioMegabytes * 1024 * 1024;
                     if (request.result != UnityWebRequest.Result.Success || oversized || stalled)
                     {
-                        bool transient = !oversized && (stalled || request.responseCode == 0 || request.responseCode == 408 || request.responseCode == 429 || request.responseCode >= 500);
-                        if (attempt == 0 && transient) { yield return new WaitForSecondsRealtime(1); continue; }
-                        LocalError = oversized ? "Audio exceeds size limit" : stalled ? "Audio timed out" : "Audio could not load (HTTP " + request.responseCode + "): " + request.error;
+                        bool transient = !oversized && (stalled || request.responseCode == 0 || request.responseCode == 408
+                            || request.responseCode == 429 || request.responseCode >= 500);
+                        if (attempt == 0 && transient)
+                        {
+                            yield return new WaitForSecondsRealtime(1);
+                            continue;
+                        }
+                        LocalError = oversized ? "Audio exceeds size limit"
+                            : stalled ? "Audio timed out"
+                            : "Audio could not load (HTTP " + request.responseCode + "): " + request.error;
                         if (Authority) Finished();
                         break;
                     }
                     audioClip = DownloadHandlerAudioClip.GetContent(request);
                     if (audioClip == null || audioClip.loadState == AudioDataLoadState.Failed)
-                    { LocalError = "The audio format could not be decoded"; if (Authority) Finished(); break; }
+                    {
+                        LocalError = "The audio format could not be decoded";
+                        if (Authority) Finished();
+                        break;
+                    }
                     speaker.clip = audioClip;
                     if (Authority)
                     {
@@ -198,17 +349,24 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
                 }
             }
         }
-        loading = null; nextCorrection = 0;
+        loading = null;
+        nextCorrection = 0;
     }
+
     private IEnumerator Describe(ResolvedMedia media, int version)
     {
         CatalogTrack track = null;
         yield return new AudiusMusicCatalog().Resolve(media, (t, e) => track = t);
         if (track != null && track.Url == media.Url && State.Version == version && appliedVersion == version) LocalCatalogTrack = track;
     }
+
     protected virtual void OnDestroy()
     {
-        if (video != null) { video.errorReceived -= VideoFailed; video.loopPointReached -= VideoEnded; }
+        if (video != null)
+        {
+            video.errorReceived -= VideoFailed;
+            video.loopPointReached -= VideoEnded;
+        }
         if (audioClip != null) Destroy(audioClip);
     }
 }

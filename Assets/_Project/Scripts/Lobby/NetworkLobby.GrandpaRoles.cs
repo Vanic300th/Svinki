@@ -112,6 +112,28 @@ public sealed partial class NetworkLobby
         member.GrandpaRole == GrandpaRole.Pig && !member.GrandpaClassReady && member.ClassPreviewId != id &&
         PigClassAvailable(member, id) && (grandpaSelectionDeadline == 0 || GrandpaClock < grandpaSelectionDeadline);
 
+    private bool AcceptGrandpaVolunteer(Member caller, bool wants)
+    {
+        if (!CanChooseGrandpaRole(caller)) return false;
+        caller.WantsGrandpa = wants;
+        return true;
+    }
+
+    private bool AcceptClassPreview(Member caller, string id)
+    {
+        if (!CanPreviewPigClass(caller, id)) return false;
+        caller.ClassPreviewId = id;
+        return true;
+    }
+
+    private bool AcceptClassChoice(Member caller, string id)
+    {
+        if (!CanConfirmGrandpaClass(caller, id)) return false;
+        caller.GrandpaClassReady = true;
+        if (caller.GrandpaRole == GrandpaRole.Pig) caller.PigClassId = id;
+        return true;
+    }
+
     private bool PigClassAvailable(Member member, string id)
     {
         var preset = PigClassPreset.Find(id);

@@ -18,8 +18,17 @@ public static partial class CribKitBuilder
     const string SessionPath = Session + "/SessionUI.prefab";
     const string MapPath = "output/ui_tools/pig_editor_refs.json";
 
-    [Serializable] sealed class RefEntry { public string owner, property, indices, type; }
-    [Serializable] sealed class RefMap { public List<RefEntry> entries = new List<RefEntry>(); }
+    [Serializable]
+    sealed class RefEntry
+    {
+        public string owner, property, indices, type;
+    }
+
+    [Serializable]
+    sealed class RefMap
+    {
+        public List<RefEntry> entries = new List<RefEntry>();
+    }
 
     static void Collect(UnityEngine.Object owner, Transform overlay, string key, RefMap map)
     {
@@ -33,8 +42,13 @@ public static partial class CribKitBuilder
             if (place == null || !place.IsChildOf(overlay)) continue;
             var steps = new List<string>();
             for (Transform walk = place; walk != overlay; walk = walk.parent) steps.Insert(0, walk.GetSiblingIndex().ToString());
-            map.entries.Add(new RefEntry { owner = key, property = property.propertyPath, indices = string.Join("/", steps),
-                type = target is GameObject ? "GameObject" : target.GetType().AssemblyQualifiedName });
+            map.entries.Add(new RefEntry
+            {
+                owner = key,
+                property = property.propertyPath,
+                indices = string.Join("/", steps),
+                type = target is GameObject ? "GameObject" : target.GetType().AssemblyQualifiedName
+            });
         }
     }
 
@@ -84,7 +98,9 @@ public static partial class CribKitBuilder
         var column = Node(source + " Field", parent);
         Group<VerticalLayoutGroup>(column, 0, 0, 0, 0, 8, TextAnchor.UpperLeft, true, false);
         var caption = Label(column, "Caption", source, 14, FontRole.Strong, Role.MutedText, TextAlignmentOptions.MidlineLeft, source);
-        caption.fontStyle = FontStyles.UpperCase; caption.characterSpacing = 12; caption.margin = new Vector4(4, 0, 0, 0);
+        caption.fontStyle = FontStyles.UpperCase;
+        caption.characterSpacing = 12;
+        caption.margin = new Vector4(4, 0, 0, 0);
         Size(caption, -1, 18);
         var input = Spawn(Kit + "/Input.prefab", column, source);
         SetLabel(input, "Text Area/Placeholder", placeholder, literalPlaceholder);
@@ -98,7 +114,8 @@ public static partial class CribKitBuilder
         Prepare();
         try
         {
-            var root = Node("MainMenu", null); Stretch(root);
+            var root = Node("MainMenu", null);
+            Stretch(root);
             var layout = root.gameObject.AddComponent<ProjectSvinMenuLayout>();
 
             var backdrop = Stretch(Node("Backdrop", root));
@@ -107,7 +124,8 @@ public static partial class CribKitBuilder
             Themed(floor.gameObject, Role.Ink);
             var picture = Stretch(Node("Picture", backdrop));
             var image = picture.gameObject.AddComponent<Image>();
-            image.sprite = theme.menuBackground; image.raycastTarget = false;
+            image.sprite = theme.menuBackground;
+            image.raycastTarget = false;
             Themed(picture.gameObject, Role.Background);
             picture.gameObject.AddComponent<ProjectSvinBackgroundMotion>();
             var fitter = picture.gameObject.AddComponent<AspectRatioFitter>();
@@ -117,8 +135,11 @@ public static partial class CribKitBuilder
             dim.gameObject.AddComponent<Image>().raycastTarget = false;
             Themed(dim.gameObject, Role.Shade, MenuShade);
             var side = Node("Shade Left", backdrop);
-            side.anchorMin = Vector2.zero; side.anchorMax = new Vector2(.56f, 1); side.offsetMin = side.offsetMax = Vector2.zero;
-            var sideImage = side.gameObject.AddComponent<Image>(); sideImage.raycastTarget = false;
+            side.anchorMin = Vector2.zero;
+            side.anchorMax = new Vector2(.56f, 1);
+            side.offsetMin = side.offsetMax = Vector2.zero;
+            var sideImage = side.gameObject.AddComponent<Image>();
+            sideImage.raycastTarget = false;
             Themed(side.gameObject, Role.Shade, MenuShadeLeft);
             Fade(sideImage, true, 1, 0);
 
@@ -141,7 +162,9 @@ public static partial class CribKitBuilder
 
             var fields = Spawn(Kit + "/Window.prefab", menu, "Fields");
             Place((RectTransform)fields.transform, TopLeft, TopLeft, 97, -864, 568, 123);
-            var fieldsGroup = fields.GetComponent<VerticalLayoutGroup>(); fieldsGroup.padding = new RectOffset(24, 24, 20, 24); fieldsGroup.spacing = 0;
+            var fieldsGroup = fields.GetComponent<VerticalLayoutGroup>();
+            fieldsGroup.padding = new RectOffset(24, 24, 20, 24);
+            fieldsGroup.spacing = 0;
             var row = Node("Row", fields.transform);
             Group<HorizontalLayoutGroup>(row, 0, 0, 0, 0, 16, TextAnchor.UpperLeft, true, false);
             Size(FieldColumn(row, "Nickname", "Nickname", false, 24, out var nickname), 0, -1, 284);
@@ -161,18 +184,23 @@ public static partial class CribKitBuilder
             Ignore(Layer(language, "Back", fill, 24, Role.Panel));
             Ignore(Layer(language, "Border", ringThick, 24, Role.Line));
             var russianChip = Spawn(Kit + "/ChoiceChip.prefab", language, "Russian");
-            SetLabel(russianChip, "Selected/Text", "RU", true); SetLabel(russianChip, "Idle/Text", "RU", true);
+            SetLabel(russianChip, "Selected/Text", "RU", true);
+            SetLabel(russianChip, "Idle/Text", "RU", true);
             var englishChip = Spawn(Kit + "/ChoiceChip.prefab", language, "English");
             englishChip.GetComponent<ProjectSvinChoice>().Select(false);
 
             var overlay = Spawn(OverlayPath, root, "Customize overlay");
             Stretch((RectTransform)overlay.transform);
 
-            layout.menuPanel = menu.gameObject; layout.background = backdrop.gameObject; layout.status = status;
-            layout.nickname = nickname; layout.joinCode = code;
+            layout.menuPanel = menu.gameObject;
+            layout.background = backdrop.gameObject;
+            layout.status = status;
+            layout.nickname = nickname;
+            layout.joinCode = code;
             layout.mainButtons = buttons.Select(b => b.GetComponent<Button>()).ToArray();
             layout.customizeButton = customize.GetComponent<Button>();
-            layout.russianLanguageButton = russianChip.GetComponent<Button>(); layout.englishLanguageButton = englishChip.GetComponent<Button>();
+            layout.russianLanguageButton = russianChip.GetComponent<Button>();
+            layout.englishLanguageButton = englishChip.GetComponent<Button>();
             layout.homeOnly = new[] { nav, fields, language.gameObject, logo };
             layout.joinCodeAlwaysShown = true;
             Restore(layout, overlay.transform, "layout");
@@ -189,7 +217,8 @@ public static partial class CribKitBuilder
         Prepare();
         try
         {
-            var root = Node("Settings", null); Stretch(root);
+            var root = Node("Settings", null);
+            Stretch(root);
             root.gameObject.AddComponent<ProjectSvinThemeScope>();
             var dim = Stretch(Node("Shade", root));
             dim.gameObject.AddComponent<Image>().raycastTarget = true;
@@ -198,11 +227,15 @@ public static partial class CribKitBuilder
             var window = Spawn(Kit + "/Window.prefab", root, "Window");
             Place((RectTransform)window.transform, Center, Center, 0, 0, 1040, 820);
             FitSettings((RectTransform)window.transform);
-            var group = window.GetComponent<VerticalLayoutGroup>(); group.padding = new RectOffset(36, 36, 30, 24); group.spacing = 10;
+            var group = window.GetComponent<VerticalLayoutGroup>();
+            group.padding = new RectOffset(36, 36, 30, 24);
+            group.spacing = 10;
             var backing = Layer(window.transform, "Backing", fill, 30, Role.Ink, SettingsBacking);
-            Ignore(backing); backing.transform.SetSiblingIndex(Child(window, "Body").GetSiblingIndex());
+            Ignore(backing);
+            backing.transform.SetSiblingIndex(Child(window, "Body").GetSiblingIndex());
 
-            var header = Node("Header", window.transform); Size(header, -1, 52);
+            var header = Node("Header", window.transform);
+            Size(header, -1, 52);
             var tile = Layer(header, "Icon Tile", fill, 16, Role.IconTile);
             Place(tile.rectTransform, Left, Left, 0, 0, 52, 52);
             Place(Picture(tile.transform, "Icon", Icon("Settings"), Role.Text).rectTransform, Center, Center, 0, 0, 28, 28);
@@ -214,15 +247,18 @@ public static partial class CribKitBuilder
             AddHeading(window.transform, "Controls", "Mouse");
             var mouse = AddSetting(window.transform, "Mouse Sensitivity");
             Size(mouse.transform, -1, 100);
-            var mouseLabel = (RectTransform)Child(mouse, "Left/Label"); mouseLabel.offsetMin = new Vector2(0, 42);
+            var mouseLabel = (RectTransform)Child(mouse, "Left/Label");
+            mouseLabel.offsetMin = new Vector2(0, 42);
             var reset = Spawn(Kit + "/ChipButton.prefab", Child(mouse, "Left"), "Reset to Default");
             Place((RectTransform)reset.transform, BottomLeft, BottomLeft, 0, 0, 170, 38);
             SetLabel(reset, "Label", "Reset to Default");
             var mouseSlider = (RectTransform)Child(mouse, "Middle/Slider");
-            mouseSlider.offsetMin = new Vector2(0, -5); mouseSlider.offsetMax = new Vector2(0, 27);
+            mouseSlider.offsetMin = new Vector2(0, -5);
+            mouseSlider.offsetMax = new Vector2(0, 27);
             var slow = Label(Child(mouse, "Middle"), "Slow", "25% — slow", 15, FontRole.Strong, Role.MutedText, TextAlignmentOptions.BottomLeft, "25% — slow");
             Place(slow.rectTransform, BottomLeft, BottomLeft, 0, 6, 240, 20);
-            var fast = Label(Child(mouse, "Middle"), "Fast", "300% — fast", 15, FontRole.Strong, Role.MutedText, TextAlignmentOptions.BottomRight, "300% — fast");
+            var fast = Label(Child(mouse, "Middle"), "Fast", "300% — fast", 15, FontRole.Strong, Role.MutedText,
+                TextAlignmentOptions.BottomRight, "300% — fast");
             Place(fast.rectTransform, BottomRight, BottomRight, 0, 6, 240, 20);
 
             AddHeading(window.transform, "Sound", "Music");
@@ -240,11 +276,13 @@ public static partial class CribKitBuilder
             AddSetting(window.transform, "Minimap size");
             AddSetting(window.transform, "Pig portrait size").SetActive(false);
 
-            var footer = Node("Footer", window.transform); Size(footer, -1, 84);
+            var footer = Node("Footer", window.transform);
+            Size(footer, -1, 84);
             var hints = Node("Hints", footer);
             Place(hints, BottomLeft, BottomLeft, 0, 17, 680, 40);
             Group<HorizontalLayoutGroup>(hints, 0, 0, 0, 0, 30, TextAnchor.MiddleLeft, false, false);
-            var hint = Spawn(Kit + "/KeyHint.prefab", hints, "Close hint"); SetLabel(hint, "Label", "Close");
+            var hint = Spawn(Kit + "/KeyHint.prefab", hints, "Close hint");
+            SetLabel(hint, "Label", "Close");
             var saved = Node("Saved note", hints);
             Group<HorizontalLayoutGroup>(saved, 0, 0, 0, 0, 9, TextAnchor.MiddleLeft, false, false);
             Size(Picture(saved, "Icon", Icon("Check"), Role.Accent), 18, 18);
@@ -295,7 +333,8 @@ public static partial class CribKitBuilder
             Set(session, "russianLanguage", Child(settings, "Window/Languages/Russian").GetComponent<Button>());
             Set(session, "minimapSize", Child(settings, "Window/Minimap size").GetComponent<SettingsSliderRow>());
             Set(session, "portraitSize", Child(settings, "Window/Pig portrait size").GetComponent<SettingsSliderRow>());
-            RecordAll(menu); RecordAll(settings);
+            RecordAll(menu);
+            RecordAll(settings);
             foreach (var owner in new UnityEngine.Object[] { session, pig })
             {
                 var data = new SerializedObject(owner);
@@ -304,7 +343,8 @@ public static partial class CribKitBuilder
                     if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue == null)
                         log.AppendLine("empty: " + owner.GetType().Name + "." + property.propertyPath);
             }
-            for (int i = 0; i < canvas.childCount; i++) log.AppendLine("canvas " + i + ": " + canvas.GetChild(i).name + (canvas.GetChild(i).gameObject.activeSelf ? "" : " (off)"));
+            for (int i = 0; i < canvas.childCount; i++)
+                log.AppendLine("canvas " + i + ": " + canvas.GetChild(i).name + (canvas.GetChild(i).gameObject.activeSelf ? "" : " (off)"));
             PrefabUtility.SaveAsPrefabAsset(contents, SessionPath);
         }
         finally { PrefabUtility.UnloadPrefabContents(contents); }

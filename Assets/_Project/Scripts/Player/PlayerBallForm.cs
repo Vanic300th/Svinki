@@ -30,6 +30,7 @@ public sealed class PlayerBallForm : MonoBehaviour
     public Vector3 Position => visual != null ? visual.transform.position : transform.position + Vector3.up * Radius;
     public bool Authority => network == null || network.IsServerInitialized;
     public static PlayerBallForm ForHolder(PlayerAvatar player) => player == null ? null : balls.Find(b => b != null && b.Holder == player);
+
     private void Awake()
     {
         avatar = GetComponent<PlayerAvatar>();
@@ -39,28 +40,44 @@ public sealed class PlayerBallForm : MonoBehaviour
         pig = GetComponentInChildren<PigAppearance>(true);
         motion = pig != null ? pig.GetComponent<PigMotion>() : null;
     }
+
     private void OnEnable() { if (!balls.Contains(this)) balls.Add(this); }
-    private void OnDisable() { balls.Remove(this); if (visual != null) visual.SetActive(false); }
+
+    private void OnDisable()
+    {
+        balls.Remove(this);
+        if (visual != null) visual.SetActive(false);
+    }
+
     private void Build()
     {
         if (visual != null) return;
-        visual = GameObject.CreatePrimitive(PrimitiveType.Sphere); visual.name = "Player ball";
+        visual = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        visual.name = "Player ball";
         SceneManager.MoveGameObjectToScene(visual, gameObject.scene);
         visual.transform.localScale = Vector3.one * (2f * Radius);
         shape = visual.GetComponent<SphereCollider>();
         identity = new PigBallVisual(visual.transform);
         RefreshIdentity();
-        bounce = new PhysicsMaterial("Player volleyball") { bounciness = .58f, bounceCombine = PhysicsMaterialCombine.Maximum,
-            dynamicFriction = .2f, staticFriction = .2f };
+        bounce = new PhysicsMaterial("Player volleyball")
+        {
+            bounciness = .58f,
+            bounceCombine = PhysicsMaterialCombine.Maximum,
+            dynamicFriction = .2f,
+            staticFriction = .2f
+        };
         shape.sharedMaterial = bounce;
         body = visual.AddComponent<Rigidbody>();
         body.mass = Mathf.Lerp(1.15f, 3f, motor != null ? motor.PigScale : 1f);
-        body.linearDamping = .38f; body.angularDamping = .45f;
-        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic; body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.linearDamping = .38f;
+        body.angularDamping = .45f;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
         visual.AddComponent<PlayerBallCollision>().Owner = this;
         body.isKinematic = true;
         visual.SetActive(false);
     }
+
     private void RefreshIdentity()
     {
         long face = pig != null ? pig.FaceCode : PigFace.Selected;
@@ -68,10 +85,12 @@ public sealed class PlayerBallForm : MonoBehaviour
         if (visual != null && !Mathf.Approximately(visual.transform.localScale.x, 2f * Radius))
             visual.transform.localScale = Vector3.one * (2f * Radius);
     }
+
     public bool Enter()
     {
         if (!Authority || IsBall || !CarryRules.FreeHands(avatar) || NetworkLobby.Instance?.Results != null) return false;
-        Build(); RefreshIdentity();
+        Build();
+        RefreshIdentity();
         if (!ClothingDropper.TryDropAll(avatar, network != null ? network.NetworkObject.NetworkManager : null)) return false;
         IsBall = true;
         Holder = null;
@@ -88,6 +107,7 @@ public sealed class PlayerBallForm : MonoBehaviour
         ApplyVisibility();
         return true;
     }
+
     private void ApplyVisibility()
     {
         if (controller != null) controller.enabled = !IsBall && avatar.IsAlive;
@@ -140,7 +160,11 @@ public sealed class PlayerBallForm : MonoBehaviour
                     radius, exitHits, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 bool clear = true;
                 for (int contact = 0; contact < count; contact++)
-                    if (!exitHits[contact].transform.IsChildOf(transform)) { clear = false; break; }
+                    if (!exitHits[contact].transform.IsChildOf(transform))
+                    {
+                        clear = false;
+                        break;
+                    }
                 if (!clear) continue;
                 point = near;
                 return true;
@@ -149,30 +173,53 @@ public sealed class PlayerBallForm : MonoBehaviour
         }
         finally { shape.enabled = wasEnabled; }
     }
+
     public bool Grab(PlayerAvatar player)
     {
         if (!Authority || !IsBall || Holder != null || player == avatar || !CarryRules.FreeHands(player) ||
-            player.gameObject.scene != gameObject.scene || NetworkLobby.Instance?.Results != null || Vector3.Distance(player.EyePosition, Position) > 3.8f) return false;
+            player.gameObject.scene != gameObject.scene || NetworkLobby.Instance?.Results != null || Vector3.Distance(player.EyePosition, Position) > 3.8f)
+            return false;
         Vector3 direction = Position - player.EyePosition;
         if (direction.sqrMagnitude > .01f && gameObject.scene.GetPhysicsScene().Raycast(player.EyePosition, direction.normalized, out var hit,
-            direction.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.collider.gameObject != visual) return false;
-        Holder = player; body.isKinematic = true; shape.enabled = false; return true;
+            direction.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.collider.gameObject != visual)
+            return false;
+        Holder = player;
+        body.isKinematic = true;
+        shape.enabled = false;
+        return true;
     }
+
     public bool Release(PlayerAvatar player, bool thrown)
     {
         if (!Authority || !IsBall || Holder != player) return false;
-        Holder = null; body.isKinematic = false; shape.enabled = true;
+        Holder = null;
+        body.isKinematic = false;
+        shape.enabled = true;
         body.linearVelocity = thrown ? player.EyeRotation() * Vector3.forward * 11 + Vector3.up * 1.5f : Vector3.zero;
-        body.angularVelocity = player.transform.right * 7; return true;
+        body.angularVelocity = player.transform.right * 7;
+        return true;
     }
-    public PlayerBallPose Capture() => new PlayerBallPose { Active = IsBall, Position = IsBall ? Position : transform.position,
-        Rotation = visual != null ? visual.transform.rotation : transform.rotation, Holder = Holder?.GetComponent<FishNet.Object.NetworkObject>() };
+
+    public PlayerBallPose Capture() => new PlayerBallPose
+    {
+        Active = IsBall,
+        Position = IsBall ? Position : transform.position,
+        Rotation = visual != null ? visual.transform.rotation : transform.rotation,
+        Holder = Holder?.GetComponent<FishNet.Object.NetworkObject>()
+    };
+
     public void Apply(PlayerBallPose value)
     {
-        remote = value; bool previous = IsBall; IsBall = value.Active; Holder = value.Holder?.GetComponent<PlayerAvatar>();
+        remote = value;
+        bool previous = IsBall;
+        IsBall = value.Active;
+        Holder = value.Holder?.GetComponent<PlayerAvatar>();
         if (IsBall)
         {
-            Build(); RefreshIdentity(); body.isKinematic = true; shape.enabled = Holder == null;
+            Build();
+            RefreshIdentity();
+            body.isKinematic = true;
+            shape.enabled = Holder == null;
             if (!previous)
             {
                 foldStarted = Time.unscaledTime;
@@ -188,6 +235,7 @@ public sealed class PlayerBallForm : MonoBehaviour
         }
         ApplyVisibility();
     }
+
     private void LateUpdate()
     {
         if (!IsBall) return;
@@ -204,7 +252,8 @@ public sealed class PlayerBallForm : MonoBehaviour
             Vector3 wanted = Holder.EyePosition + Holder.EyeRotation() * new Vector3(0, -.2f, 1.05f);
             Vector3 direction = wanted - Holder.EyePosition;
             if (gameObject.scene.GetPhysicsScene().Raycast(Holder.EyePosition, direction.normalized, out var obstruction, direction.magnitude,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) wanted = Holder.EyePosition + direction.normalized * Mathf.Max(.25f, obstruction.distance - .45f);
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                wanted = Holder.EyePosition + direction.normalized * Mathf.Max(.25f, obstruction.distance - .45f);
             visual.transform.SetPositionAndRotation(wanted, Holder.EyeRotation());
         }
         else if (!Authority)
@@ -216,6 +265,7 @@ public sealed class PlayerBallForm : MonoBehaviour
             (Keyboard.current?.spaceKey.wasPressedThisFrame == true || Keyboard.current?.leftCtrlKey.wasPressedThisFrame == true ||
                 Keyboard.current?.rightCtrlKey.wasPressedThisFrame == true)) Exit();
     }
+
     public void Hit(Collision collision)
     {
         if (!Authority || !IsBall || Holder != null || collision.contactCount == 0 || collision.relativeVelocity.magnitude < 2.5f) return;
@@ -224,9 +274,18 @@ public sealed class PlayerBallForm : MonoBehaviour
         if (target == null && proxy?.Owner != null) target = proxy.Owner.GetComponent<MannequinStun>();
         target?.TryStun(body.linearVelocity.sqrMagnitude > .01f ? body.linearVelocity.normalized : -collision.GetContact(0).normal);
     }
-    private void OnDestroy() { if (visual != null) Destroy(visual); identity?.Dispose(); if (bounce != null) Destroy(bounce); }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() => balls.Clear();
+
+    private void OnDestroy()
+    {
+        if (visual != null) Destroy(visual);
+        identity?.Dispose();
+        if (bounce != null) Destroy(bounce);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Reset() => balls.Clear();
 }
+
 public sealed class PlayerBallCollision : MonoBehaviour
 {
     public PlayerBallForm Owner { get; set; }

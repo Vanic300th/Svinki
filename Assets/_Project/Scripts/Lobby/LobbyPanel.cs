@@ -30,7 +30,11 @@ public sealed partial class LobbyPanel : MonoBehaviour
 
     private void Awake()
     {
-        if (instance != null && instance != this) { Destroy(gameObject); return; }
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         instance = this;
         panel.SetActive(false);
         WireGameSelection();
@@ -42,10 +46,15 @@ public sealed partial class LobbyPanel : MonoBehaviour
 
     private void Show(LobbyInteractable item, PlayerAvatar owner)
     {
-        Close(); target = item; player = owner; erase = false;
-        oldLock = Cursor.lockState; oldVisible = Cursor.visible;
+        Close();
+        target = item;
+        player = owner;
+        erase = false;
+        oldLock = Cursor.lockState;
+        oldVisible = Cursor.visible;
         if (NetworkLobby.Instance != null) NetworkLobby.Instance.CargoOpen = true;
-        Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         panel.SetActive(true);
         if (item is LobbyGameSelector) OpenGameSelection();
         else if (item is LobbyJukebox box) OpenJukebox(box);
@@ -66,7 +75,11 @@ public sealed partial class LobbyPanel : MonoBehaviour
         televisionScreen.Shown += ShowVideo;
         televisionScreen.Stop += () => target?.Request(player, LobbyAction.Stop);
         televisionScreen.PlayPause += () => target?.Request(player, LobbyAction.PlayPause);
-        televisionScreen.Forward += () => { if (target is LobbyTelevision television) target.Request(player, LobbyAction.Seek, index: Mathf.FloorToInt((float)television.Position) + TelevisionScreen.SeekStep); };
+        televisionScreen.Forward += () =>
+        {
+            if (target is LobbyTelevision television)
+                target.Request(player, LobbyAction.Seek, index: Mathf.FloorToInt((float)television.Position) + TelevisionScreen.SeekStep);
+        };
         televisionScreen.VolumeChanged += SetVolume;
         televisionScreen.Muted += ToggleMute;
     }
@@ -84,8 +97,16 @@ public sealed partial class LobbyPanel : MonoBehaviour
     {
         var state = television.State;
         bool has = !string.IsNullOrEmpty(state.Url);
-        televisionScreen.ShowNow(new TelevisionNow { HasVideo = has, Playing = state.Playing, Loading = television.IsPreparing, Title = state.Title, AddedBy = state.AddedBy,
-            Position = television.Position, Duration = state.Duration }, television.LocalPreview);
+        televisionScreen.ShowNow(new TelevisionNow
+        {
+            HasVideo = has,
+            Playing = state.Playing,
+            Loading = television.IsPreparing,
+            Title = state.Title,
+            AddedBy = state.AddedBy,
+            Position = television.Position,
+            Duration = state.Duration
+        }, television.LocalPreview);
         televisionScreen.ShowNotice(mediaInputError ?? television.LocalError);
         televisionScreen.ShowVolume(television.LocalVolume);
     }
@@ -94,7 +115,11 @@ public sealed partial class LobbyPanel : MonoBehaviour
     {
         if (!(target is LobbyTelevision television)) return;
         link = link?.Trim() ?? "";
-        if (!MediaSourceProvider.TryResolve(link, television.Kind, out _)) { mediaInputError = "Use a YouTube or compatible HTTP/HTTPS video URL"; return; }
+        if (!MediaSourceProvider.TryResolve(link, television.Kind, out _))
+        {
+            mediaInputError = "Use a YouTube or compatible HTTP/HTTPS video URL";
+            return;
+        }
         mediaInputError = null;
         target.Request(player, LobbyAction.Load, link);
         televisionScreen.ClearLink();
@@ -110,15 +135,27 @@ public sealed partial class LobbyPanel : MonoBehaviour
     private void ToggleMute()
     {
         if (!(target is LobbyMediaPlayer media)) return;
-        if (media.LocalVolume > 0) { unmutedVolume = media.LocalVolume; media.LocalVolume = 0; }
+        if (media.LocalVolume > 0)
+        {
+            unmutedVolume = media.LocalVolume;
+            media.LocalVolume = 0;
+        }
         else media.LocalVolume = Mathf.Max(.05f, unmutedVolume);
     }
 
     private void WireDrawing()
     {
         drawingScreen.Back += Close;
-        drawingScreen.Pen += () => { erase = false; drawingScreen.ShowTool(false); };
-        drawingScreen.Eraser += () => { erase = true; drawingScreen.ShowTool(true); };
+        drawingScreen.Pen += () =>
+        {
+            erase = false;
+            drawingScreen.ShowTool(false);
+        };
+        drawingScreen.Eraser += () =>
+        {
+            erase = true;
+            drawingScreen.ShowTool(true);
+        };
         drawingScreen.Clear += () => target?.Request(player, LobbyAction.ClearBoard);
     }
 
@@ -135,11 +172,16 @@ public sealed partial class LobbyPanel : MonoBehaviour
         if (LockerPhotoViewer.IsOpen || LockerPhotoViewer.ConsumedEscape) return;
         var lobby = NetworkLobby.Instance;
         if (target == null || player == null || !player.IsAlive || lobby != null && (lobby.Results != null || lobby.MenuVisible) ||
-            !gamesFromMenu && Vector3.Distance(player.Position, target.transform.position) > 6) { Close(); return; }
+            !gamesFromMenu && Vector3.Distance(player.Position, target.transform.position) > 6)
+        {
+            Close();
+            return;
+        }
         if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
         {
             WindowInput.ConsumeEscape();
-            if (target is LobbyGameSelector) LeaveGameSelection(); else Close();
+            if (target is LobbyGameSelector) LeaveGameSelection();
+            else Close();
             return;
         }
         if (target is LobbyGameSelector) RefreshGameSelection();
@@ -156,7 +198,8 @@ public sealed partial class LobbyPanel : MonoBehaviour
     private void ReadPointer()
     {
         if (Mouse.current == null || drawingArea == null) return;
-        if (Mouse.current.leftButton.isPressed && RectTransformUtility.ScreenPointToLocalPointInRectangle(drawingArea, Mouse.current.position.ReadValue(), null, out var point))
+        if (Mouse.current.leftButton.isPressed
+            && RectTransformUtility.ScreenPointToLocalPointInRectangle(drawingArea, Mouse.current.position.ReadValue(), null, out var point))
         {
             var rect = drawingArea.rect;
             Vector2 normalized = new Vector2((point.x - rect.xMin) / rect.width, (point.y - rect.yMin) / rect.height);
@@ -171,7 +214,8 @@ public sealed partial class LobbyPanel : MonoBehaviour
     {
         if (pending.Count == 0) return;
         target.Request(player, LobbyAction.Stroke, erase ? "erase" : "draw", erase ? 10 : 3, pending.ToArray());
-        pending.Clear(); nextSend = Time.unscaledTime + .12f;
+        pending.Clear();
+        nextSend = Time.unscaledTime + .12f;
     }
 
     private void Close()
@@ -181,11 +225,23 @@ public sealed partial class LobbyPanel : MonoBehaviour
         CloseJukebox();
         var input = televisionScreen.Picture.GetComponent<YouTubePlayerInput>();
         if (input != null) input.Television = null;
-        window.SetActive(false); panel.SetActive(false); window = null; gamesFromMenu = false;
-        target = null; player = null; drawingArea = null; pending.Clear(); mediaInputError = null;
+        window.SetActive(false);
+        panel.SetActive(false);
+        window = null;
+        gamesFromMenu = false;
+        target = null;
+        player = null;
+        drawingArea = null;
+        pending.Clear();
+        mediaInputError = null;
         if (NetworkLobby.Instance != null) NetworkLobby.Instance.CargoOpen = false;
-        Cursor.lockState = oldLock; Cursor.visible = oldVisible;
+        Cursor.lockState = oldLock;
+        Cursor.visible = oldVisible;
     }
 
-    private void OnDestroy() { Close(); if (instance == this) instance = null; }
+    private void OnDestroy()
+    {
+        Close();
+        if (instance == this) instance = null;
+    }
 }

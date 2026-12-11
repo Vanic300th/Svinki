@@ -32,9 +32,13 @@ public static class SvinWebBuild
             int at = Array.IndexOf(args, "-buildOutput");
             string output = at >= 0 && at + 1 < args.Length ? args[at + 1] : "Builds/Web";
             var scenes = new[] { SvinkiAssetPaths.BootstrapScene, SvinkiAssetPaths.SocialLobbyScene, SvinkiAssetPaths.GameplayScene };
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                scenes = scenes, locationPathName = output, target = BuildTarget.WebGL,
-                targetGroup = BuildTargetGroup.WebGL, options = BuildOptions.DetailedBuildReport
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = output,
+                target = BuildTarget.WebGL,
+                targetGroup = BuildTargetGroup.WebGL,
+                options = BuildOptions.DetailedBuildReport
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new BuildFailedException("Web build failed: " + report.summary.result);

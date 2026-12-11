@@ -11,9 +11,18 @@ public sealed class OutfitRoundResults
     public static OutfitResultEntry Rate(OutfitRatingCatalog rules, string id, string nickname, long appearance,
         IEnumerable<ClothingDefinition> outfit, bool eliminated = false)
     {
-        var clothes = (eliminated ? Enumerable.Empty<ClothingDefinition>() : outfit ?? Enumerable.Empty<ClothingDefinition>()).Where(c => c != null).OrderBy(c => c.Slot).ToArray();
-        return new OutfitResultEntry { id = id, nickname = nickname, appearance = appearance, eliminated = eliminated,
-            clothing = clothes.Select(c => c.name).ToArray(), names = clothes.Select(c => c.DisplayName).ToArray(), rating = rules.Evaluate(clothes) };
+        var clothes = (eliminated ? Enumerable.Empty<ClothingDefinition>() : outfit ?? Enumerable.Empty<ClothingDefinition>())
+            .Where(c => c != null).OrderBy(c => c.Slot).ToArray();
+        return new OutfitResultEntry
+        {
+            id = id,
+            nickname = nickname,
+            appearance = appearance,
+            eliminated = eliminated,
+            clothing = clothes.Select(c => c.name).ToArray(),
+            names = clothes.Select(c => c.DisplayName).ToArray(),
+            rating = rules.Evaluate(clothes)
+        };
     }
 }
 

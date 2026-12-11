@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Camera))]
 public class PlayerPickupInteractor : MonoBehaviour
@@ -46,6 +47,11 @@ public class PlayerPickupInteractor : MonoBehaviour
     private bool InputBlocked => EmoteWheel.BlocksInput || PlayerChat.BlocksInput ||
         NetworkLobby.Instance != null && !NetworkLobby.Instance.InputAllowed;
 
+    private static bool UsePressed => Keyboard.current?.eKey.wasPressedThisFrame == true;
+    private static bool PrimaryPressed => Mouse.current?.leftButton.wasPressedThisFrame == true;
+    private static bool ReleasePressed => Mouse.current?.rightButton.wasPressedThisFrame == true || UsePressed;
+    private static bool StoragePressed => Keyboard.current?.gKey.wasPressedThisFrame == true;
+
     private PlayerMonkeyCarry MonkeyHands => LocalAvatar != null ? LocalAvatar.GetComponent<PlayerMonkeyCarry>() : null;
     private PlayerPhotoCamera PhotoCamera => LocalAvatar?.GetComponent<PlayerPhotoCamera>();
     private PlayerAvatar LocalAvatar => localPlayer != null ? localPlayer.GetComponent<PlayerAvatar>() : Hands?.GetComponent<PlayerAvatar>();
@@ -80,6 +86,11 @@ public class PlayerPickupInteractor : MonoBehaviour
 
         UpdateTargets();
         HoldRescue(avatar);
+        UseHeldFood(avatar, canCarry);
+    }
+
+    private void UseHeldFood(PlayerAvatar avatar, bool canCarry)
+    {
         var held = HeldFood;
         var motor = held != null && canCarry ? avatar.GetComponent<GrayboxPlayerController>() : null;
         bool canUseFood = held != null && canCarry && !InputBlocked;
@@ -87,37 +98,44 @@ public class PlayerPickupInteractor : MonoBehaviour
         bool spilling = canUseFood && !dropping && held.CanSpill && Mouse.current?.rightButton.wasPressedThisFrame == true;
         bool eating = canUseFood && !dropping && !spilling && motor?.FoodExhausted != true && Mouse.current?.leftButton.isPressed == true;
         SetEatingFood(eating ? held : null);
-        if (dropping)
-        {
-            foodDropFrame = Time.frameCount;
-            if (localPlayer != null) localPlayer.RequestGrandpaFoodDrop(held);
-            else if (held.TryDrop(avatar)) offlineHeldFood = null;
-            if (HeldFood == null) motor = null;
-        }
-        if (spilling)
-        {
-            if (localPlayer != null) localPlayer.RequestGrandpaFoodSpill(held);
-            else if (held.TrySpill(avatar)) offlineHeldFood = null;
-            if (HeldFood == null) motor = null;
-        }
-        if (eating && localPlayer == null)
-        {
-            held.Chew(avatar, motor?.IsCrouching == true);
-            offlineEatingProgress = held.Advance(offlineEatingProgress, Time.deltaTime, motor?.IsCrouching == true, PigClassPreset.For(avatar).EatingSpeed);
-            if (offlineEatingProgress >= 1f)
-            {
-                offlineEatingProgress = 0f;
-                if (held.EatStage(avatar))
-                {
-                    held.TryDrop(avatar);
-                    offlineHeldFood = null;
-                    SetEatingFood(null);
-                    motor = null;
-                }
-            }
-        }
+        if (dropping && DropFood(held, avatar)) motor = null;
+        if (spilling && SpillFood(held, avatar)) motor = null;
+        if (eating && localPlayer == null && EatOffline(held, avatar, motor)) motor = null;
         SetFoodMovement(motor, (eating ? EatFoodSpeed : CarryFoodSpeed) * (held != null ? held.CarrySpeed(avatar) : 1f),
             held != null ? held.Effort : 1f);
+    }
+
+    private bool DropFood(GrandpaFood held, PlayerAvatar avatar)
+    {
+        foodDropFrame = Time.frameCount;
+        if (localPlayer != null) localPlayer.RequestGrandpaFoodDrop(held);
+        else if (held.TryDrop(avatar)) offlineHeldFood = null;
+        return HeldFood == null;
+    }
+
+    private bool SpillFood(GrandpaFood held, PlayerAvatar avatar)
+    {
+        if (localPlayer != null) localPlayer.RequestGrandpaFoodSpill(held);
+        else if (held.TrySpill(avatar)) offlineHeldFood = null;
+        return HeldFood == null;
+    }
+
+    private bool EatOffline(GrandpaFood held, PlayerAvatar avatar, GrayboxPlayerController motor)
+    {
+        held.Chew(avatar, motor?.IsCrouching == true);
+        offlineEatingProgress = held.Advance(offlineEatingProgress, Time.deltaTime, motor?.IsCrouching == true, PigClassPreset.For(avatar).EatingSpeed);
+        if (offlineEatingProgress >= 1f)
+        {
+            offlineEatingProgress = 0f;
+            if (held.EatStage(avatar))
+            {
+                held.TryDrop(avatar);
+                offlineHeldFood = null;
+                SetEatingFood(null);
+                return true;
+            }
+        }
+        return false;
     }
 
     private string SpillHint(GrandpaFood food, bool russian)
@@ -176,6 +194,20 @@ public class PlayerPickupInteractor : MonoBehaviour
 
     private void UpdateTargets()
     {
+        ForgetAimedTargets();
+        if (InputBlocked)
+        {
+            ClearPickup();
+            return;
+        }
+        if (UseCaptureOrFood()) return;
+        var hands = Hands;
+        if (UseHeldThing(hands)) return;
+        AimAndUse(hands);
+    }
+
+    private void ForgetAimedTargets()
+    {
         monkeyTarget = null;
         lobbyTarget = null;
         bodyTarget = null;
@@ -185,138 +217,126 @@ public class PlayerPickupInteractor : MonoBehaviour
         captiveTarget = null;
         captiveSlot = -1;
         pepperTarget = null;
-        if (InputBlocked)
-        {
-            ClearPickup();
-            return;
-        }
+    }
+
+    private bool UseCaptureOrFood()
+    {
         var capture = LocalAvatar != null ? LocalAvatar.GetComponent<PigCapture>() : null;
         if (capture != null && capture.IsHeld)
         {
             ClearPickup();
             ThrowPepper(capture);
-            return;
+            return true;
         }
-        if (HeldFood != null)
+        if (HeldFood == null) return false;
+        ClearPickup();
+        UseDoorsWithFood();
+        return true;
+    }
+
+    private bool UseHeldThing(PlayerMannequinCarry hands)
+    {
+        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true || hands != null && hands.GetComponent<PlayerKnockdown>()?.IsDown == true)
         {
             ClearPickup();
-            UseDoorsWithFood();
-            return;
-        }
-        var hands = Hands;
-        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true)
-        {
-            ClearPickup();
-            return;
-        }
-        if (hands != null && hands.GetComponent<PlayerKnockdown>()?.IsDown == true)
-        {
-            if (target != null) target.SetTargeted(false);
-            target = null;
-            mannequinTarget = null;
-            finishTarget = null;
-            cartTarget = null;
-            return;
+            return true;
         }
         var cart = ShoppingCart.For(LocalAvatar);
+        if (UseCarriedPlayerOrProp()) return true;
+        if (cart != null)
+        {
+            UseOwnCart(cart);
+            return true;
+        }
+        return UseHeldTool(hands);
+    }
+
+    private bool UseCarriedPlayerOrProp()
+    {
         var carriedBall = PlayerBallForm.ForHolder(LocalAvatar);
         if (carriedBall != null)
         {
             ClearPickup();
-            bool thrown = Mouse.current?.leftButton.wasPressedThisFrame == true;
-            if (thrown || Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
-            {
-                if (localPlayer != null) localPlayer.RequestBallRelease(carriedBall, thrown);
-                else carriedBall.Release(LocalAvatar, thrown);
-            }
-            return;
+            ReleaseCarriedBall(carriedBall);
+            return true;
         }
         var carriedBody = PlayerBodyCarry.ForHolder(LocalAvatar);
         if (carriedBody != null)
         {
             ClearPickup();
-            Ray carryRay = playerCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
-            var physics = LocalAvatar.gameObject.scene.GetPhysicsScene();
-            if (physics.Raycast(carryRay.origin, carryRay.direction, out var carryHit, pickupDistance,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                cartTarget = carryHit.collider.GetComponentInParent<ShoppingCart>();
-            else cartTarget = null;
-            if (Keyboard.current?.eKey.wasPressedThisFrame == true || Mouse.current?.rightButton.wasPressedThisFrame == true)
-            {
-                if (localPlayer != null) localPlayer.RequestBody(carriedBody, cartTarget);
-                else carriedBody.Use(LocalAvatar, cartTarget);
-            }
-            return;
+            UseCarriedBody(carriedBody);
+            return true;
         }
         var lobbyHands = LocalAvatar?.GetComponent<PlayerLobbyHands>();
-        if (lobbyHands?.Held != null)
+        if (lobbyHands?.Held == null) return false;
+        ClearPickup();
+        if (PrimaryPressed) lobbyHands.Release(true);
+        else if (ReleasePressed) lobbyHands.Release(false);
+        return true;
+    }
+
+    private bool UseHeldTool(PlayerMannequinCarry hands)
+    {
+        if (PhotoCamera?.Equipped == true)
         {
-            if (target != null) target.SetTargeted(false);
-            target = null;
-            mannequinTarget = null;
-            finishTarget = null;
-            cartTarget = null;
-            if (Mouse.current?.leftButton.wasPressedThisFrame == true) lobbyHands.Release(true);
-            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
-                lobbyHands.Release(false);
-            return;
+            ClearPickup();
+            if (PrimaryPressed) PhotoCamera.Shoot();
+            else if (ReleasePressed) PhotoCamera.Stow();
+            return true;
         }
-        if (cart != null && Keyboard.current?.gKey.wasPressedThisFrame == true)
+        if (MonkeyHands?.Held != null)
+        {
+            ClearPickup();
+            if (PrimaryPressed) MonkeyHands.Swing();
+            else if (ReleasePressed) MonkeyHands.Release();
+            return true;
+        }
+        if (hands == null || hands.Held == null) return false;
+        ClearPickup();
+        if (PrimaryPressed) hands.Release(true);
+        else if (ReleasePressed) hands.Release(false);
+        return true;
+    }
+
+    private void ReleaseCarriedBall(PlayerBallForm ball)
+    {
+        bool thrown = PrimaryPressed;
+        if (!thrown && !ReleasePressed) return;
+        if (localPlayer != null) localPlayer.RequestBallRelease(ball, thrown);
+        else ball.Release(LocalAvatar, thrown);
+    }
+
+    private void UseCarriedBody(PlayerBodyCarry body)
+    {
+        Ray carryRay = playerCamera.ViewportPointToRay(new Vector3(.5f, .5f, 0));
+        var physics = LocalAvatar.gameObject.scene.GetPhysicsScene();
+        if (physics.Raycast(carryRay.origin, carryRay.direction, out var carryHit, pickupDistance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            cartTarget = carryHit.collider.GetComponentInParent<ShoppingCart>();
+        else cartTarget = null;
+        if (!ReleasePressed) return;
+        if (localPlayer != null) localPlayer.RequestBody(body, cartTarget);
+        else body.Use(LocalAvatar, cartTarget);
+    }
+
+    private void UseOwnCart(ShoppingCart cart)
+    {
+        if (StoragePressed)
         {
             CartCargoView.Instance?.Open(cart.GetComponent<CartCargo>());
             return;
         }
-        if (cart != null)
-        {
-            if (target != null) target.SetTargeted(false);
-            target = null;
-            mannequinTarget = null;
-            finishTarget = null;
-            cartTarget = null;
-            if (Keyboard.current?.eKey.wasPressedThisFrame == true || cart.Rider == LocalAvatar && Keyboard.current?.spaceKey.wasPressedThisFrame == true)
-                UseCart(cart, false, false);
-            else if (cart.Driver == LocalAvatar && Mouse.current?.leftButton.wasPressedThisFrame == true)
-                UseCart(cart, false, true);
-            if (localPlayer == null && cart.Driver == LocalAvatar)
-                cart.SubmitInput(LocalAvatar, GrayboxPlayerController.ReadMoveInput(), Keyboard.current?.leftShiftKey.isPressed == true);
-            return;
-        }
-        if (PhotoCamera?.Equipped == true)
-        {
-            if (target != null) target.SetTargeted(false);
-            target = null;
-            mannequinTarget = null;
-            finishTarget = null;
-            cartTarget = null;
-            if (Mouse.current?.leftButton.wasPressedThisFrame == true) PhotoCamera.Shoot();
-            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
-                PhotoCamera.Stow();
-            return;
-        }
-        if (MonkeyHands?.Held != null)
-        {
-            if (target != null) target.SetTargeted(false);
-            target = null;
-            mannequinTarget = null;
-            finishTarget = null;
-            cartTarget = null;
-            if (Mouse.current?.leftButton.wasPressedThisFrame == true) MonkeyHands.Swing();
-            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
-                MonkeyHands.Release();
-            return;
-        }
-        if (hands != null && hands.Held != null)
-        {
-            if (target != null) target.SetTargeted(false);
-            target = null;
-            mannequinTarget = null;
-            finishTarget = null;
-            cartTarget = null;
-            if (Mouse.current?.leftButton.wasPressedThisFrame == true) hands.Release(true);
-            else if (Mouse.current?.rightButton.wasPressedThisFrame == true || Keyboard.current?.eKey.wasPressedThisFrame == true)
-                hands.Release(false);
-            return;
-        }
+        ClearPickup();
+        if (UsePressed || cart.Rider == LocalAvatar && Keyboard.current?.spaceKey.wasPressedThisFrame == true)
+            UseCart(cart, false, false);
+        else if (cart.Driver == LocalAvatar && PrimaryPressed)
+            UseCart(cart, false, true);
+        if (localPlayer == null && cart.Driver == LocalAvatar)
+            cart.SubmitInput(LocalAvatar, GrayboxPlayerController.ReadMoveInput(), Keyboard.current?.leftShiftKey.isPressed == true);
+    }
+
+    private void AimAndUse(PlayerMannequinCarry hands)
+    {
         PickupItem next = null;
         mannequinTarget = null;
         finishTarget = null;
@@ -324,16 +344,12 @@ public class PlayerPickupInteractor : MonoBehaviour
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         var avatar = LocalAvatar;
         var scene = avatar != null ? avatar.gameObject.scene : gameObject.scene;
-        bool canPickUpFood = scene.name == SessionGameModes.GrandpaScene && avatar != null &&
-            (localPlayer != null ? localPlayer.HouseRole == GrandpaRole.Pig : NetworkLobby.Instance?.Offline == true);
-
-        var physicsScene = scene.GetPhysicsScene();
         if (StandingAtCaptive(ray.origin, avatar))
         {
             ClearPickup();
             return;
         }
-        if (physicsScene.Raycast(ray.origin, ray.direction, out RaycastHit hit, pickupDistance,
+        if (scene.GetPhysicsScene().Raycast(ray.origin, ray.direction, out RaycastHit hit, pickupDistance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
             if (AimAtCaptiveOrPepper(hit, avatar))
@@ -341,124 +357,124 @@ public class PlayerPickupInteractor : MonoBehaviour
                 ClearPickup();
                 return;
             }
-            if (canPickUpFood)
-            {
-                var food = hit.collider.GetComponentInParent<GrandpaFood>();
-                if (food != null && CarryRules.FreeHands(avatar) && food.CanPickUpFrom(ray))
-                {
-                    foodTarget = food;
-                    ClearPickup();
-                    if (Keyboard.current?.eKey.wasPressedThisFrame == true && food.LiftableBy(avatar))
-                    {
-                        if (localPlayer != null) localPlayer.RequestGrandpaFoodPickup(food);
-                        else
-                        {
-                            offlineHeldFood = food;
-                            food.Take(avatar);
-                        }
-                    }
-                    return;
-                }
-            }
-            next = hit.collider.GetComponentInParent<PickupItem>();
-            mannequinTarget = hit.collider.GetComponentInParent<ThrowableMannequin>();
-            finishTarget = hit.collider.GetComponentInParent<RoundFinishStation>();
-            cartTarget = hit.collider.GetComponentInParent<ShoppingCart>();
-            monkeyTarget = hit.collider.GetComponentInParent<MonkeyToy>();
-            lobbyTarget = hit.collider.GetComponentInParent<LobbyInteractable>();
-            if (lobbyTarget is AirHockeyTable hockey && !hockey.IsTopHit(LocalAvatar, hit)) lobbyTarget = null;
-            var proxyOwner = hit.collider.GetComponentInParent<RagdollColliderOwner>();
-            bodyTarget = hit.collider.GetComponentInParent<PlayerBodyCarry>();
-            if (bodyTarget != null && (!bodyTarget.IsDead || bodyTarget.GetComponent<PigCapture>()?.IsHeld == true)) bodyTarget = null;
-            ballTarget = hit.collider.GetComponent<PlayerBallCollision>()?.Owner;
-            lockerPhotoTarget = hit.collider.GetComponentInParent<LockerPhotoSlot>();
-            doorTarget = hit.collider.GetComponentInParent<HouseDoor>();
-            if (monkeyTarget == null && proxyOwner?.Owner != null) monkeyTarget = proxyOwner.Owner.GetComponent<MonkeyToy>();
-            targetPoint = hit.point;
+            if (FoodAllowed(scene, avatar) && AimAtFood(hit, ray, avatar)) return;
+            next = ReadTargets(hit);
         }
+        if (UseAimedTarget(hands)) return;
+        SwitchTarget(next);
+        if (target != null && UsePressed) PickUpTarget();
+    }
 
-        if (lockerPhotoTarget?.Image != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        {
-            LockerPhotoViewer.Open(lockerPhotoTarget.Image);
-            return;
-        }
-        if (bodyTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        {
-            if (localPlayer != null) localPlayer.RequestBody(bodyTarget);
-            else bodyTarget.Use(LocalAvatar);
-            return;
-        }
-        if (ballTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        {
-            if (localPlayer != null) localPlayer.RequestBallGrab(ballTarget);
-            else ballTarget.Grab(LocalAvatar);
-            return;
-        }
-        if (cartTarget != null && Keyboard.current?.gKey.wasPressedThisFrame == true)
-        {
-            CartCargoView.Instance?.Open(cartTarget.GetComponent<CartCargo>());
-            return;
-        }
-        if (cartTarget != null && (Keyboard.current?.eKey.wasPressedThisFrame == true || Keyboard.current?.rKey.wasPressedThisFrame == true))
-        {
-            if (target != null) target.SetTargeted(false);
-            target = null;
-            UseCart(cartTarget, Keyboard.current.rKey.wasPressedThisFrame, false);
-            return;
-        }
-        if (finishTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        {
-            finishTarget.Press();
-            return;
-        }
-        if (lobbyTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        {
-            lobbyTarget.Interact(LocalAvatar);
-            return;
-        }
-        if (doorTarget != null && LocalAvatar != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        {
-            HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Use(doorTarget, LocalAvatar);
-            return;
-        }
+    private bool FoodAllowed(Scene scene, PlayerAvatar avatar) => scene.name == SessionGameModes.GrandpaScene && avatar != null &&
+        (localPlayer != null ? localPlayer.HouseRole == GrandpaRole.Pig : NetworkLobby.Instance?.Offline == true);
 
-        if (monkeyTarget != null && !monkeyTarget.IsHeld && Keyboard.current?.eKey.wasPressedThisFrame == true)
+    private bool AimAtFood(RaycastHit hit, Ray ray, PlayerAvatar avatar)
+    {
+        var food = hit.collider.GetComponentInParent<GrandpaFood>();
+        if (food == null || !CarryRules.FreeHands(avatar) || !food.CanPickUpFrom(ray)) return false;
+        foodTarget = food;
+        ClearPickup();
+        if (!UsePressed || !food.LiftableBy(avatar)) return true;
+        if (localPlayer != null) localPlayer.RequestGrandpaFoodPickup(food);
+        else
         {
-            if (localPlayer != null) localPlayer.RequestMonkeyGrab(monkeyTarget.GetComponent<NetworkMonkeyToy>());
-            else monkeyTarget.TryGrab(LocalAvatar);
-            return;
+            offlineHeldFood = food;
+            food.Take(avatar);
         }
-        if (mannequinTarget != null && !mannequinTarget.IsHeld && Keyboard.current?.eKey.wasPressedThisFrame == true)
-        {
-            var network = mannequinTarget.GetComponent<NetworkThrowableMannequin>();
-            if (localPlayer != null && network != null && network.isActiveAndEnabled)
-                localPlayer.RequestMannequinGrab(network, targetPoint);
-            else if (hands != null) mannequinTarget.TryGrab(hands.GetComponent<PlayerAvatar>());
-            return;
-        }
+        return true;
+    }
 
-        if (next != target)
-        {
-            if (target != null) target.SetTargeted(false);
-            target = next;
-            if (target != null) target.SetTargeted(true);
-        }
+    private PickupItem ReadTargets(RaycastHit hit)
+    {
+        var next = hit.collider.GetComponentInParent<PickupItem>();
+        mannequinTarget = hit.collider.GetComponentInParent<ThrowableMannequin>();
+        finishTarget = hit.collider.GetComponentInParent<RoundFinishStation>();
+        cartTarget = hit.collider.GetComponentInParent<ShoppingCart>();
+        monkeyTarget = hit.collider.GetComponentInParent<MonkeyToy>();
+        lobbyTarget = hit.collider.GetComponentInParent<LobbyInteractable>();
+        if (lobbyTarget is AirHockeyTable hockey && !hockey.IsTopHit(LocalAvatar, hit)) lobbyTarget = null;
+        var proxyOwner = hit.collider.GetComponentInParent<RagdollColliderOwner>();
+        bodyTarget = hit.collider.GetComponentInParent<PlayerBodyCarry>();
+        if (bodyTarget != null && (!bodyTarget.IsDead || bodyTarget.GetComponent<PigCapture>()?.IsHeld == true)) bodyTarget = null;
+        ballTarget = hit.collider.GetComponent<PlayerBallCollision>()?.Owner;
+        lockerPhotoTarget = hit.collider.GetComponentInParent<LockerPhotoSlot>();
+        doorTarget = hit.collider.GetComponentInParent<HouseDoor>();
+        if (monkeyTarget == null && proxyOwner?.Owner != null) monkeyTarget = proxyOwner.Owner.GetComponent<MonkeyToy>();
+        targetPoint = hit.point;
+        return next;
+    }
 
-        if (target != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            if (target.GetComponent<PhotoCameraPickup>() != null && PhotoCamera?.Owned == true) return;
-            ClothingPickup clothing = target.GetComponent<ClothingPickup>();
-            if (clothing != null && !clothing.CanCollect(gameObject)) return;
-            PickupItem collected = target;
-            collected.SetTargeted(false);
-            target = null;
-            NetworkPickup networkPickup = collected.GetComponent<NetworkPickup>();
-            bool online = networkPickup != null && networkPickup.isActiveAndEnabled;
-            if (localPlayer != null && online)
-                localPlayer.RequestPickup(networkPickup, targetPoint);
-            else if (!online)
-                collected.PickUp(gameObject);
-        }
+    private bool UseAimedTarget(PlayerMannequinCarry hands)
+    {
+        if (lockerPhotoTarget?.Image != null && UsePressed) LockerPhotoViewer.Open(lockerPhotoTarget.Image);
+        else if (bodyTarget != null && UsePressed) GrabBody(bodyTarget);
+        else if (ballTarget != null && UsePressed) GrabBall(ballTarget);
+        else if (cartTarget != null && StoragePressed) CartCargoView.Instance?.Open(cartTarget.GetComponent<CartCargo>());
+        else if (cartTarget != null && (UsePressed || Keyboard.current?.rKey.wasPressedThisFrame == true)) PushOrRideCart(cartTarget);
+        else if (finishTarget != null && UsePressed) finishTarget.Press();
+        else if (lobbyTarget != null && UsePressed) lobbyTarget.Interact(LocalAvatar);
+        else if (doorTarget != null && LocalAvatar != null && UsePressed) HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Use(doorTarget, LocalAvatar);
+        else if (monkeyTarget != null && !monkeyTarget.IsHeld && UsePressed) GrabMonkey(monkeyTarget);
+        else if (mannequinTarget != null && !mannequinTarget.IsHeld && UsePressed) GrabMannequin(mannequinTarget, hands);
+        else return false;
+        return true;
+    }
+
+    private void GrabBody(PlayerBodyCarry body)
+    {
+        if (localPlayer != null) localPlayer.RequestBody(body);
+        else body.Use(LocalAvatar);
+    }
+
+    private void GrabBall(PlayerBallForm ball)
+    {
+        if (localPlayer != null) localPlayer.RequestBallGrab(ball);
+        else ball.Grab(LocalAvatar);
+    }
+
+    private void PushOrRideCart(ShoppingCart cart)
+    {
+        if (target != null) target.SetTargeted(false);
+        target = null;
+        UseCart(cart, Keyboard.current.rKey.wasPressedThisFrame, false);
+    }
+
+    private void GrabMonkey(MonkeyToy monkey)
+    {
+        if (localPlayer != null) localPlayer.RequestMonkeyGrab(monkey.GetComponent<NetworkMonkeyToy>());
+        else monkey.TryGrab(LocalAvatar);
+    }
+
+    private void GrabMannequin(ThrowableMannequin mannequin, PlayerMannequinCarry hands)
+    {
+        var network = mannequin.GetComponent<NetworkThrowableMannequin>();
+        if (localPlayer != null && network != null && network.isActiveAndEnabled)
+            localPlayer.RequestMannequinGrab(network, targetPoint);
+        else if (hands != null) mannequin.TryGrab(hands.GetComponent<PlayerAvatar>());
+    }
+
+    private void SwitchTarget(PickupItem next)
+    {
+        if (next == target) return;
+        if (target != null) target.SetTargeted(false);
+        target = next;
+        if (target != null) target.SetTargeted(true);
+    }
+
+    private void PickUpTarget()
+    {
+        if (target.GetComponent<PhotoCameraPickup>() != null && PhotoCamera?.Owned == true) return;
+        ClothingPickup clothing = target.GetComponent<ClothingPickup>();
+        if (clothing != null && !clothing.CanCollect(gameObject)) return;
+        PickupItem collected = target;
+        collected.SetTargeted(false);
+        target = null;
+        NetworkPickup networkPickup = collected.GetComponent<NetworkPickup>();
+        bool online = networkPickup != null && networkPickup.isActiveAndEnabled;
+        if (localPlayer != null && online)
+            localPlayer.RequestPickup(networkPickup, targetPoint);
+        else if (!online)
+            collected.PickUp(gameObject);
     }
 
     private void ClearPickup()
@@ -479,7 +495,7 @@ public class PlayerPickupInteractor : MonoBehaviour
         if (!LookPast(avatar.gameObject.scene.GetPhysicsScene(), ray, HeldFood, out RaycastHit hit)) return;
         if (AimAtCaptiveOrPepper(hit, avatar)) return;
         doorTarget = hit.collider.GetComponentInParent<HouseDoor>();
-        if (doorTarget != null && Keyboard.current?.eKey.wasPressedThisFrame == true)
+        if (doorTarget != null && UsePressed)
             HouseDoors.ForScene(avatar.gameObject.scene)?.Use(doorTarget, avatar);
     }
 
@@ -529,7 +545,7 @@ public class PlayerPickupInteractor : MonoBehaviour
         var pepper = hit.collider.GetComponentInParent<HousePepper>();
         if (pepper == null || !pepper.Available) return false;
         pepperTarget = pepper;
-        if (Keyboard.current?.eKey.wasPressedThisFrame != true || avatar.GetComponent<PigCapture>()?.HasPepper == true) return true;
+        if (!UsePressed || avatar.GetComponent<PigCapture>()?.HasPepper == true) return true;
         if (localPlayer != null) localPlayer.RequestPepper(pepper.Index);
         else HouseExecutions.ForScene(avatar.gameObject.scene)?.TakePepper(avatar, pepper.Index);
         return true;
@@ -537,7 +553,7 @@ public class PlayerPickupInteractor : MonoBehaviour
 
     private void ThrowPepper(PigCapture capture)
     {
-        if (!capture.InHands || !capture.HasPepper || Keyboard.current?.eKey.wasPressedThisFrame != true) return;
+        if (!capture.InHands || !capture.HasPepper || !UsePressed) return;
         if (localPlayer != null) localPlayer.RequestPepperThrow();
         else HouseExecutions.ForScene(capture.gameObject.scene)?.ThrowPepper(capture.GetComponent<PlayerAvatar>());
     }
@@ -592,111 +608,105 @@ public class PlayerPickupInteractor : MonoBehaviour
             return;
         }
         hud.SetCrosshair(true);
+        if (ShowBusyPrompt()) return;
+        var heldFood = HeldFood;
+        if (heldFood != null) ShowHeldFoodPrompt(heldFood);
+        else if (foodTarget != null && !foodTarget.IsEaten) hud.ShowPrompt(FoodTargetPrompt(foodTarget));
+        else hud.ShowPrompt(target != null ? PickupPrompt(target) : AimPrompt());
+    }
+
+    private bool ShowBusyPrompt()
+    {
         if (Hands?.GetComponent<PlayerKnockdown>()?.IsDown == true)
         {
             hud.ShowPrompt("You got knocked down! Getting up…");
-            return;
+            return true;
         }
         var cart = ShoppingCart.For(LocalAvatar);
         if (cart != null)
-        {
             hud.ShowPrompt(cart.Driver == LocalAvatar
                 ? "W/S — push • A/D — steer • Shift — sprint\nLMB — launch • E — release • G — storage"
                 : "You're riding! E / Space — hop out • G — storage");
-            return;
-        }
-        if (PhotoCamera?.Equipped == true)
-        {
-            hud.HidePrompt();
-            return;
-        }
-        if (captiveTarget != null)
-        {
-            PigCapture captive = captiveTarget.Occupant(captiveSlot);
-            string who = captive != null ? captive.GetComponent<NetworkPlayer>()?.ParticipantName : null;
-            string rescue = captiveTarget.RescuePrompt(GameLanguage.Code == "ru");
-            hud.ShowPrompt(string.IsNullOrWhiteSpace(who) ? rescue : who + "\n" + rescue,
-                captive != null && captive.BeingRescued ? captive.RescueShare : (float?)null);
-            return;
-        }
-        if (pepperTarget != null)
-        {
+        else if (PhotoCamera?.Equipped == true) hud.HidePrompt();
+        else if (captiveTarget != null) ShowRescuePrompt();
+        else if (pepperTarget != null)
             hud.ShowPrompt(HousePepper.Prompt(LocalAvatar != null && LocalAvatar.GetComponent<PigCapture>()?.HasPepper == true, GameLanguage.Code == "ru"));
-            return;
-        }
-        var heldFood = HeldFood;
-        if (heldFood != null)
+        else return false;
+        return true;
+    }
+
+    private void ShowRescuePrompt()
+    {
+        PigCapture captive = captiveTarget.Occupant(captiveSlot);
+        string who = captive != null ? captive.GetComponent<NetworkPlayer>()?.ParticipantName : null;
+        string rescue = captiveTarget.RescuePrompt(GameLanguage.Code == "ru");
+        hud.ShowPrompt(string.IsNullOrWhiteSpace(who) ? rescue : who + "\n" + rescue,
+            captive != null && captive.BeingRescued ? captive.RescueShare : (float?)null);
+    }
+
+    private void ShowHeldFoodPrompt(GrandpaFood heldFood)
+    {
+        bool russian = GameLanguage.Code == "ru";
+        string drop = heldFood.OnSpring ? (russian ? "F — отпустить" : "F — let go") : (russian ? "F — выбросить" : "F — drop");
+        string title = heldFood.Portions(russian) + "\n";
+        if (foodMotor?.FoodExhausted == true)
+            hud.ShowPrompt(title + (russian ? "Восстановление выносливости" : "Recovering stamina") + " · " + drop,
+                foodMotor.FoodRecoveryProgress);
+        else if (eatingFood == heldFood)
         {
-            bool russian = GameLanguage.Code == "ru";
-            string drop = heldFood.OnSpring ? (russian ? "F — отпустить" : "F — let go") : (russian ? "F — выбросить" : "F — drop");
-            string title = heldFood.Portions(russian) + "\n";
-            if (foodMotor?.FoodExhausted == true)
-                hud.ShowPrompt(title + (russian ? "Восстановление выносливости" : "Recovering stamina") + " · " + drop,
-                    foodMotor.FoodRecoveryProgress);
-            else if (eatingFood == heldFood)
-            {
-                float progress = localPlayer != null ? localPlayer.GrandpaFoodProgress : offlineEatingProgress;
-                hud.ShowPrompt(title + drop, progress);
-            }
-            else if (doorTarget != null && LocalAvatar != null)
-                hud.ShowPrompt(title + HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget) + " · " + drop);
-            else
-            {
-                string drag = heldFood.Dragged
-                    ? (russian ? "Не поднять: тащите по полу или позовите помощь" : "Too heavy to lift: drag it or get help") + "\n" : "";
-                hud.ShowPrompt(title + drag + (russian ? "Удерживайте ЛКМ — съесть" : "Hold LMB to eat") + SpillHint(heldFood, russian) + " · " + drop);
-            }
-            return;
+            float progress = localPlayer != null ? localPlayer.GrandpaFoodProgress : offlineEatingProgress;
+            hud.ShowPrompt(title + drop, progress);
         }
-        if (foodTarget != null && !foodTarget.IsEaten)
-        {
-            bool ru = GameLanguage.Code == "ru";
-            string action;
-            if (!foodTarget.LiftableBy(LocalAvatar))
-                action = (ru ? "Слишком тяжело: " : "Too heavy for: ") + PigClassPreset.For(LocalAvatar)?.DisplayName;
-            else if (foodTarget.OnSpring && foodTarget.CarrierCount > 0) action = ru ? "E — помочь нести" : "E — help carry";
-            else if (!foodTarget.LiftsAlone(LocalAvatar)) action = ru ? "E — тащить по полу" : "E — drag along the floor";
-            else action = ru ? "E — подобрать" : "E — pick up";
-            hud.ShowPrompt(foodTarget.Portions(ru) + "\n" + action);
-            return;
-        }
-        string text = null;
-        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) text = "Space / Ctrl — leave ball form";
-        else if (PlayerBodyCarry.ForHolder(LocalAvatar) != null)
-            text = cartTarget != null ? "E — place body in cart" : "E / RMB — put down body";
-        else if (PlayerBallForm.ForHolder(LocalAvatar) != null) text = "LMB — throw player ball · E / RMB — put down";
-        else if (lockerPhotoTarget?.Image != null) text = "E — enlarge photo";
-        else if (bodyTarget != null) text = "E — carry body · put it in a loaded cart and bring it to the lift";
-        else if (ballTarget != null) text = "E — pick up player ball";
-        else if (LocalAvatar?.GetComponent<PlayerLobbyHands>()?.Held != null)
-            text = "LMB — throw • RMB / E — put down";
-        else if (lobbyTarget != null)
-            text = lobbyTarget.Prompt(LocalAvatar);
-        else if (MonkeyHands?.Held != null)
-            text = "LMB — hit with monkey • RMB / E — release\nOne hit only · Stuns aggressive mannequins for 30 seconds";
-        else if (monkeyTarget != null && !monkeyTarget.IsHeld)
-            text = "E — grab monkey toy";
-        else if (cartTarget != null)
-            text = cartTarget.Speed > 3 ? "The cart is moving too fast" : "E — push cart • R — ride • G — storage";
-        else if (Hands?.Held != null)
-            text = "LMB — throw • RMB / E — release";
-        else if (mannequinTarget != null && !mannequinTarget.IsHeld)
-            text = "E — grab mannequin";
-        else if (finishTarget != null)
-            text = "Enter the freight lift together to finish the run";
         else if (doorTarget != null && LocalAvatar != null)
-            text = HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget);
-        if (target != null)
+            hud.ShowPrompt(title + HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget) + " · " + drop);
+        else
         {
-            ClothingPickup clothing = target.GetComponent<ClothingPickup>();
-            if (target.GetComponent<PhotoCameraPickup>() != null)
-                text = PhotoCamera?.Owned == true ? "You already have a camera" : "E — pick up camera · K — equip · P — album";
-            else if (clothing != null && !clothing.CanCollect(gameObject))
-                text = "This clothing slot is already occupied";
-            else
-                text = "E — pick up: " + ClothingDefinition.ReadableName(clothing?.Clothing?.DisplayName ?? target.ItemName);
+            string drag = heldFood.Dragged
+                ? (russian ? "Не поднять: тащите по полу или позовите помощь" : "Too heavy to lift: drag it or get help") + "\n" : "";
+            hud.ShowPrompt(title + drag + (russian ? "Удерживайте ЛКМ — съесть" : "Hold LMB to eat") + SpillHint(heldFood, russian) + " · " + drop);
         }
-        hud.ShowPrompt(text);
+    }
+
+    private string FoodTargetPrompt(GrandpaFood food)
+    {
+        bool ru = GameLanguage.Code == "ru";
+        string action;
+        if (!food.LiftableBy(LocalAvatar))
+            action = (ru ? "Слишком тяжело: " : "Too heavy for: ") + PigClassPreset.For(LocalAvatar)?.DisplayName;
+        else if (food.OnSpring && food.CarrierCount > 0) action = ru ? "E — помочь нести" : "E — help carry";
+        else if (!food.LiftsAlone(LocalAvatar)) action = ru ? "E — тащить по полу" : "E — drag along the floor";
+        else action = ru ? "E — подобрать" : "E — pick up";
+        return food.Portions(ru) + "\n" + action;
+    }
+
+    private string AimPrompt()
+    {
+        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) return "Space / Ctrl — leave ball form";
+        if (PlayerBodyCarry.ForHolder(LocalAvatar) != null) return cartTarget != null ? "E — place body in cart" : "E / RMB — put down body";
+        if (PlayerBallForm.ForHolder(LocalAvatar) != null) return "LMB — throw player ball · E / RMB — put down";
+        if (lockerPhotoTarget?.Image != null) return "E — enlarge photo";
+        if (bodyTarget != null) return "E — carry body · put it in a loaded cart and bring it to the lift";
+        if (ballTarget != null) return "E — pick up player ball";
+        if (LocalAvatar?.GetComponent<PlayerLobbyHands>()?.Held != null) return "LMB — throw • RMB / E — put down";
+        if (lobbyTarget != null) return lobbyTarget.Prompt(LocalAvatar);
+        if (MonkeyHands?.Held != null)
+            return "LMB — hit with monkey • RMB / E — release\nOne hit only · Stuns aggressive mannequins for 30 seconds";
+        if (monkeyTarget != null && !monkeyTarget.IsHeld) return "E — grab monkey toy";
+        if (cartTarget != null) return cartTarget.Speed > 3 ? "The cart is moving too fast" : "E — push cart • R — ride • G — storage";
+        if (Hands?.Held != null) return "LMB — throw • RMB / E — release";
+        if (mannequinTarget != null && !mannequinTarget.IsHeld) return "E — grab mannequin";
+        if (finishTarget != null) return "Enter the freight lift together to finish the run";
+        if (doorTarget != null && LocalAvatar != null) return HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget);
+        return null;
+    }
+
+    private string PickupPrompt(PickupItem item)
+    {
+        ClothingPickup clothing = item.GetComponent<ClothingPickup>();
+        if (item.GetComponent<PhotoCameraPickup>() != null)
+            return PhotoCamera?.Owned == true ? "You already have a camera" : "E — pick up camera · K — equip · P — album";
+        if (clothing != null && !clothing.CanCollect(gameObject)) return "This clothing slot is already occupied";
+        return "E — pick up: " + ClothingDefinition.ReadableName(clothing?.Clothing?.DisplayName ?? item.ItemName);
     }
 
     private void OnDisable()
@@ -707,11 +717,7 @@ public class PlayerPickupInteractor : MonoBehaviour
         HoldRescue(LocalAvatar);
         foodTarget = null;
         ResetFoodInteraction();
-        if (target != null) target.SetTargeted(false);
-        target = null;
-        mannequinTarget = null;
-        finishTarget = null;
-        cartTarget = null;
+        ClearPickup();
         if (hud != null)
         {
             hud.SetCrosshair(false);

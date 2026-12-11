@@ -96,90 +96,107 @@ public sealed class PigBallVisual : IDisposable
         Vector2 coatUV = Vector2.zero;
         if (face)
         {
-            var uv = mesh.uv;
-            if (uv.Length == vertices.Length && uv.Length > 0)
-            {
-                var chest = new Vector3(0f, .52f, .52f);
-                int nearest = 0;
-                for (int i = 1; i < vertices.Length; i++)
-                    if ((vertices[i] - chest).sqrMagnitude < (vertices[nearest] - chest).sqrMagnitude) nearest = i;
-                coatUV = uv[nearest];
-                var swatch = new Vector2[sphere.vertexCount];
-                Array.Fill(swatch, coatUV);
-                sphere.uv = swatch;
-            }
-            bool InHead(int index) => vertices[index].y > center - .36f && vertices[index].z > .18f;
-            for (int sub = 0; sub < mesh.subMeshCount; sub++)
-            {
-                var all = mesh.GetTriangles(sub);
-                var front = new List<int>();
-                for (int i = 0; i < all.Length; i += 3)
-                {
-                    if (!InHead(all[i]) || !InHead(all[i + 1]) || !InHead(all[i + 2])) continue;
-                    front.Add(all[i]); front.Add(all[i + 1]); front.Add(all[i + 2]);
-                }
-                mesh.SetTriangles(front, sub, false);
-            }
+            coatUV = PaintCoatLikeChest(mesh, vertices);
+            KeepFrontOfHead(mesh, vertices, center);
         }
-
-        bool brow = source.name.Contains("brow", StringComparison.OrdinalIgnoreCase);
-        bool ear = source.name.StartsWith("Ear_", StringComparison.Ordinal);
-        bool hoof = source.name.StartsWith("Hoof_", StringComparison.Ordinal);
-        if (hoof)
-        {
-            Vector3 heel = vertices.Aggregate(Vector3.zero, (sum, point) => sum + point) / vertices.Length;
-            bool hand = source.name.StartsWith("Hoof_Hand_", StringComparison.Ordinal);
-            float side = Mathf.Sign(heel.x);
-            var position = new Vector3(side * (hand ? .335f : .155f), hand ? -.194f : -.357f, hand ? .322f : .313f);
-            var roll = Quaternion.Euler(hand ? -29f : -44f, side * (hand ? -29f : 11f), side * (hand ? -24f : 3f));
-            for (int i = 0; i < vertices.Length; i++) vertices[i] = position + roll * ((vertices[i] - heel) * .68f);
-            for (int i = 0; i < normals.Length; i++) normals[i] = roll * normals[i];
-        }
-        else
-        {
-            for (int i = 0; i < vertices.Length; i++)
-            {
-                Vector3 p = vertices[i];
-                float y = p.y - center;
-                float lowerEdge = Mathf.SmoothStep(1f, 0f, (y + .36f) / .16f);
-                float cheekEdge = Mathf.SmoothStep(0f, 1f, (Mathf.Abs(p.x) - .285f) / .125f);
-                float eyePanel = Mathf.SmoothStep(0f, 1f, (y + .14f) / .17f) *
-                    Mathf.SmoothStep(1f, 0f, (y - .18f) / .24f) * (1f - cheekEdge);
-                vertices[i] = ear
-                    ? new Vector3(.66f * p.x, .70f * y + .021f, .82f * p.z + .16f)
-                    : new Vector3(.82f * p.x, .84f * y + .04f, .82f * p.z + .103f + .144f * eyePanel - .17f * lowerEdge - .08f * cheekEdge);
-                if (brow)
-                {
-                    Vector3 raised = vertices[i];
-                    raised.z = Mathf.Max(raised.z, SphereDepth(raised) + .032f);
-                    vertices[i] = raised;
-                }
-            }
-            for (int i = 0; i < normals.Length; i++)
-                normals[i] = new Vector3(normals[i].x / (ear ? .66f : .82f), normals[i].y / (ear ? .70f : .84f), normals[i].z / .82f).normalized;
-        }
-        if (face)
-        {
-            var pigment = new Color[vertices.Length];
-            var rest = new List<Vector3>(vertices.Length);
-            for (int i = 0; i < vertices.Length; i++)
-            {
-                Vector3 p = vertices[i];
-                float surface = SphereDepth(p);
-                float blend = Mathf.SmoothStep(0f, 1f, (p.z - surface + .002f) / .094f);
-                pigment[i] = new Color(1f, 1f, 1f, blend);
-                Vector3 spherePoint = new Vector3(p.x, p.y, surface).normalized * .5f;
-                rest.Add(CoatCoordinates(spherePoint));
-                if (i < normals.Length) normals[i] = Vector3.Lerp(spherePoint.normalized, normals[i], blend).normalized;
-            }
-            mesh.colors = pigment;
-            mesh.SetUVs(3, rest);
-        }
+        if (source.name.StartsWith("Hoof_", StringComparison.Ordinal)) TuckHoof(source, vertices, normals);
+        else PressOntoBall(source, vertices, normals, center);
+        if (face) BlendFaceIntoCoat(mesh, vertices, normals);
         mesh.vertices = vertices;
         mesh.normals = normals;
         mesh.RecalculateBounds();
         features.Add(mesh);
+        AddPart(mesh, source, face, coatUV);
+    }
 
+    private Vector2 PaintCoatLikeChest(Mesh mesh, Vector3[] vertices)
+    {
+        var uv = mesh.uv;
+        if (uv.Length != vertices.Length || uv.Length == 0) return Vector2.zero;
+        var chest = new Vector3(0f, .52f, .52f);
+        int nearest = 0;
+        for (int i = 1; i < vertices.Length; i++)
+            if ((vertices[i] - chest).sqrMagnitude < (vertices[nearest] - chest).sqrMagnitude) nearest = i;
+        Vector2 coatUV = uv[nearest];
+        var swatch = new Vector2[sphere.vertexCount];
+        Array.Fill(swatch, coatUV);
+        sphere.uv = swatch;
+        return coatUV;
+    }
+
+    private static void KeepFrontOfHead(Mesh mesh, Vector3[] vertices, float center)
+    {
+        bool InHead(int index) => vertices[index].y > center - .36f && vertices[index].z > .18f;
+        for (int sub = 0; sub < mesh.subMeshCount; sub++)
+        {
+            var all = mesh.GetTriangles(sub);
+            var front = new List<int>();
+            for (int i = 0; i < all.Length; i += 3)
+            {
+                if (!InHead(all[i]) || !InHead(all[i + 1]) || !InHead(all[i + 2])) continue;
+                front.Add(all[i]); front.Add(all[i + 1]); front.Add(all[i + 2]);
+            }
+            mesh.SetTriangles(front, sub, false);
+        }
+    }
+
+    private static void TuckHoof(Renderer source, Vector3[] vertices, Vector3[] normals)
+    {
+        Vector3 heel = vertices.Aggregate(Vector3.zero, (sum, point) => sum + point) / vertices.Length;
+        bool hand = source.name.StartsWith("Hoof_Hand_", StringComparison.Ordinal);
+        float side = Mathf.Sign(heel.x);
+        var position = new Vector3(side * (hand ? .335f : .155f), hand ? -.194f : -.357f, hand ? .322f : .313f);
+        var roll = Quaternion.Euler(hand ? -29f : -44f, side * (hand ? -29f : 11f), side * (hand ? -24f : 3f));
+        for (int i = 0; i < vertices.Length; i++) vertices[i] = position + roll * ((vertices[i] - heel) * .68f);
+        for (int i = 0; i < normals.Length; i++) normals[i] = roll * normals[i];
+    }
+
+    private static void PressOntoBall(Renderer source, Vector3[] vertices, Vector3[] normals, float center)
+    {
+        bool brow = source.name.Contains("brow", StringComparison.OrdinalIgnoreCase);
+        bool ear = source.name.StartsWith("Ear_", StringComparison.Ordinal);
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            Vector3 p = vertices[i];
+            float y = p.y - center;
+            float lowerEdge = Mathf.SmoothStep(1f, 0f, (y + .36f) / .16f);
+            float cheekEdge = Mathf.SmoothStep(0f, 1f, (Mathf.Abs(p.x) - .285f) / .125f);
+            float eyePanel = Mathf.SmoothStep(0f, 1f, (y + .14f) / .17f) *
+                Mathf.SmoothStep(1f, 0f, (y - .18f) / .24f) * (1f - cheekEdge);
+            vertices[i] = ear
+                ? new Vector3(.66f * p.x, .70f * y + .021f, .82f * p.z + .16f)
+                : new Vector3(.82f * p.x, .84f * y + .04f, .82f * p.z + .103f + .144f * eyePanel - .17f * lowerEdge - .08f * cheekEdge);
+            if (brow)
+            {
+                Vector3 raised = vertices[i];
+                raised.z = Mathf.Max(raised.z, SphereDepth(raised) + .032f);
+                vertices[i] = raised;
+            }
+        }
+        for (int i = 0; i < normals.Length; i++)
+            normals[i] = new Vector3(normals[i].x / (ear ? .66f : .82f), normals[i].y / (ear ? .70f : .84f), normals[i].z / .82f).normalized;
+    }
+
+    private static void BlendFaceIntoCoat(Mesh mesh, Vector3[] vertices, Vector3[] normals)
+    {
+        var pigment = new Color[vertices.Length];
+        var rest = new List<Vector3>(vertices.Length);
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            Vector3 p = vertices[i];
+            float surface = SphereDepth(p);
+            float blend = Mathf.SmoothStep(0f, 1f, (p.z - surface + .002f) / .094f);
+            pigment[i] = new Color(1f, 1f, 1f, blend);
+            Vector3 spherePoint = new Vector3(p.x, p.y, surface).normalized * .5f;
+            rest.Add(CoatCoordinates(spherePoint));
+            if (i < normals.Length) normals[i] = Vector3.Lerp(spherePoint.normalized, normals[i], blend).normalized;
+        }
+        mesh.colors = pigment;
+        mesh.SetUVs(3, rest);
+    }
+
+    private void AddPart(Mesh mesh, Renderer source, bool face, Vector2 coatUV)
+    {
         var part = new GameObject(source.name, typeof(MeshFilter), typeof(MeshRenderer));
         part.transform.SetParent(faceRoot.transform, false);
         part.GetComponent<MeshFilter>().sharedMesh = mesh;

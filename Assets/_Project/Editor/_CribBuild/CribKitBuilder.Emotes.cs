@@ -23,11 +23,16 @@ public static partial class CribKitBuilder
 
     public static string EmoteStrings() => AddStrings(EmoteStringsPath);
 
-    static EmoteWheelWedge Wedge(Transform parent, string name, int index, int count, float inner, float outer, float gap, float shading, Role role, float opacity = 1)
+    static EmoteWheelWedge Wedge(Transform parent, string name, int index, int count, float inner, float outer, float gap, float shading,
+        Role role, float opacity = 1)
     {
         var rect = Stretch(Node(name, parent));
         var wedge = rect.gameObject.AddComponent<EmoteWheelWedge>();
-        wedge.Index = index; wedge.Count = count; wedge.radius = new Vector2(inner, outer); wedge.gap = gap; wedge.shading = shading;
+        wedge.Index = index;
+        wedge.Count = count;
+        wedge.radius = new Vector2(inner, outer);
+        wedge.gap = gap;
+        wedge.shading = shading;
         wedge.raycastTarget = false;
         Themed(rect.gameObject, role, opacity);
         return wedge;
@@ -54,7 +59,9 @@ public static partial class CribKitBuilder
         var picture = Picture(parent, "Icon", Icon(icon), role);
         Place(picture.rectTransform, Center, Center, at.x, at.y + IconRise, IconSize, IconSize);
         var label = Label(parent, "Name", name, NameSize, FontRole.Strong, role, TextAlignmentOptions.Midline, name, true);
-        label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = NameSize;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 12;
+        label.fontSizeMax = NameSize;
         Place(label.rectTransform, Center, Center, at.x, at.y - NameDrop, NameWidth, 24);
     }
 
@@ -74,7 +81,14 @@ public static partial class CribKitBuilder
         Stretch(lip.rectTransform, 0, -LitLipDrop, 0, LitLipDrop);
         Wedge(lit, "Wedge", index, count, LitInner, LitOuter, LitGap, LitShading, Role.PrimaryButton);
         SectorContent(lit, name, icon, at, Role.PrimaryText);
-        Animate(lit, new Spec { duration = .18f, repeats = 1, fill = ProjectSvinFill.Both, easing = Curve(.3f, 1.6f, .5f, 1), scale = new[] { 0f, .92f, 1, 1 } });
+        Animate(lit, new Spec
+        {
+            duration = .18f,
+            repeats = 1,
+            fill = ProjectSvinFill.Both,
+            easing = Curve(.3f, 1.6f, .5f, 1),
+            scale = new[] { 0f, .92f, 1, 1 }
+        });
 
         var choice = root.gameObject.AddComponent<ProjectSvinChoice>();
         Set(choice, "selectedParts", new[] { lit.gameObject });
@@ -94,7 +108,9 @@ public static partial class CribKitBuilder
         icon = Picture(hub, "Icon", Icon("Smile"), Role.Text);
         Place(icon.rectTransform, Center, Center, 0, HubIconRise, HubIconSize, HubIconSize);
         name = Label(hub, "Name", "Emotes", HubNameSize, FontRole.Heading, Role.Heading, TextAlignmentOptions.Midline, "", true);
-        name.enableAutoSizing = true; name.fontSizeMin = 16; name.fontSizeMax = HubNameSize;
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 16;
+        name.fontSizeMax = HubNameSize;
         Place(name.rectTransform, Center, Center, 0, -HubNameDrop, HubNameWidth, 34);
     }
 
@@ -118,8 +134,15 @@ public static partial class CribKitBuilder
             stage.gameObject.AddComponent<ProjectSvinFit>();
 
             var pop = Stretch(Node("Pop", stage));
-            Animate(pop, new Spec { duration = .16f, repeats = 1, fill = ProjectSvinFill.Both, easing = Named(ProjectSvinEase.EaseOut),
-                scale = new[] { 0f, .94f, 1, 1 }, alpha = new[] { 0f, 0, 1, 1 } });
+            Animate(pop, new Spec
+            {
+                duration = .16f,
+                repeats = 1,
+                fill = ProjectSvinFill.Both,
+                easing = Named(ProjectSvinEase.EaseOut),
+                scale = new[] { 0f, .94f, 1, 1 },
+                alpha = new[] { 0f, 0, 1, 1 }
+            });
 
             var wheel = Node("Wheel", pop);
             Place(wheel, Center, Center, 0, WheelRise, WheelRadius * 2, WheelRadius * 2);
@@ -155,7 +178,11 @@ public static partial class CribKitBuilder
             PrefabUtility.SaveAsPrefabAsset(contents, EmoteWheelPath);
             log.AppendLine("emote wheel restyled");
         }
-        finally { PrefabUtility.UnloadPrefabContents(contents); Finish(); }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(contents);
+            Finish();
+        }
         return log.ToString();
     }
 

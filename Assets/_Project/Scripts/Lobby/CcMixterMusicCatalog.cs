@@ -13,16 +13,21 @@ public sealed class CcMixterMusicCatalog : IMusicCatalogProvider
     public IEnumerator Search(string query, Action<List<CatalogTrack>, string> result)
     {
         query = query?.Trim() ?? "";
-        if (query.Length > 120) { result(new List<CatalogTrack>(), "Use up to 120 characters"); yield break; }
+        if (query.Length > 120)
+        {
+            result(new List<CatalogTrack>(), "Use up to 120 characters");
+            yield break;
+        }
         string url = Api + "&reqtags=remix" + (query.Length == 0 ? "" : "&search=" + Uri.EscapeDataString(query));
         yield return Json(url, (rows, error) =>
         {
             var tracks = new List<CatalogTrack>();
-            if (rows != null) foreach (var row in rows)
-            {
-                var track = Read(row);
-                if (track != null && tracks.Count < 6) tracks.Add(track);
-            }
+            if (rows != null)
+                foreach (var row in rows)
+                {
+                    var track = Read(row);
+                    if (track != null && tracks.Count < 6) tracks.Add(track);
+                }
             result(tracks, error);
         });
     }
@@ -30,7 +35,10 @@ public sealed class CcMixterMusicCatalog : IMusicCatalogProvider
     public IEnumerator Resolve(ResolvedMedia input, Action<CatalogTrack, string> result)
     {
         if (input.Backend != LobbyMediaBackend.CcMixter || !CcMixterMediaProvider.ValidId(input.Id))
-        { result(null, "Invalid ccMixter track"); yield break; }
+        {
+            result(null, "Invalid ccMixter track");
+            yield break;
+        }
         yield return Json(Api + "&ids=" + input.Id, (rows, error) =>
         {
             CatalogTrack track = rows?.Count == 1 ? Read(rows[0]) : null;
@@ -71,9 +79,19 @@ public sealed class CcMixterMusicCatalog : IMusicCatalogProvider
                 string credit = MusicCatalogs.Limit(artist, 120)
                     + (string.IsNullOrWhiteSpace(featuring) ? "" : " feat. " + MusicCatalogs.Limit(featuring, 160));
                 string version = uri.AbsolutePath.Split('/')[3];
-                return new CatalogTrack { Id = media.Id, Title = MusicCatalogs.Limit(title, 160), Artist = MusicCatalogs.Limit(artist, 120), Credit = credit,
-                    Url = media.Url, Source = media.Url, StreamUrl = audio, Duration = duration,
-                    LicenseUrl = "https://creativecommons.org" + uri.AbsolutePath, LicenseName = "CC BY " + version };
+                return new CatalogTrack
+                {
+                    Id = media.Id,
+                    Title = MusicCatalogs.Limit(title, 160),
+                    Artist = MusicCatalogs.Limit(artist, 120),
+                    Credit = credit,
+                    Url = media.Url,
+                    Source = media.Url,
+                    StreamUrl = audio,
+                    Duration = duration,
+                    LicenseUrl = "https://creativecommons.org" + uri.AbsolutePath,
+                    LicenseName = "CC BY " + version
+                };
             }
         }
         catch (Exception) { }

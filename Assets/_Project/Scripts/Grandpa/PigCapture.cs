@@ -304,118 +304,124 @@ public sealed class PigCapture : MonoBehaviour
     private void UpdatePose(float deltaTime)
     {
         if (!IsHeld) return;
-        Vector3 wantedPosition, wantedScale = visualRestScale;
-        Quaternion wantedRotation;
-        float leftHandWeight = 0f, twoHandWeight = 0f;
-        Vector3 leftContact = Vector3.zero;
-        Vector3 ovenEntry = Vector3.zero;
-        float ovenStance = 0f;
-        bool inOven = false;
+        var target = new CaptureTarget { Scale = visualRestScale, Settle = AttachSeconds, Rate = 1f };
         Vector3 modelScale = visual != null && visual.parent != null
             ? Vector3.Scale(visual.parent.lossyScale, visualRestScale)
             : visualRestScale;
-        float settle = AttachSeconds, rate = 1f;
-        if (InHands)
-        {
-            if (holder == null)
-            {
-                if (Authority) Release(transform.position);
-                return;
-            }
-            Transform socket = holder.PigSocket != null ? holder.PigSocket : holder.transform;
-            transform.SetPositionAndRotation(holder.transform.position, holder.transform.rotation);
-            wantedRotation = socket.rotation;
-            wantedPosition = socket.position;
-            if (visual != null && holder.TryGetPigGrip(out Vector3 leftPalm, out Vector3 rightPalm))
-            {
-                Quaternion intoSocket = Quaternion.Inverse(wantedRotation);
-                Vector3 left = intoSocket * (leftPalm - socket.position);
-                Vector3 right = intoSocket * (rightPalm - socket.position);
-
-                float atCheeks = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.15f, -.47f, right.z));
-                twoHandWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.66f, .93f, atCheeks));
-                Vector3 torso = appearance.IsMinipig ? MiniCarrySide : CarrySide;
-                Vector3 carry = Vector3.Scale(torso, modelScale) - Vector3.right * PalmClearance;
-                Vector3 cheek = Vector3.Scale(CatchCheek, modelScale) + Vector3.right * PalmClearance;
-                Vector3 leftCheek = new Vector3(-cheek.x, cheek.y, cheek.z);
-
-                float detached = (1f - atCheeks) * Mathf.SmoothStep(0f, 1f,
-                    Mathf.InverseLerp(1.05f, 1.55f, Vector3.Distance(left, AuthoredCarryPalm)));
-                Vector3 oneHand = Vector3.Lerp(left, AuthoredCarryPalm, detached) - Vector3.Lerp(carry, leftCheek, atCheeks);
-                Vector3 twoHands = (left + right) * .5f - new Vector3(0f, cheek.y, cheek.z);
-                Vector3 wantedOffset = Vector3.Lerp(oneHand, twoHands, twoHandWeight);
-
-                if (gripReady && deltaTime > 0f)
-                    gripOffset = Vector3.SmoothDamp(gripOffset, wantedOffset, ref gripVelocity,
-                        GripSettleSeconds, Mathf.Infinity, deltaTime);
-                else gripOffset = wantedOffset;
-                gripReady = true;
-
-                float correction = Mathf.InverseLerp(.018f, .12f, Vector3.Distance(gripOffset, wantedOffset));
-                leftHandWeight = Mathf.Max(twoHandWeight, correction * (1f - detached));
-                leftContact = Vector3.Lerp(torso, new Vector3(-CatchCheek.x, CatchCheek.y, CatchCheek.z), atCheeks);
-                wantedPosition += wantedRotation * gripOffset;
-            }
-        }
-        else
-        {
-            if (place == null)
-            {
-                place = HouseExecutions.ForScene(gameObject.scene)?.Point(state.Place - 1);
-                if (place != null) place.Hold(state.Slot, this);
-            }
-            Transform slot = place != null ? place.Slot(state.Slot) : null;
-            if (slot == null) return;
-            transform.SetPositionAndRotation(slot.position, Quaternion.Euler(0f, slot.eulerAngles.y, 0f));
-            wantedPosition = slot.position;
-            wantedRotation = slot.rotation;
-            wantedScale = visualRestScale * slot.localScale.x;
-            settle = tuning.executionSettleSeconds;
-            rate = state.Stage == CaptureStage.First ? tuning.captiveStruggleRate : state.Stage == CaptureStage.Second ? 1f : 0f;
-            inOven = place.Kind == ExecutionKind.Stove;
-            if (inOven)
-            {
-                float worldSize = Mathf.Max(.001f, modelScale.x);
-                float compression = Mathf.Lerp(1f, .8f, Mathf.InverseLerp(.4f, .8f, worldSize));
-                float seatedSize = Mathf.Min(worldSize * compression, slot.localScale.x * 1.08f);
-                wantedScale = visualRestScale * (seatedSize / worldSize);
-                float depth = Mathf.Clamp(.445f - .62f * seatedSize, .025f, .22f);
-                float seatedHeight = OvenGrateHeight + .020f * seatedSize;
-                wantedPosition += slot.forward * depth + slot.up * seatedHeight;
-                ovenEntry = slot.position + slot.forward * .85f + slot.up * seatedHeight;
-                ovenStance = OvenGrateSpacing / seatedSize;
-                settle = Mathf.Max(settle, OvenSettleSeconds);
-            }
-            else if (place.Kind == ExecutionKind.Spit)
-            {
-                wantedPosition += slot.up * (SpitBodyCenter * (1f - modelScale.y * slot.localScale.x));
-            }
-        }
+        if (InHands ? !AimInHands(ref target, modelScale, deltaTime) : !AimAtPlace(ref target, modelScale)) return;
         if (visual == null) return;
-        float progress = Mathf.Clamp01((Time.time - pinnedSince) / Mathf.Max(0.01f, settle));
+        ShowPose(target, deltaTime);
+    }
+
+    private bool AimInHands(ref CaptureTarget target, Vector3 modelScale, float deltaTime)
+    {
+        if (holder == null)
+        {
+            if (Authority) Release(transform.position);
+            return false;
+        }
+        Transform socket = holder.PigSocket != null ? holder.PigSocket : holder.transform;
+        transform.SetPositionAndRotation(holder.transform.position, holder.transform.rotation);
+        target.Rotation = socket.rotation;
+        target.Position = socket.position;
+        if (visual != null && holder.TryGetPigGrip(out Vector3 leftPalm, out Vector3 rightPalm))
+            FitGrip(ref target, socket, leftPalm, rightPalm, modelScale, deltaTime);
+        return true;
+    }
+
+    private void FitGrip(ref CaptureTarget target, Transform socket, Vector3 leftPalm, Vector3 rightPalm, Vector3 modelScale, float deltaTime)
+    {
+        Quaternion intoSocket = Quaternion.Inverse(target.Rotation);
+        Vector3 left = intoSocket * (leftPalm - socket.position);
+        Vector3 right = intoSocket * (rightPalm - socket.position);
+
+        float atCheeks = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.15f, -.47f, right.z));
+        target.TwoHandWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.66f, .93f, atCheeks));
+        Vector3 torso = appearance.IsMinipig ? MiniCarrySide : CarrySide;
+        Vector3 carry = Vector3.Scale(torso, modelScale) - Vector3.right * PalmClearance;
+        Vector3 cheek = Vector3.Scale(CatchCheek, modelScale) + Vector3.right * PalmClearance;
+        Vector3 leftCheek = new Vector3(-cheek.x, cheek.y, cheek.z);
+
+        float detached = (1f - atCheeks) * Mathf.SmoothStep(0f, 1f,
+            Mathf.InverseLerp(1.05f, 1.55f, Vector3.Distance(left, AuthoredCarryPalm)));
+        Vector3 oneHand = Vector3.Lerp(left, AuthoredCarryPalm, detached) - Vector3.Lerp(carry, leftCheek, atCheeks);
+        Vector3 twoHands = (left + right) * .5f - new Vector3(0f, cheek.y, cheek.z);
+        Vector3 wantedOffset = Vector3.Lerp(oneHand, twoHands, target.TwoHandWeight);
+
+        if (gripReady && deltaTime > 0f)
+            gripOffset = Vector3.SmoothDamp(gripOffset, wantedOffset, ref gripVelocity,
+                GripSettleSeconds, Mathf.Infinity, deltaTime);
+        else gripOffset = wantedOffset;
+        gripReady = true;
+
+        float correction = Mathf.InverseLerp(.018f, .12f, Vector3.Distance(gripOffset, wantedOffset));
+        target.LeftHandWeight = Mathf.Max(target.TwoHandWeight, correction * (1f - detached));
+        target.LeftContact = Vector3.Lerp(torso, new Vector3(-CatchCheek.x, CatchCheek.y, CatchCheek.z), atCheeks);
+        target.Position += target.Rotation * gripOffset;
+    }
+
+    private bool AimAtPlace(ref CaptureTarget target, Vector3 modelScale)
+    {
+        if (place == null)
+        {
+            place = HouseExecutions.ForScene(gameObject.scene)?.Point(state.Place - 1);
+            if (place != null) place.Hold(state.Slot, this);
+        }
+        Transform slot = place != null ? place.Slot(state.Slot) : null;
+        if (slot == null) return false;
+        transform.SetPositionAndRotation(slot.position, Quaternion.Euler(0f, slot.eulerAngles.y, 0f));
+        target.Position = slot.position;
+        target.Rotation = slot.rotation;
+        target.Scale = visualRestScale * slot.localScale.x;
+        target.Settle = tuning.executionSettleSeconds;
+        target.Rate = state.Stage == CaptureStage.First ? tuning.captiveStruggleRate : state.Stage == CaptureStage.Second ? 1f : 0f;
+        target.InOven = place.Kind == ExecutionKind.Stove;
+        if (target.InOven) SeatInOven(ref target, slot, modelScale);
+        else if (place.Kind == ExecutionKind.Spit)
+            target.Position += slot.up * (SpitBodyCenter * (1f - modelScale.y * slot.localScale.x));
+        return true;
+    }
+
+    private void SeatInOven(ref CaptureTarget target, Transform slot, Vector3 modelScale)
+    {
+        float worldSize = Mathf.Max(.001f, modelScale.x);
+        float compression = Mathf.Lerp(1f, .8f, Mathf.InverseLerp(.4f, .8f, worldSize));
+        float seatedSize = Mathf.Min(worldSize * compression, slot.localScale.x * 1.08f);
+        target.Scale = visualRestScale * (seatedSize / worldSize);
+        float depth = Mathf.Clamp(.445f - .62f * seatedSize, .025f, .22f);
+        float seatedHeight = OvenGrateHeight + .020f * seatedSize;
+        target.Position += slot.forward * depth + slot.up * seatedHeight;
+        target.OvenEntry = slot.position + slot.forward * .85f + slot.up * seatedHeight;
+        target.OvenStance = OvenGrateSpacing / seatedSize;
+        target.Settle = Mathf.Max(target.Settle, OvenSettleSeconds);
+    }
+
+    private void ShowPose(CaptureTarget target, float deltaTime)
+    {
+        float progress = Mathf.Clamp01((Time.time - pinnedSince) / Mathf.Max(0.01f, target.Settle));
         float blend = Mathf.SmoothStep(0f, 1f, progress);
-        Vector3 position = Vector3.Lerp(grabPosition, wantedPosition, blend);
-        if (inOven)
+        Vector3 position = Vector3.Lerp(grabPosition, target.Position, blend);
+        if (target.InOven)
         {
             blend = Mathf.SmoothStep(0f, 1f, progress / .60f);
             float slide = Mathf.SmoothStep(0f, 1f, (progress - .55f) / .45f);
-            position = Vector3.Lerp(grabPosition, ovenEntry, blend) + (wantedPosition - ovenEntry) * slide;
+            position = Vector3.Lerp(grabPosition, target.OvenEntry, blend) + (target.Position - target.OvenEntry) * slide;
         }
-        visual.SetPositionAndRotation(position, Quaternion.Slerp(grabRotation, wantedRotation, blend));
-        visual.localScale = Vector3.Lerp(grabScale, wantedScale, blend);
+        visual.SetPositionAndRotation(position, Quaternion.Slerp(grabRotation, target.Rotation, blend));
+        visual.localScale = Vector3.Lerp(grabScale, target.Scale, blend);
         AnimationClip pose = HeldPose();
         if (pose != null && pose.length > 0f)
         {
-            poseTime += deltaTime * rate;
+            poseTime += deltaTime * target.Rate;
             pose.SampleAnimation(visual.gameObject, IsExecuted ? DeadPoseTime : Mathf.Repeat(poseTime, pose.length));
         }
-        if (inOven) motion?.SitInOven(poseTime, blend, ovenStance);
+        if (target.InOven) motion?.SitInOven(poseTime, blend, target.OvenStance);
         motion?.KeepCapturedArmsClear();
-        if (leftHandWeight > 0f)
+        if (target.LeftHandWeight > 0f)
         {
             Vector3 clearance = visual.right * PalmClearance;
-            holder.FitCatchHands(visual.TransformPoint(leftContact) - clearance,
-                visual.TransformPoint(CatchCheek) + clearance, leftHandWeight * blend, twoHandWeight * blend);
+            holder.FitCatchHands(visual.TransformPoint(target.LeftContact) - clearance,
+                visual.TransformPoint(CatchCheek) + clearance, target.LeftHandWeight * blend, target.TwoHandWeight * blend);
         }
     }
 
@@ -430,5 +436,13 @@ public sealed class PigCapture : MonoBehaviour
         state = default;
         holder = null;
         place = null;
+    }
+
+    private struct CaptureTarget
+    {
+        public Vector3 Position, Scale, LeftContact, OvenEntry;
+        public Quaternion Rotation;
+        public float Settle, Rate, LeftHandWeight, TwoHandWeight, OvenStance;
+        public bool InOven;
     }
 }

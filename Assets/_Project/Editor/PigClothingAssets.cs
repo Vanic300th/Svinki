@@ -21,7 +21,8 @@ public static class PigClothingAssets
 
     public static void CreatePickup(ClothingDefinition clothing, string prefabPath)
     {
-        if (ClothingLibraryImporter.RebuildSuspended) throw new InvalidOperationException("Clothing import is suspended during asset migration.");
+        if (ClothingLibraryImporter.RebuildSuspended)
+            throw new InvalidOperationException("Clothing import is suspended during asset migration.");
         SvinkiAssetPaths.EnsureFolder(MeshFolder);
         GameObject source = UnityEngine.Object.Instantiate(clothing.Model);
         GameObject root = new GameObject("Pickup 3D " + clothing.DisplayName);
@@ -60,19 +61,31 @@ public static class PigClothingAssets
                 Mesh mesh = piece.mesh;
                 mesh.vertices = mesh.vertices.Select(v => shape.MultiplyPoint3x4(v - bounds.center) + Vector3.up * (.025f - minY)).ToArray();
                 mesh.normals = mesh.normals.Select(n => shape.inverse.transpose.MultiplyVector(n).normalized).ToArray();
-                mesh.RecalculateBounds(); mesh.RecalculateTangents();
+                mesh.RecalculateBounds();
+                mesh.RecalculateTangents();
                 string filename = Path.GetFileNameWithoutExtension(prefabPath) + " " + index;
                 string path = MeshFolder + "/" + filename + ".asset";
                 Mesh saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                if (saved == null) { AssetDatabase.CreateAsset(mesh, path); saved = mesh; }
-                else { EditorUtility.CopySerialized(mesh, saved); UnityEngine.Object.DestroyImmediate(mesh); EditorUtility.SetDirty(saved); }
+                if (saved == null)
+                {
+                    AssetDatabase.CreateAsset(mesh, path);
+                    saved = mesh;
+                }
+                else
+                {
+                    EditorUtility.CopySerialized(mesh, saved);
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                    EditorUtility.SetDirty(saved);
+                }
                 var part = new GameObject("Clothing fabric", typeof(MeshFilter), typeof(MeshRenderer));
                 part.transform.SetParent(root.transform, false);
                 part.GetComponent<MeshFilter>().sharedMesh = saved;
                 part.GetComponent<MeshRenderer>().sharedMaterials = piece.materials;
-                if (index++ == 0) combined = saved.bounds; else combined.Encapsulate(saved.bounds);
+                if (index++ == 0) combined = saved.bounds;
+                else combined.Encapsulate(saved.bounds);
             }
-            BoxCollider collider = root.AddComponent<BoxCollider>(); collider.isTrigger = true;
+            BoxCollider collider = root.AddComponent<BoxCollider>();
+            collider.isTrigger = true;
             collider.center = combined.center;
             collider.size = new Vector3(Mathf.Max(.25f, combined.size.x), Mathf.Max(.18f, combined.size.y), Mathf.Max(.25f, combined.size.z));
             PickupItem item = root.AddComponent<PickupItem>();
@@ -80,12 +93,18 @@ public static class PigClothingAssets
             pickup.FindProperty("itemName").stringValue = clothing.DisplayName;
             pickup.ApplyModifiedPropertiesWithoutUndo();
             ClothingPickup wearable = root.AddComponent<ClothingPickup>();
-            var data = new SerializedObject(wearable); data.FindProperty("clothing").objectReferenceValue = clothing;
+            var data = new SerializedObject(wearable);
+            data.FindProperty("clothing").objectReferenceValue = clothing;
             data.ApplyModifiedPropertiesWithoutUndo();
-            root.AddComponent<NetworkObject>(); root.AddComponent<NetworkPickup>();
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<NetworkPickup>();
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
         }
-        finally { UnityEngine.Object.DestroyImmediate(source); UnityEngine.Object.DestroyImmediate(root); }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(source);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
     }
 
     [MenuItem("Svinki/Одежда/Разложить 3D одежду по тайникам")]
@@ -110,7 +129,9 @@ public static class PigClothingAssets
             Directory.CreateDirectory("Docs/LevelDesign");
             const string backup = "Docs/LevelDesign/Before3DClothing.unity";
             if (!File.Exists(backup)) File.Copy(ScenePath, backup);
-            Undo.IncrementCurrentGroup(); int undo = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Replace old clothing with hidden 3D loot");
+            Undo.IncrementCurrentGroup();
+            int undo = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("Replace old clothing with hidden 3D loot");
             GameObject level = scene.GetRootGameObjects().First(g => g.name == "Graybox Level");
             Transform previousScatter = level.transform.Find(ScatterRoot);
             if (previousScatter != null) Undo.DestroyObjectImmediate(previousScatter.gameObject);
@@ -118,7 +139,8 @@ public static class PigClothingAssets
             foreach (var pickup in old) Undo.DestroyObjectImmediate(pickup.gameObject);
             foreach (Transform stand in level.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Clothing display pedestal").ToArray())
                 Undo.DestroyObjectImmediate(stand.gameObject);
-            var group = new GameObject(ScatterRoot); group.transform.SetParent(level.transform, false);
+            var group = new GameObject(ScatterRoot);
+            group.transform.SetParent(level.transform, false);
             Undo.RegisterCreatedObjectUndo(group, "Hidden 3D clothing");
             var floors = level.GetComponentsInChildren<BoxCollider>(true).Where(c => c.name == "Floor").ToArray();
             var positions = new List<Vector3>();
@@ -138,11 +160,14 @@ public static class PigClothingAssets
                         x += corner == 1 ? -slide : slide;
                         Vector3 point = new Vector3(x, area.max.y, z);
                         if (positions.Any(p => (p - point).sqrMagnitude < 1.5f)) continue;
-                        if (!NavMesh.SamplePosition(point, out NavMeshHit hit, .7f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y - area.max.y) > .2f) continue;
-                        if (Physics.CheckBox(point + Vector3.up * .2f, new Vector3(.46f,.16f,.46f), Quaternion.identity,
+                        if (!NavMesh.SamplePosition(point, out NavMeshHit hit, .7f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y - area.max.y) > .2f)
+                            continue;
+                        if (Physics.CheckBox(point + Vector3.up * .2f, new Vector3(.46f, .16f, .46f), Quaternion.identity,
                             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
-                        Spawn(prefabs[count * 7 % prefabs.Length], group.transform, point + Vector3.up * .015f, count++, "Corner / " + floor.transform.parent.name);
-                        positions.Add(point); placed = true;
+                        Spawn(prefabs[count * 7 % prefabs.Length], group.transform, point + Vector3.up * .015f, count++,
+                            "Corner / " + floor.transform.parent.name);
+                        positions.Add(point);
+                        placed = true;
                     }
                     if (!placed) throw new InvalidOperationException("No reachable clothing corner in " + floor.transform.parent.name);
                 }
@@ -156,24 +181,37 @@ public static class PigClothingAssets
             Physics.SyncTransforms();
             RefreshNavigation(level, scene);
             RegenerateSceneIds(scene);
-            EditorSceneManager.MarkSceneDirty(scene); AssetDatabase.SaveAssets(); EditorSceneManager.SaveScene(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.SaveScene(scene);
             Undo.CollapseUndoOperations(undo);
             Directory.CreateDirectory("ArtSource/Clothing3D");
-            File.WriteAllText("ArtSource/Clothing3D/placement.json", Newtonsoft.Json.JsonConvert.SerializeObject(new {
-                removedOldPickups = old.Length, newPickups = count, variants = prefabs.Length,
+            File.WriteAllText("ArtSource/Clothing3D/placement.json", Newtonsoft.Json.JsonConvert.SerializeObject(new
+            {
+                removedOldPickups = old.Length,
+                newPickups = count,
+                variants = prefabs.Length,
                 rooms = floors.Select(f => f.transform.parent.name).ToArray(),
-                items = group.GetComponentsInChildren<ClothingPickup>().Select(c => new { c.name, clothing = c.Clothing.DisplayName,
-                    position = new { x=c.transform.position.x,y=c.transform.position.y,z=c.transform.position.z } }).ToArray()
+                items = group.GetComponentsInChildren<ClothingPickup>().Select(c => new
+                {
+                    c.name,
+                    clothing = c.Clothing.DisplayName,
+                    position = new { x = c.transform.position.x, y = c.transform.position.y, z = c.transform.position.z }
+                }).ToArray()
             }, Newtonsoft.Json.Formatting.Indented));
             return $"Replaced {old.Length} old clothing pickups with {count} hidden 3D items: {prefabs.Length} variants across {floors.Length} rooms. Navigation and FishNet scene IDs saved.";
         }
-        finally { if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous); if (opened) EditorSceneManager.CloseScene(scene, true); }
+        finally
+        {
+            if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+            if (opened) EditorSceneManager.CloseScene(scene, true);
+        }
     }
 
     private static void Spawn(GameObject prefab, Transform parent, Vector3 point, int index, string spot)
     {
         var item = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-        item.name = $"Hidden clothing {index+1:00} - {item.GetComponent<ClothingPickup>().Clothing.DisplayName} ({spot})";
+        item.name = $"Hidden clothing {index + 1:00} - {item.GetComponent<ClothingPickup>().Clothing.DisplayName} ({spot})";
         item.transform.SetPositionAndRotation(point, Quaternion.Euler(0, (index * 137 + 23) % 360, 0));
         Undo.RegisterCreatedObjectUndo(item, "Scatter 3D clothing");
     }
@@ -181,38 +219,42 @@ public static class PigClothingAssets
     private static Vector3 ExtraCorner(BoxCollider floor, List<Vector3> positions)
     {
         Bounds b = floor.bounds;
-        for(int attempt=0;attempt<32;attempt++)
+        for (int attempt = 0; attempt < 32; attempt++)
         {
-            float inset=1.05f+attempt%4*.55f, slide=attempt/4*.65f;
-            Vector3 p=new Vector3(b.max.x-inset-slide,b.max.y+.015f,b.max.z-inset);
-            if(positions.Any(other=>(other-p).sqrMagnitude<1.5f))continue;
-            if(!NavMesh.SamplePosition(p,out NavMeshHit hit,.7f,NavMesh.AllAreas)||Mathf.Abs(hit.position.y-b.max.y)>.2f)continue;
-            if(Physics.CheckBox(p+Vector3.up*.2f,new Vector3(.46f,.16f,.46f),Quaternion.identity,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))continue;
+            float inset = 1.05f + attempt % 4 * .55f, slide = attempt / 4 * .65f;
+            Vector3 p = new Vector3(b.max.x - inset - slide, b.max.y + .015f, b.max.z - inset);
+            if (positions.Any(other => (other - p).sqrMagnitude < 1.5f)) continue;
+            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, .7f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y - b.max.y) > .2f)
+                continue;
+            if (Physics.CheckBox(p + Vector3.up * .2f, new Vector3(.46f, .16f, .46f), Quaternion.identity, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore))
+                continue;
             return p;
         }
-        throw new InvalidOperationException("No free fourth corner in "+floor.transform.parent.name);
+        throw new InvalidOperationException("No free fourth corner in " + floor.transform.parent.name);
     }
 
     public static string RepairShelfPlacements()
     {
-        if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Stop Play Mode first.");
-        var scene=SceneManager.GetSceneByPath(ScenePath);
-        var level=scene.GetRootGameObjects().Single(g=>g.name=="Graybox Level");
-        var items=level.transform.Find(ScatterRoot).GetComponentsInChildren<ClothingPickup>(true);
-        var bad=items.Where(c=>c.name.Contains("Lowest shelf")).ToArray();
-        var floors=level.GetComponentsInChildren<BoxCollider>(true).Where(c=>c.name=="Floor").Take(6).ToArray();
-        var positions=items.Except(bad).Select(c=>c.transform.position).ToList();
-        for(int i=0;i<bad.Length;i++)
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first.");
+        var scene = SceneManager.GetSceneByPath(ScenePath);
+        var level = scene.GetRootGameObjects().Single(g => g.name == "Graybox Level");
+        var items = level.transform.Find(ScatterRoot).GetComponentsInChildren<ClothingPickup>(true);
+        var bad = items.Where(c => c.name.Contains("Lowest shelf")).ToArray();
+        var floors = level.GetComponentsInChildren<BoxCollider>(true).Where(c => c.name == "Floor").Take(6).ToArray();
+        var positions = items.Except(bad).Select(c => c.transform.position).ToList();
+        for (int i = 0; i < bad.Length; i++)
         {
-            Undo.RecordObject(bad[i].transform,"Move inaccessible shelf clothing");
-            bad[i].transform.position=ExtraCorner(floors[i],positions);
-            bad[i].name=bad[i].name.Replace("Lowest shelf","Corner / "+floors[i].transform.parent.name);
+            Undo.RecordObject(bad[i].transform, "Move inaccessible shelf clothing");
+            bad[i].transform.position = ExtraCorner(floors[i], positions);
+            bad[i].name = bad[i].name.Replace("Lowest shelf", "Corner / " + floors[i].transform.parent.name);
             positions.Add(bad[i].transform.position);
             PrefabUtility.RecordPrefabInstancePropertyModifications(bad[i].transform);
         }
         Physics.SyncTransforms();
-        EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
-        return "Moved "+bad.Length+" inaccessible shelf pickups to free fourth corners.";
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        return "Moved " + bad.Length + " inaccessible shelf pickups to free fourth corners.";
     }
 
     private static void RefreshNavigation(GameObject level, Scene scene)
@@ -226,8 +268,12 @@ public static class PigClothingAssets
         if (saved == null) AssetDatabase.CreateAsset(data, path);
         else if (saved != data)
         {
-            surface.RemoveData(); EditorUtility.CopySerialized(data, saved); UnityEngine.Object.DestroyImmediate(data);
-            surface.navMeshData = saved; surface.AddData(); EditorUtility.SetDirty(saved);
+            surface.RemoveData();
+            EditorUtility.CopySerialized(data, saved);
+            UnityEngine.Object.DestroyImmediate(data);
+            surface.navMeshData = saved;
+            surface.AddData();
+            EditorUtility.SetDirty(saved);
         }
         EditorUtility.SetDirty(surface);
     }

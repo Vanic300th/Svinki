@@ -489,78 +489,108 @@ public sealed class PigMotion : MonoBehaviour
         switch (emote)
         {
             case PigEmote.Wave:
-                ShiftStance(-rightArm.side * .024f, .012f, 4f * rightArm.side, weight);
-                Rotate(spine, -2f * weight, -6f * rightArm.side * weight, 5f * rightArm.side * weight);
-                Rotate(head, 3f * weight, 7f * rightArm.side * weight, -4f * rightArm.side * weight);
-                Arm(rightArm, new Vector3(.94f, .24f, .27f), new Vector3(.19f + beat * .33f, .91f, .37f), weight);
-                Rotate(rightArm.tip, 6f * weight * beat, 0f, 15f * rightArm.side * weight * beat);
-                Arm(leftArm, new Vector3(.73f, -.69f, .16f), new Vector3(.47f, -.61f, .62f), weight * .6f);
+                WaveGesture(weight, beat);
                 break;
             case PigEmote.Cheer:
-                float pump = Mathf.Sin(age * 7.7f);
-                ShiftStance(.024f * pump, .016f - .025f * pump, 5f * pump, weight);
-                Rotate(spine, (-6f - 6f * pump) * weight, 5f * pump * weight, -4f * pump * weight);
-                Rotate(head, (-4f - 4f * pump) * weight, -3f * pump * weight, 3f * beat * weight);
-                foreach (Limb arm in arms)
-                {
-                    float lift = Mathf.Sin(age * 7.7f + arm.side * .36f);
-                    Arm(arm, new Vector3(.88f, .46f + .25f * lift, .25f), new Vector3(.26f, .91f, .22f - .13f * lift), weight);
-                    Rotate(arm.tip, -15f * lift * weight, -6f * arm.side * weight, 7f * arm.side * weight);
-                }
+                CheerGesture(age, weight, beat);
                 break;
             case PigEmote.Clap:
-                float clap = Mathf.Clamp01((age - .25f) / 2.65f);
-                float open = .5f + .5f * Mathf.Cos(clap * 6f * Mathf.PI);
-                float closeness = 1f - open;
-                ShiftStance(.011f * Mathf.Sin(age * 2.8f), .015f + .020f * closeness, 2f, weight);
-                Rotate(spine, (3f + 6f * closeness) * weight, 0f, 0f);
-                Rotate(head, (-2f + 5f * closeness) * weight, 0f, 0f);
-                foreach (Limb arm in arms)
-                {
-                    arm.upper.position += visual.TransformVector(new Vector3(-arm.side * .044f, -.045f, .140f) * weight);
-                    float reach = weight * Mathf.Lerp(.25f, .08f, open);
-                    arm.lower.position += (arm.lower.position - arm.upper.position) * reach;
-                    arm.tip.position += (arm.tip.position - arm.lower.position) * reach;
-                    var palms = new Vector3(arm.side * Mathf.Lerp(.062f, .31f, open), Mathf.Lerp(.917f, .884f, open), .573f);
-                    BendTo(arm, palms, new Vector3(arm.side, -.33f, .05f), weight);
-                    Rotate(arm.tip, -12f * closeness * weight, arm.side * 22f * closeness * weight, -arm.side * 8f * weight);
-                }
+                ClapGesture(age, weight);
                 break;
             case PigEmote.Dance:
-                MoveHips(new Vector3(.038f * beat, -.019f + .014f * Mathf.Cos(age * 16f), 0f) * weight);
-                Rotate(hips, 0f, 15f * beat * weight, 7f * beat * weight);
-                Rotate(spine, 2f * weight, -19f * beat * weight, -10f * beat * weight);
-                Rotate(head, 4f * weight, 5f * beat * weight, 4f * beat * weight);
-                DanceStep(leftLeg, beat, weight);
-                DanceStep(rightLeg, -beat, weight);
-                foreach (Limb arm in arms)
-                    Arm(arm, new Vector3(.91f, -.19f + .35f * beat * arm.side, .23f),
-                        new Vector3(.71f, .37f + .31f * beat * arm.side, .49f), weight);
+                DanceGesture(age, weight, beat);
                 break;
             case PigEmote.Laugh:
-                float shake = Mathf.Sin(age * 11f);
-                ShiftStance(.016f * beat, .024f + .014f * shake, -3.4f * beat, weight);
-                Rotate(spine, (7f + 5f * shake) * weight, -3f * beat * weight, 4f * beat * weight);
-                Rotate(head, (1f - 6f * shake) * weight, 3f * beat * weight, -3f * beat * weight);
-                foreach (Limb arm in arms)
-                {
-                    Arm(arm, new Vector3(.36f, -.78f, .48f), new Vector3(-.48f, -.30f + .13f * shake, .79f), weight);
-                    Rotate(arm.tip, 9f * shake * weight, -arm.side * 14f * weight, arm.side * 8f * weight);
-                }
+                LaughGesture(age, weight, beat);
                 break;
             case PigEmote.Shrug:
-                float sided = Mathf.Sin(age * 2.9f);
-                ShiftStance(.032f * sided, .012f, -5f * sided, weight);
-                Rotate(spine, -3f * weight, 3f * sided * weight, 5f * sided * weight);
-                Rotate(head, 2f * weight, -8f * sided * weight, (8f - 4f * sided) * weight);
-                foreach (Limb arm in arms)
-                {
-                    float lift = .09f + .08f * arm.side * sided;
-                    arm.upper.position += visual.TransformVector(new Vector3(0f, lift, 0f) * weight);
-                    Arm(arm, new Vector3(.90f, -.18f, .22f), new Vector3(.78f, .39f, .30f), weight);
-                    Rotate(arm.tip, 14f * weight, arm.side * 7f * weight, -arm.side * 14f * weight);
-                }
+                ShrugGesture(age, weight);
                 break;
+        }
+    }
+
+    private void WaveGesture(float weight, float beat)
+    {
+        ShiftStance(-rightArm.side * .024f, .012f, 4f * rightArm.side, weight);
+        Rotate(spine, -2f * weight, -6f * rightArm.side * weight, 5f * rightArm.side * weight);
+        Rotate(head, 3f * weight, 7f * rightArm.side * weight, -4f * rightArm.side * weight);
+        Arm(rightArm, new Vector3(.94f, .24f, .27f), new Vector3(.19f + beat * .33f, .91f, .37f), weight);
+        Rotate(rightArm.tip, 6f * weight * beat, 0f, 15f * rightArm.side * weight * beat);
+        Arm(leftArm, new Vector3(.73f, -.69f, .16f), new Vector3(.47f, -.61f, .62f), weight * .6f);
+    }
+
+    private void CheerGesture(float age, float weight, float beat)
+    {
+        float pump = Mathf.Sin(age * 7.7f);
+        ShiftStance(.024f * pump, .016f - .025f * pump, 5f * pump, weight);
+        Rotate(spine, (-6f - 6f * pump) * weight, 5f * pump * weight, -4f * pump * weight);
+        Rotate(head, (-4f - 4f * pump) * weight, -3f * pump * weight, 3f * beat * weight);
+        foreach (Limb arm in arms)
+        {
+            float lift = Mathf.Sin(age * 7.7f + arm.side * .36f);
+            Arm(arm, new Vector3(.88f, .46f + .25f * lift, .25f), new Vector3(.26f, .91f, .22f - .13f * lift), weight);
+            Rotate(arm.tip, -15f * lift * weight, -6f * arm.side * weight, 7f * arm.side * weight);
+        }
+    }
+
+    private void ClapGesture(float age, float weight)
+    {
+        float clap = Mathf.Clamp01((age - .25f) / 2.65f);
+        float open = .5f + .5f * Mathf.Cos(clap * 6f * Mathf.PI);
+        float closeness = 1f - open;
+        ShiftStance(.011f * Mathf.Sin(age * 2.8f), .015f + .020f * closeness, 2f, weight);
+        Rotate(spine, (3f + 6f * closeness) * weight, 0f, 0f);
+        Rotate(head, (-2f + 5f * closeness) * weight, 0f, 0f);
+        foreach (Limb arm in arms)
+        {
+            arm.upper.position += visual.TransformVector(new Vector3(-arm.side * .044f, -.045f, .140f) * weight);
+            float reach = weight * Mathf.Lerp(.25f, .08f, open);
+            arm.lower.position += (arm.lower.position - arm.upper.position) * reach;
+            arm.tip.position += (arm.tip.position - arm.lower.position) * reach;
+            var palms = new Vector3(arm.side * Mathf.Lerp(.062f, .31f, open), Mathf.Lerp(.917f, .884f, open), .573f);
+            BendTo(arm, palms, new Vector3(arm.side, -.33f, .05f), weight);
+            Rotate(arm.tip, -12f * closeness * weight, arm.side * 22f * closeness * weight, -arm.side * 8f * weight);
+        }
+    }
+
+    private void DanceGesture(float age, float weight, float beat)
+    {
+        MoveHips(new Vector3(.038f * beat, -.019f + .014f * Mathf.Cos(age * 16f), 0f) * weight);
+        Rotate(hips, 0f, 15f * beat * weight, 7f * beat * weight);
+        Rotate(spine, 2f * weight, -19f * beat * weight, -10f * beat * weight);
+        Rotate(head, 4f * weight, 5f * beat * weight, 4f * beat * weight);
+        DanceStep(leftLeg, beat, weight);
+        DanceStep(rightLeg, -beat, weight);
+        foreach (Limb arm in arms)
+            Arm(arm, new Vector3(.91f, -.19f + .35f * beat * arm.side, .23f),
+                new Vector3(.71f, .37f + .31f * beat * arm.side, .49f), weight);
+    }
+
+    private void LaughGesture(float age, float weight, float beat)
+    {
+        float shake = Mathf.Sin(age * 11f);
+        ShiftStance(.016f * beat, .024f + .014f * shake, -3.4f * beat, weight);
+        Rotate(spine, (7f + 5f * shake) * weight, -3f * beat * weight, 4f * beat * weight);
+        Rotate(head, (1f - 6f * shake) * weight, 3f * beat * weight, -3f * beat * weight);
+        foreach (Limb arm in arms)
+        {
+            Arm(arm, new Vector3(.36f, -.78f, .48f), new Vector3(-.48f, -.30f + .13f * shake, .79f), weight);
+            Rotate(arm.tip, 9f * shake * weight, -arm.side * 14f * weight, arm.side * 8f * weight);
+        }
+    }
+
+    private void ShrugGesture(float age, float weight)
+    {
+        float sided = Mathf.Sin(age * 2.9f);
+        ShiftStance(.032f * sided, .012f, -5f * sided, weight);
+        Rotate(spine, -3f * weight, 3f * sided * weight, 5f * sided * weight);
+        Rotate(head, 2f * weight, -8f * sided * weight, (8f - 4f * sided) * weight);
+        foreach (Limb arm in arms)
+        {
+            float lift = .09f + .08f * arm.side * sided;
+            arm.upper.position += visual.TransformVector(new Vector3(0f, lift, 0f) * weight);
+            Arm(arm, new Vector3(.90f, -.18f, .22f), new Vector3(.78f, .39f, .30f), weight);
+            Rotate(arm.tip, 14f * weight, arm.side * 7f * weight, -arm.side * 14f * weight);
         }
     }
 
