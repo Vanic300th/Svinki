@@ -70,10 +70,14 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
 
     protected virtual void Awake()
     {
-        speaker.spatialBlend = 1;
-        speaker.minDistance = 2;
-        speaker.maxDistance = 22;
-        speaker.rolloffMode = AudioRolloffMode.Logarithmic;
+        if (Kind == LobbyMediaKind.Audio) SetUpMusicSpeaker();
+        else
+        {
+            speaker.spatialBlend = 1;
+            speaker.minDistance = 2;
+            speaker.maxDistance = 22;
+            speaker.rolloffMode = AudioRolloffMode.Logarithmic;
+        }
         speaker.playOnAwake = false;
         localVolume = PlayerPrefs.GetFloat(VolumeKey, .35f);
         ApplyMusicVolume();
@@ -84,6 +88,29 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
             video.errorReceived += VideoFailed;
             video.loopPointReached += VideoEnded;
         }
+    }
+
+    // Музыку с автомата слышно на весь зал: полная громкость до 8 м, плавно тише до 70 м.
+    // Звук наполовину объёмный и широкий, без эффекта Доплера и фильтров, поэтому вдали он
+    // становится только тише, а не глуше и не «плывёт».
+    private const float MusicFullVolumeDistance = 8f, MusicMaxDistance = 70f, MusicSpatialBlend = .55f, MusicSpread = 140f;
+
+    private void SetUpMusicSpeaker()
+    {
+        speaker.spatialBlend = MusicSpatialBlend;
+        speaker.spread = MusicSpread;
+        speaker.dopplerLevel = 0f;
+        speaker.minDistance = MusicFullVolumeDistance;
+        speaker.maxDistance = MusicMaxDistance;
+        speaker.rolloffMode = AudioRolloffMode.Custom;
+        var curve = new AnimationCurve(
+            new Keyframe(0f, 1f), new Keyframe(MusicFullVolumeDistance / MusicMaxDistance, 1f),
+            new Keyframe(.5f, .55f), new Keyframe(1f, .2f));
+        speaker.SetCustomCurve(AudioSourceCurveType.CustomRolloff, curve);
+        speaker.SetCustomCurve(AudioSourceCurveType.SpatialBlend, AnimationCurve.Constant(0f, 1f, MusicSpatialBlend));
+        foreach (var filter in GetComponents<AudioLowPassFilter>()) filter.enabled = false;
+        foreach (var filter in GetComponents<AudioReverbFilter>()) filter.enabled = false;
+        foreach (var filter in GetComponents<AudioDistortionFilter>()) filter.enabled = false;
     }
 
     public override string Prompt(PlayerAvatar player) => "E — "
