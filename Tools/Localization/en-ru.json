@@ -5774,6 +5774,36 @@
       "source": "Tab — cycle players · Hold Alt for the cursor",
       "translation": "Tab — сменить игрока · Зажми Alt для курсора",
       "translateArguments": false
+    },
+    {
+      "source": "E — air hockey · control a paddle",
+      "translation": "E — аэрохоккей · управлять битой",
+      "translateArguments": false
+    },
+    {
+      "source": "AIR HOCKEY  {0} : {1}",
+      "translation": "АЭРОХОККЕЙ  {0} : {1}",
+      "translateArguments": false
+    },
+    {
+      "source": "Red: {0} · Blue: {1}",
+      "translation": "Красные: {0} · Синие: {1}",
+      "translateArguments": false
+    },
+    {
+      "source": "free",
+      "translation": "свободно",
+      "translateArguments": false
+    },
+    {
+      "source": "Move mouse — move paddle · E / Esc — leave",
+      "translation": "Води мышью — двигать биту · E / Esc — выйти",
+      "translateArguments": false
+    },
+    {
+      "source": "Both paddles are occupied",
+      "translation": "Обе биты заняты",
+      "translateArguments": false
     }
   ]
 }

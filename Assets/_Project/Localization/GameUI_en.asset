@@ -4715,6 +4715,30 @@ MonoBehaviour:
     m_Localized: Song or album
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306273316864
+    m_Localized: "E \u2014 air hockey \xB7 control a paddle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814336
+    m_Localized: 'AIR HOCKEY  {0} : {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814337
+    m_Localized: "Red: {0} \xB7 Blue: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814338
+    m_Localized: free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814339
+    m_Localized: "Move mouse \u2014 move paddle \xB7 E / Esc \u2014 leave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814340
+    m_Localized: Both paddles are occupied
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

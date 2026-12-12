@@ -33,8 +33,6 @@ public sealed class LobbyProp : LobbyInteractable
     private Quaternion clientRotation;
     private bool receivedPose;
     [SerializeField] private Collider pickupArea;
-    private PhysicsMaterial playMaterial;
-    private Mesh puckColliderMesh;
     public LobbyPropKind Kind => kind;
     public PlayerAvatar Holder => holder;
     public string LastThrower { get; private set; }
@@ -48,7 +46,6 @@ public sealed class LobbyProp : LobbyInteractable
         {
             LobbyPropKind.Basketball => ("Basketball", "Баскетбольный мяч"),
             LobbyPropKind.Dart => ("Dart", "Дротик"),
-            LobbyPropKind.Puck => ("Hockey puck", "Шайба"),
             _ => name switch
             {
                 "Rusty can" or "Small rusty tin" => ("Tin can", "Консервная банка"),
@@ -77,58 +74,16 @@ public sealed class LobbyProp : LobbyInteractable
         body.interpolation = RigidbodyInterpolation.Interpolate;
         if (kind == LobbyPropKind.Puck)
         {
-            var box = shape as BoxCollider;
-            if (box != null)
-            {
-                const int segments = 32;
-                var vertices = new Vector3[segments * 2];
-                var triangles = new int[(segments * 4 - 4) * 3];
-                int at = 0;
-                for (int i = 0; i < segments; i++)
-                {
-                    float angle = i * Mathf.PI * 2 / segments;
-                    for (int cap = 0; cap < 2; cap++)
-                        vertices[i + cap * segments] = box.center + new Vector3(Mathf.Cos(angle) * box.size.x * .5f,
-                            (cap - .5f) * box.size.y, Mathf.Sin(angle) * box.size.z * .5f);
-                    int next = (i + 1) % segments;
-                    triangles[at++] = i;
-                    triangles[at++] = i + segments;
-                    triangles[at++] = next;
-                    triangles[at++] = next;
-                    triangles[at++] = i + segments;
-                    triangles[at++] = next + segments;
-                    if (i < 1 || i >= segments - 1) continue;
-                    triangles[at++] = 0;
-                    triangles[at++] = i;
-                    triangles[at++] = next;
-                    triangles[at++] = segments;
-                    triangles[at++] = next + segments;
-                    triangles[at++] = i + segments;
-                }
-                puckColliderMesh = new Mesh { name = "Round hockey puck collider", vertices = vertices, triangles = triangles };
-                puckColliderMesh.RecalculateBounds();
-                box.enabled = false;
-                var round = gameObject.AddComponent<MeshCollider>();
-                round.convex = true;
-                round.sharedMesh = puckColliderMesh;
-                shape = round;
-                Destroy(box);
-            }
-            playMaterial = new PhysicsMaterial("Air hockey glide")
-            {
-                dynamicFriction = 0,
-                staticFriction = 0,
-                bounciness = .95f,
-                frictionCombine = PhysicsMaterialCombine.Minimum,
-                bounceCombine = PhysicsMaterialCombine.Maximum
-            };
-            shape.sharedMaterial = playMaterial;
             shape.contactOffset = .002f;
             body.useGravity = false;
-            body.linearDamping = .01f;
+            body.linearDamping = .05f;
             body.angularDamping = .01f;
             body.sleepThreshold = 0;
+            body.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotation;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            body.maxDepenetrationVelocity = 2f;
+            body.solverIterations = 12;
+            body.solverVelocityIterations = 4;
         }
         else if (kind == LobbyPropKind.Dart)
         {
@@ -172,7 +127,7 @@ public sealed class LobbyProp : LobbyInteractable
         }
         var hands = player.GetComponent<PlayerLobbyHands>();
         if (action == LobbyAction.Toggle && !CarryRules.FreeHands(player)) return;
-        if (action != LobbyAction.Toggle || holder != null || hands == null || hands.Held != null ||
+        if (action != LobbyAction.Toggle || kind == LobbyPropKind.Puck || holder != null || hands == null || hands.Held != null ||
             player.GetComponent<PlayerMannequinCarry>()?.Held != null || player.GetComponent<PlayerMonkeyCarry>()?.Held != null ||
             player.GetComponent<PlayerPhotoCamera>()?.Equipped == true || ShoppingCart.For(player) != null) return;
         holder = player;
@@ -241,6 +196,11 @@ public sealed class LobbyProp : LobbyInteractable
         }
     }
 
+    public void SyncMovement()
+    {
+        if (NetworkObject != null && IsServerInitialized && (pose.Value.Position - transform.position).sqrMagnitude > .0001f) SendPose();
+    }
+
     private void SendPose()
     {
         if (NetworkObject != null && IsServerInitialized)
@@ -280,8 +240,9 @@ public sealed class LobbyProp : LobbyInteractable
         if (holder != null && (Authority || holder.IsLocal)) FollowHands();
         else if (!Authority && receivedPose)
         {
-            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, clientPosition, Time.unscaledDeltaTime * 15),
-                Quaternion.Slerp(transform.rotation, clientRotation, Time.unscaledDeltaTime * 15));
+            float follow = Time.unscaledDeltaTime * (kind == LobbyPropKind.Puck ? 30 : 15);
+            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, clientPosition, follow),
+                Quaternion.Slerp(transform.rotation, clientRotation, follow));
         }
     }
 
@@ -326,7 +287,7 @@ public sealed class LobbyProp : LobbyInteractable
                 if (incoming <= .02f || incoming >= Physics.bounceThreshold) continue;
                 var otherVelocity = collision.rigidbody != null ? collision.rigidbody.GetPointVelocity(contact.point) : Vector3.zero;
                 float outgoing = Vector3.Dot(body.linearVelocity - otherVelocity, normal);
-                float rebound = incoming * playMaterial.bounciness;
+                float rebound = incoming * (shape.sharedMaterial != null ? shape.sharedMaterial.bounciness : 0);
                 if (outgoing < rebound) body.linearVelocity += normal * (rebound - outgoing);
                 break;
             }
@@ -334,11 +295,5 @@ public sealed class LobbyProp : LobbyInteractable
         }
         if (!CanScore || kind != LobbyPropKind.Dart || collision.contactCount == 0) return;
         collision.collider.GetComponentInParent<Dartboard>()?.Hit(this, collision.GetContact(0).point);
-    }
-
-    private void OnDestroy()
-    {
-        if (playMaterial != null) Destroy(playMaterial);
-        if (puckColliderMesh != null) Destroy(puckColliderMesh);
     }
 }

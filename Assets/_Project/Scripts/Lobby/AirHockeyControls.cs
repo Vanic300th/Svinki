@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,9 +11,11 @@ public sealed class AirHockeyControls : MonoBehaviour
     private PlayerAvatar player;
     private Camera eye;
     private GrayboxFirstPersonCamera look;
-    private bool lookEnabled, cursorVisible, cargoOpen;
+    private FlashlightController torch;
+    private bool lookEnabled, cursorVisible, cargoOpen, torchWasOn;
     private CursorLockMode cursorLock;
     private float oldFov, openedAt, nextSend;
+    private string shownStatus, shownLanguage;
     private int side, openedFrame, oldMask;
     [SerializeField, Tooltip("Score and controls shown while playing.")] private GameObject hud;
     [SerializeField] private TMP_Text caption;
@@ -46,6 +49,9 @@ public sealed class AirHockeyControls : MonoBehaviour
         cargoOpen = NetworkLobby.Instance != null && NetworkLobby.Instance.CargoOpen;
         if (NetworkLobby.Instance != null) NetworkLobby.Instance.CargoOpen = true;
         if (look != null) look.enabled = false;
+        torch = eye.GetComponentInChildren<FlashlightController>(true);
+        torchWasOn = torch != null && torch.IsOn;
+        if (torch != null) torch.SetOn(false);
         Cursor.lockState = CursorLockMode.Confined; Cursor.visible = true;
         openedFrame = Time.frameCount;
         openedAt = Time.unscaledTime; nextSend = openedAt + .12f;
@@ -71,15 +77,23 @@ public sealed class AirHockeyControls : MonoBehaviour
             return;
         }
         side = seat;
-        string help = GameLanguage.Code == "ru" ? "Води мышью — двигать биту · E / Esc — выйти" : "Move mouse — move paddle · E / Esc — leave";
-        caption.text = table.Status + "\n" + help;
+        ShowCaption();
         if (Mouse.current == null || Time.unscaledTime < nextSend) return;
         var ray = eye.ScreenPointToRay(Mouse.current.position.ReadValue());
-        var plane = new Plane(table.transform.up, table.transform.TransformPoint(new Vector3(0, 1.15f, 0)));
+        var plane = new Plane(table.transform.up, table.transform.TransformPoint(new Vector3(0, table.SurfaceHeight, 0)));
         if (!plane.Raycast(ray, out float distance)) return;
         Vector2 point = table.EncodePointer(table.transform.InverseTransformPoint(ray.GetPoint(distance)), side);
         table.Request(player, LobbyAction.Stroke, points: new[] { point });
         nextSend = Time.unscaledTime + .04f;
+    }
+
+    private void ShowCaption()
+    {
+        string status = table.Status;
+        if (status == shownStatus && GameLanguage.Code == shownLanguage) return;
+        shownStatus = status; shownLanguage = GameLanguage.Code;
+        var lines = (status + "\nMove mouse — move paddle · E / Esc — leave").Split('\n');
+        GameLanguage.SetLiteral(caption, string.Join("\n", lines.Select(GameLanguage.Text)));
     }
 
     private void LateUpdate()
@@ -87,7 +101,7 @@ public sealed class AirHockeyControls : MonoBehaviour
         if (table == null || eye == null) return;
         int bodyLayer = LayerMask.NameToLayer("FirstPersonBody");
         if (bodyLayer >= 0) eye.cullingMask &= ~(1 << bodyLayer);
-        var center = table.transform.TransformPoint(new Vector3(0, 1.1f, 0));
+        var center = table.transform.TransformPoint(new Vector3(0, table.SurfaceHeight, 0));
         var up = side == 0 ? table.transform.forward : -table.transform.forward;
         eye.fieldOfView = Mathf.Clamp(2 * Mathf.Atan(3.2f / 3.4f) * Mathf.Rad2Deg, 75, 95);
         eye.transform.SetPositionAndRotation(center + table.transform.up * 3.4f,
@@ -100,9 +114,11 @@ public sealed class AirHockeyControls : MonoBehaviour
         if (table != null && player != null) table.Request(player, LobbyAction.Reset);
         if (eye != null) { eye.fieldOfView = oldFov; eye.cullingMask = oldMask; }
         if (look != null) look.enabled = lookEnabled;
+        if (torch != null) torch.SetOn(torchWasOn);
+        torch = null;
         if (NetworkLobby.Instance != null) NetworkLobby.Instance.CargoOpen = cargoOpen;
         Cursor.lockState = cursorLock; Cursor.visible = cursorVisible;
-        table = null; player = null; eye = null;
+        table = null; player = null; eye = null; shownStatus = null;
         if (hud != null) hud.SetActive(false);
     }
     private void OnDisable() => Close();

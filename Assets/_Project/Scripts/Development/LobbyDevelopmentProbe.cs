@@ -187,24 +187,28 @@ public static class LobbyDevelopmentProbe
         }
         if (action == "social-hockey")
         {
-            var table = Find<AirHockeyTable>().First();
-            Move(table.transform.position + new Vector3(0, .1f, -3));
+            var table = Find<AirHockeyTable>().FirstOrDefault();
+            if (table == null) return;
+            Move(table.transform.TransformPoint(new Vector3(0, .1f, -3)));
             table.Request(Local, LobbyAction.Toggle);
             return;
         }
         if (action == "social-hockey-move")
         {
-            Find<AirHockeyTable>().First().Request(Local, LobbyAction.Stroke, "", 0, new[] { new Vector2(.7f, .4f) });
+            Find<AirHockeyTable>().FirstOrDefault()?.Request(Local, LobbyAction.Stroke, "", 0, new[] { new Vector2(.7f, .4f) });
             return;
         }
         if (action == "social-hockey-goal" && NetworkLobby.Instance.IsHost)
         {
-            var table = Find<AirHockeyTable>().First();
-            var puck = Find<LobbyProp>().First(p => p.Kind == LobbyPropKind.Puck);
-            var start = table.transform.position + new Vector3(0, 1.15f, -2.1f);
+            var table = Find<AirHockeyTable>().FirstOrDefault();
+            var puck = Find<LobbyProp>().FirstOrDefault(p => p.Kind == LobbyPropKind.Puck);
+            if (table == null || puck == null) return;
+            puck.ResetHome();
+            var start = table.transform.TransformPoint(new Vector3(0, 0, -2.1f));
+            start.y = puck.transform.position.y;
             puck.transform.position = start;
             puck.GetComponent<Rigidbody>().position = start;
-            puck.GetComponent<Rigidbody>().linearVelocity = Vector3.back * 3;
+            puck.GetComponent<Rigidbody>().linearVelocity = -table.transform.forward * 3;
             puck.GetComponent<Rigidbody>().WakeUp();
             return;
         }
