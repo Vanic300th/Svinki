@@ -1,11 +1,9 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.UI;
 
 public static class GrandpaCaptureSetup
 {
@@ -13,7 +11,6 @@ public static class GrandpaCaptureSetup
     public const string PeppersName = "House peppers";
     public const string HudName = "Capture HUD";
     public const string HudPrefabPath = SvinkiAssetPaths.Prefabs + "/UI/GrandpaCaptureHUD.prefab";
-    public const string PepperIconPath = SvinkiAssetPaths.Content + "/UI/Grandpa/Icon_Pepper.png";
 
     private const string PepperModelPath = GrandpaHouseKit.MeshFolder + "/Props/Tin_Pepper.fbx";
     private const string HudFontGuid = "8f586378b4e144a9851e7b34d9b748ee";
@@ -31,15 +28,11 @@ public static class GrandpaCaptureSetup
     private const float RackSpacing = 0.45f;
     private const float StoveZoneAhead = 0.06f;
     private const float StoveZoneDepth = 0.06f;
-    private const float PepperIconYaw = 180f;
     private const float TimerFontSize = 3.2f;
 
     private static readonly Vector3 StoveDoorOpenEuler = new Vector3(95f, 0f, 0f);
     private static readonly float[] TablePlaces = { 1.92f, 4.47f };
 
-    private static readonly Color Panel = new Color(0.025f, 0.045f, 0.06f, 0.94f);
-    private static readonly Color Track = new Color(0.12f, 0.16f, 0.19f, 1f);
-    private static readonly Color Good = new Color(0.36f, 0.86f, 0.46f, 1f);
     private static readonly Color Warm = new Color(1f, 0.86f, 0.3f, 1f);
 
     private readonly struct Hold
@@ -351,7 +344,7 @@ public static class GrandpaCaptureSetup
         registryData.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(HudPrefabPath);
-        if (hudPrefab == null) hudPrefab = BuildHud();
+        if (hudPrefab == null) throw new System.InvalidOperationException("Missing " + HudPrefabPath + ".");
         Transform hud = gameplay.Find(HudName);
         if (hud != null) Object.DestroyImmediate(hud.gameObject);
         var hudInstance = (GameObject)PrefabUtility.InstantiatePrefab(hudPrefab, gameplay);
@@ -417,161 +410,4 @@ public static class GrandpaCaptureSetup
 
     private static TMP_FontAsset HudFont() =>
         AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(HudFontGuid));
-
-    [MenuItem("Svinki/Grandpa's Fridge/Build capture HUD")]
-    public static void BuildHudMenu() => Debug.Log("Capture HUD saved to " + AssetDatabase.GetAssetPath(BuildHud()));
-
-    public static GameObject BuildHud()
-    {
-        Sprite icon = BuildPepperIcon();
-        TMP_FontAsset font = HudFont();
-        var root = new GameObject("GrandpaCaptureHUD", typeof(RectTransform));
-        try
-        {
-            var canvas = root.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 95;
-            var scaler = root.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-            var hud = root.AddComponent<CaptureHud>();
-            var data = new SerializedObject(hud);
-
-            RectTransform Box(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, Color? colour)
-            {
-                var item = new GameObject(name, typeof(RectTransform));
-                var rect = (RectTransform)item.transform;
-                rect.SetParent(parent, false);
-                rect.anchorMin = rect.anchorMax = anchor;
-                rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.anchoredPosition = position;
-                rect.sizeDelta = size;
-                if (colour.HasValue)
-                {
-                    var image = item.AddComponent<Image>();
-                    image.color = colour.Value;
-                    image.raycastTarget = false;
-                }
-                return rect;
-            }
-            RectTransform Stretch(string name, Transform parent, Color colour)
-            {
-                RectTransform rect = Box(name, parent, Vector2.zero, Vector2.zero, Vector2.zero, colour);
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = new Vector2(0.5f, 1f);
-                rect.offsetMin = rect.offsetMax = Vector2.zero;
-                return rect;
-            }
-            TextMeshProUGUI Label(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, string text, float fontSize, Color colour, FontStyles style)
-            {
-                RectTransform rect = Box(name, parent, anchor, position, size, null);
-                var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-                label.font = font;
-                label.fontSize = fontSize;
-                label.fontStyle = style;
-                label.text = text;
-                label.color = colour;
-                label.alignment = TextAlignmentOptions.Center;
-                label.raycastTarget = false;
-                label.richText = false;
-                label.textWrappingMode = TextWrappingModes.NoWrap;
-                return label;
-            }
-            void Bind(string property, Object value) => data.FindProperty(property).objectReferenceValue = value;
-
-            RectTransform held = Box("Captive", root.transform, new Vector2(0.5f, 1f), new Vector2(0f, -215f), new Vector2(820f, 190f), Panel);
-            Bind("heldRoot", held.gameObject);
-            Bind("heldTitle", Label("Title", held, new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(780f, 46f), "YOU ARE IN THE OVEN", 34f, Color.white, FontStyles.Bold));
-            Bind("heldTimer", Label("Timer", held, new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(300f, 66f), "0:42", 58f, Warm, FontStyles.Bold));
-            Bind("heldHint", Label("Hint", held, new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(790f, 32f), "Friends can free you. Then the last countdown begins.", 22f, new Color(0.82f, 0.88f, 0.92f), FontStyles.Normal));
-            RectTransform rescue = Box("Rescue progress", held, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(700f, 14f), Track);
-            Bind("rescueRoot", rescue.gameObject);
-            Bind("rescueFill", Stretch("Fill", rescue, Good));
-
-            RectTransform game = Box("Breaking free", root.transform, new Vector2(0.5f, 0f), new Vector2(0f, 250f), new Vector2(860f, 170f), Panel);
-            Bind("gameRoot", game.gameObject);
-            Bind("gameFrame", game.GetComponent<Image>());
-            Bind("gameTitle", Label("Title", game, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(820f, 36f), "BREAK FREE! SPACE when the marker is in the zone", 25f, Color.white, FontStyles.Bold));
-            Bind("gameCount", Label("Count", game, new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(300f, 36f), "0 / 4", 28f, Warm, FontStyles.Bold));
-
-            RectTransform arrow = Box("Arrow game", game, new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(720f, 40f), Track);
-            Bind("arrowRoot", arrow.gameObject);
-            Bind("arrowZone", Stretch("Zone", arrow, Good));
-            RectTransform marker = Box("Marker", arrow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 62f), Color.white);
-            Bind("arrowMarker", marker);
-
-            RectTransform mash = Box("Mash game", game, new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(720f, 40f), Track);
-            Bind("mashRoot", mash.gameObject);
-            Bind("mashFill", Stretch("Fill", mash, Warm));
-
-            RectTransform rock = Box("Rock game", game, new Vector2(0.5f, 0.5f), new Vector2(0f, -4f), new Vector2(560f, 14f), Track);
-            Bind("rockRoot", rock.gameObject);
-            RectTransform left = Box("Left", rock, new Vector2(0f, 0.5f), new Vector2(-44f, 0f), new Vector2(64f, 64f), Track);
-            Label("Key", left, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60f, 60f), "A", 36f, new Color(0.05f, 0.07f, 0.09f), FontStyles.Bold);
-            RectTransform right = Box("Right", rock, new Vector2(1f, 0.5f), new Vector2(44f, 0f), new Vector2(64f, 64f), Track);
-            Label("Key", right, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60f, 60f), "D", 36f, new Color(0.05f, 0.07f, 0.09f), FontStyles.Bold);
-            Bind("rockLeft", left.GetComponent<Image>());
-            Bind("rockRight", right.GetComponent<Image>());
-            Bind("rockMarker", Box("Marker", rock, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f), Color.white));
-
-            RectTransform pepper = Box("Pepper", root.transform, new Vector2(1f, 0f), new Vector2(-215f, 96f), new Vector2(390f, 76f), Panel);
-            Bind("pepperRoot", pepper.gameObject);
-            RectTransform picture = Box("Icon", pepper, new Vector2(0f, 0.5f), new Vector2(42f, 0f), new Vector2(60f, 60f), Color.white);
-            picture.GetComponent<Image>().sprite = icon;
-            picture.GetComponent<Image>().preserveAspect = true;
-            Bind("pepperHint", Label("Hint", pepper, new Vector2(0.5f, 0.5f), new Vector2(34f, 0f), new Vector2(300f, 40f), "PEPPER IN POCKET", 22f, Color.white, FontStyles.Bold));
-
-            data.ApplyModifiedPropertiesWithoutUndo();
-            SvinkiAssetPaths.EnsureFolder(HudPrefabPath.Substring(0, HudPrefabPath.LastIndexOf('/')));
-            return PrefabUtility.SaveAsPrefabAsset(root, HudPrefabPath);
-        }
-        finally { Object.DestroyImmediate(root); }
-    }
-
-    public static Sprite BuildPepperIcon()
-    {
-        var model = AssetDatabase.LoadAssetAtPath<GameObject>(PepperModelPath);
-        if (model == null) return null;
-        const int size = 256;
-        var preview = new PreviewRenderUtility();
-        try
-        {
-            var tin = (GameObject)Object.Instantiate(model);
-            preview.AddSingleGO(tin);
-            Bounds bounds = Bounds(tin.transform);
-            Camera view = preview.camera;
-            view.clearFlags = CameraClearFlags.SolidColor;
-            view.backgroundColor = new Color(Panel.r, Panel.g, Panel.b, 0f);
-            view.fieldOfView = 18f;
-            view.nearClipPlane = 0.05f;
-            view.farClipPlane = 20f;
-            float distance = bounds.extents.magnitude / Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.05f;
-            Vector3 from = Quaternion.Euler(14f, PepperIconYaw, 0f) * Vector3.back;
-            view.transform.position = bounds.center + from * distance;
-            view.transform.LookAt(bounds.center);
-            preview.lights[0].intensity = 2.1f;
-            preview.lights[0].transform.rotation = Quaternion.Euler(40f, 150f, 0f);
-            preview.lights[1].intensity = 1.2f;
-            preview.ambientColor = new Color(0.6f, 0.6f, 0.6f);
-            preview.BeginStaticPreview(new Rect(0f, 0f, size, size));
-            view.Render();
-            Texture2D shot = preview.EndStaticPreview();
-            SvinkiAssetPaths.EnsureFolder(PepperIconPath.Substring(0, PepperIconPath.LastIndexOf('/')));
-            File.WriteAllBytes(PepperIconPath, shot.EncodeToPNG());
-            Object.DestroyImmediate(shot);
-        }
-        finally { preview.Cleanup(); }
-        AssetDatabase.ImportAsset(PepperIconPath, ImportAssetOptions.ForceUpdate);
-        var importer = (TextureImporter)AssetImporter.GetAtPath(PepperIconPath);
-        if (importer.textureType != TextureImporterType.Sprite || !importer.alphaIsTransparency)
-        {
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = false;
-            importer.SaveAndReimport();
-        }
-        return AssetDatabase.LoadAssetAtPath<Sprite>(PepperIconPath);
-    }
 }

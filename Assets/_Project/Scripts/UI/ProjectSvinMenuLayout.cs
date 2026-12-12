@@ -7,9 +7,6 @@ public sealed class ProjectSvinMenuLayout : MonoBehaviour
     public TMP_Text projectTitle, gameTitle, status, appearanceTitle;
     public TMP_InputField nickname, joinCode;
     public UnityEngine.UI.Button[] mainButtons;
-    public RectTransform appearanceChoices, previewRect;
-    public UnityEngine.UI.Button rotateLeft, rotateRight;
-    public UnityEngine.UI.Button appearanceChoiceTemplate;
     public UnityEngine.UI.Button playButton, playBackButton;
     public GameObject playOptionsPanel;
     public UnityEngine.UI.Button customizeButton, appearanceClose;

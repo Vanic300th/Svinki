@@ -11,9 +11,6 @@ public struct ProjectSvinEasing
     [Tooltip("Number of jumps of a stepped curve, as in CSS steps().")] public int steps;
 
     public static ProjectSvinEasing Named(ProjectSvinEase kind) => new ProjectSvinEasing { kind = kind, steps = 1 };
-    public static ProjectSvinEasing Bezier(float x1, float y1, float x2, float y2) =>
-        new ProjectSvinEasing { kind = ProjectSvinEase.Bezier, bezier = new Vector4(x1, y1, x2, y2), steps = 1 };
-    public static ProjectSvinEasing Stepped(int count) => new ProjectSvinEasing { kind = ProjectSvinEase.Steps, steps = count };
 
     public float Evaluate(float progress)
     {

@@ -22,7 +22,6 @@ MonoBehaviour:
   brandFont: {fileID: 11400000, guid: 343faf3b2116c3f449fdb2454d9e9800, type: 2}
   strongFont: {fileID: 11400000, guid: 08463f6dd60b892488196a2882120925, type: 2}
   displayFont: {fileID: 0}
-  worldHeadingFont: {fileID: 12800000, guid: 134ce7760a05c4d1fb19af651217691f, type: 3}
   background: {r: 0.047058824, g: 0.03529412, b: 0.11764706, a: 1}
   panel: {r: 0.11764706, g: 0.101960786, b: 0.21176471, a: 1}
   button: {r: 1, g: 1, b: 1, a: 0.022}
@@ -61,21 +60,10 @@ MonoBehaviour:
   backgroundTravel: 26
   backgroundPeriod: 20
   backgroundZoom: 1.06
-  appearanceControlScale: 1.5
   menuBackground: {fileID: 21300000, guid: 10c63e01698c849a088cb42bd1e286c5, type: 3}
   panelShape: {fileID: 21300000, guid: b851f842d99064a46b4fb51f2e948bdd, type: 3}
   buttonShape: {fileID: 21300000, guid: b851f842d99064a46b4fb51f2e948bdd, type: 3}
   snout: {fileID: 21300000, guid: 5c3f63e2edbd548488a676d583c2311e, type: 3}
-  hoof: {fileID: 21300000, guid: 5d87fe87a7182411a97cadda314b5851, type: 3}
-  hanger: {fileID: 21300000, guid: fb48e76e2587d4982b43df4122186287, type: 3}
-  gamepad: {fileID: 21300000, guid: f8decbfadc1934a7992dd86759bbcfe1, type: 3}
-  actionIcons:
-  - {fileID: 21300000, guid: bc546c05c8cca8940b284e5356007622, type: 3}
-  - {fileID: 21300000, guid: f8d1620f1da35964ca23a13f08d9e726, type: 3}
-  - {fileID: 21300000, guid: c697eb1fb6bceea42bac3ec160e51380, type: 3}
-  - {fileID: 21300000, guid: 1c5c387b524e56141a3c30c7ac15ad91, type: 3}
-  - {fileID: 21300000, guid: 2d134afe6df28204d9207673774cc883, type: 3}
-  - {fileID: 21300000, guid: 2b97d4c2273788e4a924a69e703e2790, type: 3}
   labels:
   - key: Create Lobby
     english: Create Lobby

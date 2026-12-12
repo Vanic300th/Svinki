@@ -25,8 +25,6 @@ public sealed class ProjectSvinTheme : ScriptableObject
     [Tooltip("Big numbers: clocks, counters and key letters. Leave empty to use the heading font.")]
     public TMP_FontAsset displayFont;
 
-    public Font worldHeadingFont;
-
     public TMP_FontAsset FontFor(ProjectSvinFontRole role)
     {
         var selectedFont = role == ProjectSvinFontRole.Logo ? logoFont :
@@ -92,7 +90,6 @@ public sealed class ProjectSvinTheme : ScriptableObject
 
     [Range(4, 60)] public float backgroundPeriod = 20;
     [Range(1, 1.2f)] public float backgroundZoom = 1.06f;
-    [Range(1, 2)] public float appearanceControlScale = 1.5f;
 
     [Header("Replace individual PNGs here")]
     public Sprite menuBackground;
@@ -100,10 +97,6 @@ public sealed class ProjectSvinTheme : ScriptableObject
     public Sprite panelShape;
     public Sprite buttonShape;
     public Sprite snout;
-    public Sprite hoof;
-    public Sprite hanger;
-    public Sprite gamepad;
-    public Sprite[] actionIcons = new Sprite[6];
 
     [Header("Button labels — English / Russian")]
     public MenuText[] labels =
