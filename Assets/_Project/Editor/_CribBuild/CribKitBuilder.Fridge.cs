@@ -130,7 +130,6 @@ public static partial class CribKitBuilder
         asset.headingFont = asset.brandFont = asset.logoFont = script;
         asset.displayFont = black;
         asset.worldHeadingFont = crib.worldHeadingFont;
-        asset.buttonScale = 1; asset.buttonTextScale = 1;
         asset.background = Hex("#2A1714"); asset.backgroundOpacity = .8f;
         asset.panel = Enamel; asset.panelOpacity = 1;
         asset.button = Mint;

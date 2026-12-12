@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +21,7 @@ public sealed class GameModeEntry : MonoBehaviour
     [Header("Row")]
     [SerializeField] private Button button;
     [SerializeField, Tooltip("Lit look of the row that is shown in the preview.")] private ProjectSvinChoice choice;
+    [SerializeField, Tooltip("The game's number, one label for each look of the row. It follows the order of the games on offer, so a hidden game leaves no gap.")] private TMP_Text[] numberLabels;
     [SerializeField, Tooltip("Shown on the row of the game the group has chosen.")] private GameObject[] chosenMarks;
     [SerializeField, Tooltip("Faces and count of the players who vote for this game, one badge for each look of the row.")] private GameVoteBadge[] voteBadges;
 
@@ -33,6 +35,12 @@ public sealed class GameModeEntry : MonoBehaviour
     public int Difficulty => difficulty;
     public Sprite Picture => picture;
     public Button Button => button;
+
+    public void Number(int number)
+    {
+        foreach (TMP_Text label in numberLabels)
+            if (label != null) label.text = number.ToString();
+    }
 
     public void Mark(bool previewed, bool chosen)
     {

@@ -36,8 +36,6 @@ public static class GameLanguage
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset() { Changed = null; Ready = false; Font = null; exact = null; patterns = null; resolved.Clear(); }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void Bootstrap() => new GameObject("Game language").AddComponent<GameLanguageLoader>();
     public static string Key(string source)
     {
         ulong hash = 14695981039346656037;
@@ -74,7 +72,6 @@ public static class GameLanguage
         }
         key = "passthrough"; arguments = new object[] { source }; return false;
     }
-    internal static bool HasSource(string source) { EnsureIndex(); return source != null && exact.ContainsKey(source); }
     private static string Words(string value) => string.Join(", ", value.Split(new[] { ", " }, StringSplitOptions.None).Select(Text));
     public static string Text(string source)
     {
@@ -91,14 +88,18 @@ public static class GameLanguage
     public static void Set(TMP_Text label, string source)
     {
         if (label == null) return;
-        var binding = label.GetComponent<GameLocalizedText>();
-        if (binding == null) binding = label.gameObject.AddComponent<GameLocalizedText>();
-        binding.Set(source ?? "");
+        if (label.TryGetComponent(out GameLocalizedText binding)) binding.Set(source ?? "");
+        else ShowUnbound(label, source);
     }
     public static void SetLiteral(TMP_Text label, string value)
     {
-        var binding = label.GetComponent<GameLocalizedText>() ?? label.gameObject.AddComponent<GameLocalizedText>();
-        binding.Set(value ?? "", true);
+        if (label.TryGetComponent(out GameLocalizedText binding)) binding.Set(value ?? "", true);
+        else ShowUnbound(label, value);
+    }
+    private static void ShowUnbound(TMP_Text label, string text)
+    {
+        label.text = text ?? "";
+        Debug.LogError(label.name + " has no GameLocalizedText, so its text is not translated.", label);
     }
     public static void Select(string code)
     {

@@ -37,6 +37,7 @@ public sealed class GameSelectionScreen : MonoBehaviour
     public event Action Back;
 
     private int previewed = -1;
+    private int[] numbers;
     private bool wired;
 
     private void Wire()
@@ -61,12 +62,23 @@ public sealed class GameSelectionScreen : MonoBehaviour
         int vote = lobby.LocalGameVote;
         bool known = vote >= 0 || lobby.GameSelected;
         var current = vote >= 0 ? (SessionGameMode)vote : lobby.SelectedGame;
-        int start = 0;
-        if (known)
-            for (int i = 0; i < entries.Length; i++)
-                if (!entries[i].Locked && entries[i].Mode == current) { start = i; break; }
+        int first = -1, chosen = -1;
+        numbers ??= new int[entries.Length];
+        for (int i = 0; i < entries.Length; i++)
+        {
+            bool shown = entries[i].Locked || lobby.Offers(entries[i].Mode);
+            ScreenView.Show(entries[i].gameObject, shown);
+            if (!shown) continue;
+            if (!entries[i].Locked)
+            {
+                numbers[i] = lobby.GameNumber(entries[i].Mode);
+                entries[i].Number(numbers[i]);
+            }
+            if (first < 0) first = i;
+            if (known && chosen < 0 && !entries[i].Locked && entries[i].Mode == current) chosen = i;
+        }
         previewed = -1;
-        Preview(start);
+        Preview(chosen >= 0 ? chosen : first);
         Refresh(lobby);
     }
 
@@ -98,7 +110,7 @@ public sealed class GameSelectionScreen : MonoBehaviour
         previewed = index;
         var entry = entries[index];
         picture.sprite = entry.Picture;
-        GameLanguage.Set(kicker, entry.Kicker);
+        GameLanguage.Set(kicker, entry.Locked ? entry.Kicker : "Game " + numbers[index]);
         GameLanguage.Set(title, entry.Title);
         GameLanguage.Set(about, entry.About);
         GameLanguage.Set(description, entry.Description);

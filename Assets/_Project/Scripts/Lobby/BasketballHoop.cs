@@ -6,20 +6,6 @@ public sealed class BasketballHoop : LobbyScore
     [SerializeField, Min(.1f)] private float scoringRadius = .22f;
     private readonly Dictionary<LobbyProp, (int serial, float at)> entered = new Dictionary<LobbyProp, (int, float)>();
     private readonly Dictionary<LobbyProp, int> scored = new Dictionary<LobbyProp, int>();
-    private void Awake()
-    {
-        Deflector("Backboard top deflector", new Vector3(0, 3.9f, .25f), new Vector3(1.82f, .04f, .3f));
-        Deflector("Rear rim deflector", new Vector3(0, 2.93f, .11f), new Vector3(.9f, .05f, .65f));
-    }
-    private void Deflector(string objectName, Vector3 position, Vector3 size)
-    {
-        if (transform.Find(objectName) != null) return;
-        var surface = new GameObject(objectName);
-        surface.transform.SetParent(transform, false);
-        surface.transform.localPosition = position;
-        surface.transform.localRotation = Quaternion.Euler(-35, 0, 0);
-        surface.AddComponent<BoxCollider>().size = size;
-    }
     public override string Prompt(PlayerAvatar player) => "Throw a basketball through the hoop from above";
     public override void Apply(PlayerAvatar player, LobbyAction action, string text, int index, Vector2[] points) { }
     public void Cross(LobbyProp ball, bool upper)

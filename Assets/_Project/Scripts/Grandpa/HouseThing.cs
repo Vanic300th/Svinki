@@ -79,7 +79,7 @@ public sealed class HouseThing : MonoBehaviour
             if (shard) Show(false);
             return;
         }
-        Body = TryGetComponent(out Rigidbody body) ? body : Missing();
+        Body = GetComponent<Rigidbody>();
         Body.mass = mass;
         Body.isKinematic = true;
         Body.interpolation = RigidbodyInterpolation.None;
@@ -96,7 +96,7 @@ public sealed class HouseThing : MonoBehaviour
         else
             foreach (Collider shape in Shapes) shape.enabled = true;
         transform.SetParent(Core.transform.parent, true);
-        Body = looseBody != null ? looseBody : Missing();
+        Body = looseBody;
         Body.mass = mass;
         Body.isKinematic = !simulated;
         Body.interpolation = simulated ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
@@ -106,12 +106,6 @@ public sealed class HouseThing : MonoBehaviour
                 Physics.IgnoreCollision(shape, other, true);
         foreach (Collider whole in Core.WholeShapes) whole.enabled = false;
         Core.Lost(this);
-    }
-
-    private Rigidbody Missing()
-    {
-        Debug.LogError(name + " has no Rigidbody in the scene. Run Svinki/Grandpa's Fridge/Prepare house.", this);
-        return gameObject.AddComponent<Rigidbody>();
     }
 
     private void Lost(HouseThing lost)

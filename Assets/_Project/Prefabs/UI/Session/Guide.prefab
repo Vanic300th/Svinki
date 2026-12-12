@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1895169972976233138}
   - component: {fileID: 8747155588723894510}
   - component: {fileID: 2431056370029563868}
+  - component: {fileID: 689740501175968414}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -175,6 +176,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: All aboard
   literal: 0
+--- !u!114 &689740501175968414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 77835721479467000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &99630760422676195
 GameObject:
   m_ObjectHideFlags: 0
@@ -188,6 +217,7 @@ GameObject:
   - component: {fileID: 5917559883629807582}
   - component: {fileID: 5503452402274499813}
   - component: {fileID: 777935564705143670}
+  - component: {fileID: 2977289178565768450}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -350,6 +380,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: grab a monkey toy
   literal: 0
+--- !u!114 &2977289178565768450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 99630760422676195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &123909139238715883
 GameObject:
   m_ObjectHideFlags: 0
@@ -449,6 +507,7 @@ MonoBehaviour:
   move: []
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0.25
@@ -592,6 +651,7 @@ GameObject:
   - component: {fileID: 6184470452963845109}
   - component: {fileID: 1360566896250145562}
   - component: {fileID: 8684876618857428267}
+  - component: {fileID: 1083437264749279485}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -766,6 +826,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &1083437264749279485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169995858718808987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &180446050518311246
 GameObject:
   m_ObjectHideFlags: 0
@@ -780,6 +868,7 @@ GameObject:
   - component: {fileID: 3399785615937328974}
   - component: {fileID: 5911330716639491463}
   - component: {fileID: 5146505641496409881}
+  - component: {fileID: 5508699855137575283}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -954,6 +1043,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &5508699855137575283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180446050518311246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &190581898619628970
 GameObject:
   m_ObjectHideFlags: 0
@@ -2077,6 +2194,7 @@ GameObject:
   - component: {fileID: 3898181206399698399}
   - component: {fileID: 795775406552764034}
   - component: {fileID: 7101906204594834339}
+  - component: {fileID: 2900715332317186380}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -2251,6 +2369,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &2900715332317186380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357308625653926978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &368989214250664646
 GameObject:
   m_ObjectHideFlags: 0
@@ -2408,6 +2554,7 @@ MonoBehaviour:
     value: {x: -14, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -2429,6 +2576,7 @@ GameObject:
   - component: {fileID: 6332202978900345890}
   - component: {fileID: 5427673642092879517}
   - component: {fileID: 8253228247488784058}
+  - component: {fileID: 6484447212522926253}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -2591,6 +2739,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: chat
   literal: 0
+--- !u!114 &6484447212522926253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 378463293803131746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &410263430784039840
 GameObject:
   m_ObjectHideFlags: 0
@@ -2604,6 +2780,7 @@ GameObject:
   - component: {fileID: 528271083001175254}
   - component: {fileID: 6251830999085073527}
   - component: {fileID: 2960576326860828259}
+  - component: {fileID: 1954809731577238341}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -2766,6 +2943,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: pepper in Grandpa's face
   literal: 0
+--- !u!114 &1954809731577238341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410263430784039840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &415072755771953355
 GameObject:
   m_ObjectHideFlags: 0
@@ -2951,6 +3156,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0.55
@@ -3591,6 +3797,7 @@ GameObject:
   - component: {fileID: 498807137865982314}
   - component: {fileID: 2514112116217948024}
   - component: {fileID: 6545050848785165840}
+  - component: {fileID: 4586525083056166162}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -3753,6 +3960,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Controls
   literal: 0
+--- !u!114 &4586525083056166162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 642733664654377578}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &691737654218947735
 GameObject:
   m_ObjectHideFlags: 0
@@ -3871,6 +4106,7 @@ MonoBehaviour:
     value: {x: -14, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -4262,6 +4498,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -4577,6 +4814,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &886935466061321738
@@ -4659,6 +4897,7 @@ GameObject:
   - component: {fileID: 8910246344382154985}
   - component: {fileID: 6769212604792513210}
   - component: {fileID: 743032228570058240}
+  - component: {fileID: 1046343862147102587}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -4821,6 +5060,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: voice
   literal: 0
+--- !u!114 &1046343862147102587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 894570371627192211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &896612130235975424
 GameObject:
   m_ObjectHideFlags: 0
@@ -4932,6 +5199,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &953129398835155931
@@ -5063,6 +5331,7 @@ GameObject:
   - component: {fileID: 4404263842607785901}
   - component: {fileID: 1736700295993447512}
   - component: {fileID: 391523891089830248}
+  - component: {fileID: 7355114356840013187}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -5225,6 +5494,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Hide
   literal: 0
+--- !u!114 &7355114356840013187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961234800934144788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &964972118543137962
 GameObject:
   m_ObjectHideFlags: 0
@@ -5336,6 +5633,7 @@ MonoBehaviour:
     value: 1.08
   - at: 1
     value: 1
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &971005399445830000
@@ -5607,6 +5905,7 @@ GameObject:
   - component: {fileID: 7984712375481297536}
   - component: {fileID: 4449835433239903516}
   - component: {fileID: 487428133582583164}
+  - component: {fileID: 5320518717502178652}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -5769,6 +6068,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: 'hit: 30 s stun'
   literal: 0
+--- !u!114 &5320518717502178652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995064549699176679}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &997927786650656254
 GameObject:
   m_ObjectHideFlags: 0
@@ -5938,6 +6265,7 @@ MonoBehaviour:
   - at: 1
     value: -7
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &1060727586342186232
@@ -5954,6 +6282,7 @@ GameObject:
   - component: {fileID: 1074436948047089773}
   - component: {fileID: 4257038659588216203}
   - component: {fileID: 7793328369455179405}
+  - component: {fileID: 107831519720955804}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -6128,6 +6457,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &107831519720955804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1060727586342186232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1066654917092742358
 GameObject:
   m_ObjectHideFlags: 0
@@ -6141,6 +6498,7 @@ GameObject:
   - component: {fileID: 2843832068673051391}
   - component: {fileID: 75583436583886451}
   - component: {fileID: 3244699000163091249}
+  - component: {fileID: 322171402327212652}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -6303,6 +6661,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: throw
   literal: 0
+--- !u!114 &322171402327212652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1066654917092742358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1075171255272229193
 GameObject:
   m_ObjectHideFlags: 0
@@ -6316,6 +6702,7 @@ GameObject:
   - component: {fileID: 6734393333972909340}
   - component: {fileID: 8537052846076104728}
   - component: {fileID: 8710018692275683207}
+  - component: {fileID: 1591681728774636953}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -6478,6 +6865,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: move
   literal: 0
+--- !u!114 &1591681728774636953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075171255272229193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1078766082398961708
 GameObject:
   m_ObjectHideFlags: 0
@@ -6641,6 +7056,7 @@ GameObject:
   - component: {fileID: 3627307192956035837}
   - component: {fileID: 2717404462689860463}
   - component: {fileID: 1848450422054027486}
+  - component: {fileID: 2927090199650477165}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -6803,6 +7219,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: menu
   literal: 0
+--- !u!114 &2927090199650477165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155272558577260553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1157226735797459039
 GameObject:
   m_ObjectHideFlags: 0
@@ -7294,6 +7738,7 @@ MonoBehaviour:
   - at: 1
     value: -1
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &1287721584734044197
@@ -7980,6 +8425,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -8257,6 +8703,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0.55
@@ -8278,6 +8725,7 @@ GameObject:
   - component: {fileID: 55602501386483056}
   - component: {fileID: 938129565193560528}
   - component: {fileID: 5917449330356475862}
+  - component: {fileID: 5973637114300133086}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -8440,6 +8888,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: menu
   literal: 0
+--- !u!114 &5973637114300133086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1548849393960853420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1565768214025717963
 GameObject:
   m_ObjectHideFlags: 0
@@ -8661,6 +9137,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &1579430097494178608
@@ -8873,6 +9350,7 @@ MonoBehaviour:
   move: []
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0.25
@@ -8986,6 +9464,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &1667205910389100542
@@ -9122,6 +9601,7 @@ GameObject:
   - component: {fileID: 8106051205476912615}
   - component: {fileID: 7388587406803853369}
   - component: {fileID: 2116370673326364307}
+  - component: {fileID: 8741555812503133206}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -9284,6 +9764,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: jump
   literal: 0
+--- !u!114 &8741555812503133206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1695674289406470790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1733160358902995019
 GameObject:
   m_ObjectHideFlags: 0
@@ -9437,6 +9945,7 @@ MonoBehaviour:
     value: 1.08
   - at: 1
     value: 1
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &1785414496366106323
@@ -9844,6 +10353,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &1840842013601211989
@@ -9968,6 +10478,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 1
@@ -10190,6 +10701,7 @@ MonoBehaviour:
   move: []
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -10372,6 +10884,7 @@ MonoBehaviour:
   move: []
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0.25
@@ -10601,6 +11114,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -11131,6 +11645,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -11933,6 +12448,7 @@ MonoBehaviour:
     value: {x: 0, y: 8}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &2397448922882393927
@@ -12540,6 +13056,7 @@ MonoBehaviour:
   move: []
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -12636,6 +13153,7 @@ GameObject:
   - component: {fileID: 329001918685385327}
   - component: {fileID: 6366435809436659394}
   - component: {fileID: 5193462647005554885}
+  - component: {fileID: 6998645663484680323}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -12798,6 +13316,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: move
   literal: 0
+--- !u!114 &6998645663484680323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2573772465964928314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2580155914632731361
 GameObject:
   m_ObjectHideFlags: 0
@@ -12924,6 +13470,7 @@ MonoBehaviour:
     value: 0.6
   - at: 1
     value: 1.1
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -13111,6 +13658,7 @@ MonoBehaviour:
   move: []
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -13132,6 +13680,7 @@ GameObject:
   - component: {fileID: 6077094681579514278}
   - component: {fileID: 153467110827644159}
   - component: {fileID: 6074813675519601324}
+  - component: {fileID: 3509924786618713899}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -13294,6 +13843,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: flashlight
   literal: 0
+--- !u!114 &3509924786618713899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2613234923400691503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2632123390600049965
 GameObject:
   m_ObjectHideFlags: 0
@@ -13307,6 +13884,7 @@ GameObject:
   - component: {fileID: 5931271741488772339}
   - component: {fileID: 584946216370824097}
   - component: {fileID: 6745978426495682383}
+  - component: {fileID: 3176483773272309129}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -13469,6 +14047,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: crouch
   literal: 0
+--- !u!114 &3176483773272309129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2632123390600049965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2633896201462880504
 GameObject:
   m_ObjectHideFlags: 0
@@ -13574,6 +14180,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &2638223944505851384
@@ -13808,6 +14415,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -13889,6 +14497,7 @@ GameObject:
   - component: {fileID: 7954981977246958262}
   - component: {fileID: 3513738700252474246}
   - component: {fileID: 8511049889595526016}
+  - component: {fileID: 2443670352952522397}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -14051,6 +14660,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: sneak
   literal: 0
+--- !u!114 &2443670352952522397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2697659754051739871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2701585953306575599
 GameObject:
   m_ObjectHideFlags: 0
@@ -14064,6 +14701,7 @@ GameObject:
   - component: {fileID: 3046211147121720137}
   - component: {fileID: 6798146753974024151}
   - component: {fileID: 8737293761857059376}
+  - component: {fileID: 5032033174548891246}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -14226,6 +14864,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: jump
   literal: 0
+--- !u!114 &5032033174548891246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2701585953306575599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2704879146902377158
 GameObject:
   m_ObjectHideFlags: 0
@@ -14410,6 +15076,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0.55
@@ -14737,6 +15404,7 @@ GameObject:
   - component: {fileID: 922486861486459437}
   - component: {fileID: 5410213882128184905}
   - component: {fileID: 2139016140535837346}
+  - component: {fileID: 7441250320217922418}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -14899,6 +15567,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: inventory
   literal: 0
+--- !u!114 &7441250320217922418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2794022880580208834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2795139769937274519
 GameObject:
   m_ObjectHideFlags: 0
@@ -14912,6 +15608,7 @@ GameObject:
   - component: {fileID: 6253851190577410795}
   - component: {fileID: 6923388052675481246}
   - component: {fileID: 1625278504129092704}
+  - component: {fileID: 6703312815768434518}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -15074,6 +15771,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: lobby code
   literal: 0
+--- !u!114 &6703312815768434518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2795139769937274519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2808427224169864560
 GameObject:
   m_ObjectHideFlags: 0
@@ -15203,6 +15928,7 @@ GameObject:
   - component: {fileID: 4548674897808871360}
   - component: {fileID: 344310135635821362}
   - component: {fileID: 4728800009453345078}
+  - component: {fileID: 8858173103275362297}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -15365,6 +16091,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: throw
   literal: 0
+--- !u!114 &8858173103275362297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2810357172324365246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2948930689142072027
 GameObject:
   m_ObjectHideFlags: 0
@@ -16035,6 +16789,7 @@ GameObject:
   - component: {fileID: 6284349683406587304}
   - component: {fileID: 4099978807822103726}
   - component: {fileID: 3385291705978428460}
+  - component: {fileID: 8736807850686795624}
   m_Layer: 5
   m_Name: Sign
   m_TagString: Untagged
@@ -16197,6 +16952,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Lift
   literal: 0
+--- !u!114 &8736807850686795624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3079459611994663690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3080945429827315884
 GameObject:
   m_ObjectHideFlags: 0
@@ -16315,6 +17098,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -17173,6 +17957,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &3305935574465221132
@@ -17291,6 +18076,7 @@ GameObject:
   - component: {fileID: 1534014656859376388}
   - component: {fileID: 7603105244139688015}
   - component: {fileID: 1772556048556874473}
+  - component: {fileID: 7963425542178136184}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -17453,6 +18239,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: sneak quietly
   literal: 0
+--- !u!114 &7963425542178136184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3408750989416816899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3426941102340120770
 GameObject:
   m_ObjectHideFlags: 0
@@ -17778,6 +18592,7 @@ MonoBehaviour:
     value: {x: 0, y: 12}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &3518695688095288350
@@ -17793,6 +18608,7 @@ GameObject:
   - component: {fileID: 4403360515507537306}
   - component: {fileID: 8368683107322727536}
   - component: {fileID: 808690664483974455}
+  - component: {fileID: 7277937498627700287}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -17955,6 +18771,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: break free
   literal: 0
+--- !u!114 &7277937498627700287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3518695688095288350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3520813604986474567
 GameObject:
   m_ObjectHideFlags: 0
@@ -18032,6 +18876,7 @@ GameObject:
   - component: {fileID: 7466867697453266560}
   - component: {fileID: 3767815876266603769}
   - component: {fileID: 4166778943915757715}
+  - component: {fileID: 6167801274513344625}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -18194,6 +19039,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Invite friends
   literal: 0
+--- !u!114 &6167801274513344625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3522798900331661586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3528152202578682384
 GameObject:
   m_ObjectHideFlags: 0
@@ -18433,6 +19306,7 @@ GameObject:
   - component: {fileID: 2219513528770386587}
   - component: {fileID: 1645123547256377063}
   - component: {fileID: 1242785160431247034}
+  - component: {fileID: 1766553953599230217}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -18595,6 +19469,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: keep it in sight
   literal: 0
+--- !u!114 &1766553953599230217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3622159498197146417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3747168100702543425
 GameObject:
   m_ObjectHideFlags: 0
@@ -18929,6 +19831,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &3794532020029071013
@@ -19100,6 +20003,7 @@ MonoBehaviour:
   - at: 1
     value: -4
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &3852120000151223291
@@ -19190,6 +20094,7 @@ GameObject:
   - component: {fileID: 6445253192792559682}
   - component: {fileID: 1396079852576137035}
   - component: {fileID: 7081363535110806231}
+  - component: {fileID: 2430680868617584408}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -19352,6 +20257,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Watch out
   literal: 0
+--- !u!114 &2430680868617584408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3916592073270076104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3932158589616947174
 GameObject:
   m_ObjectHideFlags: 0
@@ -19751,6 +20684,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &4047586335905570422
@@ -19766,6 +20700,7 @@ GameObject:
   - component: {fileID: 6246209525774599287}
   - component: {fileID: 4750392913838326584}
   - component: {fileID: 2099161099593621322}
+  - component: {fileID: 1279347032767148571}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -19928,6 +20863,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: voice
   literal: 0
+--- !u!114 &1279347032767148571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4047586335905570422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4048940821112579406
 GameObject:
   m_ObjectHideFlags: 0
@@ -20105,6 +21068,7 @@ GameObject:
   - component: {fileID: 2271736508794945245}
   - component: {fileID: 2043065962027276648}
   - component: {fileID: 6836111908546123359}
+  - component: {fileID: 7906839063548068169}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -20267,6 +21231,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: play
   literal: 0
+--- !u!114 &7906839063548068169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4052530013338315296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4088908193097393826
 GameObject:
   m_ObjectHideFlags: 0
@@ -20805,6 +21797,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &4218378537927339451
@@ -21221,6 +22214,7 @@ GameObject:
   - component: {fileID: 4272128253877156314}
   - component: {fileID: 1207031022904646789}
   - component: {fileID: 1122597090397774618}
+  - component: {fileID: 80331802154502652}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -21383,6 +22377,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Back to the lift
   literal: 0
+--- !u!114 &80331802154502652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4285121032366333146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4292375997539382960
 GameObject:
   m_ObjectHideFlags: 0
@@ -21697,6 +22719,7 @@ MonoBehaviour:
     value: 0.6
   - at: 1
     value: 1.1
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -21719,6 +22742,7 @@ GameObject:
   - component: {fileID: 305072916506159568}
   - component: {fileID: 4739028270669676656}
   - component: {fileID: 6312944642051017022}
+  - component: {fileID: 3252647741781999033}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -21893,6 +22917,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &3252647741781999033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4373296007479311468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4387786554258829229
 GameObject:
   m_ObjectHideFlags: 0
@@ -22071,6 +23123,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &4400175532485000522
@@ -22086,6 +23139,7 @@ GameObject:
   - component: {fileID: 7413914210137358280}
   - component: {fileID: 206876743718003516}
   - component: {fileID: 2241977005454519649}
+  - component: {fileID: 2160155056965669413}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -22248,6 +23302,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: run
   literal: 0
+--- !u!114 &2160155056965669413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4400175532485000522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4430745495576446458
 GameObject:
   m_ObjectHideFlags: 0
@@ -22261,6 +23343,7 @@ GameObject:
   - component: {fileID: 4883989026129852953}
   - component: {fileID: 4332752697678590628}
   - component: {fileID: 2076619423794197292}
+  - component: {fileID: 6575233203516953247}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -22423,6 +23506,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: take, eat, open
   literal: 0
+--- !u!114 &6575233203516953247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4430745495576446458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4488845800597377573
 GameObject:
   m_ObjectHideFlags: 0
@@ -22528,6 +23639,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &4523363455547391984
@@ -22600,6 +23712,7 @@ GameObject:
   - component: {fileID: 4137815819372224599}
   - component: {fileID: 232147181664313360}
   - component: {fileID: 6940027436566938793}
+  - component: {fileID: 3365086013626631022}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -22762,6 +23875,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: crouch
   literal: 0
+--- !u!114 &3365086013626631022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4523747484841860503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4531933593703789063
 GameObject:
   m_ObjectHideFlags: 0
@@ -22776,6 +23917,7 @@ GameObject:
   - component: {fileID: 3371332316150845064}
   - component: {fileID: 3716961449732481561}
   - component: {fileID: 2453226447201965491}
+  - component: {fileID: 5205084323629886604}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -22950,6 +24092,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &5205084323629886604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4531933593703789063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4540398096161439415
 GameObject:
   m_ObjectHideFlags: 0
@@ -23102,6 +24272,7 @@ GameObject:
   - component: {fileID: 4842717819465313696}
   - component: {fileID: 5041671142387331596}
   - component: {fileID: 5320309091675831897}
+  - component: {fileID: 109777566461880430}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -23264,6 +24435,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: album
   literal: 0
+--- !u!114 &109777566461880430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4559074492026868444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4571021290428640124
 GameObject:
   m_ObjectHideFlags: 0
@@ -23277,6 +24476,7 @@ GameObject:
   - component: {fileID: 5693391326797456329}
   - component: {fileID: 250691643480729916}
   - component: {fileID: 7881318850122822898}
+  - component: {fileID: 2798238640883212914}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -23439,6 +24639,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Keep quiet
   literal: 0
+--- !u!114 &2798238640883212914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4571021290428640124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4571198639468951398
 GameObject:
   m_ObjectHideFlags: 0
@@ -23452,6 +24680,7 @@ GameObject:
   - component: {fileID: 5942449244990602727}
   - component: {fileID: 2335400266126208011}
   - component: {fileID: 5387938799945878960}
+  - component: {fileID: 2513985226624463795}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -23614,6 +24843,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: A thief drags clothes off to its nest. Catch up with it and it drops the loot.
   literal: 0
+--- !u!114 &2513985226624463795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4571198639468951398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4575357324897134108
 GameObject:
   m_ObjectHideFlags: 0
@@ -23627,6 +24884,7 @@ GameObject:
   - component: {fileID: 3026780946738827936}
   - component: {fileID: 1933272112106901956}
   - component: {fileID: 1776097588906355262}
+  - component: {fileID: 7692983849176220376}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -23789,6 +25047,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Hang out
   literal: 0
+--- !u!114 &7692983849176220376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4575357324897134108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4579990973096190452
 GameObject:
   m_ObjectHideFlags: 0
@@ -24073,6 +25359,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -24090,6 +25377,7 @@ GameObject:
   - component: {fileID: 348490995549918566}
   - component: {fileID: 814764163038479577}
   - component: {fileID: 3852638155964102096}
+  - component: {fileID: 7321822093865967915}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -24252,6 +25540,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: menu
   literal: 0
+--- !u!114 &7321822093865967915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4720826527065679897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4724718182823152405
 GameObject:
   m_ObjectHideFlags: 0
@@ -24329,6 +25645,7 @@ GameObject:
   - component: {fileID: 5978949300150939986}
   - component: {fileID: 5638320778681281699}
   - component: {fileID: 2203867845432581889}
+  - component: {fileID: 8947866814225438026}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -24491,6 +25808,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: jump
   literal: 0
+--- !u!114 &8947866814225438026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4742071007873020136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4778526536955621070
 GameObject:
   m_ObjectHideFlags: 0
@@ -24653,6 +25998,7 @@ GameObject:
   - component: {fileID: 6149789877798614784}
   - component: {fileID: 8174648324690722760}
   - component: {fileID: 156049370006426593}
+  - component: {fileID: 2267967706944943088}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -24815,6 +26161,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: emotes
   literal: 0
+--- !u!114 &2267967706944943088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806506203174613346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4828435093440385844
 GameObject:
   m_ObjectHideFlags: 0
@@ -25676,6 +27050,7 @@ GameObject:
   - component: {fileID: 1466017095328682304}
   - component: {fileID: 1754159041434794594}
   - component: {fileID: 7420292555122957325}
+  - component: {fileID: 6300782258470468381}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -25850,6 +27225,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &6300782258470468381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5066339262889623474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5078846037200242279
 GameObject:
   m_ObjectHideFlags: 0
@@ -25863,6 +27266,7 @@ GameObject:
   - component: {fileID: 2967149044276193139}
   - component: {fileID: 6119797634643803020}
   - component: {fileID: 875294646805878352}
+  - component: {fileID: 9101700846007178212}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -26025,6 +27429,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: run loudly
   literal: 0
+--- !u!114 &9101700846007178212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5078846037200242279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5102930556009423879
 GameObject:
   m_ObjectHideFlags: 0
@@ -26195,6 +27627,7 @@ MonoBehaviour:
   - at: 1
     value: -15
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &5182095716194310469
@@ -26357,6 +27790,7 @@ GameObject:
   - component: {fileID: 8014503098618844734}
   - component: {fileID: 4047414445779706395}
   - component: {fileID: 3279973525662498147}
+  - component: {fileID: 4657497928629432157}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -26519,6 +27953,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: inventory
   literal: 0
+--- !u!114 &4657497928629432157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5228536313775356360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5283970494955975998
 GameObject:
   m_ObjectHideFlags: 0
@@ -26985,6 +28447,7 @@ GameObject:
   - component: {fileID: 3417677383181438778}
   - component: {fileID: 3925372725179776914}
   - component: {fileID: 8129675478202596025}
+  - component: {fileID: 3440872867567728259}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -27159,6 +28622,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &3440872867567728259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5399044356339938641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5413894542147057436
 GameObject:
   m_ObjectHideFlags: 0
@@ -27172,6 +28663,7 @@ GameObject:
   - component: {fileID: 8295213773276770037}
   - component: {fileID: 8719769108887874856}
   - component: {fileID: 2707161263797168082}
+  - component: {fileID: 281472816963210843}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -27334,6 +28826,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: pick up
   literal: 0
+--- !u!114 &281472816963210843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5413894542147057436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5428378582525183296
 GameObject:
   m_ObjectHideFlags: 0
@@ -28002,6 +29522,7 @@ GameObject:
   - component: {fileID: 8473727357033092583}
   - component: {fileID: 4629709346863784779}
   - component: {fileID: 1866396663773242262}
+  - component: {fileID: 3150407424787705352}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -28164,6 +29685,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Pick a game
   literal: 0
+--- !u!114 &3150407424787705352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5577703422501155743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5580365389043592287
 GameObject:
   m_ObjectHideFlags: 0
@@ -28177,6 +29726,7 @@ GameObject:
   - component: {fileID: 6126924210321392067}
   - component: {fileID: 2270022367273764478}
   - component: {fileID: 993070901088058458}
+  - component: {fileID: 3681656619141439915}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -28339,6 +29889,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: grab, play
   literal: 0
+--- !u!114 &3681656619141439915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5580365389043592287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5596055833678171570
 GameObject:
   m_ObjectHideFlags: 0
@@ -28353,6 +29931,7 @@ GameObject:
   - component: {fileID: 535985721180510291}
   - component: {fileID: 8948963307371512037}
   - component: {fileID: 8391240109121660247}
+  - component: {fileID: 4790411410005861686}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -28537,6 +30116,34 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &4790411410005861686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5596055833678171570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5597087146268482361
 GameObject:
   m_ObjectHideFlags: 0
@@ -28732,6 +30339,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -29086,6 +30694,7 @@ GameObject:
   - component: {fileID: 5485634587595554352}
   - component: {fileID: 3769514476802041041}
   - component: {fileID: 3318343352406179709}
+  - component: {fileID: 6697695112266721012}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -29270,6 +30879,34 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &6697695112266721012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5667198478809540515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5674348639634417447
 GameObject:
   m_ObjectHideFlags: 0
@@ -29479,6 +31116,7 @@ GameObject:
   - component: {fileID: 735881765095928927}
   - component: {fileID: 16842126222257729}
   - component: {fileID: 3402107708243720026}
+  - component: {fileID: 5717448081803594223}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -29641,6 +31279,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Controls
   literal: 0
+--- !u!114 &5717448081803594223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5684446510698181817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5717031861588520091
 GameObject:
   m_ObjectHideFlags: 0
@@ -29821,6 +31487,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &5731160001164261912
@@ -29958,6 +31625,7 @@ GameObject:
   - component: {fileID: 6214092986084751726}
   - component: {fileID: 2283351094172319564}
   - component: {fileID: 4650868291896655335}
+  - component: {fileID: 6251642163525900752}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -30142,6 +31810,34 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &6251642163525900752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5753005927658072668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5754489020181853393
 GameObject:
   m_ObjectHideFlags: 0
@@ -30479,6 +32175,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &5777345662343717914
@@ -30702,6 +32399,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &5825617670245161742
@@ -31042,6 +32740,7 @@ GameObject:
   - component: {fileID: 6387992359565132135}
   - component: {fileID: 7191410326480535932}
   - component: {fileID: 8795769366646505151}
+  - component: {fileID: 2181765231537307032}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -31204,6 +32903,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: 30 s
   literal: 0
+--- !u!114 &2181765231537307032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5939347573509088503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &5955827966360602000
 GameObject:
   m_ObjectHideFlags: 0
@@ -31422,6 +33149,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -31606,6 +33334,7 @@ MonoBehaviour:
   - at: 1
     value: 7
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6008513025914595493
@@ -31711,6 +33440,7 @@ MonoBehaviour:
     value: {x: 0, y: 12}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6031764104159715041
@@ -31896,6 +33626,7 @@ MonoBehaviour:
   - at: 1
     value: -3
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6060320795329841183
@@ -32245,6 +33976,7 @@ GameObject:
   - component: {fileID: 9077739036512330782}
   - component: {fileID: 8030205202964310484}
   - component: {fileID: 4404984656770160346}
+  - component: {fileID: 3463636493552330327}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -32407,6 +34139,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: emotes
   literal: 0
+--- !u!114 &3463636493552330327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6111225188745219350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6118395064376989697
 GameObject:
   m_ObjectHideFlags: 0
@@ -32677,6 +34437,7 @@ GameObject:
   - component: {fileID: 5323077405858870215}
   - component: {fileID: 455561759631527525}
   - component: {fileID: 832951645121841574}
+  - component: {fileID: 2038876174612267497}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -32839,6 +34600,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Controls
   literal: 0
+--- !u!114 &2038876174612267497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6193035263774872163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6210615035122993691
 GameObject:
   m_ObjectHideFlags: 0
@@ -33260,6 +35049,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6352945202504699115
@@ -33350,6 +35140,7 @@ GameObject:
   - component: {fileID: 7687404092326085505}
   - component: {fileID: 5513783154297591466}
   - component: {fileID: 6622050240605112429}
+  - component: {fileID: 5502138727296033087}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -33512,6 +35303,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: camera
   literal: 0
+--- !u!114 &5502138727296033087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6357909673135844877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6366396659047940198
 GameObject:
   m_ObjectHideFlags: 0
@@ -33525,6 +35344,7 @@ GameObject:
   - component: {fileID: 136055705583835673}
   - component: {fileID: 7280622943555805038}
   - component: {fileID: 4441677936434850483}
+  - component: {fileID: 2181826796887807126}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -33687,6 +35507,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: crouch in a hiding spot
   literal: 0
+--- !u!114 &2181826796887807126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6366396659047940198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6374759817748361174
 GameObject:
   m_ObjectHideFlags: 0
@@ -34076,6 +35924,7 @@ GameObject:
   - component: {fileID: 3460626449035211371}
   - component: {fileID: 3591870606906538760}
   - component: {fileID: 6286349826152528570}
+  - component: {fileID: 5623183642020926777}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -34238,6 +36087,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: The top left of the screen shows what Grandpa is up to.
   literal: 0
+--- !u!114 &5623183642020926777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6447775152605774270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6452539480731175298
 GameObject:
   m_ObjectHideFlags: 0
@@ -34467,6 +36344,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -34484,6 +36362,7 @@ GameObject:
   - component: {fileID: 4642519026067254447}
   - component: {fileID: 2493752011884057158}
   - component: {fileID: 2761216031947309416}
+  - component: {fileID: 586000501822857484}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -34646,6 +36525,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Dress up
   literal: 0
+--- !u!114 &586000501822857484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482502482416176078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6530569964938806836
 GameObject:
   m_ObjectHideFlags: 0
@@ -34942,6 +36849,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6567279322094607201
@@ -34957,6 +36865,7 @@ GameObject:
   - component: {fileID: 6466184249635862407}
   - component: {fileID: 6810909120997777963}
   - component: {fileID: 4578414980298767635}
+  - component: {fileID: 8848458894259707047}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -35119,6 +37028,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: 'hold nearby: rescue'
   literal: 0
+--- !u!114 &8848458894259707047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6567279322094607201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6571553370141347043
 GameObject:
   m_ObjectHideFlags: 0
@@ -35230,6 +37167,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6599216677749820599
@@ -35657,6 +37595,7 @@ MonoBehaviour:
     value: {x: -14, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -35866,6 +37805,7 @@ MonoBehaviour:
     value: {x: 0, y: 12}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6693533713430621747
@@ -35945,6 +37885,7 @@ GameObject:
   - component: {fileID: 6809793094197614570}
   - component: {fileID: 2270215408459669773}
   - component: {fileID: 2267802643566440383}
+  - component: {fileID: 6114565483756010435}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -36107,6 +38048,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: take and eat
   literal: 0
+--- !u!114 &6114565483756010435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6703595014448335804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6712125992409136875
 GameObject:
   m_ObjectHideFlags: 0
@@ -36120,6 +38089,7 @@ GameObject:
   - component: {fileID: 8490760157972941348}
   - component: {fileID: 1153423587424605430}
   - component: {fileID: 1793029871377855353}
+  - component: {fileID: 7022736724103777443}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -36282,6 +38252,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: chat
   literal: 0
+--- !u!114 &7022736724103777443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6712125992409136875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6777630663881706627
 GameObject:
   m_ObjectHideFlags: 0
@@ -36295,6 +38293,7 @@ GameObject:
   - component: {fileID: 7778352477257707913}
   - component: {fileID: 3470781029081833530}
   - component: {fileID: 184425204597914014}
+  - component: {fileID: 277306068752016371}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -36457,6 +38456,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Eat
   literal: 0
+--- !u!114 &277306068752016371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6777630663881706627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6798179135831307095
 GameObject:
   m_ObjectHideFlags: 0
@@ -36716,6 +38743,7 @@ MonoBehaviour:
     value: 0.7
   - at: 1
     value: 1.15
+  stretch: []
   alpha:
   - at: 0
     value: 0.35
@@ -36892,6 +38920,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &6924672410719417442
@@ -37176,6 +39205,7 @@ GameObject:
   - component: {fileID: 4571808128926528608}
   - component: {fileID: 5600297515541833108}
   - component: {fileID: 2241157509832629462}
+  - component: {fileID: 5849149253819896444}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -37338,6 +39368,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Rescue
   literal: 0
+--- !u!114 &5849149253819896444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6978528730017895344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6994142782237483226
 GameObject:
   m_ObjectHideFlags: 0
@@ -37352,6 +39410,7 @@ GameObject:
   - component: {fileID: 4940843999102526426}
   - component: {fileID: 476056865432779878}
   - component: {fileID: 3054844972283487604}
+  - component: {fileID: 4192586137265533046}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -37526,6 +39585,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &4192586137265533046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6994142782237483226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6996213055668636675
 GameObject:
   m_ObjectHideFlags: 0
@@ -37989,6 +40076,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &7123303082110991728
@@ -38448,6 +40536,7 @@ GameObject:
   - component: {fileID: 490375461792391549}
   - component: {fileID: 6141314219367904823}
   - component: {fileID: 7245197250101802662}
+  - component: {fileID: 6250924721699141177}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -38610,6 +40699,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: lift panel
   literal: 0
+--- !u!114 &6250924721699141177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7202924113843858486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7203372785999263585
 GameObject:
   m_ObjectHideFlags: 0
@@ -38880,6 +40997,7 @@ MonoBehaviour:
     value: 1.08
   - at: 1
     value: 1
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &7325955430391275640
@@ -39187,6 +41305,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &7366394055565718810
@@ -39323,6 +41442,7 @@ GameObject:
   - component: {fileID: 2604224155850297345}
   - component: {fileID: 3775028682297171497}
   - component: {fileID: 7898161029112353014}
+  - component: {fileID: 2478144151840524400}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -39485,6 +41605,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: move
   literal: 0
+--- !u!114 &2478144151840524400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7390361756165948413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7391754685094051224
 GameObject:
   m_ObjectHideFlags: 0
@@ -39693,6 +41841,7 @@ MonoBehaviour:
   - at: 1
     value: -10
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &7411156839140500153
@@ -39783,6 +41932,7 @@ GameObject:
   - component: {fileID: 867042323454030638}
   - component: {fileID: 3944563103331374838}
   - component: {fileID: 484259004106457221}
+  - component: {fileID: 8835578597261323124}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -39945,6 +42095,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: cart storage
   literal: 0
+--- !u!114 &8835578597261323124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7422442653780477590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7473522560173241572
 GameObject:
   m_ObjectHideFlags: 0
@@ -40713,6 +42891,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -40859,6 +43038,7 @@ GameObject:
   - component: {fileID: 3536939554812943127}
   - component: {fileID: 350150591792473221}
   - component: {fileID: 3853332553203205073}
+  - component: {fileID: 7526490065796079155}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -41033,6 +43213,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &7526490065796079155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7618240135350096584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7623334890885271363
 GameObject:
   m_ObjectHideFlags: 0
@@ -41543,6 +43751,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &7755486798143740663
@@ -42187,6 +44396,7 @@ GameObject:
   - component: {fileID: 8363036015664825447}
   - component: {fileID: 6385669090780290581}
   - component: {fileID: 2225248995661258924}
+  - component: {fileID: 9096246978892954278}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -42349,6 +44559,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: cart storage
   literal: 0
+--- !u!114 &9096246978892954278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7900219212677520303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7901869843651677640
 GameObject:
   m_ObjectHideFlags: 0
@@ -42362,6 +44600,7 @@ GameObject:
   - component: {fileID: 7995455441134071444}
   - component: {fileID: 1981572203359272585}
   - component: {fileID: 5526313004841851241}
+  - component: {fileID: 293849943028639864}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -42524,6 +44763,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: run
   literal: 0
+--- !u!114 &293849943028639864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7901869843651677640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &7960149020201626418
 GameObject:
   m_ObjectHideFlags: 0
@@ -43244,6 +45511,7 @@ GameObject:
   - component: {fileID: 626977964268174196}
   - component: {fileID: 3976285101669105849}
   - component: {fileID: 127017403875631856}
+  - component: {fileID: 4327939254092371257}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -43406,6 +45674,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: run
   literal: 0
+--- !u!114 &4327939254092371257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8179564621675559009}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8218077098400411888
 GameObject:
   m_ObjectHideFlags: 0
@@ -43419,6 +45715,7 @@ GameObject:
   - component: {fileID: 6768020983159733014}
   - component: {fileID: 4953938973059095284}
   - component: {fileID: 236658703581062178}
+  - component: {fileID: 6084537712718695600}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -43581,6 +45878,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: In the lift
   literal: 0
+--- !u!114 &6084537712718695600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8218077098400411888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8219993304949159829
 GameObject:
   m_ObjectHideFlags: 0
@@ -43660,6 +45985,7 @@ GameObject:
   - component: {fileID: 7921230452372433803}
   - component: {fileID: 1718878871927297294}
   - component: {fileID: 2207132527683279163}
+  - component: {fileID: 2731847231548027132}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -43822,6 +46148,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: How to Play
   literal: 0
+--- !u!114 &2731847231548027132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8230718672619220535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8232286894129248111
 GameObject:
   m_ObjectHideFlags: 0
@@ -43835,6 +46189,7 @@ GameObject:
   - component: {fileID: 4204776323457459404}
   - component: {fileID: 3527604534883114949}
   - component: {fileID: 80909907971028490}
+  - component: {fileID: 5125836952413717505}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -43997,6 +46352,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: push a cart
   literal: 0
+--- !u!114 &5125836952413717505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8232286894129248111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8241449317701774902
 GameObject:
   m_ObjectHideFlags: 0
@@ -44100,6 +46483,7 @@ GameObject:
   - component: {fileID: 5084866184167312559}
   - component: {fileID: 3640692534440191859}
   - component: {fileID: 7885985590517848617}
+  - component: {fileID: 2818799726144656628}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -44274,6 +46658,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &2818799726144656628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8243635223904415561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8246347323208360498
 GameObject:
   m_ObjectHideFlags: 0
@@ -44624,6 +47036,7 @@ GameObject:
   - component: {fileID: 8090907047546562516}
   - component: {fileID: 363156708652958227}
   - component: {fileID: 908161629251825520}
+  - component: {fileID: 7622680750209930439}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -44786,6 +47199,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: emotes
   literal: 0
+--- !u!114 &7622680750209930439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8264520052288625268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8292160047594956701
 GameObject:
   m_ObjectHideFlags: 0
@@ -44950,6 +47391,7 @@ GameObject:
   - component: {fileID: 2113332104690323067}
   - component: {fileID: 5521187629459634475}
   - component: {fileID: 4419156820750820209}
+  - component: {fileID: 7769742454027385310}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -45134,6 +47576,34 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &7769742454027385310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8387327398144094335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8414546572843158004
 GameObject:
   m_ObjectHideFlags: 0
@@ -45385,6 +47855,7 @@ MonoBehaviour:
     value: 0.7
   - at: 1
     value: 1.15
+  stretch: []
   alpha:
   - at: 0
     value: 0.35
@@ -45517,6 +47988,7 @@ MonoBehaviour:
     value: 0.6
   - at: 1
     value: 1.1
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -45630,6 +48102,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &8541060253966031412
@@ -45646,6 +48119,7 @@ GameObject:
   - component: {fileID: 4448155615368958003}
   - component: {fileID: 4737437986090618525}
   - component: {fileID: 8588009988266902283}
+  - component: {fileID: 5933570085515619756}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -45820,6 +48294,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3882cad58223fef49bd5b76460f7e136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinPrettyWrap
+--- !u!114 &5933570085515619756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8541060253966031412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8600161258191156851
 GameObject:
   m_ObjectHideFlags: 0
@@ -45833,6 +48335,7 @@ GameObject:
   - component: {fileID: 3421519679611713633}
   - component: {fileID: 6825812751682458385}
   - component: {fileID: 2136064643271946268}
+  - component: {fileID: 234486359918758112}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -45995,6 +48498,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: pick up
   literal: 0
+--- !u!114 &234486359918758112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8600161258191156851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8605980612478495554
 GameObject:
   m_ObjectHideFlags: 0
@@ -46113,6 +48644,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectSvinThemeScope
   theme: {fileID: 0}
+  followSceneTheme: 0
 --- !u!114 &3228947324959285538
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46151,6 +48683,7 @@ GameObject:
   - component: {fileID: 8877046033724589209}
   - component: {fileID: 6425275948436806948}
   - component: {fileID: 5619114709256428324}
+  - component: {fileID: 8273815197556522574}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -46335,6 +48868,34 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &8273815197556522574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8623221492551880788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8636068777436899059
 GameObject:
   m_ObjectHideFlags: 0
@@ -46586,6 +49147,7 @@ GameObject:
   - component: {fileID: 2640322385434532034}
   - component: {fileID: 7051879273569064477}
   - component: {fileID: 4241620275957570811}
+  - component: {fileID: 3511103561366830606}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -46770,6 +49332,34 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &3511103561366830606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8644791793307419908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8695307160448152079
 GameObject:
   m_ObjectHideFlags: 0
@@ -46875,6 +49465,7 @@ MonoBehaviour:
   - at: 1
     value: -360
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &8765317047944280911
@@ -46890,6 +49481,7 @@ GameObject:
   - component: {fileID: 7389870736928114361}
   - component: {fileID: 2451394164155925184}
   - component: {fileID: 45269157402118380}
+  - component: {fileID: 5274584244835590793}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -47052,6 +49644,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: voice
   literal: 0
+--- !u!114 &5274584244835590793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8765317047944280911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8824562072816549966
 GameObject:
   m_ObjectHideFlags: 0
@@ -47464,6 +50084,7 @@ GameObject:
   - component: {fileID: 931947233307700840}
   - component: {fileID: 4318360027247928009}
   - component: {fileID: 6288978024190230879}
+  - component: {fileID: 8953907377486707721}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -47626,6 +50247,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: "In the Esc menu you can restyle your pig and set each friend\u2019s volume."
   literal: 0
+--- !u!114 &8953907377486707721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8975298114211277585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8978471173874793387
 GameObject:
   m_ObjectHideFlags: 0
@@ -47971,6 +50620,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -47988,6 +50638,7 @@ GameObject:
   - component: {fileID: 4384961450463903501}
   - component: {fileID: 2420210257639867404}
   - component: {fileID: 8703881482659293396}
+  - component: {fileID: 2487316830878079445}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -48150,6 +50801,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Keep watching
   literal: 0
+--- !u!114 &2487316830878079445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9037541268312300634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &9048714600552282702
 GameObject:
   m_ObjectHideFlags: 0
@@ -48409,6 +51088,7 @@ MonoBehaviour:
     value: {x: 0, y: 0}
   turn: []
   scale: []
+  stretch: []
   alpha: []
   tone: {x: 0, y: 0}
 --- !u!1 &9131078055932237000
@@ -48616,6 +51296,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.94
+  stretch: []
   alpha:
   - at: 0
     value: 0
@@ -51776,6 +54457,7 @@ MonoBehaviour:
   scale:
   - at: 0
     value: 0.97
+  stretch: []
   alpha:
   - at: 0
     value: 0

@@ -32,7 +32,7 @@ public sealed class LobbyProp : LobbyInteractable
     private Vector3 clientPosition;
     private Quaternion clientRotation;
     private bool receivedPose;
-    private Collider pickupArea;
+    [SerializeField] private Collider pickupArea;
     private PhysicsMaterial playMaterial;
     private Mesh puckColliderMesh;
     public LobbyPropKind Kind => kind;
@@ -135,28 +135,12 @@ public sealed class LobbyProp : LobbyInteractable
             body.mass = .22f;
             body.linearDamping = .015f;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            var area = new GameObject("Dart pickup area");
-            area.transform.SetParent(transform, false);
-            var capsule = area.AddComponent<CapsuleCollider>();
-            capsule.isTrigger = true;
-            capsule.direction = 2;
-            capsule.radius = .12f;
-            capsule.height = .46f;
-            pickupArea = capsule;
         }
         else if (kind == LobbyPropKind.Basketball)
         {
             body.mass = .65f;
             body.linearDamping = .22f;
             body.angularDamping = .25f;
-            playMaterial = new PhysicsMaterial("Basketball bounce")
-            {
-                bounciness = .64f,
-                dynamicFriction = .35f,
-                staticFriction = .35f,
-                bounceCombine = PhysicsMaterialCombine.Maximum
-            };
-            shape.sharedMaterial = playMaterial;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         }
         pose.OnChange += PoseChanged;

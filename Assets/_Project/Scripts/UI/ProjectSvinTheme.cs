@@ -38,10 +38,7 @@ public sealed class ProjectSvinTheme : ScriptableObject
         return selectedFont != null ? selectedFont : font;
     }
 
-    [Header("Button spacing and type")]
-    [Range(.75f, 1)] public float buttonScale = .92f;
-
-    [Range(.75f, 1)] public float buttonTextScale = .90f;
+    public Color Selection(bool chosen) => chosen ? selected : button;
 
     [Header("Palette")]
     public Color background = Hex("241921");

@@ -26,7 +26,7 @@ public sealed class PlayerKnockdown : MonoBehaviour
     private void Awake()
     {
         network = GetComponent<NetworkPlayer>();
-        ragdoll = GetComponent<PlayerRagdoll>() ?? gameObject.AddComponent<PlayerRagdoll>();
+        ragdoll = GetComponent<PlayerRagdoll>();
         if (characterVisual == null) characterVisual = GetComponentInChildren<PigAppearance>(true)?.transform;
         if (characterVisual == null) return;
         foreach (Transform bone in characterVisual.GetComponentsInChildren<Transform>(true))

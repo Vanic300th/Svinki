@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -23,16 +22,6 @@ public sealed class RoundFinishStation : MonoBehaviour
         if (Elevator != null) return;
         var lobby = NetworkLobby.Instance;
         if (lobby != null) lobby.FinishReady(!lobby.IsFinishReady);
-    }
-    private void Start()
-    {
-        if (Elevator != null) return;
-        var labelObject = new GameObject("Ready button label"); labelObject.transform.SetParent(transform, false);
-        labelObject.transform.localPosition = new Vector3(0, 0, -.205f);
-        var label = labelObject.AddComponent<TextMeshPro>();
-        label.font = PlayerChat.Instance.Font; GameLanguage.Set(label, "READY");
-        label.fontSize = 1.15f; label.alignment = TextAlignmentOptions.Center; label.color = new Color(.02f, .09f, .04f);
-        label.rectTransform.sizeDelta = new Vector2(.43f, .23f);
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => SceneRegistry<RoundFinishStation>.Clear();

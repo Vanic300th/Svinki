@@ -7,7 +7,7 @@ public sealed class VoicePlayback : MonoBehaviour
     private const int Capacity = VoiceCodec.SampleRate / 2, Prebuffer = VoiceCodec.FrameSamples * 4;
     private readonly object sync = new object();
     private readonly float[] ring = new float[Capacity], decoded = new float[VoiceCodec.FrameSamples];
-    private AudioSource source;
+    [SerializeField] private AudioSource source;
     private AudioClip clip;
     private PlayerAvatar avatar;
     private NetworkPlayer player;
@@ -22,18 +22,6 @@ public sealed class VoicePlayback : MonoBehaviour
     {
         avatar = GetComponent<PlayerAvatar>();
         player = GetComponent<NetworkPlayer>();
-        var go = new GameObject("Positional player voice");
-        go.transform.SetParent(transform, false);
-        source = go.AddComponent<AudioSource>();
-        source.playOnAwake = false;
-        source.loop = true;
-        source.spatialBlend = 1;
-        source.rolloffMode = AudioRolloffMode.Linear;
-        source.minDistance = NearDistance;
-        source.maxDistance = FarDistance;
-        source.dopplerLevel = 0;
-        source.volume = 1;
-        source.priority = 32;
         clip = AudioClip.Create("Live player voice", VoiceCodec.SampleRate, 1, VoiceCodec.SampleRate, true, ReadAudio);
         source.clip = clip;
     }

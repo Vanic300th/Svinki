@@ -9,8 +9,8 @@ public sealed class PlayerBodyCarry : MonoBehaviour
     private PlayerAvatar avatar;
     private NetworkPlayer network;
     private PlayerRagdoll ragdoll;
-    private Transform pickup;
-    private SphereCollider pickupShape;
+    [SerializeField] private Transform pickup;
+    [SerializeField] private SphereCollider pickupShape;
     private CharacterController controller;
     private bool wasCarried;
     private ShoppingCart ignoredCart;
@@ -24,8 +24,6 @@ public sealed class PlayerBodyCarry : MonoBehaviour
     {
         avatar = GetComponent<PlayerAvatar>(); network = GetComponent<NetworkPlayer>(); ragdoll = GetComponent<PlayerRagdoll>();
         controller = GetComponent<CharacterController>();
-        var go = new GameObject("Body pickup area"); go.transform.SetParent(transform, false);
-        pickup = go.transform; pickupShape = go.AddComponent<SphereCollider>(); pickupShape.radius = .65f; pickupShape.isTrigger = true; pickupShape.enabled = false;
     }
     private void OnEnable() { if (!bodies.Contains(this)) bodies.Add(this); }
     private void OnDisable() { bodies.Remove(this); }
@@ -97,7 +95,7 @@ public sealed class PlayerBodyCarry : MonoBehaviour
             corpse.network?.Revive(point);
         }
     }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() => bodies.Clear();
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void ResetStatics() => bodies.Clear();
 }
 
 public static class CarryRules

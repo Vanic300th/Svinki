@@ -49,9 +49,7 @@ public static class PigClothingBinding
             pigModel.GetComponentInParent<PigAppearance>()?.CoverHairWith(holder);
         if (clothing.Slot == ClothingSlot.Legs)
         {
-            var mask = pigModel.GetComponent<PigClothingMask>();
-            if (mask == null) mask = pigModel.gameObject.AddComponent<PigClothingMask>();
-            mask.CoverLegs(skins[0]);
+            pigModel.GetComponent<PigClothingMask>().CoverLegs(skins[0]);
         }
         return true;
     }

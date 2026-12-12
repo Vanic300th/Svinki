@@ -36,7 +36,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     public int LastLobbyAnomalyRound { get; set; }
     public int LobbyAnomalyChoice { get; set; }
     public const float ReconnectGrace = 60f;
-    public const int ProtocolVersion = 52;
+    public const int ProtocolVersion = 53;
     public static NetworkLobby Instance { get; private set; }
     [SerializeField] private NetworkObject playerPrefab;
     [SerializeField] private GameObject offlinePlayerPrefab;
@@ -102,7 +102,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
         manager = GetComponent<NetworkManager>();
         multipass = GetComponent<Multipass>();
         multipass.SetClientTransport<Tugboat>();
-        eos = gameObject.AddComponent<EosSession>();
+        eos = GetComponent<EosSession>();
         eos.SessionClosed += EndFromService;
         Nickname = PlayerPrefs.GetString("svinki.nickname", "Pig");
         manager.ServerManager.RegisterBroadcast<SessionRequest>(OnRequest);
@@ -114,7 +114,6 @@ public sealed partial class NetworkLobby : MonoBehaviour
         manager.SceneManager.OnLoadEnd += OnLoadEnd;
         manager.SceneManager.OnUnloadEnd += OnUnloadEnd;
         manager.SceneManager.OnClientPresenceChangeEnd += OnPresence;
-        gameObject.AddComponent<SpectatorCamera>();
 #if UNITY_EDITOR || DEBUG
         gameObject.AddComponent<SessionDevelopmentDriver>();
 #endif

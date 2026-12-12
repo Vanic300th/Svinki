@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent, RequireComponent(typeof(AudioSource))]
 public sealed class RoundBackgroundMusic : MonoBehaviour
@@ -12,30 +11,8 @@ public sealed class RoundBackgroundMusic : MonoBehaviour
     private float backgroundVolume, level;
     private bool mediaPlaying, pausedForMedia;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void Subscribe()
-    {
-        SceneManager.sceneLoaded -= BindScene;
-        SceneManager.sceneLoaded += BindScene;
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void BindInitialScenes()
-    {
-        for (int i = 0; i < SceneManager.sceneCount; i++) BindScene(SceneManager.GetSceneAt(i), LoadSceneMode.Additive);
-    }
-
-    private static void BindScene(Scene scene, LoadSceneMode mode)
-    {
-        foreach (var root in scene.GetRootGameObjects())
-            foreach (var audio in root.GetComponentsInChildren<AudioSource>(true))
-                if (audio.name == "Ambient Music" && audio.GetComponent<RoundBackgroundMusic>() == null)
-                    audio.gameObject.AddComponent<RoundBackgroundMusic>();
-    }
-
     private void OnEnable()
     {
-        Subscribe();
         source = GetComponent<AudioSource>();
         nextCheck = 0;
         failedClip = null;

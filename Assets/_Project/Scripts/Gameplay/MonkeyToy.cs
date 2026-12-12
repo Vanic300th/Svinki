@@ -16,7 +16,7 @@ public sealed class MonkeyToy : MonoBehaviour
     private Quaternion leftGripRotation = Quaternion.identity;
     private Vector3 gripPosition;
     private Quaternion gripRotation;
-    private Transform gripVisual, gripPalm, gripForearm;
+    [SerializeField] private Transform gripVisual, gripPalm, gripForearm;
     private Material gripMaterial;
     public const float SwingDuration = .84f;
     public float SwingProgress => swingUntil > Time.time ? 1 - (swingUntil - Time.time) / SwingDuration : 0;
@@ -176,10 +176,8 @@ public sealed class MonkeyToy : MonoBehaviour
         if (gripVisual != null) gripVisual.gameObject.SetActive(show);
         if (!show) return;
         holder.TryGetView(out var view);
-        if (gripVisual == null)
+        if (gripMaterial == null)
         {
-            gripVisual = new GameObject("First person pig toy grip").transform;
-            gripVisual.SetParent(transform, false);
             var skin = holder.GetComponentInChildren<PigAppearance>();
             var shader = GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial.shader;
             gripMaterial = new Material(shader);
@@ -188,8 +186,8 @@ public sealed class MonkeyToy : MonoBehaviour
             gripMaterial.SetFloat("_VividGain", 1);
             gripMaterial.SetFloat("_Saturation", 1);
             gripMaterial.SetFloat("_Contrast", 1);
-            gripPalm = CreateGripPart("Pig paw", gripVisual);
-            gripForearm = CreateGripPart("Pig forearm", gripVisual);
+            gripPalm.GetComponent<Renderer>().sharedMaterial = gripMaterial;
+            gripForearm.GetComponent<Renderer>().sharedMaterial = gripMaterial;
         }
         Vector3 wrist = ragdoll.BonePosition("Hand_L");
         Vector3 elbow = view.Eye + view.Rotation * new Vector3(.48f, -.35f, .25f);
@@ -198,20 +196,6 @@ public sealed class MonkeyToy : MonoBehaviour
         var delta = wrist - elbow;
         gripForearm.SetPositionAndRotation((wrist + elbow) * .5f, Quaternion.FromToRotation(Vector3.up, delta.normalized));
         gripForearm.localScale = new Vector3(.075f, delta.magnitude * .5f, .075f);
-    }
-
-    private Transform CreateGripPart(string name, Transform parent)
-    {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        go.name = name;
-        go.transform.SetParent(parent, false);
-        var collider = go.GetComponent<Collider>();
-        collider.enabled = false;
-        Destroy(collider);
-        var renderer = go.GetComponent<Renderer>();
-        renderer.sharedMaterial = gripMaterial;
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        return go.transform;
     }
 
     private void OnDestroy() { if (gripMaterial != null) Destroy(gripMaterial); }

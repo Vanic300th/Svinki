@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Components;
 
-[DisallowMultipleComponent]
+[DisallowMultipleComponent, RequireComponent(typeof(LocalizeStringEvent))]
 public sealed class GameLocalizedText : MonoBehaviour
 {
     [SerializeField, Tooltip("English source text, translated through the GameUI table. Leave empty when a script sets the text.")]
@@ -18,7 +18,7 @@ public sealed class GameLocalizedText : MonoBehaviour
     {
         if (label != null) return;
         label = GetComponent<TMP_Text>();
-        localize = GetComponent<LocalizeStringEvent>() ?? gameObject.AddComponent<LocalizeStringEvent>();
+        localize = GetComponent<LocalizeStringEvent>();
         localize.OnUpdateString.AddListener(Apply);
         if (!string.IsNullOrEmpty(source)) assigned = true;
     }

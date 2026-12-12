@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(280)]
 public sealed class ArticulatedRagdoll : MonoBehaviour
@@ -16,94 +14,43 @@ public sealed class ArticulatedRagdoll : MonoBehaviour
     }
 
     [SerializeField] private Segment[] segments = Array.Empty<Segment>();
-    private readonly List<Rigidbody> bodies = new List<Rigidbody>();
-    private readonly List<Collider> colliders = new List<Collider>();
-    private GameObject physicsRoot;
+    [SerializeField, Tooltip("Holds the physics copy of the segments. It leaves the model when the game starts, so the model's own movement never drags it.")] private Transform physicsRoot;
+    [SerializeField, Tooltip("One body for each segment, in the same order.")] private Rigidbody[] bodies = Array.Empty<Rigidbody>();
+    [SerializeField, Tooltip("One collider for each segment, in the same order. They stay off until the ragdoll runs.")] private Collider[] colliders = Array.Empty<Collider>();
     private Pose[] targets, rest;
     private bool running, simulate, received;
-    public int BodyCount => bodies.Count;
-    public Vector3 Center => bodies.Count > 0 ? bodies[0].position : transform.position;
+    public int BodyCount => bodies.Length;
+    public Vector3 Center => bodies.Length > 0 ? bodies[0].position : transform.position;
 
     public Vector3 BonePosition(string name)
     {
         for (int i = 0; i < segments.Length; i++)
-            if (segments[i].bone.name == name) return bodies.Count > i ? bodies[i].position : segments[i].bone.position;
+            if (segments[i].bone.name == name) return running ? bodies[i].position : segments[i].bone.position;
         return transform.position;
     }
 
-    private void Build()
+    private void Awake()
     {
-        if (physicsRoot != null) return;
-        physicsRoot = new GameObject(name + " articulated physics");
-        SceneManager.MoveGameObjectToScene(physicsRoot, gameObject.scene);
-        physicsRoot.AddComponent<RagdollColliderOwner>().Owner = gameObject;
+        physicsRoot.name = name + " articulated physics";
+        physicsRoot.SetParent(null, true);
         targets = new Pose[segments.Length];
         rest = new Pose[segments.Length];
         for (int i = 0; i < segments.Length; i++)
         {
-            var s = segments[i];
-            rest[i] = new Pose(s.bone.localPosition, s.bone.localRotation);
-            var proxy = new GameObject(s.bone.name + " physics");
-            proxy.transform.SetParent(physicsRoot.transform);
-            proxy.transform.SetPositionAndRotation(s.bone.position, s.bone.rotation);
-            var body = proxy.AddComponent<Rigidbody>();
-            body.isKinematic = true;
-            body.mass = Mathf.Max(.05f, s.mass);
-            body.linearDamping = .45f;
-            body.angularDamping = .65f;
-            body.interpolation = RigidbodyInterpolation.Interpolate;
-            body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            body.solverIterations = 14;
-            body.solverVelocityIterations = 8;
-            body.maxDepenetrationVelocity = 2;
-            body.maxAngularVelocity = 12;
-            Collider collider;
-            if (s.end != null)
-            {
-                var shape = new GameObject("Limb collider");
-                shape.transform.SetParent(proxy.transform, false);
-                var delta = s.end.position - s.bone.position;
-                shape.transform.position = s.bone.position + delta * .5f;
-                shape.transform.rotation = Quaternion.FromToRotation(Vector3.up, delta.normalized);
-                var capsule = shape.AddComponent<CapsuleCollider>();
-                capsule.radius = s.radius;
-                capsule.height = Mathf.Max(s.radius * 2, delta.magnitude);
-                collider = capsule;
-            }
-            else
-            {
-                var box = proxy.AddComponent<BoxCollider>();
-                box.size = s.boxSize;
-                box.center = s.boxCenter;
-                collider = box;
-            }
-            collider.enabled = false;
-            bodies.Add(body);
-            colliders.Add(collider);
-            if (s.parent >= 0)
-            {
-                var joint = proxy.AddComponent<CharacterJoint>();
-                joint.connectedBody = bodies[s.parent];
-                joint.autoConfigureConnectedAnchor = false;
-                joint.connectedAnchor = bodies[s.parent].transform.InverseTransformPoint(s.bone.position);
-                joint.lowTwistLimit = new SoftJointLimit { limit = -60 };
-                joint.highTwistLimit = new SoftJointLimit { limit = 60 };
-                joint.swing1Limit = new SoftJointLimit { limit = 80 };
-                joint.swing2Limit = new SoftJointLimit { limit = 60 };
-                joint.enableProjection = true;
-                joint.projectionDistance = .06f;
-                joint.projectionAngle = 15;
-            }
+            rest[i] = new Pose(segments[i].bone.localPosition, segments[i].bone.localRotation);
+            bodies[i].solverIterations = 14;
+            bodies[i].solverVelocityIterations = 8;
+            bodies[i].maxDepenetrationVelocity = 2;
+            bodies[i].maxAngularVelocity = 12;
         }
     }
 
     public void Begin(bool authority, bool worldCollisions, Vector3 impulse)
     {
-        Build();
         running = true;
         simulate = authority;
         received = false;
-        for (int i = 0; i < bodies.Count; i++)
+        for (int i = 0; i < bodies.Length; i++)
         {
             bodies[i].position = segments[i].bone.position;
             bodies[i].rotation = segments[i].bone.rotation;
@@ -118,8 +65,8 @@ public sealed class ArticulatedRagdoll : MonoBehaviour
         }
         if (authority && worldCollisions)
         {
-            for (int i = 0; i < colliders.Count; i++)
-                for (int j = i + 1; j < colliders.Count; j++) Physics.IgnoreCollision(colliders[i], colliders[j], true);
+            for (int i = 0; i < colliders.Length; i++)
+                for (int j = i + 1; j < colliders.Length; j++) Physics.IgnoreCollision(colliders[i], colliders[j], true);
             foreach (var c in GetComponentsInChildren<Collider>(true))
                 foreach (var part in colliders) Physics.IgnoreCollision(c, part, true);
         }
@@ -174,7 +121,7 @@ public sealed class ArticulatedRagdoll : MonoBehaviour
     {
         if (!running) return;
         running = false;
-        for (int i = 0; i < bodies.Count; i++)
+        for (int i = 0; i < bodies.Length; i++)
         {
             bodies[i].isKinematic = true;
             colliders[i].enabled = false;
@@ -184,8 +131,8 @@ public sealed class ArticulatedRagdoll : MonoBehaviour
 
     public RagdollFrame Capture(uint id = 0)
     {
-        var frame = new RagdollFrame { FallId = id, Positions = new Vector3[bodies.Count], Rotations = new Quaternion[bodies.Count] };
-        for (int i = 0; i < bodies.Count; i++)
+        var frame = new RagdollFrame { FallId = id, Positions = new Vector3[bodies.Length], Rotations = new Quaternion[bodies.Length] };
+        for (int i = 0; i < bodies.Length; i++)
         {
             frame.Positions[i] = bodies[i].position;
             frame.Rotations[i] = bodies[i].rotation;
@@ -197,9 +144,9 @@ public sealed class ArticulatedRagdoll : MonoBehaviour
     {
         if (!running || simulate
             || frame.Positions == null || frame.Rotations == null
-            || frame.Positions.Length != bodies.Count || frame.Rotations.Length != bodies.Count)
+            || frame.Positions.Length != bodies.Length || frame.Rotations.Length != bodies.Length)
             return;
-        for (int i = 0; i < bodies.Count; i++)
+        for (int i = 0; i < bodies.Length; i++)
         {
             targets[i] = new Pose(frame.Positions[i], frame.Rotations[i]);
             if (!received) bodies[i].transform.SetPositionAndRotation(targets[i].position, targets[i].rotation);
@@ -211,7 +158,7 @@ public sealed class ArticulatedRagdoll : MonoBehaviour
     {
         if (!running) return;
         float blend = 1 - Mathf.Exp(-Time.deltaTime * 30);
-        for (int i = 0; i < bodies.Count; i++)
+        for (int i = 0; i < bodies.Length; i++)
         {
             var p = bodies[i].transform;
             if (!simulate && received)
@@ -226,5 +173,5 @@ public sealed class ArticulatedRagdoll : MonoBehaviour
         foreach (var c in colliders) if (c != null) c.enabled = false;
     }
 
-    private void OnDestroy() { if (physicsRoot != null) Destroy(physicsRoot); }
+    private void OnDestroy() { if (physicsRoot != null) Destroy(physicsRoot.gameObject); }
 }

@@ -2,5 +2,6 @@ using UnityEngine;
 
 public sealed class RagdollColliderOwner : MonoBehaviour
 {
-    public GameObject Owner { get; set; }
+    [SerializeField] private GameObject owner;
+    public GameObject Owner => owner;
 }

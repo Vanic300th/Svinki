@@ -83,7 +83,7 @@ public sealed class LobbyLiftHud : MonoBehaviour
         {
             GameLook look = LookFor(lobby.SelectedGame);
             if (portrait.sprite != look.portrait) portrait.sprite = look.portrait;
-            GameLanguage.Set(kicker, offline ? "Chosen · Game " + ((int)lobby.SelectedGame + 1)
+            GameLanguage.Set(kicker, offline ? "Chosen · Game " + lobby.GameNumber(lobby.SelectedGame)
                 : "Leading · votes " + lobby.GameVotesFor(lobby.SelectedGame) + " / " + lobby.GameVoters.Length);
             GameLanguage.Set(game, title);
             GameLanguage.Set(place, choosers ?? look.place);

@@ -24,7 +24,7 @@ public sealed partial class NetworkLobby
             throw new InvalidOperationException("Leave the current session first.");
         resume = continuing ? CheckpointStore.Read() : null;
         round = resume?.round ?? 1;
-        selectedGame = resume?.scene == SessionGameModes.GrandpaScene ? SessionGameMode.GrandpasFridge : SessionGameMode.BecomeAModel;
+        selectedGame = StartingGame(resume?.scene);
         ClearGameVotes();
         hosting = host;
         online = useOnline;
@@ -322,7 +322,7 @@ public sealed partial class NetworkLobby
         ClearLockerPhotos();
         LastLobbyAnomalyRound = 0;
         LobbyAnomalyChoice = 0;
-        selectedGame = SessionGameMode.BecomeAModel;
+        selectedGame = StartingGame(null);
         ClearGameVotes();
         grandpaSelectionDeadline = 0;
         Snapshot = new SessionSnapshot();
@@ -351,7 +351,7 @@ public sealed partial class NetworkLobby
         if (Busy || InSession || Offline) return;
         Offline = true;
         offlineRound = 1;
-        selectedGame = SessionGameMode.BecomeAModel;
+        selectedGame = StartingGame(null);
         ClearGameVotes();
         LoadOfflineWorld(FriendslopSceneName);
     }

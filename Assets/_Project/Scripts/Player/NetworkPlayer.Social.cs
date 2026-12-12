@@ -25,7 +25,7 @@ public sealed partial class NetworkPlayer
     private void VoiceObserversRpc(ushort sequence,byte[] packet,Channel channel=Channel.Unreliable)
     {
         if(IsOwner||!IsClientStarted)return;
-        if(voicePlayback==null)voicePlayback=GetComponent<VoicePlayback>()??gameObject.AddComponent<VoicePlayback>();
+        if(voicePlayback==null)voicePlayback=GetComponent<VoicePlayback>();
         voicePlayback.Receive(sequence,packet);
     }
     private const uint EmoteMask = 15u;

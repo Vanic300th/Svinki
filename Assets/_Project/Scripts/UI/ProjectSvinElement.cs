@@ -39,8 +39,9 @@ public sealed class ProjectSvinElement : MonoBehaviour
         scope = GetComponentInParent<ProjectSvinThemeScope>(true);
         inMainMenu = surface != null && (menuSurface || GetComponentInParent<ProjectSvinMenuLayout>(true) != null);
     }
+    private static bool InGame => NetworkLobby.Instance != null && (NetworkLobby.Instance.Offline || NetworkLobby.Instance.InSession);
     private bool IsGameSurface => surface != null && !inMainMenu && surface.canvas != null &&
-        surface.canvas.renderMode != RenderMode.WorldSpace && ProjectSvinSkin.InGame;
+        surface.canvas.renderMode != RenderMode.WorldSpace && InGame;
     private void Update()
     {
         var active = Active;

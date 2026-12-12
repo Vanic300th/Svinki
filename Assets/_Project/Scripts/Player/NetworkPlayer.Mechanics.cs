@@ -18,8 +18,8 @@ public sealed partial class NetworkPlayer
     private float nextGhostRequest, nextBallPose;
     private void SetupMechanics()
     {
-        bodyCarry = GetComponent<PlayerBodyCarry>() ?? gameObject.AddComponent<PlayerBodyCarry>();
-        ball = GetComponent<PlayerBallForm>() ?? gameObject.AddComponent<PlayerBallForm>();
+        bodyCarry = GetComponent<PlayerBodyCarry>();
+        ball = GetComponent<PlayerBallForm>();
         bodyAttachment.OnChange += (previous, next, asServer) => bodyCarry.Apply(next.Holder, next.Cart);
         ballPose.OnChange += (previous, next, asServer) => { if (!IsServerInitialized) ball.Apply(next); };
         hitsTaken.OnChange += (previous, next, asServer) =>

@@ -4,6 +4,7 @@ using UnityEngine;
 
 public sealed partial class NetworkLobby
 {
+    [SerializeField, Tooltip("Which games players can see and choose.")] private GameModeList modes;
     private SessionGameMode selectedGame;
     private bool gameSelected;
     private bool offlineChoosingGame;
@@ -14,6 +15,26 @@ public sealed partial class NetworkLobby
     public bool InGrandpaPrototype => Offline
         ? PlayerRegistry.Players.Any(p => p != null && p.IsLocal && p.gameObject.scene.name == SessionGameModes.GrandpaScene)
         : Snapshot.phase == SessionPhase.Round && SelectedGame == SessionGameMode.GrandpasFridge;
+
+    public bool Offers(SessionGameMode mode) => SessionGameModes.IsValid(mode) && modes.Offers(mode);
+
+    public int GameNumber(SessionGameMode mode)
+    {
+        int number = 0;
+        foreach (SessionGameMode offered in SessionGameModes.All)
+        {
+            if (!Offers(offered)) continue;
+            number++;
+            if (offered == mode) break;
+        }
+        return number;
+    }
+
+    private SessionGameMode StartingGame(string resumedScene)
+    {
+        var resumed = resumedScene == SessionGameModes.GrandpaScene ? SessionGameMode.GrandpasFridge : SessionGameMode.BecomeAModel;
+        return Offers(resumed) ? resumed : SessionGameModes.All.FirstOrDefault(Offers);
+    }
 
     public ParticipantSnapshot[] GameVoters
     {
@@ -69,7 +90,7 @@ public sealed partial class NetworkLobby
 
     public bool SelectLiftGame(PlayerAvatar player, SessionGameMode mode)
     {
-        if (!SessionGameModes.IsValid(mode) || player == null || !player.IsAlive ||
+        if (!Offers(mode) || player == null || !player.IsAlive ||
             player.gameObject.scene.name != FriendslopSceneName || Busy || offlineChangingScene) return false;
         Member voter = null;
         if (!Offline && (!hosting || phase != SessionPhase.Lobby ||

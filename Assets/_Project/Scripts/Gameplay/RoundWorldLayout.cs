@@ -29,11 +29,7 @@ public sealed class RoundWorldLayout : MonoBehaviour
     {
         if (NetworkLobby.Instance != null && !NetworkLobby.Instance.Offline && !NetworkLobby.Instance.IsHost) return null;
         var layout = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<RoundWorldLayout>(true)).FirstOrDefault();
-        if (layout != null) return layout;
-        var root = new GameObject("Round world layout");
-        SceneManager.MoveGameObjectToScene(root, scene);
-        layout = root.AddComponent<RoundWorldLayout>();
-        layout.Shuffle(Guid.NewGuid().GetHashCode());
+        if (layout != null && layout.random == null) layout.Shuffle(Guid.NewGuid().GetHashCode());
         return layout;
     }
 

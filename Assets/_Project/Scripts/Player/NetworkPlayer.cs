@@ -106,7 +106,6 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         knockdown = GetComponent<PlayerKnockdown>();
         knockdownPose.OnChange += OnKnockdownChanged;
         hitsTaken.OnChange += (previous, next, asServer) => knockdown?.ApplyHit(next);
-        if (GetComponent<PlayerAvatar>() == null) gameObject.AddComponent<PlayerAvatar>();
         outfit = GetComponent<PlayerOutfit>();
         worldOutfit = GetComponent<WorldOutfitRenderer>();
         pigAppearance = GetComponentInChildren<PigAppearance>(true);

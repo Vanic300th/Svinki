@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 public sealed class PlayerBallForm : MonoBehaviour
 {
     private static readonly List<PlayerBallForm> balls = new List<PlayerBallForm>();
+    [SerializeField] private GameObject ballPrefab;
     private PlayerAvatar avatar;
     private NetworkPlayer network;
     private CharacterController controller;
@@ -14,7 +15,6 @@ public sealed class PlayerBallForm : MonoBehaviour
     private Rigidbody body;
     private SphereCollider shape;
     private PigBallVisual identity;
-    private PhysicsMaterial bounce;
     private PlayerBallPose remote;
     private PigAppearance pig;
     private PigMotion motion;
@@ -52,29 +52,16 @@ public sealed class PlayerBallForm : MonoBehaviour
     private void Build()
     {
         if (visual != null) return;
-        visual = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        visual.name = "Player ball";
+        visual = Instantiate(ballPrefab);
+        visual.name = ballPrefab.name;
         SceneManager.MoveGameObjectToScene(visual, gameObject.scene);
         visual.transform.localScale = Vector3.one * (2f * Radius);
         shape = visual.GetComponent<SphereCollider>();
         identity = new PigBallVisual(visual.transform);
         RefreshIdentity();
-        bounce = new PhysicsMaterial("Player volleyball")
-        {
-            bounciness = .58f,
-            bounceCombine = PhysicsMaterialCombine.Maximum,
-            dynamicFriction = .2f,
-            staticFriction = .2f
-        };
-        shape.sharedMaterial = bounce;
-        body = visual.AddComponent<Rigidbody>();
+        body = visual.GetComponent<Rigidbody>();
         body.mass = Mathf.Lerp(1.15f, 3f, motor != null ? motor.PigScale : 1f);
-        body.linearDamping = .38f;
-        body.angularDamping = .45f;
-        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-        body.interpolation = RigidbodyInterpolation.Interpolate;
-        visual.AddComponent<PlayerBallCollision>().Owner = this;
-        body.isKinematic = true;
+        visual.GetComponent<PlayerBallCollision>().Owner = this;
         visual.SetActive(false);
     }
 
@@ -279,15 +266,8 @@ public sealed class PlayerBallForm : MonoBehaviour
     {
         if (visual != null) Destroy(visual);
         identity?.Dispose();
-        if (bounce != null) Destroy(bounce);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Reset() => balls.Clear();
-}
-
-public sealed class PlayerBallCollision : MonoBehaviour
-{
-    public PlayerBallForm Owner { get; set; }
-    private void OnCollisionEnter(Collision collision) => Owner?.Hit(collision);
+    private static void ResetStatics() => balls.Clear();
 }

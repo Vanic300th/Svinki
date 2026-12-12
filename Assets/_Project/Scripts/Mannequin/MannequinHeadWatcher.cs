@@ -68,6 +68,7 @@ public class MannequinHeadWatcher : MonoBehaviour
     private void Awake()
     {
         visibility = GetComponent<MannequinVisibility>();
+        audioSource = GetComponent<AudioSource>();
         if (headBone == null) headBone = FindDeep(transform, "Head");
         if (neckBone == null) neckBone = FindDeep(transform, "neck_01");
         if (headBone == null) Debug.LogWarning("[Mannequin] Watcher: не назначена кость головы", this);
@@ -217,18 +218,6 @@ public class MannequinHeadWatcher : MonoBehaviour
     private void PlayCreak()
     {
         if (neckCreak == null) return;
-        if (audioSource == null)
-        {
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null)
-            {
-                audioSource = gameObject.AddComponent<AudioSource>();
-                audioSource.playOnAwake = false;
-                audioSource.spatialBlend = 1f;
-                audioSource.minDistance = 1f;
-                audioSource.maxDistance = 20f;
-            }
-        }
         audioSource.pitch = Random.Range(0.9f, 1.1f);
         audioSource.PlayOneShot(neckCreak, creakVolume);
     }

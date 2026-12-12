@@ -108,6 +108,7 @@ GameObject:
   - component: {fileID: 9048033728523802495}
   - component: {fileID: 3767984873711046129}
   - component: {fileID: 1866309033816181633}
+  - component: {fileID: 6583897446941537258}
   m_Layer: 5
   m_Name: Caption
   m_TagString: Untagged
@@ -270,6 +271,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: chat
   literal: 0
+--- !u!114 &6583897446941537258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2549411846300611244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &3087566592045046595
 GameObject:
   m_ObjectHideFlags: 0
@@ -1068,6 +1097,7 @@ GameObject:
   - component: {fileID: 2788186374391119932}
   - component: {fileID: 7524388985191089155}
   - component: {fileID: 3292870452134985360}
+  - component: {fileID: 1371045093320481224}
   m_Layer: 5
   m_Name: Placeholder
   m_TagString: Untagged
@@ -1230,6 +1260,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: "Say to everyone\u2026"
   literal: 0
+--- !u!114 &1371045093320481224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6314062755801088201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6426082337793931924
 GameObject:
   m_ObjectHideFlags: 0
@@ -2110,6 +2168,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6250060076015435802, guid: e77636d035fd5de4bb0397e6855b0fa0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6552088382496125121}
+    - targetCorrespondingSourceObject: {fileID: 6250060076015435802, guid: e77636d035fd5de4bb0397e6855b0fa0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3213797870315936944}
   m_SourcePrefab: {fileID: 100100000, guid: e77636d035fd5de4bb0397e6855b0fa0, type: 3}
 --- !u!1 &610787640741512201 stripped
 GameObject:
@@ -2135,6 +2196,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
   source: Wheel
   literal: 0
+--- !u!114 &3213797870315936944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5805594360039471518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!224 &8472356673618962521 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8340361156751151581, guid: e77636d035fd5de4bb0397e6855b0fa0, type: 3}

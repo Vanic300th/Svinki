@@ -66,9 +66,35 @@ public sealed class HowToPlay : MonoBehaviour
 
     public void SelectPage(int index)
     {
-        Page = Mathf.Clamp(index, 0, pages.Length - 1);
+        index = Mathf.Clamp(index, 0, pages.Length - 1);
+        Page = Shown(index) ? index : LobbyPage;
         for (int i = 0; i < pages.Length; i++) if (pages[i].activeSelf != (i == Page)) pages[i].SetActive(i == Page);
-        for (int i = 0; i < tabs.Length; i++) ProjectSvinChoice.Mark(tabs[i], i == Page);
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            ScreenView.Show(tabs[i].gameObject, Shown(i));
+            ProjectSvinChoice.Mark(tabs[i], i == Page);
+        }
+    }
+
+    private bool Shown(int page) => lobby == null || page == LobbyPage ||
+        lobby.Offers(page == ModelPage ? SessionGameMode.BecomeAModel : SessionGameMode.GrandpasFridge);
+
+    private int ShownPage(int number)
+    {
+        for (int i = 0; i < pages.Length; i++)
+            if (Shown(i) && --number == 0) return i;
+        return Page;
+    }
+
+    private int NextShown(int step)
+    {
+        int page = Page;
+        for (int i = 0; i < pages.Length; i++)
+        {
+            page = (page + step + pages.Length) % pages.Length;
+            if (Shown(page)) return page;
+        }
+        return Page;
     }
 
     public void Continue() { acknowledged = true; var action = pending; Close(); action?.Invoke(); }
@@ -87,11 +113,11 @@ public sealed class HowToPlay : MonoBehaviour
         {
             if (keys.escapeKey.wasPressedThisFrame) { WindowInput.ConsumeEscape(); Close(); }
             else if (keys.f1Key.wasPressedThisFrame) Close();
-            else if (keys.rightArrowKey.wasPressedThisFrame) SelectPage((Page + 1) % pages.Length);
-            else if (keys.leftArrowKey.wasPressedThisFrame) SelectPage((Page + pages.Length - 1) % pages.Length);
-            else if (keys.digit1Key.wasPressedThisFrame) SelectPage(LobbyPage);
-            else if (keys.digit2Key.wasPressedThisFrame) SelectPage(ModelPage);
-            else if (keys.digit3Key.wasPressedThisFrame) SelectPage(GrandpaPage);
+            else if (keys.rightArrowKey.wasPressedThisFrame) SelectPage(NextShown(1));
+            else if (keys.leftArrowKey.wasPressedThisFrame) SelectPage(NextShown(-1));
+            else if (keys.digit1Key.wasPressedThisFrame) SelectPage(ShownPage(1));
+            else if (keys.digit2Key.wasPressedThisFrame) SelectPage(ShownPage(2));
+            else if (keys.digit3Key.wasPressedThisFrame) SelectPage(ShownPage(3));
         }
         else if (keys.f1Key.wasPressedThisFrame && !PhotoAlbum.BlocksInput && !PlayerChat.BlocksInput && !EmoteWheel.BlocksInput && !lobby.InventoryOpen && !lobby.CargoOpen) Show();
     }

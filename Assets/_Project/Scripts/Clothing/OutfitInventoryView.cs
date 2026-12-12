@@ -72,11 +72,10 @@ public sealed class OutfitInventoryView : MonoBehaviour
             customPictures[index].sprite = clothing.InventoryIcon;
             customPictures[index].gameObject.SetActive(true); emptySlots[index].gameObject.SetActive(false); return;
         }
-        if (iconRenderer == null) iconRenderer = new ClothingIconRenderer(lobby.transform);
+        if (iconRenderer == null) iconRenderer = lobby.GetComponentInChildren<ClothingIconRenderer>(true);
         bool rendered = pictures[index].texture is RenderTexture target && iconRenderer.Render(clothing, target);
         pictures[index].gameObject.SetActive(rendered); emptySlots[index].gameObject.SetActive(!rendered);
     }
-    private void OnDestroy() => iconRenderer?.Dispose();
     public void SetOpen(bool value)
     {
         if (lobby == null) return;

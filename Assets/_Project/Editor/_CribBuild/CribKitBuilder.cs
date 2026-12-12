@@ -170,7 +170,6 @@ public static partial class CribKitBuilder
         asset.headingFont = asset.brandFont = font("Unbounded-ExtraBold SDF");
         asset.logoFont = font("Unbounded-Black Logo SDF");
         asset.worldHeadingFont = pink.worldHeadingFont;
-        asset.buttonScale = 1; asset.buttonTextScale = 1;
         asset.background = Rgb(12, 9, 30); asset.backgroundOpacity = .8f;
         asset.panel = Rgb(30, 26, 54); asset.panelOpacity = .91f;
         asset.button = new Color(1, 1, 1, .022f);

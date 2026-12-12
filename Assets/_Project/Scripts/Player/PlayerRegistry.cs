@@ -5,16 +5,8 @@ using UnityEngine.SceneManagement;
 public static class PlayerRegistry
 {
     private static readonly List<PlayerAvatar> players = new List<PlayerAvatar>();
-    private static float nextFallbackTry;
 
-    public static IReadOnlyList<PlayerAvatar> Players
-    {
-        get
-        {
-            if (players.Count == 0) TryFallback();
-            return players;
-        }
-    }
+    public static IReadOnlyList<PlayerAvatar> Players => players;
 
     public static void Register(PlayerAvatar player)
     {
@@ -60,23 +52,9 @@ public static class PlayerRegistry
         return null;
     }
 
-    private static void TryFallback()
-    {
-        if (!Application.isPlaying || Time.unscaledTime < nextFallbackTry) return;
-        nextFallbackTry = Time.unscaledTime + 1f;
-
-        GrayboxPlayerController controller = Object.FindAnyObjectByType<GrayboxPlayerController>();
-        if (controller == null || controller.GetComponent<PlayerAvatar>() != null) return;
-        if (controller.GetComponent<NetworkPlayer>() != null) return;
-        controller.gameObject.AddComponent<PlayerAvatar>();
-        Debug.LogWarning("[Player] На игроке не было PlayerAvatar — добавил на время игры. " +
-                         "Добавь его в сцену насовсем (Tools > Mannequin > Place Thief делает это сам).", controller);
-    }
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         players.Clear();
-        nextFallbackTry = 0f;
     }
 }

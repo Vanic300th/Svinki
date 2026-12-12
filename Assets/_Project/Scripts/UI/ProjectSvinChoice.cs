@@ -19,7 +19,7 @@ public sealed class ProjectSvinChoice : MonoBehaviour
     public static void Mark(Selectable control, bool selected)
     {
         if (control.TryGetComponent(out ProjectSvinChoice choice)) choice.Select(selected);
-        else if (control.targetGraphic != null) control.targetGraphic.color = ProjectSvinSkin.Selection(selected);
+        else if (control.targetGraphic != null) control.targetGraphic.color = ProjectSvinTheme.Current.Selection(selected);
     }
 
     private void Awake() => Show();

@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 
 [DefaultExecutionOrder(205)]
 public sealed class FlashlightController : MonoBehaviour
@@ -11,7 +10,7 @@ public sealed class FlashlightController : MonoBehaviour
 
     private static FlashlightController local;
     private Camera view;
-    private Flashlight torch;
+    [SerializeField] private Flashlight torch;
     private bool isOn;
     private GrayboxPlayerController motor;
     private PigCapture capture;
@@ -47,7 +46,6 @@ public sealed class FlashlightController : MonoBehaviour
         UpdateHud();
         if (view == null) return;
         FindLocalPig();
-        if (torch == null) torch = CreateTorch();
         if (torch == null) return;
         float speed = motor != null ? motor.MotionSpeed : 0f;
         stride += Time.deltaTime * Mathf.Lerp(3f, 11f, Mathf.Clamp01(speed / 10f));
@@ -88,35 +86,6 @@ public sealed class FlashlightController : MonoBehaviour
             ball = player.GetComponent<PlayerBallForm>();
             break;
         }
-    }
-
-    private Flashlight CreateTorch()
-    {
-        Flashlight prefab = FlashlightTuning.Current.model;
-        if (prefab == null) return null;
-        Flashlight made = Instantiate(prefab, transform, false);
-        made.name = "First Person Flashlight";
-        made.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-        int layer = Mathf.Max(0, LayerMask.NameToLayer("FirstPersonBody"));
-        foreach (Transform part in made.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = layer;
-        foreach (Renderer part in made.GetComponentsInChildren<Renderer>(true)) part.shadowCastingMode = ShadowCastingMode.Off;
-        made.gameObject.SetActive(false);
-        return made;
-    }
-
-    public static Transform CreateModel(Transform parent, string name)
-    {
-        Flashlight prefab = FlashlightTuning.Current.model;
-        if (prefab == null)
-        {
-            var empty = new GameObject(name).transform;
-            empty.SetParent(parent, false);
-            return empty;
-        }
-        Flashlight made = Instantiate(prefab, parent, false);
-        made.name = name;
-        made.Show(true, false);
-        return made.transform;
     }
 
     private void Update()

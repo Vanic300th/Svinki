@@ -20,9 +20,9 @@ MonoBehaviour:
   logoFont: {fileID: 11400000, guid: 46fc8cc7dbbc7441b986597910990dca, type: 2}
   inputFont: {fileID: 11400000, guid: e89b758f02f624833900d32a6d9be2e2, type: 2}
   brandFont: {fileID: 11400000, guid: 25cfe0467014849dfb9087f2d732f824, type: 2}
+  strongFont: {fileID: 0}
+  displayFont: {fileID: 0}
   worldHeadingFont: {fileID: 12800000, guid: 134ce7760a05c4d1fb19af651217691f, type: 3}
-  buttonScale: 0.92
-  buttonTextScale: 0.9
   background: {r: 0.14117648, g: 0.09803922, b: 0.12941177, a: 1}
   panel: {r: 0.28235295, g: 0.19215687, b: 0.23529412, a: 1}
   button: {r: 0.45882353, g: 0.25882354, b: 0.3254902, a: 1}
@@ -35,6 +35,26 @@ MonoBehaviour:
   selected: {r: 0.62352943, g: 0.36078432, b: 0.46666667, a: 1}
   backgroundOpacity: 0.8
   panelOpacity: 0.97
+  heading: {r: 1, g: 1, b: 1, a: 1}
+  ink: {r: 0.11372549, g: 0.09803922, b: 0.20392157, a: 1}
+  lip: {r: 0.03, g: 0.02, b: 0.08, a: 0.45}
+  primaryLip: {r: 0.12156863, g: 0.68235296, b: 0.5176471, a: 1}
+  line: {r: 1, g: 1, b: 1, a: 0.13}
+  row: {r: 1, g: 1, b: 1, a: 0.07}
+  raised: {r: 0.15294118, g: 0.13725491, b: 0.2901961, a: 1}
+  well: {r: 0.03, g: 0.02, b: 0.09, a: 0.5}
+  iconTile: {r: 1, g: 1, b: 1, a: 0.12}
+  key: {r: 0.9372549, g: 0.92941177, b: 0.9764706, a: 1}
+  keyLip: {r: 0.5411765, g: 0.5176471, b: 0.6666667, a: 1}
+  accentSoft: {r: 0.32, g: 0.95, b: 0.75, a: 0.13}
+  secondary: {r: 0.7176471, g: 0.6431373, b: 1, a: 1}
+  good: {r: 0.41960785, g: 0.8901961, b: 0.56078434, a: 1}
+  danger: {r: 1, g: 0.41960785, b: 0.5058824, a: 1}
+  gold: {r: 1, g: 0.8156863, b: 0.3529412, a: 1}
+  shade: {r: 0.05, g: 0.035, b: 0.12, a: 0.6}
+  knob: {r: 1, g: 1, b: 1, a: 1}
+  mapFloor: {r: 1, g: 1, b: 1, a: 0.022}
+  mapWall: {r: 1, g: 1, b: 1, a: 0.3}
   inGamePanelOpacity: 0.38
   inGameButtonOpacity: 0.55
   inGameTrackOpacity: 0.22

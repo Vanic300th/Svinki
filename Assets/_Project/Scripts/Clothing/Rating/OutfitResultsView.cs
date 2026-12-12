@@ -99,7 +99,7 @@ public sealed class OutfitResultsView : MonoBehaviour
             metrics[i].fill.anchorMax = new Vector2(measures[i] / 100f, 1);
             GameLanguage.Set(metrics[i].value, measures[i] + "%");
         }
-        for (int i = 0; i < players.Length; i++) players[i].targetGraphic.color = ProjectSvinSkin.Selection(i == index);
+        for (int i = 0; i < players.Length; i++) players[i].targetGraphic.color = ProjectSvinTheme.Current.Selection(i == index);
         ClearModel();
         model = PresentedPig.Build(entry, studio.transform, studioLayer, "Presented outfit", "Presented ghost pig");
         if (model == null) return;

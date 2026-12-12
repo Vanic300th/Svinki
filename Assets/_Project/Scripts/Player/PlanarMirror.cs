@@ -13,8 +13,8 @@ public sealed class PlanarMirror : MonoBehaviour
     [SerializeField, Range(0.25f, 1f)] private float resolutionScale = 0.85f;
     [SerializeField, Range(512, 2048)] private int maximumResolution = 1536;
     [SerializeField, Min(0f)] private float clipPlaneOffset = 0.03f;
+    [SerializeField] private Camera reflectionCamera;
 
-    private Camera reflectionCamera;
     private RenderTexture reflectionTexture;
     private MaterialPropertyBlock surfaceProperties;
     private bool previousCulling;
@@ -32,27 +32,19 @@ public sealed class PlanarMirror : MonoBehaviour
 
     private void Initialize()
     {
-        if (Application.isBatchMode || mirrorSurface == null || reflectionCamera != null) return;
+        if (Application.isBatchMode || mirrorSurface == null || surfaceProperties != null) return;
         if (sourceCamera == null) sourceCamera = Camera.main;
         if (sourceCamera == null) return;
 
-        GameObject cameraObject = new GameObject("Mirror Reflection Camera");
-        cameraObject.transform.SetParent(transform, false);
-        reflectionCamera = cameraObject.AddComponent<Camera>();
         reflectionCamera.enabled = false;
-        var data = cameraObject.AddComponent<UniversalAdditionalCameraData>();
-        data.renderPostProcessing = false;
-        data.requiresColorOption = CameraOverrideOption.Off;
-        data.requiresDepthOption = CameraOverrideOption.Off;
-
         surfaceProperties = new MaterialPropertyBlock();
         mirrorSurface.GetPropertyBlock(surfaceProperties);
     }
 
     private void LateUpdate()
     {
-        if (reflectionCamera == null) Initialize();
-        if (reflectionCamera == null || sourceCamera == null) return;
+        if (surfaceProperties == null) Initialize();
+        if (surfaceProperties == null || sourceCamera == null) return;
         reflectionCamera.enabled = sourceCamera.isActiveAndEnabled &&
             PrepareReflection(sourceCamera, sourceCamera.pixelWidth, sourceCamera.pixelHeight);
     }
@@ -134,7 +126,7 @@ public sealed class PlanarMirror : MonoBehaviour
             {
                 if (!mirror.isActiveAndEnabled) continue;
                 mirror.Initialize();
-                if (mirror.reflectionCamera == null) continue;
+                if (mirror.surfaceProperties == null) continue;
                 scope.mirrors.Add(mirror);
                 mirror.reflectionCamera.enabled = false;
                 if (!mirror.PrepareReflection(camera, width, height)) continue;
@@ -221,8 +213,7 @@ public sealed class PlanarMirror : MonoBehaviour
         if (reflectionCamera != null)
         {
             reflectionCamera.enabled = false;
-            Release(reflectionCamera.gameObject);
-            reflectionCamera = null;
+            reflectionCamera.targetTexture = null;
         }
         if (reflectionTexture != null)
         {

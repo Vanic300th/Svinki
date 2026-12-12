@@ -26,6 +26,7 @@ public sealed partial class PhotoAlbum : MonoBehaviour
     [SerializeField, Tooltip("Shown while the photo camera is in hand.")] private GameObject viewfinder;
     [SerializeField, Tooltip("Frame resized to what the photo will contain.")] private RectTransform finderFrame;
     [SerializeField] private TMP_Text hint;
+    [SerializeField] private Camera captureCamera;
     private UnityEngine.SceneManagement.Scene roundScene;
     private int selected;
     private CursorLockMode oldLock;
@@ -59,15 +60,13 @@ public sealed partial class PhotoAlbum : MonoBehaviour
 
     public void Capture(Camera source, Transform heldModel)
     {
-        var go = new GameObject("Photo capture camera");
-        var camera = go.AddComponent<Camera>();
+        var camera = captureCamera;
         camera.CopyFrom(source);
         camera.enabled = false;
         camera.transform.SetPositionAndRotation(source.transform.position, source.transform.rotation);
         camera.aspect = 1.5f;
         camera.fieldOfView = PlayerPhotoCamera.PhotoFieldOfView;
-        var data = go.AddComponent<UniversalAdditionalCameraData>();
-        data.renderPostProcessing = source.GetUniversalAdditionalCameraData().renderPostProcessing;
+        camera.GetUniversalAdditionalCameraData().renderPostProcessing = source.GetUniversalAdditionalCameraData().renderPostProcessing;
         var target = RenderTexture.GetTemporary(PhotoWidth, PhotoHeight, 24, RenderTextureFormat.ARGB32);
         var previous = RenderTexture.active;
         bool shown = heldModel != null && heldModel.gameObject.activeSelf;
@@ -102,7 +101,6 @@ public sealed partial class PhotoAlbum : MonoBehaviour
             if (image != null) Destroy(image);
             RenderTexture.active = previous;
             RenderTexture.ReleaseTemporary(target);
-            Destroy(go);
         }
     }
 

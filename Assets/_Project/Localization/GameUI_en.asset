@@ -3131,24 +3131,12 @@ MonoBehaviour:
     m_Localized: "No saved photos yet. K \u2014 camera \xB7 LMB \u2014 shutter"
     m_Metadata:
       m_Items: []
-  - m_Id: 19892989175259136
-    m_Localized: Unsupported audio URL
-    m_Metadata:
-      m_Items: []
   - m_Id: 19892989204619264
     m_Localized: Queue or player track limit reached
     m_Metadata:
       m_Items: []
-  - m_Id: 19892989204619265
-    m_Localized: "Checking music source\u2026"
-    m_Metadata:
-      m_Items: []
   - m_Id: 19892989204619266
     m_Localized: Track unavailable
-    m_Metadata:
-      m_Items: []
-  - m_Id: 19892989204619267
-    m_Localized: Unsupported catalog stream
     m_Metadata:
       m_Items: []
   - m_Id: 19892989204619268
@@ -4135,10 +4123,6 @@ MonoBehaviour:
     m_Localized: music from Audius
     m_Metadata:
       m_Items: []
-  - m_Id: 21653490867625987
-    m_Localized: 'for streams: CC BY only'
-    m_Metadata:
-      m_Items: []
   - m_Id: 21653490867625988
     m_Localized: Not found? Find it on YouTube and paste the link into the TV.
     m_Metadata:
@@ -4151,16 +4135,8 @@ MonoBehaviour:
     m_Localized: Nothing found. Try another word.
     m_Metadata:
       m_Items: []
-  - m_Id: 21653490867625991
-    m_Localized: No free music for streams found. Try another word.
-    m_Metadata:
-      m_Items: []
   - m_Id: 21653490867625992
     m_Localized: Track unavailable, paid or longer than 12 minutes
-    m_Metadata:
-      m_Items: []
-  - m_Id: 21653490867625993
-    m_Localized: Music service unavailable. Try again later.
     m_Metadata:
       m_Items: []
   - m_Id: 21653490867625994
@@ -4169,10 +4145,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 21653490867625995
     m_Localized: Use an Audius or ccMixter link, or a direct link to an audio file
-    m_Metadata:
-      m_Items: []
-  - m_Id: 21653490867625996
-    m_Localized: 'Muted for you: streamer music is on'
     m_Metadata:
       m_Items: []
   - m_Id: 21653491953950720

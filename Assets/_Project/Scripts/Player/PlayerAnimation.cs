@@ -8,9 +8,6 @@ public sealed class PlayerAnimation : MonoBehaviour
     private GrayboxPlayerController motor;
     private NetworkPlayer network;
     private PigAppearance pig;
-    private Transform torch;
-    private Transform[] torchParts;
-    private int torchLayer = -1;
     private readonly Dictionary<Transform, Pose> rest = new Dictionary<Transform, Pose>();
     private float torchWeight;
     private static readonly int Speed = Animator.StringToHash("Speed");
@@ -50,28 +47,6 @@ public sealed class PlayerAnimation : MonoBehaviour
         bool lit = !local && network.FlashlightOn;
         torchWeight = Mathf.MoveTowards(torchWeight, lit ? 1 : 0, Time.deltaTime * 5);
         if (animator.layerCount > 1) animator.SetLayerWeight(1, torchWeight);
-        if (pig != null) return;
-        if (torch == null)
-        {
-            Transform hand = FindBone(animator, HumanBodyBones.LeftHand);
-            if (hand != null)
-            {
-                torch = FlashlightController.CreateModel(hand, "Held Flashlight");
-                torch.localPosition = new Vector3(0, .03f, .02f);
-                torch.localRotation = Quaternion.Euler(279.61f, 197.28f, 335.15f);
-                torchParts = torch.GetComponentsInChildren<Transform>(true);
-            }
-        }
-        if (torch != null)
-        {
-            int layer = local ? LayerMask.NameToLayer("LocalPlayerMirror") : 0;
-            if (layer < 0) layer = 0;
-            if (layer != torchLayer)
-            {
-                foreach (Transform t in torchParts) t.gameObject.layer = layer;
-                torchLayer = layer;
-            }
-        }
     }
 
     public static Transform FindBone(Animator rig, HumanBodyBones bone)
