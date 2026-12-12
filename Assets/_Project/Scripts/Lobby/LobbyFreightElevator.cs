@@ -21,6 +21,13 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
     [SerializeField] private Light cabinLight;
     [SerializeField] private TMP_Text sign;
     [SerializeField] private string destinationTitle = "FACTORY RUN";
+    [Header("Greeter pig (departure lift only)")]
+    [SerializeField, Tooltip("Where the pig that invites players into the lift stands, in the lift's own space (the doors open towards -Z).")]
+    private Vector3 greeterPosition = new Vector3(3.55f, 0f, -2.9f);
+    [SerializeField, Tooltip("Which way the greeter faces, in the lift's own space: towards the room and a little towards the doors.")]
+    private Vector3 greeterFacing = new Vector3(-0.6f, 0f, -1f);
+    [SerializeField, Tooltip("Look of the greeter pig, as a saved appearance code.")]
+    private long greeterAppearance;
     private readonly SyncVar<LobbyLiftState> state = new SyncVar<LobbyLiftState>();
     private LobbyLiftState offlineState;
     private Vector3 leftOpen, rightOpen;
@@ -41,6 +48,18 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
         hasGameSelector = GetComponentInChildren<LobbyGameSelector>(true) != null;
         if (leftDoor != null) leftOpen = leftDoor.localPosition;
         if (rightDoor != null) rightOpen = rightDoor.localPosition;
+        if (hasGameSelector) BuildGreeter();
+    }
+
+    private void BuildGreeter()
+    {
+        var holder = new GameObject("Lift greeter");
+        holder.layer = gameObject.layer;
+        holder.transform.SetParent(transform, false);
+        holder.transform.localPosition = greeterPosition;
+        Vector3 facing = greeterFacing.sqrMagnitude > 0.001f ? greeterFacing.normalized : Vector3.back;
+        holder.transform.localRotation = Quaternion.LookRotation(facing, Vector3.up);
+        holder.AddComponent<LobbyGreeterPig>().Build(greeterAppearance);
     }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => Departure = null;
