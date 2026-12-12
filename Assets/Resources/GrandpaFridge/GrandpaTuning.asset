@@ -110,6 +110,26 @@ MonoBehaviour:
   carrySendInterval: 0.05
   carryFollowSharpness: 18
   carryLagCompensation: 0.1
+  carryDragShare: 6
+  carryEasyStrength: 3
+  carryLoadedSpeed: 0.75
+  carryDraggingSpeed: 0.3
+  carryFurnitureLift: 0.55
+  carryEasySpring: 130
+  carryEasyDamping: 15
+  carryEasyAcceleration: 75
+  carryNearest: 1.05
+  carryFurnitureNearest: 1.35
+  carryFarthest: 2
+  carryLookUp: 50
+  carryLookDown: 55
+  carryLookDrop: 0.14
+  carryMouthReach: 0.28
+  carryMouthDrop: 0.2
+  carryLookSlipDistance: 1.7
+  carrySwayPerMetre: 45
+  carrySwayMost: 20
+  carryGrabReach: 2.8
   chewLoudness: 5
   chewInterval: 0.8
   chewCrouchShare: 0.5

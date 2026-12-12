@@ -44,6 +44,7 @@ public static class GrandpaHouseBuilder
     private const float HeavyDensity = 60f;
     private const float AvoidedMass = 8f;
     private const float FloorTolerance = 0.06f;
+    private const float PlacedTolerance = 0.01f;
     private const float SoftLoudness = 0.3f;
     private const string PieceMark = "_Part_";
     private const string PendulumMark = "_Pendulum";
@@ -104,8 +105,7 @@ public static class GrandpaHouseBuilder
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
         var layout = AssetDatabase.LoadAssetAtPath<TextAsset>(LayoutPath);
         if (layout == null) throw new InvalidOperationException("House layout is missing: " + LayoutPath);
-        string[][] rows = layout.text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0)
-            .Select(line => line.Split(';')).ToArray();
+        string[][] rows = Rows(layout);
         Dictionary<string, string> catalogue = Catalogue();
 
         string scenePath = SvinkiAssetPaths.GrandpaHouseScene;
@@ -175,15 +175,9 @@ public static class GrandpaHouseBuilder
                 if (GrandpaNeverStepsIn.Contains(row[2])) KeepGrandpaOut(instance);
                 if (IsLoose(row)) Loosen(instance, row[2], row[BehaviourColumn], levels.Values.Any(height => Mathf.Abs(height - Number(row[4])) < FloorTolerance));
                 if (rustling) bushes.Add(instance.transform);
-                if (IsLoose(row) && (row[BehaviourColumn][0] == HookBehaviour || row[BehaviourColumn][0] == NailBehaviour))
-                    swingers.Add(new KeyValuePair<Transform, HouseSwingKind>(instance.transform,
-                        row[BehaviourColumn][0] == HookBehaviour ? HouseSwingKind.Hook : HouseSwingKind.Nail));
+                Swingers(instance.transform, row, swingers);
                 foreach (Transform part in instance.GetComponentsInChildren<Transform>(true))
-                {
                     if (part.name.Contains(SpinMark)) spinning.Add(new KeyValuePair<Transform, Transform>(part, instance.transform));
-                    else if (part.name.Contains(SwingMark) && !IsLoose(row))
-                        swingers.Add(new KeyValuePair<Transform, HouseSwingKind>(part, HouseSwingKind.Hook));
-                }
                 if (row[2] == DaysSignAsset) DaysSign(instance);
                 pieces++;
             }
@@ -228,6 +222,82 @@ public static class GrandpaHouseBuilder
             if (opened) EditorSceneManager.CloseScene(house, true);
         }
     }
+
+    [MenuItem("Svinki/Grandpa's Fridge/Apply movement marks")]
+    public static void ApplyMarksMenu() => Debug.Log(ApplyMarks());
+
+    public static string ApplyMarks()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
+        var layout = AssetDatabase.LoadAssetAtPath<TextAsset>(LayoutPath);
+        if (layout == null) throw new InvalidOperationException("House layout is missing: " + LayoutPath);
+        string[][] rows = Rows(layout);
+        float[] floors = rows.Where(row => row[0] == "level").Select(row => Number(row[2])).ToArray();
+
+        string scenePath = SvinkiAssetPaths.GrandpaHouseScene;
+        Scene house = SceneManager.GetSceneByPath(scenePath);
+        bool opened = !house.IsValid() || !house.isLoaded;
+        if (opened) house = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+        else if (house.isDirty) throw new InvalidOperationException("Save or discard the house changes first.");
+        try
+        {
+            GameObject root = house.GetRootGameObjects().FirstOrDefault(candidate => candidate.name == RootName);
+            if (root == null) throw new InvalidOperationException("Build the house first: Svinki > Grandpa's Fridge > Build house.");
+            var swingers = new List<KeyValuePair<Transform, HouseSwingKind>>();
+            var missing = new SortedSet<string>();
+            int marked = 0;
+            foreach (string[] row in rows.Where(row => row[0] == "piece"))
+            {
+                Transform instance = Placed(root.transform, row);
+                if (instance == null)
+                {
+                    missing.Add(row[2]);
+                    continue;
+                }
+                Swingers(instance, row, swingers);
+                if (!IsLoose(row) || instance.TryGetComponent(out NavMeshModifier known) && known.ignoreFromBuild) continue;
+                foreach (Transform part in instance.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
+                Loosen(instance.gameObject, row[2], row[BehaviourColumn], floors.Any(height => Mathf.Abs(height - Number(row[4])) < FloorTolerance));
+                marked++;
+            }
+            Swinging(root, swingers);
+            EditorSceneManager.MarkSceneDirty(house);
+            EditorSceneManager.SaveScene(house);
+            return marked + " things marked, " + swingers.Count + " swinging" +
+                (missing.Count == 0 ? ". Prepare the house next." : ". NOT IN THE SCENE: " + string.Join(", ", missing));
+        }
+        finally
+        {
+            if (opened) EditorSceneManager.CloseScene(house, true);
+        }
+    }
+
+    private static Transform Placed(Transform root, string[] row)
+    {
+        IEnumerable<Transform> groups = new[] { root };
+        foreach (string step in row[1].Split('/'))
+            groups = groups.SelectMany(group => group.Cast<Transform>()).Where(child => child.name == step);
+        Vector3 point = Point(row, 3);
+        return groups.SelectMany(group => group.Cast<Transform>()).FirstOrDefault(piece => piece.name == row[2] &&
+            (piece.position - point).sqrMagnitude < PlacedTolerance * PlacedTolerance);
+    }
+
+    private static void Swingers(Transform instance, string[] row, List<KeyValuePair<Transform, HouseSwingKind>> found)
+    {
+        if (IsLoose(row))
+        {
+            char behaviour = row[BehaviourColumn][0];
+            if (behaviour == HookBehaviour) found.Add(new KeyValuePair<Transform, HouseSwingKind>(instance, HouseSwingKind.Hook));
+            else if (behaviour == NailBehaviour) found.Add(new KeyValuePair<Transform, HouseSwingKind>(instance, HouseSwingKind.Nail));
+            return;
+        }
+        foreach (Transform part in instance.GetComponentsInChildren<Transform>(true))
+            if (part.name.Contains(SwingMark)) found.Add(new KeyValuePair<Transform, HouseSwingKind>(part, HouseSwingKind.Hook));
+    }
+
+    private static string[][] Rows(TextAsset layout) => layout.text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0)
+        .Select(line => line.Split(';')).ToArray();
 
     private static Dictionary<string, string> Catalogue()
     {
@@ -471,7 +541,8 @@ public static class GrandpaHouseBuilder
 
     private static void Swinging(GameObject root, List<KeyValuePair<Transform, HouseSwingKind>> swingers)
     {
-        var swings = new SerializedObject(root.AddComponent<HouseSwings>());
+        if (!root.TryGetComponent(out HouseSwings holder)) holder = root.AddComponent<HouseSwings>();
+        var swings = new SerializedObject(holder);
         SerializedProperty items = swings.FindProperty("items");
         SerializedProperty kinds = swings.FindProperty("kinds");
         SerializedProperty pivots = swings.FindProperty("pivots");

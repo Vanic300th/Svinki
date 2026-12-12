@@ -5,7 +5,7 @@ using FishNet.Transporting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public sealed class HouseThings : NetworkBehaviour
+public sealed partial class HouseThings : NetworkBehaviour
 {
     private sealed class Walker
     {
@@ -39,6 +39,9 @@ public sealed class HouseThings : NetworkBehaviour
     private const int BurstPieces = 6;
     private const float BreakLift = 0.6f;
     private const float BreakSpin = 6f;
+    private const float LegReach = 0.1f;
+    private const float ToppleSpin = 0.36f;
+    private const float ToppleSeconds = 0.8f;
     private const float ToucherMemory = 5f;
     private const float SettleSeconds = 1f;
     private const float FollowSharpness = 15f;
@@ -52,6 +55,8 @@ public sealed class HouseThings : NetworkBehaviour
     private const float InsideSkins = 1.5f;
     private const float SupportWidth = 0.9f;
     private const float VelocityWindow = 0.15f;
+    private const float UnsettleSpeed = 0.3f;
+    private const float UnsettleInterval = 0.5f;
 
     [SerializeField] private HouseThing[] things = new HouseThing[0];
 
@@ -91,6 +96,7 @@ public sealed class HouseThings : NetworkBehaviour
     private float[] shoveAt;
     private float[] breakAt;
     private float[] touchedAt;
+    private float[] unsettleAt;
     private PlayerAvatar[] toucher;
     private Vector3[] wantedPosition;
     private Quaternion[] wantedRotation;
@@ -121,10 +127,12 @@ public sealed class HouseThings : NetworkBehaviour
         followed = new bool[count];
         byGrandpa = new bool[count];
         announced = new bool[count];
+        hauled = new bool[count];
         quietUntil = new float[count];
         shoveAt = new float[count];
         breakAt = new float[count];
         touchedAt = new float[count];
+        unsettleAt = new float[count];
         toucher = new PlayerAvatar[count];
         wantedPosition = new Vector3[count];
         wantedRotation = new Quaternion[count];
@@ -141,6 +149,7 @@ public sealed class HouseThings : NetworkBehaviour
             int core = thing.Core.Index;
             if (pieces[core] == null) pieces[core] = new List<int>();
             pieces[core].Add(i);
+            thing.FindLeg(LegReach);
         }
     }
 
@@ -173,12 +182,20 @@ public sealed class HouseThings : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (!Driving) return;
+        if (!Driving)
+        {
+            Carry(Time.fixedDeltaTime);
+            return;
+        }
         if (!simulating) Begin();
         foreach (Walker walker in walking) Push(walker);
+        Carry(Time.fixedDeltaTime);
         Watch();
         MakeWay(grandpa != null && grandpa.State == GrandpaState.Chase);
-        if (!Networked || Time.time < nextSend) return;
+        ClearHauled(grandpa != null && grandpa.Hunting);
+        if (!Networked) return;
+        SendCarried();
+        if (Time.time < nextSend) return;
         nextSend = Time.time + SendInterval;
         SendMoving();
     }
@@ -230,7 +247,8 @@ public sealed class HouseThings : NetworkBehaviour
             walkers[root] = walker;
             walking.Add(walker);
             foreach (HouseThing thing in things)
-                if (thing != null && thing.Weight == HouseThingWeight.Light && (!thing.Attached || thing.Core.Weight == HouseThingWeight.Light))
+                if (thing != null && (thing.Unsteady ||
+                    thing.Weight == HouseThingWeight.Light && (!thing.Attached || thing.Core.Weight == HouseThingWeight.Light)))
                     PassThrough(walker, thing);
         }
         walker.Seen = true;
@@ -247,9 +265,16 @@ public sealed class HouseThings : NetworkBehaviour
         }
     }
 
+    private void GiveWay(HouseThing whole)
+    {
+        GripOn(whole)?.GiveWay();
+        foreach (Walker walker in walking) PassThrough(walker, whole);
+    }
+
     private bool Sturdy(HouseThing thing)
     {
-        if (thing == null || thing.Weight != HouseThingWeight.Light || thing.Hung || thing.Piece && !thing.Attached) return false;
+        if (thing == null || thing.Weight != HouseThingWeight.Light && !thing.Unsteady || thing.Hung ||
+            thing.Piece && !thing.Attached) return false;
         HouseThing whole = thing.Attached && thing.Core != null ? thing.Core : thing;
         return whole.Mass >= tuning.thingSturdyMass;
     }
@@ -282,7 +307,7 @@ public sealed class HouseThings : NetworkBehaviour
         {
             Collider shape = below[i];
             Rigidbody owner = shape.attachedRigidbody;
-            if (owner == null || !byBody.TryGetValue(owner, out int index) || !Sturdy(things[index])) continue;
+            if (owner == null || !byBody.TryGetValue(owner, out int index) || !Sturdy(things[index]) || Holds(walker.Pig, index)) continue;
             bool underFeet = shape.bounds.max.y <= feet + StandTolerance;
             if (!underFeet && (barging || inside.Contains(shape))) continue;
             floorsNow.Add(shape);
@@ -374,7 +399,8 @@ public sealed class HouseThings : NetworkBehaviour
         for (int i = 0; i < count; i++)
         {
             Rigidbody body = touched[i].attachedRigidbody;
-            if (body == null || !byBody.TryGetValue(body, out int index) || stamps[index] == stamp || index == support) continue;
+            if (body == null || !byBody.TryGetValue(body, out int index) || stamps[index] == stamp || index == support ||
+                Holds(walker.Pig, index)) continue;
             stamps[index] = stamp;
             toucher[index] = walker.Pig;
             touchedAt[index] = Time.time;
@@ -383,6 +409,7 @@ public sealed class HouseThings : NetworkBehaviour
             if (ramming && thing.Breakable) Break(index, centre, walker.Pig, false);
             if (thing.Hung) continue;
             if (thing.Weight == HouseThingWeight.Light) Kick(thing, body, position, flat, speed, impact);
+            else if (walker.Pig == null && hauled[index]) Fling(body, position, flat, speed);
             else Shove(index, body, walker, position, flat, speed);
         }
     }
@@ -418,6 +445,7 @@ public sealed class HouseThings : NetworkBehaviour
         float needed = walker.Pig != null ? tuning.runSpeedThreshold * PigShoveSpeedShare : tuning.chaseSpeed * GrandpaShoveSpeedShare;
         if (speed < needed || Time.time < shoveAt[index]) return;
         shoveAt[index] = Time.time + ShoveCooldown;
+        Unsettle(index);
         Vector3 point = body.ClosestPointOnBounds(from + Vector3.up * ShoveHeight);
         body.WakeUp();
         body.AddForceAtPosition(flat / speed * (things[index].Mass * tuning.thingShoveSpeed), point, ForceMode.Impulse);
@@ -487,7 +515,22 @@ public sealed class HouseThings : NetworkBehaviour
         toucher[part] = toucher[core];
         touchedAt[part] = touchedAt[core];
         byGrandpa[part] = byGrandpa[core];
-        if (whole != null && !whole.isKinematic) whole.WakeUp();
+        if (whole == null || whole.isKinematic) return;
+        Unsettle(core);
+        whole.WakeUp();
+        if (!piece.Leg) return;
+        Topple(whole, centre, things[core].Bounds.min.y);
+        shoveAt[core] = Time.time + ToppleSeconds;
+    }
+
+    private static void Topple(Rigidbody body, Vector3 lost, float floor)
+    {
+        Vector3 toward = lost - body.worldCenterOfMass;
+        float height = body.worldCenterOfMass.y - floor;
+        toward.y = 0f;
+        toward = toward.normalized * ToppleSpin;
+        body.AddTorque(Vector3.Cross(Vector3.up, toward), ForceMode.VelocityChange);
+        body.AddForce(toward * height, ForceMode.VelocityChange);
     }
 
     private bool Loosen(int part, bool simulated)
@@ -504,6 +547,7 @@ public sealed class HouseThings : NetworkBehaviour
                         foreach (Collider near in things[other].Shapes)
                             if (shape.enabled && near.enabled) Physics.IgnoreCollision(shape, near, true);
         foreach (Walker walker in walking) PassThrough(walker, piece);
+        if (piece.Leg) GiveWay(piece.Core);
         return true;
     }
 
@@ -519,6 +563,7 @@ public sealed class HouseThings : NetworkBehaviour
             {
                 awake++;
                 moving[i] = true;
+                if (thing.Body.linearVelocity.sqrMagnitude >= UnsettleSpeed * UnsettleSpeed) Unsettle(i);
                 continue;
             }
             if (!moving[i]) continue;
@@ -526,6 +571,13 @@ public sealed class HouseThings : NetworkBehaviour
             Rested(i, thing);
         }
         MovingCount = awake;
+    }
+
+    private void Unsettle(int index)
+    {
+        if (Time.time < unsettleAt[index]) return;
+        unsettleAt[index] = Time.time + UnsettleInterval;
+        HouseFood.ForScene(gameObject.scene)?.LoosenOn(things[index]);
     }
 
     private void MakeWay(bool chase)
@@ -586,7 +638,7 @@ public sealed class HouseThings : NetworkBehaviour
         batch.Clear();
         for (int i = 0; i < things.Length; i++)
         {
-            if (!moving[i]) continue;
+            if (!moving[i] || Carried(i)) continue;
             batch.Add(i);
             announced[i] = true;
             if (batch.Count == PosesPerMessage) SendPoses();
@@ -670,6 +722,7 @@ public sealed class HouseThings : NetworkBehaviour
         for (int i = following.Count - 1; i >= 0; i--)
         {
             int index = following[i];
+            if (FollowCarried(index, deltaTime)) continue;
             Transform body = things[index].transform;
             Vector3 position = Vector3.Lerp(body.position, wantedPosition[index], share);
             Quaternion rotation = Quaternion.Slerp(body.rotation, wantedRotation[index], share);

@@ -9,24 +9,11 @@ public sealed class GrandpaFood : MonoBehaviour
     public const float Reach = 1.6f;
     public const float SmallestStandIn = 0.45f;
     private const float DroppedReach = 2f;
-    private const float HeldScale = 0.55f;
     private const float FloorGap = 0.01f;
     private const float TopShare = 0.8f;
-    private const float DropDistance = .9f;
-    private const float DefaultBodyRadius = .45f;
-    private const float BodyGap = .05f;
-    private const float DropStep = .1f;
-    private const float DropProbeHeight = .6f;
-    private const float WallGap = .2f;
-    private const float FootprintShare = .85f;
-    private const int FootprintRays = 8;
-    private const float SideProbeHeight = .15f;
-    private const float TopProbeHeight = .4f;
-    private const float LevelTolerance = .1f;
     private const float LeftoverProbeHeight = .3f;
     private const float ChewMemory = .3f;
     private static readonly List<GrandpaFood> items = new List<GrandpaFood>();
-    private static readonly float[] DropTurns = { 0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f };
 
     [SerializeField] private FoodDefinition definition;
     [Tooltip("Laid out only when at least this many pigs play the level.")]
@@ -41,14 +28,13 @@ public sealed class GrandpaFood : MonoBehaviour
     [SerializeField] private Bounds[] stageBounds = new Bounds[0];
     [SerializeField] private GameObject standIn;
     [SerializeField] private GameObject leftover;
-    [Tooltip("Big dishes hang on this spring while pigs carry them. Empty for food held in the hands.")]
+    [Tooltip("The dish hangs on this spring while pigs carry it on the beam.")]
     [SerializeField] private SpringCarry carry;
 
     private HouseFood registry;
     private int index = -1;
     private Vector3 home;
     private Quaternion homeRotation = Quaternion.identity;
-    private PlayerAvatar holder;
     private readonly Dictionary<PlayerAvatar, Chewer> chewers = new Dictionary<PlayerAvatar, Chewer>();
 
     private struct Chewer
@@ -57,15 +43,14 @@ public sealed class GrandpaFood : MonoBehaviour
         public float Next;
     }
 
-    private bool Built => definition != null && view != null && pickup != null && leftover != null &&
+    private bool Built => definition != null && view != null && pickup != null && leftover != null && carry != null &&
         stageModels.Length == StageCount && stageBounds.Length == StageCount;
 
-    public PlayerAvatar Holder => carry != null ? carry.Leader : holder;
+    public PlayerAvatar Holder => carry != null ? carry.Leader : null;
     public SpringCarry Carry => carry;
-    public bool OnSpring => carry != null;
-    public int CarrierCount => carry != null ? carry.Carriers.Count : holder != null ? 1 : 0;
-    public bool Dragged => carry != null && carry.Carriers.Count > 0 && !carry.Lifted;
-    public float Effort => carry != null ? 1f / Mathf.Max(1f, carry.Strength) : 1f;
+    public bool Big => definition != null && definition.Heavy;
+    public int CarrierCount => carry != null ? carry.Carriers.Count : 0;
+    public bool Dragged => carry != null && carry.Grip.Dragged;
     public int Id => index;
     public FoodDefinition Definition => definition;
     public int FromPigs => Mathf.Max(1, fromPigs);
@@ -75,7 +60,7 @@ public sealed class GrandpaFood : MonoBehaviour
     public bool Moved => registry != null && registry.State(index).Moved;
     public string DisplayName => definition != null ? definition.DisplayName : name;
     public FoodSpill Spill => definition != null ? definition.Spill : FoodSpill.None;
-    public bool CanSpill => carry == null && !IsEaten && Spill != FoodSpill.None;
+    public bool CanSpill => !Big && !IsEaten && Spill != FoodSpill.None;
     public float Share => Mathf.Clamp01((float)(StageCount - Stage) / StageCount);
 
     public bool Present
@@ -97,17 +82,15 @@ public sealed class GrandpaFood : MonoBehaviour
 
     public static GrandpaFood HeldBy(PlayerAvatar player)
     {
-        if (player == null) return null;
-        foreach (var item in items)
-            if (item.IsHeldBy(player) && !item.IsEaten) return item;
-        return null;
+        SpringGrip grip = SpringGrip.Of(player);
+        return grip != null && grip.Load != null && grip.Load.TryGetComponent(out GrandpaFood item) && !item.IsEaten ? item : null;
     }
 
-    public bool IsHeldBy(PlayerAvatar player) => player != null && (carry != null ? carry.Carries(player) : holder == player);
+    public bool IsHeldBy(PlayerAvatar player) => carry != null && carry.Carries(player);
 
     public bool Lost(PlayerAvatar player) => carry != null && carry.Lost(player);
 
-    public bool LiftsAlone(PlayerAvatar pig) => carry == null || PigClassPreset.For(pig).HeavyCarrySpeed >= SpringCarry.LiftStrength;
+    public bool LiftsAlone(PlayerAvatar pig) => !Big || PigClassPreset.For(pig).HeavyCarrySpeed >= SpringGrip.LiftStrength;
 
     public string Portions(bool russian)
     {
@@ -192,77 +175,47 @@ public sealed class GrandpaFood : MonoBehaviour
         Quaternion rotation = homeRotation;
         bool present = state.Moved || registry == null || registry.Pose(index, ref position, ref rotation);
         if (view.gameObject.activeSelf != present) view.gameObject.SetActive(present);
-        pickup.enabled = (carry != null || holder == null) && !eaten && present;
-        if (holder != null) return;
+        pickup.enabled = !eaten && present;
         view.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         view.localScale = Vector3.one;
-        if (carry != null && carry.Driven) return;
+        if (carry.Driven) return;
         transform.SetPositionAndRotation(state.Moved ? state.Position : position,
             state.Moved ? Quaternion.Euler(0f, state.Yaw, 0f) : rotation);
     }
 
     private void LateUpdate()
     {
-        if (!Built || carry != null || holder == null || IsEaten) return;
-        if (holder.IsLocal && holder.TryGetView(out var eye))
-            view.SetPositionAndRotation(eye.Eye + eye.Rotation * new Vector3(.29f, -.24f, .65f), eye.Rotation);
-        else if (holder.TryGetComponent<NetworkPlayer>(out var player))
-            view.SetPositionAndRotation(player.EyePosition + holder.transform.rotation * new Vector3(.33f, -.42f, .28f),
-                holder.transform.rotation);
-        view.localScale = Vector3.one * HeldScale;
+        if (carry == null || Big) return;
+        foreach (PlayerAvatar pig in carry.Carriers) carry.Grip.BringToMouth(pig, Eats(pig));
     }
 
     internal void Take(PlayerAvatar player)
     {
-        if (player == null) return;
+        if (player == null || carry == null) return;
         if (registry != null) registry.Unmark(index);
-        if (carry != null)
-        {
-            carry.Join(player);
-            return;
-        }
-        holder = player;
-        Refresh();
+        carry.Join(player);
     }
 
     internal void Release(PlayerAvatar player)
     {
-        if (player == null) return;
-        if (carry != null)
-        {
-            carry.Leave(player);
-            return;
-        }
-        if (holder != player) return;
-        holder = null;
-        Refresh();
+        if (player != null && carry != null) carry.Leave(player);
     }
 
     internal void ReleaseAll()
     {
-        if (carry != null)
-        {
-            carry.LeaveAll();
-            return;
-        }
-        if (holder == null) return;
-        holder = null;
-        Refresh();
+        if (carry != null) carry.LeaveAll();
     }
 
     internal bool TryDrop(PlayerAvatar player)
     {
-        if (player == null || !IsHeldBy(player)) return false;
-        if (carry != null)
-        {
-            carry.Leave(player);
-            return true;
-        }
-        if (!FloorAhead(player, out Vector3 floor)) return false;
-        holder = null;
-        if (registry != null) registry.Place(index, floor);
-        Refresh();
+        if (!IsHeldBy(player)) return false;
+        carry.Leave(player);
         return true;
+    }
+
+    internal void LoosenIn(Bounds area)
+    {
+        if (carry != null && !IsEaten && Present && area.Contains(transform.position)) carry.Loosen();
     }
 
     public bool SpillFits(PlayerAvatar pig)
@@ -276,7 +229,7 @@ public sealed class GrandpaFood : MonoBehaviour
         if (registry == null || player == null || !CanSpill || !IsHeldBy(player)) return false;
         HouseTraps traps = HouseTraps.ForScene(gameObject.scene);
         if (traps == null || !traps.Lay(Spill, player, Share, out Vector3 floor)) return false;
-        holder = null;
+        carry.Freeze();
         registry.Empty(index, floor, player.transform.eulerAngles.y);
         Refresh();
         return true;
@@ -285,7 +238,7 @@ public sealed class GrandpaFood : MonoBehaviour
     internal bool EatStage(PlayerAvatar eater)
     {
         if (registry == null || !registry.EatStage(index, eater)) return false;
-        if (carry != null) LayLeftover();
+        LayLeftover();
         return true;
     }
 
@@ -319,12 +272,9 @@ public sealed class GrandpaFood : MonoBehaviour
     public int Eaters(List<PlayerAvatar> into)
     {
         into.Clear();
-        if (carry != null)
-        {
-            foreach (PlayerAvatar pig in carry.Carriers)
-                if (Eats(pig)) into.Add(pig);
-        }
-        else if (Eats(holder)) into.Add(holder);
+        if (carry == null) return 0;
+        foreach (PlayerAvatar pig in carry.Carriers)
+            if (Eats(pig)) into.Add(pig);
         return into.Count;
     }
 
@@ -346,7 +296,7 @@ public sealed class GrandpaFood : MonoBehaviour
 
     private void Rested()
     {
-        if (registry == null || carry == null || carry.Body == null) return;
+        if (registry == null || carry.Body == null) return;
         registry.Rest(index, carry.Body.position, carry.Body.rotation.eulerAngles.y);
     }
 
@@ -360,89 +310,10 @@ public sealed class GrandpaFood : MonoBehaviour
         registry.Rest(index, floor, transform.eulerAngles.y);
     }
 
-    private bool FloorAhead(PlayerAvatar player, out Vector3 floor)
-    {
-        var physics = gameObject.scene.GetPhysicsScene();
-        Vector3 start = player.Position + Vector3.up * DropProbeHeight;
-        Vector3 forward = player.transform.forward;
-        float radius = IsEaten ? definition.LeftoverRadius : definition.Radius;
-        float nearest = BodyRadius(player) + BodyGap;
-        float distance = Mathf.Min(DropDistance, Farthest(physics, start, forward, radius));
-        foreach (float turn in DropTurns)
-        {
-            Vector3 direction = Quaternion.Euler(0f, turn, 0f) * forward;
-            if (Settle(physics, start, direction, radius, nearest, out floor)) return true;
-        }
-        if (!physics.Raycast(start + forward * distance, Vector3.down, out var hit, 15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-            !physics.Raycast(start, Vector3.down, out hit, 15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-        {
-            floor = default;
-            return false;
-        }
-        floor = hit.point + Vector3.up * FloorGap;
-        return true;
-    }
-
-    private static float BodyRadius(PlayerAvatar player)
-    {
-        if (!player.TryGetComponent<CharacterController>(out var body)) return DefaultBodyRadius;
-        Vector3 scale = player.transform.lossyScale;
-        return body.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
-    }
-
-    private static float Farthest(PhysicsScene physics, Vector3 start, Vector3 direction, float radius)
-    {
-        float clearance = Mathf.Max(WallGap, radius);
-        float farthest = DropDistance + radius;
-        if (physics.Raycast(start, direction, out var wall, farthest + clearance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            farthest = Mathf.Max(0f, wall.distance - clearance);
-        return farthest;
-    }
-
-    private static bool Settle(PhysicsScene physics, Vector3 start, Vector3 direction, float radius, float nearest, out Vector3 floor)
-    {
-        float farthest = Farthest(physics, start, direction, radius);
-        float distance = Mathf.Clamp(DropDistance, nearest, Mathf.Max(nearest, farthest));
-        int steps = Mathf.CeilToInt(Mathf.Max(distance - nearest, farthest - distance) / DropStep);
-        for (int step = 0; step <= steps; step++)
-        {
-            for (int side = step == 0 ? 1 : -1; side <= 1; side += 2)
-            {
-                float candidate = distance + side * step * DropStep;
-                if (candidate < nearest || candidate > farthest) continue;
-                if (physics.Raycast(start + direction * candidate, Vector3.down, out var ground, 15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-                    Settles(physics, ground.point, radius))
-                {
-                    floor = ground.point + Vector3.up * FloorGap;
-                    return true;
-                }
-            }
-        }
-        floor = default;
-        return false;
-    }
-
-    private static bool Settles(PhysicsScene physics, Vector3 centre, float radius)
-    {
-        float spread = radius * FootprintShare;
-        Vector3 low = centre + Vector3.up * SideProbeHeight;
-        Vector3 high = centre + Vector3.up * TopProbeHeight;
-        for (int ray = 0; ray < FootprintRays; ray++)
-        {
-            float angle = ray * Mathf.PI * 2f / FootprintRays;
-            var outward = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            if (physics.Raycast(low, outward, spread, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
-            if (!physics.Raycast(high + outward * spread, Vector3.down, out var ground, TopProbeHeight + LevelTolerance,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
-                Mathf.Abs(ground.point.y - centre.y) > LevelTolerance) return false;
-        }
-        return true;
-    }
-
     public bool CanPickUpFrom(Ray look)
     {
         if (!isActiveAndEnabled || !Built || IsEaten || !pickup.enabled) return false;
-        if (carry != null ? carry.Full : holder != null) return false;
+        if (carry.Full) return false;
         float reach = Moved ? DroppedReach : Reach;
         Bounds box = pickup.bounds;
         if ((box.ClosestPoint(look.origin) - look.origin).sqrMagnitude > reach * reach ||
@@ -460,13 +331,7 @@ public sealed class GrandpaFood : MonoBehaviour
         return Mathf.Clamp01(progress + deltaTime * Mathf.Max(0.05f, speed) / (seconds * (crouching ? 2f : 1f)));
     }
 
-    public bool LiftableBy(PlayerAvatar pig) => definition == null || !definition.Heavy || PigClassPreset.For(pig).CanLiftHeavy;
-
-    public float CarrySpeed(PlayerAvatar pig)
-    {
-        if (definition == null || !definition.Heavy) return 1f;
-        return carry != null ? Mathf.Min(1f, carry.Strength) : PigClassPreset.For(pig).HeavyCarrySpeed;
-    }
+    public bool LiftableBy(PlayerAvatar pig) => !Big || PigClassPreset.For(pig).CanLiftHeavy;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => items.Clear();

@@ -15,6 +15,7 @@ public static class GrandpaRoundSetup
     public const string GlowMaterialName = "M_Hole_Glow";
 
     private const string SignFontPath = SvinkiAssetPaths.Content + "/UI/ProjectSvin/Fonts/ClimateCrisis-Regular SDF.asset";
+    private const string ThemePath = "Assets/Resources/UI/ProjectSvinTheme.asset";
     private const string TextMaterialFolder = SvinkiAssetPaths.Content + "/UI/Grandpa/Materials";
     private const float ZoneMargin = 0.75f;
     private const float ZoneBelow = 0.5f;
@@ -87,6 +88,8 @@ public static class GrandpaRoundSetup
             SignFont(), SignTitleSize, Good, SignOutline);
         TextMeshPro hint = SignLabel("Hint", sign, new Vector3(0f, -0.6f, 0f), new Vector2(10f, 1f), "everyone here!",
             SignFont(), SignHintSize, Color.white, SignOutline);
+        Themed(title, false);
+        Themed(hint, true);
         sign.gameObject.SetActive(false);
 
         var burrow = root.gameObject.AddComponent<HouseBurrow>();
@@ -129,6 +132,17 @@ public static class GrandpaRoundSetup
     }
 
     internal static TMP_FontAsset SignFont() => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(SignFontPath);
+
+    internal static void Themed(TextMeshPro label, bool themeColour)
+    {
+        var theme = AssetDatabase.LoadAssetAtPath<ProjectSvinTheme>(ThemePath);
+        if (theme == null) throw new System.InvalidOperationException("UI theme is missing: " + ThemePath);
+        var element = label.gameObject.AddComponent<ProjectSvinElement>();
+        element.theme = theme;
+        element.role = ProjectSvinRole.Text;
+        element.useThemeColor = themeColour;
+        element.Apply();
+    }
 
     internal static Material OutlinedText(TMP_FontAsset font, float width)
     {

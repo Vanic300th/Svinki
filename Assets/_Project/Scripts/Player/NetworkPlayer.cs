@@ -64,6 +64,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     public void FreezeDisconnected()
     {
         ReleaseGrandpaFood();
+        ReleaseThing();
         StowCamera();
         GetComponent<PlayerMonkeyCarry>()?.Release();
         move = Vector2.zero;
@@ -103,6 +104,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
         motor = GetComponent<GrayboxPlayerController>();
         grandpaProfile.OnChange += OnGrandpaProfileChanged;
         grandpaFood.OnChange += OnGrandpaFoodChanged;
+        heldThing.OnChange += OnHeldThingChanged;
         knockdown = GetComponent<PlayerKnockdown>();
         knockdownPose.OnChange += OnKnockdownChanged;
         hitsTaken.OnChange += (previous, next, asServer) => knockdown?.ApplyHit(next);
@@ -129,6 +131,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     public override void OnStopServer()
     {
         ReleaseGrandpaFood();
+        ReleaseThing();
         outfit.Changed -= ServerSyncOutfit;
         outfit.Removed -= ServerOutfitRemoved;
         base.OnStopServer();
@@ -177,14 +180,22 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
     public override void OnStopClient()
     {
         UnbindLocalView();
-        if (!IsServerInitialized) ApplyHeldGrandpaFood(null);
+        if (!IsServerInitialized)
+        {
+            ApplyHeldGrandpaFood(null);
+            ApplyHeldThing(default);
+        }
         base.OnStopClient();
     }
 
     private void Update()
     {
         TickMechanics();
-        if (IsServerInitialized) TickGrandpaEating();
+        if (IsServerInitialized)
+        {
+            TickGrandpaEating();
+            TickHeldThing();
+        }
         if (NetworkObject != null && IsServerInitialized && (emote.Value & EmoteMask) != 0 &&
             (Time.time >= emoteUntil || MotionSpeed > .3f || !PigMotion.CanEmote(GetComponent<PlayerAvatar>())
                 || NetworkLobby.Instance?.CanCommunicate(this) != true))

@@ -40,6 +40,9 @@ public static class GrandpaFoodSetup
     private const float CarryLinearDamping = 0.1f;
     private const float CarryAngularDamping = 2f;
     private const float CarryDepenetration = 1.5f;
+    private const float SmallDensity = 60f;
+    private const float SmallLoudness = 0.5f;
+    private static readonly Vector2 SmallMass = new Vector2(0.3f, 2.5f);
     private const float ProbeLift = 0.6f;
     private const float FridgeLift = 0.3f;
     private const float ProbeDepth = 1.4f;
@@ -262,15 +265,15 @@ public static class GrandpaFoodSetup
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Table_Kitchen", 1.25f, 1.9f, 0.65f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Furniture/Island_Kitchen", 1.1f, 1.85f, -0.45f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Furniture/Island_Kitchen", 0f, 0.46f, 0f),
-        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_2m#1", 0.42f, 2.02f, 1.05f),
-        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_2m#1", -0.43f, 2.02f, 1.05f),
+        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_2m#1", 0.42f, 1.88f, 1.05f),
+        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_2m#1", -0.43f, 1.88f, 1.05f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_1m", 0.03f, 1.88f, -1.1f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_Corner", -1.35f, 1.88f, -1.6f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_1m#1", 0.07f, 1.88f, -0.7f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Counter_Base_2m#1", -0.48f, 1.035f, 0.55f, false, 0.3f),
         new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Table_Kitchen", 1.2f, 1.9f, -0.7f, false, 0.15f),
-        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Chair_Kitchen#1", 0f, 1.06f, 0f, false, 0.15f),
-        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Chair_Kitchen#3", 0f, 1.06f, 0f, false, 0.15f),
+        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Countertop_Oak_2m", 0.52f, 1.88f, 1f, false, 0.15f),
+        new Hint(FoodPlace.Kitchen, "Grandpa's house/Ground floor/Kitchen/Stove", -0.45f, 1.93f, 1.1f, false, 0.15f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_3m#2", 1.1f, 1.1f, -0.03f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_3m#1", -0.95f, 1.1f, -0.03f),
         new Hint(FoodPlace.Pantry, "Grandpa's house/Ground floor/Pantry/Furniture/Shelving_3m#1", -0.95f, 1.9f, -0.08f),
@@ -675,7 +678,7 @@ public static class GrandpaFoodSetup
         }
         pickup.center = bounds[0].center;
         pickup.size = bounds[0].size;
-        SpringCarry carry = Spring(item, pickup, dish);
+        SpringCarry carry = Spring(item, pickup, definition, dish.Weight);
         Voice(view);
 
         var data = new SerializedObject(food);
@@ -813,18 +816,15 @@ public static class GrandpaFoodSetup
         return sound;
     }
 
-    private static SpringCarry Spring(Transform item, BoxCollider pickup, Dish dish)
+    private static SpringCarry Spring(Transform item, BoxCollider pickup, FoodDefinition definition, float weight)
     {
         var carry = item.GetComponent<SpringCarry>();
         var body = item.GetComponent<Rigidbody>();
-        if (!dish.Heavy)
-        {
-            if (carry != null) Object.DestroyImmediate(carry);
-            if (body != null) Object.DestroyImmediate(body);
-            return null;
-        }
         if (body == null) body = item.gameObject.AddComponent<Rigidbody>();
-        body.mass = Mathf.Max(1f, dish.Weight);
+        Vector3 size = pickup.size;
+        body.mass = definition.Heavy
+            ? Mathf.Max(1f, weight)
+            : Mathf.Clamp(size.x * size.y * size.z * SmallDensity, SmallMass.x, SmallMass.y);
         body.isKinematic = true;
         body.useGravity = true;
         body.interpolation = RigidbodyInterpolation.None;
@@ -839,8 +839,45 @@ public static class GrandpaFoodSetup
         SerializedProperty shapes = data.FindProperty("shapes");
         shapes.arraySize = 1;
         shapes.GetArrayElementAtIndex(0).objectReferenceValue = pickup;
+        data.FindProperty("kind").enumValueIndex = (int)(definition.Heavy ? CarryKind.BigDish : CarryKind.Light);
+        data.FindProperty("loudness").floatValue = definition.Heavy ? 1f : SmallLoudness;
         data.ApplyModifiedPropertiesWithoutUndo();
         return carry;
+    }
+
+    [MenuItem("Svinki/Grandpa's Fridge/Food springs")]
+    public static void SpringsMenu() => Debug.Log(Springs());
+
+    public static string Springs()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
+        string scenePath = SvinkiAssetPaths.GrandpaHouseScene;
+        Scene house = SceneManager.GetSceneByPath(scenePath);
+        bool opened = !house.IsValid() || !house.isLoaded;
+        if (opened) house = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+        else if (house.isDirty) throw new InvalidOperationException("Save or discard the house changes first.");
+        try
+        {
+            int hung = 0;
+            foreach (GrandpaFood food in house.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<GrandpaFood>(true)))
+            {
+                var data = new SerializedObject(food);
+                var definition = data.FindProperty("definition").objectReferenceValue as FoodDefinition;
+                var pickup = data.FindProperty("pickup").objectReferenceValue as BoxCollider;
+                if (definition == null || pickup == null) continue;
+                var body = food.GetComponent<Rigidbody>();
+                data.FindProperty("carry").objectReferenceValue = Spring(food.transform, pickup, definition, body != null ? body.mass : 0f);
+                data.ApplyModifiedPropertiesWithoutUndo();
+                hung++;
+            }
+            EditorSceneManager.MarkSceneDirty(house);
+            EditorSceneManager.SaveScene(house);
+            return "Food springs: " + hung + " dishes hang on the beam.";
+        }
+        finally
+        {
+            if (opened) EditorSceneManager.CloseScene(house, true);
+        }
     }
 
     private static GameObject Piece(GameObject prefab, Transform view, string label, bool shown)

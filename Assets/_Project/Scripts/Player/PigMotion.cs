@@ -85,6 +85,8 @@ public sealed class PigMotion : MonoBehaviour
     public Vector3 ReclineCenter => visual != null ? visual.TransformPoint(new Vector3(0f, .84f, .04f)) : transform.position;
     private float emoteStarted;
     private float kneeling, reclining;
+    private bool beaming;
+    private const float BeamLift = .12f, BeamPitch = .9f;
 
     public static bool CanEmote(PlayerAvatar player) => player != null && player.isActiveAndEnabled && CarryRules.FreeHands(player);
 
@@ -196,7 +198,9 @@ public sealed class PigMotion : MonoBehaviour
         bool free = avatar == null || CarryRules.FreeHands(avatar);
         bool torch = !local && network.FlashlightOn;
         bool camera = photo != null && photo.Equipped;
-        bool oneHand = monkey != null && monkey.Held != null;
+        SpringGrip grip = SpringGrip.Of(avatar);
+        beaming = grip != null && grip.Easy;
+        bool oneHand = beaming || monkey != null && monkey.Held != null;
         if (!grounded || crouch > .2f || speed > .3f || !free) ActiveEmote = PigEmote.None;
         float age = Time.time - emoteStarted;
         if (age >= Duration(ActiveEmote)) ActiveEmote = PigEmote.None;
@@ -204,7 +208,7 @@ public sealed class PigMotion : MonoBehaviour
         Vector3 direction = Quaternion.Inverse(UprightRotation) * delta;
         if (delta.sqrMagnitude > 1f || delta.sqrMagnitude < .0000001f) direction = Vector3.zero;
         float dt = Time.deltaTime;
-        Release(ref torchWeight, ref torchVelocity, torch && free ? 1f : 0f, 6f, 1f, dt);
+        Release(ref torchWeight, ref torchVelocity, torch && (free || beaming) ? 1f : 0f, 6f, 1f, dt);
         Release(ref carryWeight, ref carryVelocity, free ? 0f : 1f, 7f, 1f, dt);
         RenderPose(speed, direction, crouch, grounded, vertical, sprint, pitch, camera, oneHand, ActiveEmote, age, dt, Time.time);
     }
@@ -274,7 +278,7 @@ public sealed class PigMotion : MonoBehaviour
         float armCounterSwing = Mathf.Cos(phase - .23f);
         MoveArm(leftArm, -armCounterSwing, contact, along.z, crouch);
         MoveArm(rightArm, armCounterSwing, contact, along.z, crouch);
-        PoseArmsForItems(camera, oneHand);
+        PoseArmsForItems(camera, oneHand, pitch);
         AddLife(speed, swing, poseVertical, emote, dt, time);
 
         if (emote == PigEmote.Kneel)
@@ -547,11 +551,11 @@ public sealed class PigMotion : MonoBehaviour
         Rotate(arm.tip, -8f * stride, 12f * arm.side * stride * runPose, 8f * arm.side * stride);
     }
 
-    private void PoseArmsForItems(bool camera, bool oneHand)
+    private void PoseArmsForItems(bool camera, bool oneHand, float pitch)
     {
         Arm(leftArm, new Vector3(.44f, -.63f, .67f), new Vector3(-.32f, .24f, .97f), torchWeight);
         if (carryWeight <= 0f) return;
-        float lift = camera ? .26f : -.22f;
+        float lift = camera ? .26f : beaming ? BeamLift - BeamPitch * Mathf.Sin(pitch * Mathf.Deg2Rad) : -.22f;
         if (!oneHand) Arm(leftArm, new Vector3(.60f, -.65f, .57f), new Vector3(-.32f, lift, 1f), carryWeight);
         Arm(rightArm, new Vector3(.60f, -.65f, .57f), new Vector3(-.32f, lift, 1f), carryWeight);
     }

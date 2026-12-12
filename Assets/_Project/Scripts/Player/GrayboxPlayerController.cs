@@ -18,15 +18,15 @@ public class GrayboxPlayerController : MonoBehaviour
     internal float PigClassSpeedMultiplier { get; set; } = 1f;
     internal float PigClassJumpMultiplier { get; set; } = 1f;
     internal float SurroundingsSpeedMultiplier { get; set; } = 1f;
-    internal float FoodSpeedMultiplier { get; set; } = 1f;
-    internal float FoodEffort { get; set; } = 1f;
-    private const float FoodCarryDistance = 10f;
-    private const float LeastFoodEffort = 0.05f;
-    private const float FoodRecoverySeconds = 6.5f;
-    private float foodDistanceLeft = FoodCarryDistance;
-    private float foodRecoveryEnds;
-    internal bool FoodExhausted => foodDistanceLeft <= 0f && Time.time < foodRecoveryEnds;
-    internal float FoodRecoveryProgress => Mathf.Clamp01(1f - (foodRecoveryEnds - Time.time) / FoodRecoverySeconds);
+    internal float LoadSpeedMultiplier { get; set; } = 1f;
+    internal float LoadEffort { get; set; } = 1f;
+    private const float LoadCarryDistance = 10f;
+    private const float LeastLoadEffort = 0.05f;
+    private const float LoadRecoverySeconds = 6.5f;
+    private float loadDistanceLeft = LoadCarryDistance;
+    private float loadRecoveryEnds;
+    internal bool LoadExhausted => loadDistanceLeft <= 0f && Time.time < loadRecoveryEnds;
+    internal float LoadRecoveryProgress => Mathf.Clamp01(1f - (loadRecoveryEnds - Time.time) / LoadRecoverySeconds);
     private float standingHeight, fittedCrouchHeight;
     private const float PigHeight = 1.86f;
     private const float PigRadius = .47f;
@@ -49,7 +49,7 @@ public class GrayboxPlayerController : MonoBehaviour
     public bool IsCrouching => isCrouching;
     internal float SprintAnimationWeight(float speed)
     {
-        float speedScale = PigClassSpeedMultiplier * SurroundingsSpeedMultiplier * FoodSpeedMultiplier;
+        float speedScale = PigClassSpeedMultiplier * SurroundingsSpeedMultiplier * LoadSpeedMultiplier;
         if (speedScale <= .01f || sprintSpeed <= moveSpeed) return 0f;
         return Mathf.InverseLerp(moveSpeed * 1.03f, Mathf.Lerp(moveSpeed, sprintSpeed, .72f), speed / speedScale);
     }
@@ -117,17 +117,17 @@ public class GrayboxPlayerController : MonoBehaviour
             return;
         }
         input = Vector2.ClampMagnitude(input, 1f);
-        bool carryingFood = FoodSpeedMultiplier < 1f;
-        if (foodRecoveryEnds > 0f && Time.time >= foodRecoveryEnds)
+        bool carryingLoad = LoadSpeedMultiplier < 1f;
+        if (loadRecoveryEnds > 0f && Time.time >= loadRecoveryEnds)
         {
-            foodDistanceLeft = FoodCarryDistance;
-            foodRecoveryEnds = 0f;
+            loadDistanceLeft = LoadCarryDistance;
+            loadRecoveryEnds = 0f;
         }
-        if (!carryingFood && foodDistanceLeft < FoodCarryDistance && foodRecoveryEnds == 0f)
-            foodRecoveryEnds = Time.time + FoodRecoverySeconds;
-        else if (carryingFood && foodDistanceLeft > 0f)
-            foodRecoveryEnds = 0f;
-        if (carryingFood && FoodExhausted)
+        if (!carryingLoad && loadDistanceLeft < LoadCarryDistance && loadRecoveryEnds == 0f)
+            loadRecoveryEnds = Time.time + LoadRecoverySeconds;
+        else if (carryingLoad && loadDistanceLeft > 0f)
+            loadRecoveryEnds = 0f;
+        if (carryingLoad && LoadExhausted)
         {
             input = Vector2.zero;
             jump = false;
@@ -151,18 +151,18 @@ public class GrayboxPlayerController : MonoBehaviour
         verticalSpeed += gravity * deltaTime;
         bool sprinting = !isCrouching && sprint;
         float speed = isCrouching ? crouchSpeed : sprinting ? sprintSpeed : moveSpeed;
-        Vector3 step = movement * (speed * PigClassSpeedMultiplier * SurroundingsSpeedMultiplier * FoodSpeedMultiplier * deltaTime);
-        if (carryingFood) step = Vector3.ClampMagnitude(step, foodDistanceLeft / Mathf.Max(LeastFoodEffort, FoodEffort));
+        Vector3 step = movement * (speed * PigClassSpeedMultiplier * SurroundingsSpeedMultiplier * LoadSpeedMultiplier * deltaTime);
+        if (carryingLoad) step = Vector3.ClampMagnitude(step, loadDistanceLeft / Mathf.Max(LeastLoadEffort, LoadEffort));
         Vector3 start = transform.position;
         characterController.Move(step + Vector3.up * (verticalSpeed * deltaTime));
-        if (carryingFood && step.sqrMagnitude > 0f)
+        if (carryingLoad && step.sqrMagnitude > 0f)
         {
             Vector3 travel = transform.position - start;
-            foodDistanceLeft -= new Vector2(travel.x, travel.z).magnitude * Mathf.Max(LeastFoodEffort, FoodEffort);
-            if (foodDistanceLeft <= .001f)
+            loadDistanceLeft -= new Vector2(travel.x, travel.z).magnitude * Mathf.Max(LeastLoadEffort, LoadEffort);
+            if (loadDistanceLeft <= .001f)
             {
-                foodDistanceLeft = 0f;
-                foodRecoveryEnds = Time.time + FoodRecoverySeconds;
+                loadDistanceLeft = 0f;
+                loadRecoveryEnds = Time.time + LoadRecoverySeconds;
             }
         }
     }

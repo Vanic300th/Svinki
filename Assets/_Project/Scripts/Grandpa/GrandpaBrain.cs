@@ -29,6 +29,7 @@ public sealed partial class GrandpaBrain : MonoBehaviour
 
     public GrandpaState State { get; private set; } = GrandpaState.Waiting;
     public PlayerAvatar Target => target;
+    public bool Hunting => State != GrandpaState.Waiting && State != GrandpaState.Patrol && State != GrandpaState.Doze;
     public PigCapture Carried => carried;
     public float Anger => anger;
 

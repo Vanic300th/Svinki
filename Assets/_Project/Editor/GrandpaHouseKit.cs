@@ -94,10 +94,28 @@ public static class GrandpaHouseKit
             Box(-0.81f, -1.1f, 1.95f, 0.81f, -0.15f, 1.98f),
             Box(-0.81f, -1.1f, 2.42f, 0.81f, -0.15f, 2.45f)
         }),
-        new Shell("Furniture", "Stove"),
+        new Shell("Furniture", "Stove", new[]
+        {
+            Box(-0.96f, -1.65f, 0f, 0.96f, 0f, 1.6f),
+            Box(-0.96f, -1.46f, 1.6f, 0.96f, 0f, 1.93f),
+            Box(-0.9f, -0.19f, 1.93f, 0.9f, 0f, 2.62f)
+        }),
         new Shell("Furniture", "Counter_Filler"),
-        new Shell("Furniture", "Countertop_Oak_2m"),
-        new Shell("Furniture", "Cabinet_Wall_2m"),
+        new Shell("Furniture", "Countertop_Oak_2m", new[]
+        {
+            Box(-1f, -1.3f, 1.75f, 1f, 0f, 1.88f),
+            Box(-1f, -0.07f, 1.88f, 1f, 0f, 2.02f)
+        }),
+        new Shell("Furniture", "Cabinet_Wall_2m", new[]
+        {
+            Box(-1f, -0.72f, 2.93f, -0.938f, 0f, 4.4f),
+            Box(0.938f, -0.72f, 2.93f, 1f, 0f, 4.4f),
+            Box(-0.938f, -0.72f, 2.93f, 0.938f, 0f, 3.062f),
+            Box(-0.938f, -0.052f, 3.062f, 0.938f, 0f, 4.35f),
+            Box(-0.938f, -0.66f, 3.68f, 0.938f, -0.052f, 3.712f),
+            Box(-0.938f, -0.72f, 4.35f, 0.938f, 0f, 4.4f),
+            Box(-1.04f, -0.78f, 4.4f, 1.04f, 0f, 4.5f)
+        }),
         new Shell("Furniture", "Counter_Base_2m", new[]
         {
             Box(-1f, -1.2f, 0f, -0.95f, 0f, 1.75f),
@@ -114,19 +132,6 @@ public static class GrandpaHouseKit
             Box(-0.95f, -1.2f, 0f, 0.95f, 0f, 0.25f),
             Box(-0.95f, -0.05f, 0.25f, 0.95f, 0f, 1.57f),
             Box(-1f, -1.36f, 1.56f, 1f, 0f, 1.94f)
-        }),
-        new Shell("Furniture", "Table_Kitchen", new[]
-        {
-            Box(-1.6f, -0.95f, 1.78f, 1.6f, 0.95f, 1.9f),
-            Box(-1.51f, -0.87f, 0f, -1.25f, -0.61f, 1.78f),
-            Box(1.25f, -0.87f, 0f, 1.51f, -0.61f, 1.78f),
-            Box(-1.51f, 0.61f, 0f, -1.25f, 0.87f, 1.78f),
-            Box(1.25f, 0.61f, 0f, 1.51f, 0.87f, 1.78f)
-        }),
-        new Shell("Furniture", "Chair_Kitchen", new[]
-        {
-            Box(-0.5f, -0.5f, 0f, 0.5f, 0.5f, 1.06f),
-            Box(-0.52f, 0.37f, 1.06f, 0.52f, 0.62f, 2.36f)
         })
     };
 

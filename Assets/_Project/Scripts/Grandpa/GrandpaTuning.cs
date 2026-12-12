@@ -155,8 +155,8 @@ public sealed class GrandpaTuning : ScriptableObject
     [Tooltip("How much likelier a dish is laid on a low open spot than on a high one or one tucked away in a stash or the fridge.")]
     [Min(1f)] public float lowSpotWeight = 2f;
 
-    [Header("Big food on a spring (carried like in R.E.P.O.)")]
-    [Tooltip("Pigs that can carry one big dish together.")]
+    [Header("Carrying on the beam: big dishes")]
+    [Tooltip("Pigs that can carry one big dish or one thing together.")]
     [Range(1, 6)] public int carryMaxCarriers = 3;
     [Tooltip("Gap between a pig's eyes and the near side of the dish it carries, metres.")]
     [Min(0f)] public float carryReach = 0.45f;
@@ -196,6 +196,43 @@ public sealed class GrandpaTuning : ScriptableObject
     [Min(1f)] public float carryFollowSharpness = 18f;
     [Tooltip("Seconds of delay a carrying guest's own view makes up for, on top of the ping.")]
     [Min(0f)] public float carryLagCompensation = 0.1f;
+
+    [Header("Carrying on the beam: small food, furniture, finds")]
+    [Tooltip("A pig drags along the floor things up to this many times heavier than it lifts.")]
+    [Min(1f)] public float carryDragShare = 6f;
+    [Tooltip("From this many times more strength than a thing needs, it hangs light: no slowdown and the quickest spring.")]
+    [Min(1.1f)] public float carryEasyStrength = 3f;
+    [Tooltip("Share of the pig's speed left with the heaviest thing it still lifts.")]
+    [Range(0.1f, 1f)] public float carryLoadedSpeed = 0.75f;
+    [Tooltip("Share of the pig's speed left with the heaviest thing it still drags.")]
+    [Range(0.1f, 1f)] public float carryDraggingSpeed = 0.3f;
+    [Tooltip("Share of its weight the beam takes off furniture it can only just drag. Less makes the furniture lag and slip away.")]
+    [Range(0f, 1f)] public float carryFurnitureLift = 0.55f;
+    [Tooltip("Spring, damping and strongest pull for a light thing. Heavier ones move towards the numbers of the big dishes.")]
+    [Min(0f)] public float carryEasySpring = 130f;
+    [Min(0f)] public float carryEasyDamping = 15f;
+    [Min(0f)] public float carryEasyAcceleration = 75f;
+    [Tooltip("Gap between a pig's eyes and the near side of small food, metres. Things are never held closer.")]
+    [Min(0.1f)] public float carryNearest = 1.05f;
+    [Tooltip("Shortest beam for the biggest furniture, so that it does not block the view, metres. Smaller things come closer.")]
+    [Min(0.1f)] public float carryFurnitureNearest = 1.35f;
+    [Tooltip("Longest beam: a thing grabbed from further away is pulled up to this distance, metres.")]
+    [Min(0.5f)] public float carryFarthest = 2f;
+    [Tooltip("How far above and below the horizon the beam follows the look, degrees.")]
+    [Range(0f, 89f)] public float carryLookUp = 50f;
+    [Range(0f, 89f)] public float carryLookDown = 55f;
+    [Tooltip("How far below the middle of the view the load hangs, metres.")]
+    [Min(0f)] public float carryLookDrop = 0.14f;
+    [Tooltip("Where small food hangs while the pig eats it: gap to its near side and drop below the eyes, metres.")]
+    [Min(0f)] public float carryMouthReach = 0.28f;
+    [Min(0f)] public float carryMouthDrop = 0.2f;
+    [Tooltip("A load this far from where the beam points starts slipping away, metres.")]
+    [Min(0.2f)] public float carryLookSlipDistance = 1.7f;
+    [Tooltip("How much a lifted thing leans while it lags behind: degrees per metre and the most.")]
+    [Min(0f)] public float carrySwayPerMetre = 45f;
+    [Range(0f, 60f)] public float carrySwayMost = 20f;
+    [Tooltip("From how far a pig can catch a thing with the beam, metres.")]
+    [Min(0.5f)] public float carryGrabReach = 2.8f;
 
     [Header("Eating noise and leftovers as traces")]
     [Tooltip("How loud one mouthful is for Grandpa before the pig's class and pose change it. Walking is 6. Bigger classes chew as loud as they step.")]

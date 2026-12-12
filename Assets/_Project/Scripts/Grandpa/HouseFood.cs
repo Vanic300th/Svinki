@@ -21,6 +21,7 @@ public sealed class HouseFood : NetworkBehaviour
     private const float PigEye = 1.6f;
     private const float SpotLift = 0.15f;
     private const float NoticeDistance = 22f;
+    private const float LooseReach = 0.2f;
     private const FoodPlace Tucked = FoodPlace.Stash | FoodPlace.Fridge;
 
     [SerializeField] private GrandpaFood[] items = new GrandpaFood[0];
@@ -441,15 +442,13 @@ public sealed class HouseFood : NetworkBehaviour
         items[index]?.Refresh();
     }
 
-    public void Place(int index, Vector3 position)
+    public void LoosenOn(HouseThing thing)
     {
-        if (!Driving || index < 0 || index >= items.Length) return;
-        FoodState next = State(index);
-        next.Moved = true;
-        next.Position = position;
-        next.Yaw = items[index] != null ? items[index].transform.eulerAngles.y : 0f;
-        Set(index, next);
-        if (next.Stage > 0) Mark(index, position);
+        if (!Driving) return;
+        Bounds area = thing.Bounds;
+        area.Expand(LooseReach);
+        foreach (GrandpaFood item in items)
+            if (item != null) item.LoosenIn(area);
     }
 
     public void Rest(int index, Vector3 position, float yaw)
@@ -509,6 +508,7 @@ public sealed class HouseFood : NetworkBehaviour
         Set(index, next);
         Unmark(index);
         Leave(index);
+        if (Networked) RestObserversRpc(++sequence, (ushort)index, position, yaw);
     }
 
     private void Leave(int index)

@@ -161,11 +161,10 @@ public sealed class PigClipLayer : MonoBehaviour
     private PigAnimationSet.Entry LoopFor(GrandpaFood food, bool eating, out float rate)
     {
         rate = 1f;
-        if (food == null || food.IsEaten) return null;
-        FoodDefinition dish = food.Definition;
         if (eating)
         {
-            if (food.OnSpring || dish != null && dish.Heavy) return animations.eatBigDish;
+            FoodDefinition dish = food.Definition;
+            if (food.Big) return animations.eatBigDish;
             PigAnimationSet.Entry gait = EatingGait();
             if (gait != null) return gait;
             if (dish != null && dish.Texture == FoodTexture.Drink) return animations.eatDrink;
@@ -173,9 +172,10 @@ public sealed class PigClipLayer : MonoBehaviour
             return dish != null && dish.Texture == FoodTexture.Crunchy ? animations.eatCrunchy : animations.eatSoft;
         }
 
-        if (!food.OnSpring) return null;
-        if (!food.Dragged) return animations.carryHeavy;
-        float weakness = 1f - Mathf.Clamp01(food.Carry.Strength / SpringCarry.LiftStrength);
+        SpringGrip grip = SpringGrip.Of(avatar);
+        if (grip == null || grip.Easy) return null;
+        if (grip.Lifted) return animations.carryHeavy;
+        float weakness = 1f - Mathf.Clamp01(grip.Strength);
         rate = Mathf.Lerp(1f, animations.dragStrainSpeed, weakness);
         return animations.carryDrag;
     }
@@ -238,6 +238,7 @@ public sealed class PigClipLayer : MonoBehaviour
     {
         if (avatar == null) return null;
         Object held = GrandpaFood.HeldBy(avatar);
+        if (held == null) held = HouseThings.HeldBy(avatar);
         if (held == null && lobbyHands != null) held = lobbyHands.Held;
         if (held == null && monkey != null) held = monkey.Held;
         if (held == null && mannequin != null) held = mannequin.Held;

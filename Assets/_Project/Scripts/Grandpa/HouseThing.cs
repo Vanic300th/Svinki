@@ -29,6 +29,8 @@ public sealed class HouseThing : MonoBehaviour
 
     private HouseThings registry;
     private Rigidbody looseBody;
+    private bool hides;
+    private Renderer mesh;
 
     public HouseThingWeight Weight => weight;
     public bool Breakable => breakable;
@@ -39,6 +41,8 @@ public sealed class HouseThing : MonoBehaviour
     public bool Shard => shard;
     public bool Hung => hung;
     public bool Attached { get; private set; }
+    public bool Leg { get; private set; }
+    public bool Unsteady { get; private set; }
     public HouseThing Core { get; private set; }
     public NavMeshObstacle Obstacle { get; private set; }
     public int Index { get; private set; } = -1;
@@ -50,16 +54,34 @@ public sealed class HouseThing : MonoBehaviour
 
     public bool StandsIn(Collider shape) => shape != null && System.Array.IndexOf(attachedShapes, shape) >= 0;
 
+    public bool Movable => Body != null && !hung && !Attached && !hides && System.Array.Exists(Shapes, shape => shape.enabled);
+
+    public Bounds Bounds
+    {
+        get
+        {
+            var bounds = new Bounds(transform.position, Vector3.zero);
+            foreach (Collider shape in Shapes)
+                if (shape.enabled) bounds.Encapsulate(shape.bounds);
+            return bounds;
+        }
+    }
+
     public Vector3 Centre
     {
         get
         {
+            if (Attached && mesh != null) return mesh.bounds.center;
             if (Shapes.Length == 0) return transform.position;
             Bounds bounds = Shapes[0].bounds;
             for (int i = 1; i < Shapes.Length; i++) bounds.Encapsulate(Shapes[i].bounds);
             return bounds.center;
         }
     }
+
+    internal void FindLeg(float reach) =>
+        Leg = piece && mesh != null && Core != null && Core.weight == HouseThingWeight.Heavy &&
+              mesh.bounds.min.y <= Core.Bounds.min.y + reach;
 
     internal void Bind(HouseThings things, int index)
     {
@@ -71,9 +93,11 @@ public sealed class HouseThing : MonoBehaviour
             shape => !shape.isTrigger && shape.GetComponentInParent<HouseThing>(true) == this);
         WholeShapes = System.Array.FindAll(Shapes, shape => shape.name.Contains(WholeMark));
         Obstacle = GetComponent<NavMeshObstacle>();
+        hides = GetComponentInChildren<HidingSpot>(true) != null;
         if (piece)
         {
             Attached = true;
+            mesh = GetComponentInChildren<Renderer>(true);
             Core = transform.parent != null ? transform.parent.GetComponentInParent<HouseThing>(true) : null;
             looseBody = GetComponent<Rigidbody>();
             if (shard) Show(false);
@@ -112,10 +136,18 @@ public sealed class HouseThing : MonoBehaviour
     {
         if (Body == null) return;
         Body.mass = Mathf.Max(LightestCore, Body.mass - lost.mass);
+        if (lost.Leg) Unsteady = true;
+        if (hides) Uncover();
         foreach (Collider shape in Shapes)
             if (shape.enabled) return;
         Body.isKinematic = true;
         foreach (Renderer look in GetComponents<Renderer>()) look.enabled = false;
+    }
+
+    private void Uncover()
+    {
+        hides = false;
+        foreach (HidingSpot spot in GetComponentsInChildren<HidingSpot>(true)) spot.gameObject.SetActive(false);
     }
 
     private void Show(bool visible)
@@ -126,6 +158,13 @@ public sealed class HouseThing : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (registry != null && !Attached) registry.Struck(this, collision);
+        if (registry == null || Attached) return;
+        registry.Touching(this, collision);
+        registry.Struck(this, collision);
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        if (registry != null && !Attached) registry.Touching(this, collision);
     }
 }

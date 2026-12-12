@@ -21,7 +21,7 @@ public sealed class PlayerPhotoCamera : MonoBehaviour
         && PlayerBodyCarry.ForHolder(avatar) == null && PlayerBallForm.ForHolder(avatar) == null && avatar.GetComponent<PlayerBallForm>()?.IsBall != true
         && avatar.GetComponent<PlayerLobbyHands>()?.Held == null && ShoppingCart.For(avatar) == null
         && avatar.GetComponent<PlayerMonkeyCarry>()?.Held == null && avatar.GetComponent<PlayerMannequinCarry>()?.Held == null
-        && GrandpaFood.HeldBy(avatar) == null
+        && SpringGrip.Of(avatar) == null
         && (network == null || !network.IsServerInitialized
             || NetworkLobby.Instance?.CanEditOutfit(network) == true || NetworkLobby.Instance?.CanUseLobby(network) == true)
         && NetworkLobby.Instance?.Results == null;

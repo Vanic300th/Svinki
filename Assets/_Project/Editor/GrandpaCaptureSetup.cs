@@ -187,6 +187,7 @@ public static class GrandpaCaptureSetup
                 Material outlined = GrandpaRoundSetup.OutlinedText(label.font, GrandpaRoundSetup.SignOutline);
                 if (outlined != null) label.fontSharedMaterial = outlined;
                 label.color = Warm;
+                GrandpaRoundSetup.Themed(label, false);
                 timers.Add(label);
             }
 

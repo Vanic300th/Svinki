@@ -47,6 +47,7 @@ public sealed class GrandpaPigState
     public float crouch, groundSpeed;
     public Vector3 position, visual;
     public bool alive, pepper, rescued;
+    public string load;
     public string pigClass;
     public string stage, place, game;
     public int slot, placements, gameRound;
@@ -63,6 +64,15 @@ public static class GrandpaDevelopmentProbe
     {
         FoodAudio audio = item.GetComponentInChildren<FoodAudio>(true);
         return audio == null ? "" : " sound " + audio.BiteCount + "/" + audio.ChewCount + (audio.Scraping ? " scraping" : "");
+    }
+
+    private static string Load(PlayerAvatar pig)
+    {
+        SpringGrip grip = SpringGrip.Of(pig);
+        if (grip == null || grip.Load == null) return "";
+        var beam = pig.GetComponentInChildren<CarryBeam>(true);
+        return grip.Load.name + (grip.Lifted ? " lifted" : grip.Budges ? " dragged" : " stuck") + " by " + grip.Carriers.Count
+            + " strain " + grip.Strain(pig).ToString("0.00") + (beam != null && beam.Shown ? " beam" : " no beam");
     }
 
     private static string PigName(PlayerAvatar pig) =>
@@ -174,6 +184,7 @@ public static class GrandpaDevelopmentProbe
                 position = p.Position,
                 visual = appearance != null ? appearance.ModelRoot.position : p.Position,
                 pigClass = PigClassPreset.For(p)?.Id,
+                load = Load(p),
                 alive = p.IsAlive,
                 pepper = capture != null && capture.HasPepper,
                 rescued = capture != null && capture.BeingRescued,
@@ -194,7 +205,7 @@ public static class GrandpaDevelopmentProbe
         PlayerRegistry.Players.FirstOrDefault(p => p != null && p.gameObject.scene == scene
             && (string.IsNullOrEmpty(name) ? p.IsLocal : PigName(p) == name));
 
-    private static void AimAt(PlayerAvatar pig, GrandpaFood dish)
+    private static void AimAt(PlayerAvatar pig, Transform dish)
     {
         Bounds look = new Bounds(dish.transform.position, Vector3.zero);
         foreach (Renderer part in dish.GetComponentsInChildren<Renderer>()) look.Encapsulate(part.bounds);
@@ -213,15 +224,42 @@ public static class GrandpaDevelopmentProbe
             pig.transform.position = feet;
             if (body != null) body.enabled = true;
             Physics.SyncTransforms();
-            Vector3 eye = feet + Vector3.up * EyeHeight;
+            var motor = pig.GetComponent<GrayboxPlayerController>();
+            Vector3 eye = feet + Vector3.up * (motor != null ? motor.StandingEyeHeight : EyeHeight);
+            Vector3 ahead = look.center - eye;
+            ahead.y = 0f;
+            if (motor != null) eye += ahead.normalized * Mathf.Min(ahead.magnitude * 0.5f, GrayboxFirstPersonCamera.EyeForwardOffset * motor.PigScale);
             Quaternion aim = Quaternion.LookRotation(look.center - eye);
-            var camera = pig.EyeCamera != null ? pig.EyeCamera.GetComponent<GrayboxFirstPersonCamera>() : null;
-            if (camera == null) return;
-            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            typeof(GrayboxFirstPersonCamera).GetField("yaw", hidden).SetValue(camera, aim.eulerAngles.y);
-            typeof(GrayboxFirstPersonCamera).GetField("pitch", hidden).SetValue(camera, Mathf.DeltaAngle(0f, aim.eulerAngles.x));
+            Look(pig, aim.eulerAngles.y, Mathf.DeltaAngle(0f, aim.eulerAngles.x));
             return;
         }
+    }
+
+    private static void Look(PlayerAvatar pig, float yaw, float pitch)
+    {
+        var camera = pig != null && pig.EyeCamera != null ? pig.EyeCamera.GetComponent<GrayboxFirstPersonCamera>() : null;
+        if (camera == null) return;
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        typeof(GrayboxFirstPersonCamera).GetField("yaw", hidden).SetValue(camera, yaw);
+        typeof(GrayboxFirstPersonCamera).GetField("pitch", hidden).SetValue(camera, pitch);
+    }
+
+    private static void GrabThing(PlayerAvatar pig, HouseThings things, int index)
+    {
+        HouseThing thing = things != null ? things.Thing(index) : null;
+        if (pig == null || thing == null) return;
+        Vector3 point = thing.Bounds.center;
+        Vector3 eye = pig.EyePosition;
+        float nearest = float.PositiveInfinity;
+        foreach (RaycastHit hit in Physics.RaycastAll(eye, thing.Bounds.center - eye, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.distance >= nearest || hit.collider.GetComponentInParent<HouseThing>() != thing) continue;
+            nearest = hit.distance;
+            point = hit.point;
+        }
+        var player = pig.GetComponent<NetworkPlayer>();
+        if (player != null && player.IsClientInitialized) player.RequestThingGrab(thing, point);
+        else if (things.CanGrab(pig, thing, point)) things.Grab(pig, index, point);
     }
 
     public static void Command(string action, string target, int index)
@@ -241,7 +279,7 @@ public static class GrandpaDevelopmentProbe
                 break;
             case "grandpa-food-aim":
                 var dish = HouseFood.ForScene(house)?.Item(index);
-                if (dish != null && me != null) AimAt(me, dish);
+                if (dish != null && me != null) AimAt(me, dish.transform);
                 break;
             case "grandpa-food-pick":
                 var wantedDish = HouseFood.ForScene(house)?.Item(index);
@@ -260,6 +298,21 @@ public static class GrandpaDevelopmentProbe
                 if (poured == null) break;
                 if (myPlayer != null && myPlayer.IsClientInitialized) myPlayer.RequestGrandpaFoodSpill(poured);
                 else poured.TrySpill(me);
+                break;
+            case "grandpa-thing-aim":
+                var wantedThing = HouseThings.ForScene(house)?.Thing(index);
+                if (wantedThing != null && me != null) AimAt(me, wantedThing.transform);
+                break;
+            case "grandpa-thing-grab":
+                GrabThing(me, HouseThings.ForScene(house), index);
+                break;
+            case "grandpa-thing-drop":
+                if (myPlayer != null && myPlayer.IsClientInitialized) myPlayer.RequestThingRelease();
+                else HouseThings.ForScene(house)?.LetGo(me);
+                break;
+            case "grandpa-look":
+                Vector3 angles = JsonUtility.FromJson<Vector3>(target);
+                Look(me, angles.y, angles.x);
                 break;
             case "grandpa-trap-lay":
                 if (me != null) HouseTraps.ForScene(house)?.Lay((FoodSpill)index, me, 1f, out _);
