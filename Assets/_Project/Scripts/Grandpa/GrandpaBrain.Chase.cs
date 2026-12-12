@@ -44,6 +44,7 @@ public sealed partial class GrandpaBrain
             Remember(nearer);
 
         chaseTime += Time.deltaTime;
+        Pursue(target, Time.deltaTime);
         if (chaseTime >= tuning.chaseStaminaSeconds && attack == AttackKind.None && !IsDown(target)) { EnterWinded(); return; }
 
         agent.speed = ChaseSpeed;

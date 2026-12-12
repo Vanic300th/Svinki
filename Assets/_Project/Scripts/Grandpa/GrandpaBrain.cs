@@ -103,7 +103,25 @@ public sealed partial class GrandpaBrain : MonoBehaviour
         : transform.position + Vector3.up * 2.9f + transform.forward * 0.8f;
 
     private float AngerShare => Mathf.Clamp01(anger / 100f);
-    private float ChaseSpeed => tuning.chaseSpeed * Mathf.Lerp(1f, tuning.angrySpeedMultiplier, AngerShare);
+    private float ChaseSpeed => tuning.chaseSpeed * Mathf.Lerp(1f, tuning.angrySpeedMultiplier, AngerShare) * PursuitBoost;
+
+    // Чем дольше дед гонится за одной и той же свинкой, тем он быстрее, чтобы нельзя было убегать вечно.
+    // Отдых после одышки не сбрасывает разгон; сбрасывает другая цель или долгий перерыв.
+    private PlayerAvatar pursued;
+    private float pursuitSeconds, pursuitLastAt;
+    private float PursuitBoost => Mathf.Min(tuning.pursuitSpeedMax, 1f + tuning.pursuitSpeedPerSecond * pursuitSeconds);
+
+    private void Pursue(PlayerAvatar pig, float deltaTime)
+    {
+        if (pig == null) return;
+        if (pig != pursued || Time.time - pursuitLastAt > tuning.pursuitForgetSeconds)
+        {
+            pursued = pig;
+            pursuitSeconds = 0f;
+        }
+        pursuitSeconds += deltaTime;
+        pursuitLastAt = Time.time;
+    }
     private float Hearing => tuning.hearingMultiplier * Mathf.Lerp(1f, tuning.angryHearingMultiplier, AngerShare) *
         (State == GrandpaState.Doze ? tuning.dozingHearingMultiplier : 1f);
 

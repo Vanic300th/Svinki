@@ -59,6 +59,12 @@ public sealed class GrandpaTuning : ScriptableObject
     [Tooltip("Seconds of continuous chasing before Grandpa has to catch his breath.")]
     [Min(1f)] public float chaseStaminaSeconds = 14f;
     [Min(0f)] public float windedSeconds = 3f;
+    [Tooltip("Share of chase speed Grandpa gains for every second he chases the same pig (pauses and catching his breath included).")]
+    [Min(0f)] public float pursuitSpeedPerSecond = 0.025f;
+    [Tooltip("Largest chase speed multiplier from chasing the same pig. Pigs sprint at 10 m/s, so above 1.25 he catches a sprinting pig.")]
+    [Min(1f)] public float pursuitSpeedMax = 1.4f;
+    [Tooltip("Seconds without chasing that pig after which Grandpa's head start resets.")]
+    [Min(0f)] public float pursuitForgetSeconds = 20f;
 
     [Header("Catch (grab with both hands)")]
     [Tooltip("Grandpa starts the grab when the pig is this close.")]

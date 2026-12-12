@@ -41,6 +41,9 @@ MonoBehaviour:
   stuckSeconds: 2.5
   chaseStaminaSeconds: 14
   windedSeconds: 3
+  pursuitSpeedPerSecond: 0.025
+  pursuitSpeedMax: 1.4
+  pursuitForgetSeconds: 20
   catchRange: 1.9
   catchDecisionTime: 0.4
   catchReach: 2.3
