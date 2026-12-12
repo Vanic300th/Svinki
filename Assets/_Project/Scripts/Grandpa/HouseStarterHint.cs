@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// Знак «?» над первым блюдом у места появления. Подходишь ближе, и знак
-// подсказывает, как взять и съесть. Исчезает, когда блюдо унесли или съели.
+// Знаки «?» над первыми блюдами у мест появления (по одному на каждое место).
+// Подходишь к знаку, и игровая плашка уведомлений подсказывает, как взять и съесть.
+// Знак пропадает, когда блюдо унесли или съели. Цвета и шрифт берутся из темы игры.
 [DisallowMultipleComponent]
 public sealed class HouseStarterHint : MonoBehaviour
 {
@@ -11,85 +13,107 @@ public sealed class HouseStarterHint : MonoBehaviour
     private const float Lift = 0.55f;
     private const float BobHeight = 0.08f;
     private const float BobSeconds = 1.4f;
-    private static readonly Color MarkColor = new Color(1f, 0.82f, 0.2f);
+    private const float NoticeSeconds = 5f;
 
-    private GrandpaFood food;
-    private TextMeshPro label;
-    private float nextLookup;
-    private bool spent, near;
-    private string shownLanguage;
-
-    private void Awake()
+    private sealed class Mark
     {
-        label = gameObject.AddComponent<TextMeshPro>();
-        if (GameLanguage.Font != null) label.font = GameLanguage.Font;
-        label.alignment = TextAlignmentOptions.Center;
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.color = MarkColor;
-        label.outlineWidth = 0.2f;
-        label.outlineColor = new Color32(40, 24, 8, 255);
-        label.rectTransform.sizeDelta = new Vector2(4f, 2f);
-        label.enabled = false;
+        public GrandpaFood Food;
+        public TextMeshPro Label;
     }
+
+    private readonly List<Mark> marks = new List<Mark>();
+    private float nextLookup;
+    private bool placed, told;
 
     private void LateUpdate()
     {
-        if (spent) return;
-        if (food == null)
+        if (!placed)
         {
             if (Time.unscaledTime < nextLookup) return;
             nextLookup = Time.unscaledTime + LookupSeconds;
-            food = Pick();
-            if (food == null) return;
-        }
-        if (food.IsEaten || food.Holder != null || food.Moved)
-        {
-            spent = true;
-            label.enabled = false;
-            return;
+            Place();
+            if (!placed) return;
         }
 
-        float bob = Mathf.Sin(Time.time * Mathf.PI * 2f / BobSeconds) * BobHeight;
-        transform.position = food.transform.position + Vector3.up * (Lift + bob);
         Camera view = Camera.main;
-        if (view != null) transform.rotation = Quaternion.LookRotation(transform.position - view.transform.position, Vector3.up);
-
-        bool close = LocalNear(transform.position);
-        if (!label.enabled || close != near || shownLanguage != GameLanguage.Code)
+        PlayerAvatar local = LocalPig();
+        float bob = Mathf.Sin(Time.time * Mathf.PI * 2f / BobSeconds) * BobHeight;
+        for (int i = marks.Count - 1; i >= 0; i--)
         {
-            near = close;
-            shownLanguage = GameLanguage.Code;
-            label.text = near
-                ? "<size=60%>" + GameLanguage.Text("E — grab") + "\n" + GameLanguage.Text("Hold LMB — eat") + "</size>"
-                : "?";
-            label.fontSize = near ? 3f : 6f;
-            label.enabled = true;
+            Mark mark = marks[i];
+            if (mark.Food == null || mark.Food.IsEaten || mark.Food.Holder != null || mark.Food.Moved)
+            {
+                if (mark.Label != null) Destroy(mark.Label.gameObject);
+                marks.RemoveAt(i);
+                continue;
+            }
+            Transform at = mark.Label.transform;
+            at.position = mark.Food.transform.position + Vector3.up * (Lift + bob);
+            if (view != null) at.rotation = Quaternion.LookRotation(at.position - view.transform.position, Vector3.up);
+            if (!told && local != null && (local.Position - at.position).sqrMagnitude <= TriggerRadius * TriggerRadius)
+            {
+                told = true;
+                GameHud.Find(local)?.ShowNotification(GameLanguage.Code == "ru"
+                    ? "E — взять, потом зажать ЛКМ — есть\nДед слышит чавканье: Ctrl — присесть и есть тише"
+                    : "E — grab, then hold LMB — eat\nGrandpa hears chewing: Ctrl — crouch to eat quieter", NoticeSeconds);
+            }
         }
     }
 
-    private GrandpaFood Pick()
+    // У каждого места появления ближайшее лёгкое блюдо, которое разложили рядом.
+    private void Place()
     {
         HouseFood registry = HouseFood.ForScene(gameObject.scene);
-        if (registry == null) return null;
-        Vector3 spawn = HouseLayout.PigSpawn(gameObject.scene, 0);
-        GrandpaFood best = null;
-        float bestDistance = HouseFood.StarterReach * HouseFood.StarterReach;
-        for (int i = 0; i < registry.Count; i++)
+        if (registry == null) return;
+        bool anyLaid = false;
+        for (int i = 0; i < registry.Count; i++) anyLaid |= registry.State(i).Spot > 0;
+        if (!anyLaid) return;
+        var claimed = new HashSet<GrandpaFood>();
+        int slots = HouseLayout.PigSpawnCount(gameObject.scene);
+        for (int slot = 0; slot < slots; slot++)
         {
-            GrandpaFood item = registry.Item(i);
-            if (!HouseFood.StarterCandidate(item) || registry.State(i).Spot == 0 || item.IsEaten || item.Moved || !item.gameObject.activeInHierarchy) continue;
-            float distance = (item.transform.position - spawn).sqrMagnitude;
-            if (HouseFood.LooksLikeApple(item)) distance *= 0.5f;
-            if (distance < bestDistance) { bestDistance = distance; best = item; }
+            Vector3 spawn = HouseLayout.PigSpawn(gameObject.scene, slot);
+            GrandpaFood best = null;
+            float bestDistance = HouseFood.StarterReach * HouseFood.StarterReach;
+            for (int i = 0; i < registry.Count; i++)
+            {
+                GrandpaFood item = registry.Item(i);
+                if (!HouseFood.StarterCandidate(item) || claimed.Contains(item) || registry.State(i).Spot == 0 ||
+                    item.IsEaten || item.Moved || !item.gameObject.activeInHierarchy) continue;
+                float distance = (item.transform.position - spawn).sqrMagnitude;
+                if (distance < bestDistance) { bestDistance = distance; best = item; }
+            }
+            if (best == null) continue;
+            claimed.Add(best);
+            marks.Add(new Mark { Food = best, Label = MakeLabel(best.name) });
         }
-        return best;
+        placed = true;
     }
 
-    private static bool LocalNear(Vector3 point)
+    private TextMeshPro MakeLabel(string over)
+    {
+        var holder = new GameObject("? " + over);
+        holder.transform.SetParent(transform, false);
+        var label = holder.AddComponent<TextMeshPro>();
+        ProjectSvinTheme theme = ProjectSvinTheme.Current;
+        TMP_FontAsset font = theme != null ? theme.FontFor(ProjectSvinFontRole.Display) : null;
+        if (font == null) font = GameLanguage.Font;
+        if (font != null) label.font = font;
+        label.text = "?";
+        label.fontSize = 6f;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.color = theme != null ? theme.primary : new Color(0.93f, 0.7f, 0.77f);
+        label.outlineWidth = 0.25f;
+        label.outlineColor = theme != null ? (Color32)theme.ink : new Color32(29, 25, 52, 255);
+        label.rectTransform.sizeDelta = new Vector2(2f, 2f);
+        return label;
+    }
+
+    private static PlayerAvatar LocalPig()
     {
         foreach (PlayerAvatar pig in PlayerRegistry.Players)
-            if (pig != null && pig.IsLocal && pig.IsAlive)
-                return (pig.Position - point).sqrMagnitude <= TriggerRadius * TriggerRadius;
-        return false;
+            if (pig != null && pig.IsLocal && pig.IsAlive) return pig;
+        return null;
     }
 }

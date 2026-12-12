@@ -692,7 +692,7 @@ public class PlayerPickupInteractor : MonoBehaviour
         {
             // Во время укуса ключ на плашке остаётся ЛКМ (нажат), прогресс идёт под ним.
             float progress = localPlayer != null ? localPlayer.GrandpaFoodProgress : offlineEatingProgress;
-            hud.ShowPrompt(title + EatHint(russian, true) + " · " + drop, progress);
+            hud.ShowPrompt(title + EatHint(russian, true) + " · " + drop + NoiseHint(russian), progress);
         }
         else if (doorTarget != null && LocalAvatar != null)
             hud.ShowPrompt(HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget) + " · " + drop);
@@ -702,13 +702,22 @@ public class PlayerPickupInteractor : MonoBehaviour
             // Пояснение про вес уходит в нижнюю строку и не перекрывает его.
             string drag = heldFood.Dragged
                 ? "\n" + (russian ? "Тяжело: не поднять, тащите по полу или зовите помощь" : "Heavy: drag it along the floor or get help") : "";
-            hud.ShowPrompt(title + EatHint(russian, false) + SpillHint(heldFood, russian) + " · " + drop + drag);
+            hud.ShowPrompt(title + EatHint(russian, false) + SpillHint(heldFood, russian) + " · " + drop + drag + NoiseHint(russian));
         }
     }
 
     private static string EatHint(bool russian, bool eating) => eating
         ? russian ? "Зажать ЛКМ — едим…" : "Hold LMB — eating…"
         : russian ? "Зажать ЛКМ — есть" : "Hold LMB — eat";
+
+    // Дед слышит чавканье: подсказываем, что сидя есть тише.
+    private string NoiseHint(bool russian)
+    {
+        bool crouching = LocalAvatar?.GetComponent<GrayboxPlayerController>()?.IsCrouching == true;
+        return "\n" + (crouching
+            ? russian ? "Сидя едим тише, дед слышит хуже" : "Crouched: quieter, Grandpa hears less"
+            : russian ? "Дед может услышать · Ctrl — присесть и есть тише" : "Grandpa may hear you · Ctrl — crouch to eat quieter");
+    }
 
     private static string LetGoHint(bool russian) => russian ? "F — отпустить" : "F — let go";
 

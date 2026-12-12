@@ -150,7 +150,7 @@ public sealed class HouseFood : NetworkBehaviour
         return states;
     }
 
-    // Лёгкое блюдо (лучше яблоко) рядом с местом появления: первый укус без поиска.
+    // У каждого места появления своё лёгкое блюдо (лучше яблоко): каждый пробует первый укус сам.
     public const float StarterReach = 15f;
 
     public static bool StarterCandidate(GrandpaFood food) =>
@@ -161,7 +161,12 @@ public sealed class HouseFood : NetworkBehaviour
 
     private void LayStarter(FoodState[] states, int[] taken)
     {
-        Vector3 spawn = HouseLayout.PigSpawn(gameObject.scene, 0);
+        int count = HouseLayout.PigSpawnCount(gameObject.scene);
+        for (int slot = 0; slot < count; slot++) LayStarter(states, taken, HouseLayout.PigSpawn(gameObject.scene, slot));
+    }
+
+    private void LayStarter(FoodState[] states, int[] taken, Vector3 spawn)
+    {
         int best = -1;
         for (int i = 0; i < items.Length; i++)
         {

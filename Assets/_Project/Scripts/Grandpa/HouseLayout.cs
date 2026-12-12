@@ -34,28 +34,54 @@ public sealed class HouseLayout : MonoBehaviour
         return null;
     }
 
-    // Свинка появляется лицом к крыльцу, чтобы первым кадром видеть дом, а не забор.
+    public static int PigSpawnCount(Scene scene)
+    {
+        HouseLayout layout = Find(scene);
+        return layout != null && layout.pigSpawns.Length > 0 ? layout.pigSpawns.Length : 6;
+    }
+
+    // Свинка появляется лицом ко входу в дом (крыльцо), чтобы первым кадром видеть дом, а не забор.
     public static Quaternion PigFacing(Scene scene, Vector3 from)
     {
         HouseLayout layout = Find(scene);
-        Transform target = layout != null ? layout.FacingTarget() : null;
-        if (target == null) return Quaternion.identity;
-        Vector3 flat = target.position - from;
+        if (layout == null || !layout.FacingPoint(out Vector3 target)) return Quaternion.identity;
+        Vector3 flat = target - from;
         flat.y = 0f;
         return flat.sqrMagnitude > 0.01f ? Quaternion.LookRotation(flat.normalized, Vector3.up) : Quaternion.identity;
     }
 
-    private Transform FacingTarget()
+    private bool porchFound;
+    private Vector3 porchPoint;
+
+    // Точка задана в инспекторе, иначе центр всех мешей объекта Porch (его pivot стоит в начале координат).
+    private bool FacingPoint(out Vector3 point)
     {
-        if (pigFacing != null) return pigFacing;
+        point = default;
+        if (pigFacing != null) { point = pigFacing.position; return true; }
         if (!porchSearched)
         {
             porchSearched = true;
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+            {
                 foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
                     if (child.name == "Porch") { porch = child; break; }
+                if (porch != null) break;
+            }
+            if (porch != null)
+            {
+                bool any = false;
+                Bounds bounds = default;
+                foreach (Renderer part in porch.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!any) { bounds = part.bounds; any = true; }
+                    else bounds.Encapsulate(part.bounds);
+                }
+                porchPoint = any ? bounds.center : porch.position;
+                porchFound = true;
+            }
         }
-        return porch;
+        point = porchPoint;
+        return porchFound;
     }
 
     public static Vector3 PigSpawn(Scene scene, int slot)
