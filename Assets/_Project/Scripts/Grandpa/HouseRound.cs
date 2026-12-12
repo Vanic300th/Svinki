@@ -7,6 +7,9 @@ using UnityEngine.SceneManagement;
 
 public enum HouseRoundEnd : byte { None, Escaped, TimeUp, Caught }
 
+// Чем закончилась партия для одной свинки. От этого зависит её доля очков.
+public enum PigFate : byte { Escaped, Free, Captive, Dead, Left }
+
 [Serializable]
 public struct HouseRoundState
 {
@@ -74,6 +77,32 @@ public sealed class HouseRound : NetworkBehaviour
         }
     }
     public int Score => Mathf.RoundToInt(Mathf.Floor(Eaten) * ScoreShare);
+
+    // Личная доля очков по состоянию свинки в конце партии.
+    public static float FateShare(PigFate fate)
+    {
+        switch (fate)
+        {
+            case PigFate.Escaped:
+            case PigFate.Free: return 1f;
+            case PigFate.Captive: return 0.5f;
+            default: return 0f;
+        }
+    }
+
+    public PigFate Fate(PlayerAvatar pig)
+    {
+        if (pig == null) return PigFate.Left;
+        if (!pig.IsAlive) return PigFate.Dead;
+        var network = pig.GetComponent<NetworkPlayer>();
+        if (network != null && network.IsSpawned && !network.Owner.IsValid) return PigFate.Left;
+        if (pig.GetComponent<PigCapture>()?.IsHeld == true) return PigFate.Captive;
+        return State.End == HouseRoundEnd.Escaped ? PigFate.Escaped : PigFate.Free;
+    }
+
+    // Личные очки: что съела свинка × множитель команды × доля по её состоянию.
+    public int PersonalScore(HouseEater eater, PigFate fate) =>
+        Mathf.RoundToInt(Mathf.Floor(eater.Eaten) * ScoreShare * FateShare(fate));
     public int AtBurrow => State.AtBurrow;
     public int Living => State.Living;
     public bool Leaving => Running && State.LeavesAt > 0d;

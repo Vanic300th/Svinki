@@ -21,7 +21,12 @@ public sealed class HouseExecutions : NetworkBehaviour
     private HouseRound round;
     private HouseNoise noise;
     private uint offlineTaken;
-    private bool cornered;
+    private readonly HashSet<PigCapture> lastChancers = new HashSet<PigCapture>();
+    private bool lastChance;
+    private double lastChanceEndsAt;
+
+    // Идёт общий последний шанс: все пленники проходят мини-игры вместе с одним таймером.
+    public bool LastChance => lastChance;
 
     public int Count => points.Length;
     public int PepperCount => peppers.Length;
@@ -82,16 +87,7 @@ public sealed class HouseExecutions : NetworkBehaviour
         }
         if (pigs.Count == 0) return;
 
-        // Все живые в ловушках, в руках у деда никого (пока несут, отсчёт не начинается):
-        // каждому пленнику мини-игра и одинаковые 10 секунд.
-        bool nowCornered = free == 0 && !inHands && captives > 0;
-        if (nowCornered && !cornered)
-        {
-            double endsAt = (round != null ? round.Clock : Time.timeAsDouble) + tuning.lastChanceSeconds;
-            foreach (PigCapture capture in pigs)
-                if (capture.IsCaptive && Present(capture.GetComponent<PlayerAvatar>())) capture.GiveLastChance(endsAt);
-        }
-        cornered = nowCornered;
+        TickLastChance(free, inHands, captives);
 
         bool anyAlive = false;
         foreach (PigCapture capture in pigs)
@@ -101,13 +97,40 @@ public sealed class HouseExecutions : NetworkBehaviour
             if (!capture.IsCaptive) continue;
             TickRescue(capture);
             if (!capture.IsCaptive) continue;
-            bool selfRescue = cornered && Present(pig);
+            bool selfRescue = lastChance && Present(pig);
             if (selfRescue && capture.Game == EscapeGame.None)
                 capture.SetGame((EscapeGame)Random.Range((int)EscapeGame.Arrow, (int)EscapeGame.Rock + 1));
             else if (!selfRescue && capture.Game != EscapeGame.None) capture.SetGame(EscapeGame.None);
             if (capture.Clock >= capture.State.EndsAt) capture.Advance(this);
         }
         if (!anyAlive && round != null) round.Fail();
+    }
+
+    // Все живые в ловушках, в руках у деда никого (пока несут, отсчёт не начинается):
+    // начинается общий последний шанс. Таймер общий: 10 с за каждого пленника.
+    // Каждый выбравшийся (сам или с помощью друга) снимает с таймера 10 с,
+    // каждый новый пленник за время шанса добавляет 10 с.
+    private void TickLastChance(int free, bool inHands, int captives)
+    {
+        double now = round != null ? round.Clock : Time.timeAsDouble;
+        if (!lastChance)
+        {
+            if (free > 0 || inHands || captives == 0) return;
+            lastChance = true;
+            lastChancers.Clear();
+            lastChanceEndsAt = now;
+        }
+        lastChancers.RemoveWhere(capture => capture == null || !capture.IsCaptive);
+        foreach (PigCapture capture in pigs)
+            if (capture.IsCaptive && Present(capture.GetComponent<PlayerAvatar>()) && lastChancers.Add(capture))
+                lastChanceEndsAt += tuning.lastChanceSeconds;
+        if (lastChancers.Count == 0)
+        {
+            lastChance = false;
+            return;
+        }
+        foreach (PigCapture capture in lastChancers)
+            if (capture.State.EndsAt != lastChanceEndsAt) capture.GiveLastChance(lastChanceEndsAt);
     }
 
     private static bool Present(PlayerAvatar pig)
@@ -177,6 +200,11 @@ public sealed class HouseExecutions : NetworkBehaviour
         rescuers.Remove(captive);
         nextRescueNoise.Remove(captive);
         nextMiss.Remove(captive);
+        if (lastChance && lastChancers.Remove(captive))
+        {
+            double now = round != null ? round.Clock : Time.timeAsDouble;
+            lastChanceEndsAt = System.Math.Max(now, lastChanceEndsAt - tuning.lastChanceSeconds);
+        }
         captive.Release(place != null ? place.Exit(slot) : captive.transform.position);
         grandpa.Find(gameObject.scene)?.LeaveAlone(pig, tuning.rescueImmunitySeconds);
     }
@@ -190,7 +218,10 @@ public sealed class HouseExecutions : NetworkBehaviour
         {
             if (!capture.IsCaptive || nextMiss.TryGetValue(capture, out float allowed) && Time.time < allowed) return;
             nextMiss[capture] = Time.time + MissInterval;
-            capture.Penalize(tuning.escapeMissPenaltySeconds);
+            // В общем последнем шансе промах снимает время с общего таймера.
+            if (lastChance && lastChancers.Contains(capture))
+                lastChanceEndsAt = System.Math.Max(round != null ? round.Clock : Time.timeAsDouble, lastChanceEndsAt - tuning.escapeMissPenaltySeconds);
+            else capture.Penalize(tuning.escapeMissPenaltySeconds);
             return;
         }
         if (capture.GameSeconds < tuning.escapeMinimumSeconds) return;

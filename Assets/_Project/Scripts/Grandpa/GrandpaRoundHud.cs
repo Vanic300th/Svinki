@@ -264,7 +264,8 @@ public sealed class GrandpaRoundHud : MonoBehaviour
             HouseEater eater = ranking[i];
             HudView.Write(row.rank, (i + 1).ToString());
             HudView.Write(row.name, string.IsNullOrEmpty(eater.Name) ? "?" : eater.Name);
-            HudView.Write(row.eaten, Whole(eater.Eaten).ToString());
+            PigFate fate = round.Fate(Pig(eater.Id));
+            HudView.Write(row.eaten, Whole(eater.Eaten) + " (+" + round.PersonalScore(eater, fate) + ")");
             HudView.Fill(row.bar, best > 0f ? eater.Eaten / best : 0f);
             bool top = i == 0 && ranking.Count > 1 && eater.Eaten > 0f;
             ScreenView.Show(row.badge, top);
@@ -289,16 +290,16 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     private void ShowPhoto(GrandpaResultsRow row, HouseEater eater)
     {
         PlayerAvatar pig = Pig(eater.Id);
-        PigCapture capture = pig != null ? pig.GetComponent<PigCapture>() : null;
-        bool caught = capture != null && capture.IsExecuted;
-        bool escaped = !caught && round.End == HouseRoundEnd.Escaped;
+        PigFate fate = round.Fate(pig);
+        bool caught = fate == PigFate.Dead || fate == PigFate.Captive;
+        bool escaped = fate == PigFate.Escaped;
         if (row.face != null) row.face.Show(Appearance(pig, eater.Id));
         Texture picture = caught ? caughtPhoto : escaped ? escapedPhoto : insidePhoto;
         if (row.photo != null && row.photo.texture != picture) row.photo.texture = picture;
         bool stamped = caught || escaped;
         ScreenView.Show(row.stamp, stamped);
         if (!stamped) return;
-        GameLanguage.Set(row.stampText, caught ? "Dead" : "Escaped");
+        GameLanguage.Set(row.stampText, fate == PigFate.Dead ? "Dead" : fate == PigFate.Captive ? "Caught" : "Escaped");
         Color ink = caught ? caughtInk : escapedInk;
         foreach (Graphic part in row.stampInk)
             if (part != null && part.color != ink) part.color = ink;

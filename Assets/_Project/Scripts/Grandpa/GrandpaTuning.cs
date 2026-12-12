@@ -97,7 +97,7 @@ public sealed class GrandpaTuning : ScriptableObject
     public float[] executionSeconds = { 20f, 15f };
     [Tooltip("The shortest the two timers get on later levels.")]
     public float[] executionMinimumSeconds = { 20f, 15f };
-    [Tooltip("When every living pig sits in a place and none is in Grandpa's hands, each captive gets the escape game and this many seconds.")]
+    [Tooltip("When every living pig sits in a place and none is in Grandpa's hands, all captives play the escape game on one shared timer: this many seconds per captive. Each pig that gets out takes the same amount off.")]
     [Min(1f)] public float lastChanceSeconds = 10f;
     [Tooltip("Share of the timers kept on each next level.")]
     [Range(0.5f, 1f)] public float executionLevelShare = 0.9f;

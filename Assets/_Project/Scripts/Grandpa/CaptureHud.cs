@@ -138,7 +138,7 @@ public sealed class CaptureHud : MonoBehaviour
         if (lastCountdown != null && lastCountdown.enabled != last) lastCountdown.enabled = last;
         string hint;
         if (capture.BeingRescued) hint = "You are being rescued!";
-        else if (capture.Game != EscapeGame.None) hint = "Nobody is left to save you: break free yourself!";
+        else if (capture.Game != EscapeGame.None) hint = "Everyone is caught: break free together! The timer is shared.";
         else hint = "Friends can free you. When the timer runs out, you die.";
         GameLanguage.Set(heldHint, hint);
         ScreenView.Show(rescueRoot, capture.BeingRescued);
