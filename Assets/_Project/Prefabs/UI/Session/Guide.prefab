@@ -10075,7 +10075,7 @@ GameObject:
   - component: {fileID: 3298161743177360353}
   - component: {fileID: 1724756304399021468}
   m_Layer: 5
-  m_Name: take and eat
+  m_Name: take, then hold LMB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -37940,7 +37940,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: take and eat
+  m_text: take, then hold LMB
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 08463f6dd60b892488196a2882120925, type: 2}
   m_sharedMaterial: {fileID: 4474608875246900269, guid: 08463f6dd60b892488196a2882120925, type: 2}
@@ -38046,7 +38046,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e98773a057a8749afabbd83023008367, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
-  source: take and eat
+  source: take, then hold LMB
   literal: 0
 --- !u!114 &6114565483756010435
 MonoBehaviour:

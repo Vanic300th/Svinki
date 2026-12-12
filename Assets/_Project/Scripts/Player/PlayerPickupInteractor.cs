@@ -690,18 +690,25 @@ public class PlayerPickupInteractor : MonoBehaviour
         if (loadMotor?.LoadExhausted == true) ShowRecovery(title, russian);
         else if (eatingFood == heldFood)
         {
+            // Во время укуса ключ на плашке остаётся ЛКМ (нажат), прогресс идёт под ним.
             float progress = localPlayer != null ? localPlayer.GrandpaFoodProgress : offlineEatingProgress;
-            hud.ShowPrompt(title + drop, progress);
+            hud.ShowPrompt(title + EatHint(russian, true) + " · " + drop, progress);
         }
         else if (doorTarget != null && LocalAvatar != null)
             hud.ShowPrompt(HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget) + " · " + drop);
         else
         {
+            // Главное действие (есть) всегда первым в строке, чтобы ключ ЛКМ был на плашке.
+            // Пояснение про вес уходит в нижнюю строку и не перекрывает его.
             string drag = heldFood.Dragged
-                ? (russian ? "Не поднять, тащите" : "Too heavy, drag it") + " · " : "";
-            hud.ShowPrompt(title + drag + (russian ? "Удерживайте ЛКМ — съесть" : "Hold LMB to eat") + SpillHint(heldFood, russian) + " · " + drop);
+                ? "\n" + (russian ? "Тяжело: не поднять, тащите по полу или зовите помощь" : "Heavy: drag it along the floor or get help") : "";
+            hud.ShowPrompt(title + EatHint(russian, false) + SpillHint(heldFood, russian) + " · " + drop + drag);
         }
     }
+
+    private static string EatHint(bool russian, bool eating) => eating
+        ? russian ? "Зажать ЛКМ — едим…" : "Hold LMB — eating…"
+        : russian ? "Зажать ЛКМ — есть" : "Hold LMB — eat";
 
     private static string LetGoHint(bool russian) => russian ? "F — отпустить" : "F — let go";
 
@@ -738,11 +745,15 @@ public class PlayerPickupInteractor : MonoBehaviour
     {
         bool ru = GameLanguage.Code == "ru";
         string action;
+        // E только берёт еду, есть нужно потом зажатой ЛКМ: говорим об этом сразу.
+        string thenEat = ru ? " · потом зажать ЛКМ — есть" : " · then hold LMB to eat";
         if (!food.LiftableBy(LocalAvatar))
-            action = (ru ? "Слишком тяжело: " : "Too heavy for: ") + PigClassPreset.For(LocalAvatar)?.DisplayName;
-        else if (food.CarrierCount > 0) action = ru ? "E — помочь нести" : "E — help carry";
-        else if (!food.LiftsAlone(LocalAvatar)) action = ru ? "E — тащить по полу" : "E — drag along the floor";
-        else action = ru ? "E — подобрать" : "E — pick up";
+            action = (ru ? "Слишком тяжело для класса " : "Too heavy for ") + PigClassPreset.For(LocalAvatar)?.DisplayName
+                + "\n" + (ru ? "Позовите на помощь свинку посильнее" : "Ask a stronger pig for help");
+        else if (food.CarrierCount > 0) action = (ru ? "E — помочь нести" : "E — help carry") + thenEat;
+        else if (!food.LiftsAlone(LocalAvatar)) action = (ru ? "E — тащить по полу" : "E — drag along the floor") + thenEat
+                + "\n" + (ru ? "Тяжёлое: поднимите вместе с другом" : "Heavy: lift it together with a friend");
+        else action = (ru ? "E — взять" : "E — grab") + thenEat;
         return food.Portions(ru) + "\n" + action;
     }
 
