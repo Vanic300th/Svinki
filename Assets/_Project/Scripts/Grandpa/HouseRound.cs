@@ -52,8 +52,10 @@ public sealed class HouseRound : NetworkBehaviour
     public float Quota => State.Quota;
     public float Eaten => State.Eaten;
     public bool QuotaMet => State.Quota > 0f && State.Eaten >= State.Quota;
-    public bool Failed => State.End == HouseRoundEnd.Caught || State.End == HouseRoundEnd.TimeUp && !QuotaMet;
-    public bool Succeeded => State.End == HouseRoundEnd.Escaped || State.End == HouseRoundEnd.TimeUp && QuotaMet;
+    // Победа только за побег через нору (а побег возможен только при выполненной норме).
+    // Конец времени всегда поражение, даже с полной нормой: съеденное остаётся в итогах.
+    public bool Failed => Ended && State.End != HouseRoundEnd.Escaped;
+    public bool Succeeded => State.End == HouseRoundEnd.Escaped;
     public int Level => 1;
     public int AtBurrow => State.AtBurrow;
     public int Living => State.Living;

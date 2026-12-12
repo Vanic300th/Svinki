@@ -231,8 +231,8 @@ public sealed class GrandpaRoundHud : MonoBehaviour
                 reason = alone ? "The pig got out through the burrow." : "The pigs got out through the burrow.";
                 break;
             case HouseRoundEnd.TimeUp:
-                title = won ? "Level complete!" : "Quota missed";
-                reason = won ? "Time is up, but the quota is met." : "Time is up.";
+                title = round.QuotaMet ? "Full, but didn't escape" : "Quota missed";
+                reason = round.QuotaMet ? "Time ran out before everyone got out through the burrow." : "Time is up.";
                 break;
             default:
                 title = alone ? "Grandpa caught you" : "Grandpa caught everyone";

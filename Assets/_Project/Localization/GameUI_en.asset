@@ -4739,6 +4739,14 @@ MonoBehaviour:
     m_Localized: Both paddles are occupied
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814341
+    m_Localized: "Full, but didn't escape"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814342
+    m_Localized: "Time ran out before everyone got out through the burrow."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

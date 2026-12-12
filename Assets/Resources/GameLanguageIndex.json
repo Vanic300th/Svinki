@@ -5804,6 +5804,16 @@
             "source": "Both paddles are occupied",
             "translation": "Обе биты заняты",
             "translateArguments": false
+        },
+        {
+            "source": "Full, but didn't escape",
+            "translation": "Наелись, но не сбежали",
+            "translateArguments": false
+        },
+        {
+            "source": "Time ran out before everyone got out through the burrow.",
+            "translation": "Время вышло, а через нору так и не ушли.",
+            "translateArguments": false
         }
     ]
 }
