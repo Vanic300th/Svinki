@@ -5819,6 +5819,41 @@
             "source": "take, then hold LMB",
             "translation": "взять, потом зажать ЛКМ",
             "translateArguments": false
+        },
+        {
+            "source": "Team score: {0} ({1}%)",
+            "translation": "Очки команды: {0} ({1}%)",
+            "translateArguments": false
+        },
+        {
+            "source": "Dead: {0} (−{1}%)",
+            "translation": "Погибли: {0} (−{1}%)",
+            "translateArguments": false
+        },
+        {
+            "source": "Dead",
+            "translation": "Мёртв",
+            "translateArguments": false
+        },
+        {
+            "source": "Nobody is left to save you: break free yourself!",
+            "translation": "Спасти вас некому: вырывайтесь сами!",
+            "translateArguments": false
+        },
+        {
+            "source": "Friends can free you. When the timer runs out, you die.",
+            "translation": "Друзья могут вас освободить. Когда время выйдет, вы погибнете.",
+            "translateArguments": false
+        },
+        {
+            "source": "E — grab",
+            "translation": "E — взять",
+            "translateArguments": false
+        },
+        {
+            "source": "Hold LMB — eat",
+            "translation": "Зажать ЛКМ — есть",
+            "translateArguments": false
         }
     ]
 }

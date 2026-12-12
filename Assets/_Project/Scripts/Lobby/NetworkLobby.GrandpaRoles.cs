@@ -73,7 +73,8 @@ public sealed partial class NetworkLobby
         try
         {
             OfflinePigClassId = chosenPigClassId;
-            var player = SpawnOfflineAvatar(scene, HouseLayout.PigSpawn(scene, 1));
+            Vector3 spawn = HouseLayout.PigSpawn(scene, 1);
+            var player = SpawnOfflineAvatar(scene, spawn, HouseLayout.PigFacing(scene, spawn));
             player.GetComponent<PlayerAvatar>().SetPigClass(PigClassPreset.Find(OfflinePigClassId) ?? PigClassPreset.Default);
             MenuVisible = false;
             Report(SessionGameModes.Title(SelectedGame) + ". Esc — menu.");

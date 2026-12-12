@@ -19,6 +19,7 @@ public struct HouseRoundState
     public double LeavesAt;
     public byte AtBurrow;
     public byte Living;
+    public byte Dead;
 }
 
 public struct HouseEater
@@ -37,6 +38,7 @@ public sealed class HouseRound : NetworkBehaviour
     private readonly SyncList<HouseEater> eaters = new SyncList<HouseEater>();
     private readonly List<HouseEater> offlineEaters = new List<HouseEater>();
     private readonly List<PlayerAvatar> present = new List<PlayerAvatar>();
+    private readonly HashSet<PlayerAvatar> fallen = new HashSet<PlayerAvatar>();
     private HouseRoundState offlineState;
     private bool finished;
     private float nextReturnRequest, nextRoster;
@@ -57,6 +59,21 @@ public sealed class HouseRound : NetworkBehaviour
     public bool Failed => Ended && State.End != HouseRoundEnd.Escaped;
     public bool Succeeded => State.End == HouseRoundEnd.Escaped;
     public int Level => 1;
+    public int Dead => State.Dead;
+
+    // Множитель очков команды: побег 100%, норма есть, но время вышло 70%,
+    // минус 10% за каждого погибшего. Без нормы и при поимке всех очков нет.
+    public const float EscapedShare = 1f, LateShare = 0.7f, DeathPenaltyShare = 0.1f;
+    public float ScoreShare
+    {
+        get
+        {
+            float share = State.End == HouseRoundEnd.Escaped ? EscapedShare
+                : State.End == HouseRoundEnd.TimeUp && QuotaMet ? LateShare : 0f;
+            return Mathf.Max(0f, share - DeathPenaltyShare * State.Dead);
+        }
+    }
+    public int Score => Mathf.RoundToInt(Mathf.Floor(Eaten) * ScoreShare);
     public int AtBurrow => State.AtBurrow;
     public int Living => State.Living;
     public bool Leaving => Running && State.LeavesAt > 0d;
@@ -139,6 +156,7 @@ public sealed class HouseRound : NetworkBehaviour
     private void Finish(HouseRoundEnd end)
     {
         if (!Driving || finished || !Running) return;
+        Bury();
         finished = true;
         float seconds = GrandpaTuning.Current.resultsSeconds;
         HouseRoundState next = State;
@@ -160,6 +178,7 @@ public sealed class HouseRound : NetworkBehaviour
         if (!Running && !finished && playing && pigs > 0) Begin(pigs);
         if (Running)
         {
+            Bury();
             if (pigs > mostPigs) Raise(pigs);
             if (Time.unscaledTime >= nextRoster)
             {
@@ -192,9 +211,28 @@ public sealed class HouseRound : NetworkBehaviour
         if (gathered && Clock >= next.LeavesAt) Finish(HouseRoundEnd.Escaped);
     }
 
+    // Погибшая свинка теряет всё, что съела, а норма пересчитывается на оставшихся.
+    private void Bury()
+    {
+        foreach (PlayerAvatar pig in PlayerRegistry.Players)
+        {
+            if (pig == null || pig.IsAlive || pig.gameObject.scene != gameObject.scene || !fallen.Add(pig)) continue;
+            int index = Entry(pig);
+            HouseEater eater = Eater(index);
+            HouseRoundState next = State;
+            next.Eaten = Mathf.Max(0f, next.Eaten - eater.Eaten);
+            next.Dead = (byte)Mathf.Min(next.Dead + 1, byte.MaxValue);
+            if (present.Count > 0) next.Quota = Mathf.Min(next.Quota, QuotaFor(present.Count));
+            Set(next);
+            eater.Eaten = 0f;
+            Store(index, eater);
+        }
+    }
+
     private void Begin(int pigs)
     {
         mostPigs = pigs;
+        fallen.Clear();
         HouseFood.ForScene(gameObject.scene)?.Admit(pigs, false);
         Set(new HouseRoundState { Running = true, EndsAt = Clock + GrandpaTuning.Current.levelSeconds, Quota = QuotaFor(pigs) });
         Roster();

@@ -133,14 +133,13 @@ public sealed class CaptureHud : MonoBehaviour
         int left = Mathf.CeilToInt(capture.Remaining);
         HudView.Write(heldTimer, left / 60 + ":" + (left % 60).ToString("00"));
         GameLanguage.Set(captureCount, "Capture " + capture.Placements + " of " + (tuning.executionSeconds.Length + 1));
-        bool last = capture.Stage == CaptureStage.Second;
+        bool last = capture.Stage == CaptureStage.Second || capture.Game != EscapeGame.None;
         if (heldTimer != null) heldTimer.color = last ? secondTimerColor : firstTimerColor;
         if (lastCountdown != null && lastCountdown.enabled != last) lastCountdown.enabled = last;
         string hint;
         if (capture.BeingRescued) hint = "You are being rescued!";
-        else if (capture.Game != EscapeGame.None) hint = "You are alone: break free yourself!";
-        else if (last) hint = "Last countdown. No rescue means you die.";
-        else hint = "Friends can free you. Then the last countdown begins.";
+        else if (capture.Game != EscapeGame.None) hint = "Nobody is left to save you: break free yourself!";
+        else hint = "Friends can free you. When the timer runs out, you die.";
         GameLanguage.Set(heldHint, hint);
         ScreenView.Show(rescueRoot, capture.BeingRescued);
         if (capture.BeingRescued) HudView.Fill(rescueFill, capture.RescueShare);
@@ -219,7 +218,7 @@ public sealed class CaptureHud : MonoBehaviour
                 float next = Random.Range(ZoneEdge, 1f - ZoneEdge);
                 if (Mathf.Abs(next - marker) < ZoneJump) next = marker < 0.5f ? Mathf.Min(1f - ZoneEdge, marker + ZoneJump) : Mathf.Max(ZoneEdge, marker - ZoneJump);
                 zoneCentre = next;
-                if (streak >= tuning.arrowHitsNeeded) Win(capture);
+                if (streak >= ArrowHitsNeeded(capture)) Win(capture);
                 else Flash("Got it!", true);
             }
             else Miss(capture);
@@ -235,7 +234,13 @@ public sealed class CaptureHud : MonoBehaviour
             arrowMarker.anchorMin = arrowMarker.anchorMax = new Vector2(marker, 0.5f);
             arrowMarker.anchoredPosition = Vector2.zero;
         }
-        if (arrowHits != null) arrowHits.Show(Mathf.Min(streak, tuning.arrowHitsNeeded), tuning.arrowHitsNeeded, 0f);
+        if (arrowHits != null)
+        {
+            // Пипсов в префабе фиксированное число: при большем числе попаданий показываем долю.
+            int needed = ArrowHitsNeeded(capture), pips = Mathf.Min(needed, arrowHits.Capacity);
+            int shown = needed <= pips ? Mathf.Min(streak, needed) : Mathf.FloorToInt(Mathf.Min(streak, needed) * pips / (float)needed);
+            arrowHits.Show(shown, pips, 0f);
+        }
     }
 
     private void TickMash(PigCapture capture, Keyboard keys)
@@ -243,7 +248,8 @@ public sealed class CaptureHud : MonoBehaviour
         if (!won)
         {
             fill = Mathf.Max(0f, fill - tuning.mashDrainPerSecond * Time.deltaTime);
-            if (keys != null && keys.spaceKey.wasPressedThisFrame) fill += tuning.mashFillPerPress;
+            if (keys != null && keys.spaceKey.wasPressedThisFrame)
+                fill += tuning.mashFillPerPress * Mathf.Max(0.2f, 1f - tuning.mashSlowdownPerCatch * capture.ExtraCatches);
             if (fill >= 1f) Win(capture);
         }
         HudView.Fill(mashFill, fill);
@@ -266,7 +272,7 @@ public sealed class CaptureHud : MonoBehaviour
                 {
                     streak = lastBeat == nearest - 1 || streak == 0 ? streak + 1 : 1;
                     lastBeat = nearest;
-                    if (streak >= tuning.rockBeatsNeeded) Win(capture);
+                    if (streak >= RockBeatsNeeded(capture)) Win(capture);
                 }
                 else
                 {
@@ -280,8 +286,12 @@ public sealed class CaptureHud : MonoBehaviour
         bool due = Mathf.Abs(elapsed - nearest * beat) <= half && nearest >= 1;
         if (rockLeft != null) rockLeft.color = due && nearest % 2 == 0 ? sideDueColor : sideIdleColor;
         if (rockRight != null) rockRight.color = due && nearest % 2 == 1 ? sideDueColor : sideIdleColor;
-        HudView.Fill(rockFill, Mathf.Min(streak, tuning.rockBeatsNeeded) / (float)tuning.rockBeatsNeeded);
+        HudView.Fill(rockFill, Mathf.Min(streak, RockBeatsNeeded(capture)) / (float)RockBeatsNeeded(capture));
     }
+
+    // Чем чаще дед ловит свинку, тем больше точных попаданий нужно, чтобы вырваться.
+    private int ArrowHitsNeeded(PigCapture capture) => tuning.arrowHitsNeeded + tuning.arrowHitsPerCatch * capture.ExtraCatches;
+    private int RockBeatsNeeded(PigCapture capture) => tuning.rockBeatsNeeded + tuning.rockBeatsPerCatch * capture.ExtraCatches;
 
     private void Win(PigCapture capture)
     {

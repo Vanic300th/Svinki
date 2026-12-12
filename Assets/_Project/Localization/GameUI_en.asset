@@ -4751,6 +4751,34 @@ MonoBehaviour:
     m_Localized: "take, then hold LMB"
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814344
+    m_Localized: "Team score: {0} ({1}%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814345
+    m_Localized: "Dead: {0} (−{1}%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814346
+    m_Localized: "Dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814347
+    m_Localized: "Nobody is left to save you: break free yourself!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814348
+    m_Localized: "Friends can free you. When the timer runs out, you die."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814349
+    m_Localized: "E — grab"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814350
+    m_Localized: "Hold LMB — eat"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

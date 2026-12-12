@@ -242,6 +242,8 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         GameLanguage.Set(resultsLevel, "LEVEL " + round.Level);
         GameLanguage.Set(resultsTitle, title);
         if (resultsTitle != null) resultsTitle.color = won ? winColor : loseColor;
+        reason += "\n" + "Team score: " + round.Score + " (" + Mathf.RoundToInt(round.ScoreShare * 100f) + "%)";
+        if (round.Dead > 0) reason += "\n" + "Dead: " + round.Dead + " (−" + Mathf.RoundToInt(round.Dead * HouseRound.DeathPenaltyShare * 100f) + "%)";
         GameLanguage.Set(resultsReason, reason);
         GameLanguage.Set(resultsEaten, "Eaten");
         HudView.Write(resultsEatenCount, Whole(round.Eaten).ToString());
@@ -296,7 +298,7 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         bool stamped = caught || escaped;
         ScreenView.Show(row.stamp, stamped);
         if (!stamped) return;
-        GameLanguage.Set(row.stampText, caught ? "Caught" : "Escaped");
+        GameLanguage.Set(row.stampText, caught ? "Dead" : "Escaped");
         Color ink = caught ? caughtInk : escapedInk;
         foreach (Graphic part in row.stampInk)
             if (part != null && part.color != ink) part.color = ink;

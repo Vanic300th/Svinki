@@ -31,5 +31,7 @@ public sealed class HudBites : MonoBehaviour
         }
     }
 
+    public int Capacity => pips.Length;
+
     public void Hide() => ScreenView.Show(gameObject, false);
 }

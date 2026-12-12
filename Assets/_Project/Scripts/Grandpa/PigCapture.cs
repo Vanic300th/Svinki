@@ -54,6 +54,10 @@ public sealed class PigCapture : MonoBehaviour
     public ExecutionPoint Place => place;
     public int Slot => state.Slot;
     public int Placements => state.Placements;
+    // Сколько раз дед поймал эту свинку за раунд, включая ту поимку, что идёт сейчас.
+    public int Catches => state.Placements + (InHands ? 1 : 0);
+    // Чем чаще ловят, тем сложнее мини-игра: 0 при первой поимке.
+    public int ExtraCatches => Mathf.Max(0, Catches - 1);
     public bool HasPepper => state.Pepper;
     public EscapeGame Game => (EscapeGame)state.Game;
     public byte GameRound => state.Round;
@@ -170,24 +174,26 @@ public sealed class PigCapture : MonoBehaviour
         if (next.Stage == CaptureStage.Dead) Die();
     }
 
+    // Время в ловушке вышло: свинку не спасли, она погибает (без второго отсчёта).
     public void Advance(HouseExecutions executions)
     {
         if (!Authority || !IsCaptive || executions == null) return;
         PigCaptureState next = state;
-        if (state.Stage == CaptureStage.First)
-        {
-            next.Stage = CaptureStage.Second;
-            next.EndsAt = Clock + executions.StageSeconds(CaptureStage.Second);
-        }
-        else
-        {
-            next.Stage = CaptureStage.Dead;
-            next.EndsAt = 0d;
-            next.RescueSince = 0d;
-            next.Game = 0;
-        }
+        next.Stage = CaptureStage.Dead;
+        next.EndsAt = 0d;
+        next.RescueSince = 0d;
+        next.Game = 0;
         Commit(next);
-        if (next.Stage == CaptureStage.Dead) Die();
+        Die();
+    }
+
+    // Последний шанс: все живые в ловушках, у каждого ровно столько секунд.
+    public void GiveLastChance(double endsAt)
+    {
+        if (!Authority || !IsCaptive) return;
+        PigCaptureState next = state;
+        next.EndsAt = endsAt;
+        Commit(next);
     }
 
     public void SetRescue(bool active)

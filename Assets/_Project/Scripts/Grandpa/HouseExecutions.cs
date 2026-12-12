@@ -21,6 +21,7 @@ public sealed class HouseExecutions : NetworkBehaviour
     private HouseRound round;
     private HouseNoise noise;
     private uint offlineTaken;
+    private bool cornered;
 
     public int Count => points.Length;
     public int PepperCount => peppers.Length;
@@ -66,16 +67,31 @@ public sealed class HouseExecutions : NetworkBehaviour
         if (round != null && !round.Running) return;
 
         pigs.Clear();
-        int living = 0;
+        int free = 0, captives = 0;
+        bool inHands = false;
         foreach (PlayerAvatar pig in PlayerRegistry.Players)
         {
             if (pig == null || pig.gameObject.scene != gameObject.scene) continue;
             var capture = pig.GetComponent<PigCapture>();
             if (capture == null) continue;
             pigs.Add(capture);
-            if (Present(pig)) living++;
+            if (!Present(pig)) continue;
+            if (!capture.IsHeld) free++;
+            else if (capture.InHands) inHands = true;
+            else if (capture.IsCaptive) captives++;
         }
         if (pigs.Count == 0) return;
+
+        // Все живые в ловушках, в руках у деда никого (пока несут, отсчёт не начинается):
+        // каждому пленнику мини-игра и одинаковые 10 секунд.
+        bool nowCornered = free == 0 && !inHands && captives > 0;
+        if (nowCornered && !cornered)
+        {
+            double endsAt = (round != null ? round.Clock : Time.timeAsDouble) + tuning.lastChanceSeconds;
+            foreach (PigCapture capture in pigs)
+                if (capture.IsCaptive && Present(capture.GetComponent<PlayerAvatar>())) capture.GiveLastChance(endsAt);
+        }
+        cornered = nowCornered;
 
         bool anyAlive = false;
         foreach (PigCapture capture in pigs)
@@ -85,10 +101,10 @@ public sealed class HouseExecutions : NetworkBehaviour
             if (!capture.IsCaptive) continue;
             TickRescue(capture);
             if (!capture.IsCaptive) continue;
-            bool alone = living <= 1 && Present(pig);
-            if (alone && capture.Game == EscapeGame.None)
+            bool selfRescue = cornered && Present(pig);
+            if (selfRescue && capture.Game == EscapeGame.None)
                 capture.SetGame((EscapeGame)Random.Range((int)EscapeGame.Arrow, (int)EscapeGame.Rock + 1));
-            else if (!alone && capture.Game != EscapeGame.None) capture.SetGame(EscapeGame.None);
+            else if (!selfRescue && capture.Game != EscapeGame.None) capture.SetGame(EscapeGame.None);
             if (capture.Clock >= capture.State.EndsAt) capture.Advance(this);
         }
         if (!anyAlive && round != null) round.Fail();

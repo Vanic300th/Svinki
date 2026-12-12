@@ -4686,6 +4686,34 @@ MonoBehaviour:
     m_Localized: "взять, потом зажать ЛКМ"
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814344
+    m_Localized: "Очки команды: {0} ({1}%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814345
+    m_Localized: "Погибли: {0} (−{1}%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814346
+    m_Localized: "Мёртв"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814347
+    m_Localized: "Спасти вас некому: вырывайтесь сами!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814348
+    m_Localized: "Друзья могут вас освободить. Когда время выйдет, вы погибнете."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814349
+    m_Localized: "E — взять"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814350
+    m_Localized: "Зажать ЛКМ — есть"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
