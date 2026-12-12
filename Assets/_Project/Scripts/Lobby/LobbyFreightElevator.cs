@@ -51,6 +51,39 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
         if (hasGameSelector) BuildGreeter();
     }
 
+    // Табло «CHOOSE GAME» на стене лифта: те же названия и номера, что в меню выбора.
+    // Если игра одна, табло зовёт в лифт вместо выбора.
+    private TMPro.TMP_Text[] boards;
+    private string shownBoard;
+
+    private void UpdateBoards(LobbyLiftState current)
+    {
+        var lobby = NetworkLobby.Instance;
+        if (!hasGameSelector || lobby == null) return;
+        if (boards == null)
+        {
+            var found = new System.Collections.Generic.List<TMPro.TMP_Text>();
+            foreach (var label in GetComponentsInChildren<TMPro.TMP_Text>(true))
+                if (label != sign && label.text.StartsWith("CHOOSE GAME", StringComparison.OrdinalIgnoreCase)) found.Add(label);
+            boards = found.ToArray();
+        }
+        if (boards.Length == 0) return;
+        string text;
+        if (lobby.NoGamesOffered) text = "NO GAMES AVAILABLE";
+        else if (lobby.OfferedGameCount == 1)
+            text = SessionGameModes.Title(lobby.SelectedGame).ToUpperInvariant() + "\n\nEVERYONE INTO THE LIFT\n" + current.Inside + " / " + current.Required;
+        else
+        {
+            var lines = new System.Text.StringBuilder("CHOOSE GAME\n");
+            foreach (SessionGameMode mode in SessionGameModes.All)
+                if (lobby.Offers(mode)) lines.Append('\n').Append(lobby.GameNumber(mode).ToString("00")).Append("  ").Append(SessionGameModes.Title(mode));
+            text = lines.Append("\n\n[E] OPEN PANEL").ToString();
+        }
+        if (text == shownBoard) return;
+        shownBoard = text;
+        foreach (var board in boards) if (board != null) board.text = text;
+    }
+
     private void BuildGreeter()
     {
         var holder = new GameObject("Lift greeter");
@@ -86,6 +119,7 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
         if (leftDoor != null) leftDoor.localPosition = Vector3.Lerp(leftDoor.localPosition, leftOpen + Vector3.right * target, Time.unscaledDeltaTime * 8);
         if (rightDoor != null) rightDoor.localPosition = Vector3.Lerp(rightDoor.localPosition, rightOpen + Vector3.left * target, Time.unscaledDeltaTime * 8);
         if (cabinLight != null) cabinLight.intensity = current.Closing && amount > .65f && Mathf.Sin(amount * 80) > .35f ? .3f : 2;
+        UpdateBoards(current);
         if (sign != null)
         {
             var lobby = NetworkLobby.Instance;

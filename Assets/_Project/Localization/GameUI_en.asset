@@ -4783,6 +4783,18 @@ MonoBehaviour:
     m_Localized: "Everyone is caught: break free together! The timer is shared."
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814352
+    m_Localized: "Everyone into the lift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814353
+    m_Localized: "Waiting for: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814354
+    m_Localized: "Eaten together"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

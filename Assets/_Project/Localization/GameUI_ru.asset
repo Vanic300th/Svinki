@@ -4718,6 +4718,18 @@ MonoBehaviour:
     m_Localized: "Пойманы все: вырывайтесь вместе! Таймер общий."
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814352
+    m_Localized: "Все в лифт"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814353
+    m_Localized: "Ждём: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814354
+    m_Localized: "Съели вместе"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

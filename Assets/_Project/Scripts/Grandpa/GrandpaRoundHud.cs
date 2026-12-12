@@ -196,7 +196,7 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         bool open = shown && round.QuotaMet;
         ScreenView.Show(burrowRoot, open);
         if (!shown) return;
-        GameLanguage.Set(quotaTitle, open ? "Quota met!" : "Shopping list");
+        GameLanguage.Set(quotaTitle, open ? "Quota met!" : "Eaten together");
         HudView.Write(quotaCount, Whole(round.Eaten).ToString());
         HudView.Write(quotaTotal, "/ " + Whole(round.Quota));
         HudView.Fill(quotaFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);

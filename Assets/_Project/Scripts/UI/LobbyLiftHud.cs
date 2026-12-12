@@ -79,6 +79,16 @@ public sealed class LobbyLiftHud : MonoBehaviour
             GameLanguage.Set(game, "The lot will decide");
             GameLanguage.Set(place, choosers ?? line.ToString());
         }
+        else if (selected && lobby.OfferedGameCount == 1)
+        {
+            // Игра одна: без номеров и голосов, только «все в лифт» и кого ещё ждём.
+            GameLook look = LookFor(lobby.SelectedGame);
+            if (portrait.sprite != look.portrait) portrait.sprite = look.portrait;
+            GameLanguage.Set(kicker, "Everyone into the lift");
+            GameLanguage.Set(game, title);
+            string missing = offline ? null : Missing(lift);
+            GameLanguage.Set(place, missing != null ? "Waiting for: " + missing : look.place);
+        }
         else if (selected)
         {
             GameLook look = LookFor(lobby.SelectedGame);
@@ -103,6 +113,22 @@ public sealed class LobbyLiftHud : MonoBehaviour
             ScreenView.Show(lamps[i].gameObject, i < state.Required);
             lamps[i].Select(i < state.Inside);
         }
+    }
+
+    // Имена тех, кто ещё не зашёл в лифт.
+    private string Missing(LobbyFreightElevator lift)
+    {
+        line.Clear();
+        int count = 0;
+        foreach (PlayerAvatar pig in PlayerRegistry.Players)
+        {
+            if (pig == null || !pig.IsAlive || pig.gameObject.scene != lift.gameObject.scene || lift.Contains(pig.Position)) continue;
+            string name = pig.GetComponent<NetworkPlayer>()?.ParticipantName;
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            line.Append(count == 0 ? "" : ", ").Append(name);
+            count++;
+        }
+        return count > 0 ? line.ToString() : null;
     }
 
     private string Choosers(NetworkLobby lobby)
