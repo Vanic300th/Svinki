@@ -153,7 +153,8 @@ public sealed partial class NetworkLobby
         Vector3 spawn = role == GrandpaRole.None
             ? new Vector3((slot % 3 - 1) * 1.5f, .05f, (phase == SessionPhase.Lobby ? -22 : -3) + slot / 3 * 1.5f)
             : GrandpaSpawnPosition(member);
-        NetworkObject player = Instantiate(playerPrefab, spawn, Quaternion.identity);
+        Quaternion facing = role == GrandpaRole.Pig ? HouseLayout.PigFacing(roundScene, spawn) : Quaternion.identity;
+        NetworkObject player = Instantiate(playerPrefab, spawn, facing);
         string[] saved = resume?.players.FirstOrDefault(p => p.id == member.Id)?.outfit;
         if (saved != null) player.GetComponent<NetworkPlayer>().RestoreOutfit(saved);
         player.GetComponent<NetworkPlayer>().SetIdentity(member.Id, member.Name);

@@ -115,6 +115,13 @@ public sealed class HouseFood : NetworkBehaviour
         states.OnChange += OnStateChanged;
     }
 
+    private void Start()
+    {
+        var hint = new GameObject("Starter hint");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(hint, gameObject.scene);
+        hint.AddComponent<HouseStarterHint>();
+    }
+
     private void OnEnable() => SceneRegistry<HouseFood>.Add(this);
     private void OnDisable() => SceneRegistry<HouseFood>.Remove(this);
 
@@ -138,8 +145,45 @@ public sealed class HouseFood : NetworkBehaviour
         }
         int[] taken = Occupants(states);
         LeaveSnacks(states, taken);
+        LayStarter(states, taken);
         Spread(states, taken, 1, null);
         return states;
+    }
+
+    public const float StarterReach = 15f;
+
+    public static bool StarterCandidate(GrandpaFood food) =>
+        food != null && food.Definition != null && !food.Definition.Heavy && food.FromPigs <= 1;
+
+    public static bool LooksLikeApple(GrandpaFood food) =>
+        food != null && food.Definition != null && food.Definition.name.IndexOf("apple", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+    private void LayStarter(FoodState[] states, int[] taken)
+    {
+        int count = HouseLayout.PigSpawnCount(gameObject.scene);
+        for (int slot = 0; slot < count; slot++) LayStarter(states, taken, HouseLayout.PigSpawn(gameObject.scene, slot));
+    }
+
+    private void LayStarter(FoodState[] states, int[] taken, Vector3 spawn)
+    {
+        int best = -1;
+        for (int i = 0; i < items.Length; i++)
+        {
+            if (laid[i] || !StarterCandidate(items[i])) continue;
+            if (best < 0 || LooksLikeApple(items[i]) && !LooksLikeApple(items[best]) ||
+                LooksLikeApple(items[i]) == LooksLikeApple(items[best]) && items[i].StageCount < items[best].StageCount)
+                best = i;
+        }
+        if (best < 0) return;
+        int nearest = -1;
+        float nearestDistance = StarterReach * StarterReach;
+        for (int spot = 0; spot < spots.Length; spot++)
+        {
+            if (spots[spot] == null || !Clear(best, spot, taken)) continue;
+            float distance = (spots[spot].transform.position - spawn).sqrMagnitude;
+            if (distance < nearestDistance) { nearestDistance = distance; nearest = spot; }
+        }
+        if (nearest >= 0) Lay(states, taken, best, nearest);
     }
 
     public void Admit(int pigCount, bool unseen)

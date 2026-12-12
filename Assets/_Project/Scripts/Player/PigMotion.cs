@@ -79,6 +79,7 @@ public sealed class PigMotion : MonoBehaviour
     private const float LieDownTime = 1.24f, SitUpTime = 1.02f;
     public static float Duration(PigEmote emote) => emote == PigEmote.LieBack ? 4.4f : emote == PigEmote.Clap ? 3.35f : EmoteDuration;
     public float ReclineAmount => reclining;
+    public float KneelAmount => kneeling;
     public float StepPhase => phase;
     public float StepAmount => gait * (1f - air);
     public float RunAmount => runPose;

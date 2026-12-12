@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d404bafe8096492598798377cdb098b6, type: 3}
+  m_Name: MenuBackdrop
+  m_EditorClassIdentifier: Assembly-CSharp::MenuBackdrop
+  live: 1
+  image: {fileID: 2800000, guid: d5453fdbc93884c9f867c520a6a2db71, type: 3}
+  picture: {fileID: 2100000, guid: 93f66234f8f9543b88c39fdc7a5b7ec8, type: 2}
+  front: {fileID: 0}
+  aspect: 1.7777778
+  cameraPosition: {x: -1.4778194, y: 2.1934934, z: -21.176228}
+  cameraRotation: {x: 0.066463865, y: -0.2669697, z: -0.018460473, w: -0.961233}
+  fieldOfView: 60
+  pictureFieldOfView: 69.2
+  swayDegrees: {x: 0.8, y: 2.5, z: 0.6}
+  swaySeconds: {x: 11, y: 16, z: 21}
+  grandpaModel: {fileID: 919132149155446097, guid: ea92d08dd9331d74f8449ff0d95af375, type: 3}
+  grandpaAnimator: {fileID: 9100000, guid: 769724d5029e5e04b9ebb407646a26f6, type: 2}
+  walkOrigin: {x: 0, y: 0, z: 0}
+  walkAlong: {x: 1, y: 0, z: 0}
+  walkFrom: 0
+  walkTo: 0
+  walkStops: []
+  walkSpeed: 1.1
+  lookSeconds: {x: 2.5, y: 5}
+  awaySeconds: {x: 2, y: 6}
+  lightColor: {r: 1, g: 0.86, b: 0.68, a: 1}
+  lightIntensity: 0.9

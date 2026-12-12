@@ -55,7 +55,7 @@ public sealed class HouseBurrow : MonoBehaviour
         int inside = 0;
         foreach (PlayerAvatar pig in pigs)
         {
-            if (!Counts(pig) || pig.GetComponent<PigCapture>()?.IsHeld == true) continue;
+            if (!Counts(pig)) continue;
             living++;
             if (Contains(pig.Position)) inside++;
         }

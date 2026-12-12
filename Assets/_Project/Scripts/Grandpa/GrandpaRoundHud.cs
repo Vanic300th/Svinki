@@ -196,7 +196,7 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         bool open = shown && round.QuotaMet;
         ScreenView.Show(burrowRoot, open);
         if (!shown) return;
-        GameLanguage.Set(quotaTitle, open ? "Quota met!" : "Shopping list");
+        GameLanguage.Set(quotaTitle, open ? "Quota met!" : "Eaten together");
         HudView.Write(quotaCount, Whole(round.Eaten).ToString());
         HudView.Write(quotaTotal, "/ " + Whole(round.Quota));
         HudView.Fill(quotaFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
@@ -231,8 +231,8 @@ public sealed class GrandpaRoundHud : MonoBehaviour
                 reason = alone ? "The pig got out through the burrow." : "The pigs got out through the burrow.";
                 break;
             case HouseRoundEnd.TimeUp:
-                title = won ? "Level complete!" : "Quota missed";
-                reason = won ? "Time is up, but the quota is met." : "Time is up.";
+                title = round.QuotaMet ? "Full, but didn't escape" : "Quota missed";
+                reason = round.QuotaMet ? "Time ran out before everyone got out through the burrow." : "Time is up.";
                 break;
             default:
                 title = alone ? "Grandpa caught you" : "Grandpa caught everyone";
@@ -242,6 +242,8 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         GameLanguage.Set(resultsLevel, "LEVEL " + round.Level);
         GameLanguage.Set(resultsTitle, title);
         if (resultsTitle != null) resultsTitle.color = won ? winColor : loseColor;
+        reason += "\n" + "Team score: " + round.Score + " (" + Mathf.RoundToInt(round.ScoreShare * 100f) + "%)";
+        if (round.Dead > 0) reason += "\n" + "Dead: " + round.Dead + " (−" + Mathf.RoundToInt(round.Dead * HouseRound.DeathPenaltyShare * 100f) + "%)";
         GameLanguage.Set(resultsReason, reason);
         GameLanguage.Set(resultsEaten, "Eaten");
         HudView.Write(resultsEatenCount, Whole(round.Eaten).ToString());
@@ -262,7 +264,8 @@ public sealed class GrandpaRoundHud : MonoBehaviour
             HouseEater eater = ranking[i];
             HudView.Write(row.rank, (i + 1).ToString());
             HudView.Write(row.name, string.IsNullOrEmpty(eater.Name) ? "?" : eater.Name);
-            HudView.Write(row.eaten, Whole(eater.Eaten).ToString());
+            PigFate fate = round.Fate(Pig(eater.Id));
+            HudView.Write(row.eaten, Whole(eater.Eaten) + " (+" + round.PersonalScore(eater, fate) + ")");
             HudView.Fill(row.bar, best > 0f ? eater.Eaten / best : 0f);
             bool top = i == 0 && ranking.Count > 1 && eater.Eaten > 0f;
             ScreenView.Show(row.badge, top);
@@ -287,16 +290,16 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     private void ShowPhoto(GrandpaResultsRow row, HouseEater eater)
     {
         PlayerAvatar pig = Pig(eater.Id);
-        PigCapture capture = pig != null ? pig.GetComponent<PigCapture>() : null;
-        bool caught = capture != null && capture.IsExecuted;
-        bool escaped = !caught && round.End == HouseRoundEnd.Escaped;
+        PigFate fate = round.Fate(pig);
+        bool caught = fate == PigFate.Dead || fate == PigFate.Captive;
+        bool escaped = fate == PigFate.Escaped;
         if (row.face != null) row.face.Show(Appearance(pig, eater.Id));
         Texture picture = caught ? caughtPhoto : escaped ? escapedPhoto : insidePhoto;
         if (row.photo != null && row.photo.texture != picture) row.photo.texture = picture;
         bool stamped = caught || escaped;
         ScreenView.Show(row.stamp, stamped);
         if (!stamped) return;
-        GameLanguage.Set(row.stampText, caught ? "Caught" : "Escaped");
+        GameLanguage.Set(row.stampText, fate == PigFate.Dead ? "Dead" : fate == PigFate.Captive ? "Caught" : "Escaped");
         Color ink = caught ? caughtInk : escapedInk;
         foreach (Graphic part in row.stampInk)
             if (part != null && part.color != ink) part.color = ink;

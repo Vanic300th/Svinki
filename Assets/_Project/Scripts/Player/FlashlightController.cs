@@ -10,6 +10,7 @@ public sealed class FlashlightController : MonoBehaviour
 
     private static FlashlightController local;
     private Camera view;
+    private GrayboxFirstPersonCamera firstPerson;
     [SerializeField] private Flashlight torch;
     private bool isOn;
     private GrayboxPlayerController motor;
@@ -35,6 +36,7 @@ public sealed class FlashlightController : MonoBehaviour
     private void Awake()
     {
         view = GetComponentInParent<Camera>();
+        firstPerson = GetComponentInParent<GrayboxFirstPersonCamera>();
         Light sceneLight = GetComponent<Light>();
         if (sceneLight != null) sceneLight.enabled = false;
         aim = new FlashlightAim();
@@ -50,7 +52,8 @@ public sealed class FlashlightController : MonoBehaviour
         float speed = motor != null ? motor.MotionSpeed : 0f;
         stride += Time.deltaTime * Mathf.Lerp(3f, 11f, Mathf.Clamp01(speed / 10f));
         lowered = Mathf.MoveTowards(lowered, isOn ? 0f : 1f, Time.deltaTime * 4f);
-        bool away = capture != null && capture.IsHeld || ball != null && ball.IsBall;
+        bool away = capture != null && capture.IsHeld || ball != null && ball.IsBall ||
+            motor != null && firstPerson != null && firstPerson.ShowsEmoteBody(motor.transform);
         bool visible = !away && lowered < 1f;
         if (torch.gameObject.activeSelf != visible) torch.gameObject.SetActive(visible);
         if (!visible) return;

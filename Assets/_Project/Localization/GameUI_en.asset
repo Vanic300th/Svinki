@@ -4739,6 +4739,82 @@ MonoBehaviour:
     m_Localized: Both paddles are occupied
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814341
+    m_Localized: "Full, but didn't escape"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814342
+    m_Localized: "Time ran out before everyone got out through the burrow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814343
+    m_Localized: "take, then hold LMB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814344
+    m_Localized: "Team score: {0} ({1}%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814345
+    m_Localized: "Dead: {0} (−{1}%)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814346
+    m_Localized: "Dead"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814347
+    m_Localized: "Nobody is left to save you: break free yourself!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814348
+    m_Localized: "Friends can free you. When the timer runs out, you die."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814349
+    m_Localized: "E — grab"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814350
+    m_Localized: "Hold LMB — eat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814351
+    m_Localized: "Everyone is caught: break free together! The timer is shared."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814352
+    m_Localized: "Everyone into the lift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814353
+    m_Localized: "Waiting for: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814354
+    m_Localized: "Eaten together"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814355
+    m_Localized: "No games available"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814356
+    m_Localized: "Lift is closed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814357
+    m_Localized: "Departing…"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814358
+    m_Localized: "Choose a game at the panel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814359
+    m_Localized: "Vote at the panel"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

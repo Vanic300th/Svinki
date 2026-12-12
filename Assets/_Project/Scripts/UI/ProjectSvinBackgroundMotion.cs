@@ -7,7 +7,13 @@ public sealed class ProjectSvinBackgroundMotion : MonoBehaviour
     private Vector2 origin;
     private Vector3 initialScale;
     public float CurrentOffset { get; private set; }
-    private void Awake() { rect = (RectTransform)transform; origin = rect.anchoredPosition; initialScale = rect.localScale; }
+    private void Awake()
+    {
+        rect = (RectTransform)transform;
+        origin = rect.anchoredPosition;
+        initialScale = rect.localScale;
+        if (MenuBackdrop.Current != null && GetComponent<MenuBackdropStage>() == null) gameObject.AddComponent<MenuBackdropStage>();
+    }
     private void LateUpdate()
     {
         var theme = ProjectSvinTheme.Current;

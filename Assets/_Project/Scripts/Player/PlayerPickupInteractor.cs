@@ -15,6 +15,7 @@ public class PlayerPickupInteractor : MonoBehaviour
     private ThrowableMannequin mannequinTarget;
     private RoundFinishStation finishTarget;
     private LobbyInteractable lobbyTarget;
+    private const float PlayingVideoReach = 1.1f;
     private ShoppingCart cartTarget;
     private MonkeyToy monkeyTarget;
     private PlayerBodyCarry bodyTarget;
@@ -429,6 +430,8 @@ public class PlayerPickupInteractor : MonoBehaviour
         monkeyTarget = hit.collider.GetComponentInParent<MonkeyToy>();
         lobbyTarget = hit.collider.GetComponentInParent<LobbyInteractable>();
         if (lobbyTarget is AirHockeyTable hockey && !hockey.IsTopHit(LocalAvatar, hit)) lobbyTarget = null;
+        if (lobbyTarget is LobbyMediaPlayer media && media.Kind == LobbyMediaKind.Video && media.State.Playing &&
+            hit.distance > PlayingVideoReach) lobbyTarget = null;
         var proxyOwner = hit.collider.GetComponentInParent<RagdollColliderOwner>();
         bodyTarget = hit.collider.GetComponentInParent<PlayerBodyCarry>();
         if (bodyTarget != null && (!bodyTarget.IsDead || bodyTarget.GetComponent<PigCapture>()?.IsHeld == true)) bodyTarget = null;
@@ -691,16 +694,28 @@ public class PlayerPickupInteractor : MonoBehaviour
         else if (eatingFood == heldFood)
         {
             float progress = localPlayer != null ? localPlayer.GrandpaFoodProgress : offlineEatingProgress;
-            hud.ShowPrompt(title + drop, progress);
+            hud.ShowPrompt(title + EatHint(russian, true) + " · " + drop + NoiseHint(russian), progress);
         }
         else if (doorTarget != null && LocalAvatar != null)
             hud.ShowPrompt(HouseDoors.ForScene(LocalAvatar.gameObject.scene)?.Prompt(doorTarget) + " · " + drop);
         else
         {
             string drag = heldFood.Dragged
-                ? (russian ? "Не поднять, тащите" : "Too heavy, drag it") + " · " : "";
-            hud.ShowPrompt(title + drag + (russian ? "Удерживайте ЛКМ — съесть" : "Hold LMB to eat") + SpillHint(heldFood, russian) + " · " + drop);
+                ? "\n" + (russian ? "Тяжело: не поднять, тащите по полу или зовите помощь" : "Heavy: drag it along the floor or get help") : "";
+            hud.ShowPrompt(title + EatHint(russian, false) + SpillHint(heldFood, russian) + " · " + drop + drag + NoiseHint(russian));
         }
+    }
+
+    private static string EatHint(bool russian, bool eating) => eating
+        ? russian ? "Зажать ЛКМ — едим…" : "Hold LMB — eating…"
+        : russian ? "Зажать ЛКМ — есть" : "Hold LMB — eat";
+
+    private string NoiseHint(bool russian)
+    {
+        bool crouching = LocalAvatar?.GetComponent<GrayboxPlayerController>()?.IsCrouching == true;
+        return "\n" + (crouching
+            ? russian ? "Сидя едим тише, дед слышит хуже" : "Crouched: quieter, Grandpa hears less"
+            : russian ? "Дед может услышать · Ctrl — присесть и есть тише" : "Grandpa may hear you · Ctrl — crouch to eat quieter");
     }
 
     private static string LetGoHint(bool russian) => russian ? "F — отпустить" : "F — let go";
@@ -738,11 +753,14 @@ public class PlayerPickupInteractor : MonoBehaviour
     {
         bool ru = GameLanguage.Code == "ru";
         string action;
+        string thenEat = ru ? " · потом зажать ЛКМ — есть" : " · then hold LMB to eat";
         if (!food.LiftableBy(LocalAvatar))
-            action = (ru ? "Слишком тяжело: " : "Too heavy for: ") + PigClassPreset.For(LocalAvatar)?.DisplayName;
-        else if (food.CarrierCount > 0) action = ru ? "E — помочь нести" : "E — help carry";
-        else if (!food.LiftsAlone(LocalAvatar)) action = ru ? "E — тащить по полу" : "E — drag along the floor";
-        else action = ru ? "E — подобрать" : "E — pick up";
+            action = (ru ? "Слишком тяжело для класса " : "Too heavy for ") + PigClassPreset.For(LocalAvatar)?.DisplayName
+                + "\n" + (ru ? "Позовите на помощь свинку посильнее" : "Ask a stronger pig for help");
+        else if (food.CarrierCount > 0) action = (ru ? "E — помочь нести" : "E — help carry") + thenEat;
+        else if (!food.LiftsAlone(LocalAvatar)) action = (ru ? "E — тащить по полу" : "E — drag along the floor") + thenEat
+                + "\n" + (ru ? "Тяжёлое: поднимите вместе с другом" : "Heavy: lift it together with a friend");
+        else action = (ru ? "E — взять" : "E — grab") + thenEat;
         return food.Portions(ru) + "\n" + action;
     }
 

@@ -59,6 +59,12 @@ public sealed class GrandpaTuning : ScriptableObject
     [Tooltip("Seconds of continuous chasing before Grandpa has to catch his breath.")]
     [Min(1f)] public float chaseStaminaSeconds = 14f;
     [Min(0f)] public float windedSeconds = 3f;
+    [Tooltip("Share of chase speed Grandpa gains for every second he chases the same pig (pauses and catching his breath included).")]
+    [Min(0f)] public float pursuitSpeedPerSecond = 0.025f;
+    [Tooltip("Largest chase speed multiplier from chasing the same pig. Pigs sprint at 10 m/s, so above 1.25 he catches a sprinting pig.")]
+    [Min(1f)] public float pursuitSpeedMax = 1.4f;
+    [Tooltip("Seconds without chasing that pig after which Grandpa's head start resets.")]
+    [Min(0f)] public float pursuitForgetSeconds = 20f;
 
     [Header("Catch (grab with both hands)")]
     [Tooltip("Grandpa starts the grab when the pig is this close.")]
@@ -93,10 +99,12 @@ public sealed class GrandpaTuning : ScriptableObject
     public AnimationClip pigStruggleClip;
 
     [Header("Execution places")]
-    [Tooltip("Execution timer per placement: first, second; the third placement kills at once.")]
-    public float[] executionSeconds = { 60f, 30f };
+    [Tooltip("Execution timer per placement: first, second; the third placement kills at once. When it runs out the pig dies.")]
+    public float[] executionSeconds = { 20f, 15f };
     [Tooltip("The shortest the two timers get on later levels.")]
-    public float[] executionMinimumSeconds = { 30f, 15f };
+    public float[] executionMinimumSeconds = { 20f, 15f };
+    [Tooltip("When every living pig sits in a place and none is in Grandpa's hands, all captives play the escape game on one shared timer: this many seconds per captive. Each pig that gets out takes the same amount off.")]
+    [Min(1f)] public float lastChanceSeconds = 10f;
     [Tooltip("Share of the timers kept on each next level.")]
     [Range(0.5f, 1f)] public float executionLevelShare = 0.9f;
     [Tooltip("Seconds into Release_Fire when the pig leaves Grandpa's hands (stove, spit).")]
@@ -140,6 +148,12 @@ public sealed class GrandpaTuning : ScriptableObject
     [Min(0.2f)] public float rockBeatSeconds = 0.5f;
     [Tooltip("Share of a swing around its end during which the key press counts.")]
     [Range(0.05f, 1f)] public float rockWindowShare = 0.35f;
+    [Tooltip("Extra hits in a row the arrow game needs for each capture after the first.")]
+    [Min(0)] public int arrowHitsPerCatch = 1;
+    [Tooltip("Extra swings in a row the rocking game needs for each capture after the first.")]
+    [Min(0)] public int rockBeatsPerCatch = 3;
+    [Tooltip("Share by which one press fills less in the mashing game for each capture after the first.")]
+    [Range(0f, 0.8f)] public float mashSlowdownPerCatch = 0.25f;
     [Tooltip("Seconds taken off the execution timer for a miss while breaking free from a place.")]
     [Min(0f)] public float escapeMissPenaltySeconds = 4f;
     [Tooltip("The host rejects a win reported sooner than this after the game began.")]

@@ -53,17 +53,26 @@ public sealed class PigFlashlight : MonoBehaviour
         Quaternion dangling = socket != null ? socket.rotation * handRest : torch.transform.rotation;
         Quaternion aimed = limp < 1f ? Aim(local) : dangling;
         torch.transform.rotation = Quaternion.Slerp(aimed, dangling, limp);
-        bool shining = !local || held;
+        bool shining = !local || held || LocalView(local)?.ShowsEmoteBody(transform) == true;
         torch.Show(true, shining);
         torch.Settle(held ? tuning.carriedBrightness : 1f, transform, gameObject.scene.GetPhysicsScene());
     }
+
+    private static GrayboxFirstPersonCamera LocalView(bool local) =>
+        local && Camera.main != null && Camera.main.TryGetComponent<GrayboxFirstPersonCamera>(out var view) ? view : null;
 
     private Quaternion Aim(bool local)
     {
         Vector3 eye;
         Quaternion look;
         Camera view = local ? Camera.main : null;
-        if (view != null)
+        GrayboxFirstPersonCamera firstPerson = LocalView(local);
+        if (firstPerson != null && firstPerson.UsesEmoteView(transform))
+        {
+            eye = firstPerson.ActorEye;
+            look = firstPerson.LookRotation;
+        }
+        else if (view != null)
         {
             eye = view.transform.position;
             look = view.transform.rotation;

@@ -54,6 +54,8 @@ public sealed class PigCapture : MonoBehaviour
     public ExecutionPoint Place => place;
     public int Slot => state.Slot;
     public int Placements => state.Placements;
+    public int Catches => state.Placements + (InHands ? 1 : 0);
+    public int ExtraCatches => Mathf.Max(0, Catches - 1);
     public bool HasPepper => state.Pepper;
     public EscapeGame Game => (EscapeGame)state.Game;
     public byte GameRound => state.Round;
@@ -174,20 +176,20 @@ public sealed class PigCapture : MonoBehaviour
     {
         if (!Authority || !IsCaptive || executions == null) return;
         PigCaptureState next = state;
-        if (state.Stage == CaptureStage.First)
-        {
-            next.Stage = CaptureStage.Second;
-            next.EndsAt = Clock + executions.StageSeconds(CaptureStage.Second);
-        }
-        else
-        {
-            next.Stage = CaptureStage.Dead;
-            next.EndsAt = 0d;
-            next.RescueSince = 0d;
-            next.Game = 0;
-        }
+        next.Stage = CaptureStage.Dead;
+        next.EndsAt = 0d;
+        next.RescueSince = 0d;
+        next.Game = 0;
         Commit(next);
-        if (next.Stage == CaptureStage.Dead) Die();
+        Die();
+    }
+
+    public void GiveLastChance(double endsAt)
+    {
+        if (!Authority || !IsCaptive) return;
+        PigCaptureState next = state;
+        next.EndsAt = endsAt;
+        Commit(next);
     }
 
     public void SetRescue(bool active)

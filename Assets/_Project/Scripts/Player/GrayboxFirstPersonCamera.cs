@@ -20,6 +20,15 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     [SerializeField, Range(0f, 3f), Tooltip("How far the view rolls to each side with the steps at full running shake, degrees.")] private float runShakeRoll = 1f;
     [SerializeField, Range(0f, 1f), Tooltip("Share of the running shake kept while walking.")] private float walkShake = 0.5f;
 
+    [Header("Emote view")]
+    [SerializeField, Tooltip("How far the camera stays behind the pig during an emote, metres for a pig of size 1.")] private float emoteDistance = 3.2f;
+    [SerializeField, Tooltip("Height of the point the camera looks at above the pig's eyes during an emote, metres for a pig of size 1.")] private float emotePivotLift = 0.25f;
+    [SerializeField, Tooltip("How far the camera swings to the side of the pig's back during an emote, degrees.")] private float emoteSideAngle = 20f;
+    [SerializeField, Tooltip("Lowest angle the camera looks down at the emoting pig, degrees.")] private float emoteMinPitch = 4f;
+    [SerializeField, Tooltip("Highest angle the camera looks down at the emoting pig, degrees.")] private float emoteMaxPitch = 40f;
+    [SerializeField, Tooltip("Seconds the camera takes to pull out behind the pig when an emote starts.")] private float emoteEnterSeconds = 0.35f;
+    [SerializeField, Tooltip("Seconds the camera takes to come back to the eyes when an emote ends.")] private float emoteReturnSeconds = 0.5f;
+
     [Header("Carried by grandpa")]
     [SerializeField, Tooltip("How far the third-person camera stays from the carried pig.")] private float carriedDistance = 3.2f;
     [SerializeField, Tooltip("Height of the orbit centre above the carried pig's eyes.")] private float carriedPivotLift = 0.3f;
@@ -38,9 +47,11 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     public Quaternion LookRotation => Quaternion.Euler(pitch, yaw, 0f);
     public Vector3 ActorEye { get; private set; }
     public bool UsesEmoteView(Transform player) => target == player && emoteView;
+    public bool ShowsEmoteBody(Transform player) => UsesEmoteView(player) && !emoteFromBall && emoteBlend > EmoteBodyBlend;
+    private const float EmoteBodyBlend = .28f;
     private PigMotion pigMotion;
     private PlayerBallForm ballForm;
-    private bool emoteView;
+    private bool emoteView, emoteFromBall;
     private float emoteBlend, emoteArm;
     private Vector3 emotePivot;
     private float yaw;
@@ -111,9 +122,9 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
         else
         {
             LeaveCarriedView();
-            PlaceEmoteView(firstPerson, scale);
+            PlaceEmoteView(firstPerson, scale, standing, crouched);
         }
-        ShowFullBody(held || emoteBlend > .28f);
+        ShowFullBody(held || emoteBlend > EmoteBodyBlend);
     }
 
     private Vector3 EyePoint(float height, float scale)
@@ -151,14 +162,20 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
         tilt = Quaternion.Euler(1.6f * settle * weight, 0f, runShakeRoll * swing * weight);
     }
 
-    private void PlaceEmoteView(Quaternion firstPerson, float scale)
+    private void PlaceEmoteView(Quaternion firstPerson, float scale, float standingEye, float crouchedEye)
     {
         bool ball = ballForm?.IsBall == true;
         float reclined = pigMotion != null ? pigMotion.ReclineAmount : 0f;
-        float weight = ball ? 1f : Mathf.SmoothStep(0f, 1f, (reclined - .035f) / .56f);
+        float lying = Mathf.SmoothStep(0f, 1f, (reclined - .035f) / .56f);
+        bool emoting = pigMotion != null && (pigMotion.ActiveEmote != PigEmote.None || lying > 0f);
+        float weight = ball || emoting ? 1f : 0f;
         if (knockdown?.IsDown == true) weight = 0f;
+        if (ball) emoteFromBall = true;
+        else if (weight > 0f) emoteFromBall = false;
         float time = Time.unscaledDeltaTime;
-        emoteBlend = Mathf.MoveTowards(emoteBlend, weight, time * (weight > emoteBlend ? 3.2f : 4.1f));
+        float rate = emoteFromBall ? weight > emoteBlend ? 3.2f : 4.1f :
+            1f / Mathf.Max(.01f, weight > emoteBlend ? emoteEnterSeconds : emoteReturnSeconds);
+        emoteBlend = Mathf.MoveTowards(emoteBlend, weight, time * rate);
         emoteView = emoteBlend > .02f;
         if (!emoteView)
         {
@@ -167,20 +184,29 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
             return;
         }
 
-        if (weight > 0f)
+        float orbitYaw, orbitPitch, distance;
+        if (emoteFromBall)
         {
-            emotePivot = ball ? ballForm.Position + Vector3.up * (.07f * scale) :
-                pigMotion.ReclineCenter + Vector3.up * (.13f * scale);
+            if (ball) emotePivot = ballForm.Position + Vector3.up * (.07f * scale);
+            orbitYaw = yaw + 12f;
+            orbitPitch = Mathf.Clamp(pitch + 16f, 8f, 54f);
+            distance = Mathf.Lerp(1.38f, 2.85f, scale);
         }
-
-        float orbitYaw = yaw + (ball ? 12f : 35f);
-        float orbitPitch = ball ? Mathf.Clamp(pitch + 16f, 8f, 54f) : Mathf.Clamp(pitch * .38f + 12f, 7f, 28f);
-        float distance = ball ? Mathf.Lerp(1.38f, 2.85f, scale) : .30f + 2.75f * scale;
-        if (!ball)
+        else
         {
+            float kneel = pigMotion != null ? pigMotion.KneelAmount : 0f;
+            Vector3 eye = target.position + Vector3.up * Mathf.Lerp(standingEye, crouchedEye, kneel);
+            Vector3 head = eye + Vector3.up * ClearDistance(eye, Vector3.up, emotePivotLift * scale, null);
+            Vector3 lyingPivot = pigMotion != null ? pigMotion.ReclineCenter + Vector3.up * (.13f * scale) : head;
+            float lyingDistance = .30f + 2.75f * scale;
             float drop = Mathf.SmoothStep(0f, .20f * scale, reclined);
-            float roomAbovePig = Mathf.Max(.06f * scale, ActorEye.y - drop - emotePivot.y);
-            orbitPitch = Mathf.Min(orbitPitch, Mathf.Asin(Mathf.Clamp01(roomAbovePig / distance)) * Mathf.Rad2Deg);
+            float roomAbovePig = Mathf.Max(.06f * scale, ActorEye.y - drop - lyingPivot.y);
+            float lyingPitch = Mathf.Min(Mathf.Clamp(pitch * .38f + 12f, 7f, 28f),
+                Mathf.Asin(Mathf.Clamp01(roomAbovePig / lyingDistance)) * Mathf.Rad2Deg);
+            emotePivot = Vector3.Lerp(head, lyingPivot, lying);
+            orbitYaw = yaw + Mathf.Lerp(emoteSideAngle, 35f, lying);
+            orbitPitch = Mathf.Lerp(Mathf.Clamp(pitch * .45f + 14f, emoteMinPitch, emoteMaxPitch), lyingPitch, lying);
+            distance = Mathf.Lerp(emoteDistance * scale, lyingDistance, lying);
         }
         var orbit = Quaternion.Euler(orbitPitch, orbitYaw, 0f);
         Vector3 back = orbit * Vector3.back;

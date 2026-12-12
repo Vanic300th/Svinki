@@ -119,9 +119,9 @@ public sealed partial class NetworkLobby
         finally { Busy = false; offlineChangingScene = false; Changed?.Invoke(); }
     }
 
-    private GameObject SpawnOfflineAvatar(Scene scene, Vector3 position)
+    private GameObject SpawnOfflineAvatar(Scene scene, Vector3 position, Quaternion? rotation = null)
     {
-        var player = Instantiate(offlinePlayerPrefab, position, Quaternion.identity);
+        var player = Instantiate(offlinePlayerPrefab, position, rotation ?? Quaternion.identity);
         player.GetComponentInChildren<PigAppearance>(true)?.Apply(SelectedAppearance);
         SceneManager.MoveGameObjectToScene(player, scene);
         player.GetComponent<WorldOutfitRenderer>()?.SetFirstPersonHidden(true);

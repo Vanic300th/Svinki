@@ -2199,6 +2199,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -556714417474158944, guid: fbb9b01cb22764850933b0a48c7fa758, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -7.6496663
+      objectReference: {fileID: 0}
+    - target: {fileID: -556714417474158944, guid: fbb9b01cb22764850933b0a48c7fa758, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.29931068
+      objectReference: {fileID: 0}
     - target: {fileID: -20839539335162987, guid: fbb9b01cb22764850933b0a48c7fa758, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -4057,7 +4065,7 @@ Transform:
   m_GameObject: {fileID: 280511062}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.19, y: 0.07, z: -0.5296875}
+  m_LocalPosition: {x: -0.335, y: 0.07, z: -0.414}
   m_LocalScale: {x: 1.16, y: 0.84, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11848,6 +11856,8 @@ GameObject:
   m_Component:
   - component: {fileID: 780760549}
   - component: {fileID: 780760550}
+  - component: {fileID: 1689863482}
+  - component: {fileID: 1498003521}
   m_Layer: 0
   m_Name: vintage_day_bed_003 collider
   m_TagString: Untagged
@@ -11889,8 +11899,50 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.9725552, y: 1.0920777, z: 0.85477614}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1.972, y: 1.092, z: 0.169}
+  m_Center: {x: 0, y: 0, z: -0.3425}
+--- !u!65 &1689863482
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 780760548}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.16, y: 0.528, z: 0.685}
+  m_Center: {x: 0.406, y: -0.282, z: 0.0845}
+--- !u!65 &1498003521
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 780760548}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.812, y: 0.808, z: 0.685}
+  m_Center: {x: -0.58, y: -0.142, z: 0.0845}
 --- !u!1 &784468631
 GameObject:
   m_ObjectHideFlags: 0
@@ -11921,7 +11973,7 @@ Transform:
   m_GameObject: {fileID: 784468631}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.9847226, y: 0.19309908, z: 1.9999809}
+  m_LocalPosition: {x: -1.6847227, y: 0.19309908, z: 1.9999809}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14255,6 +14307,13 @@ MonoBehaviour:
   cabinLight: {fileID: 314898804}
   sign: {fileID: 2070086250}
   destinationTitle: CHOOSE GAME
+  greeterPosition: {x: 3.55, y: 0, z: -2.9}
+  greeterFacing: {x: -0.6, y: 0, z: -1}
+  greeterAppearance: 0
+  hangingSignFont: {fileID: 11400000, guid: 296914dd19fd045acbd4a22781be312b, type: 2}
+  hangingSignWood: {fileID: 2100000, guid: a8304db3bf933344180eb869d0bc5d58, type: 2}
+  hangingSignFrame: {fileID: 2100000, guid: 2a1ac5d542b1bd8439e8b528d88652d1, type: 2}
+  hangingSignChain: {fileID: 2100000, guid: e6e7a7848c28d4bf6903fa70e0208673, type: 2}
 --- !u!114 &971224347
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22778,7 +22837,7 @@ Transform:
   m_GameObject: {fileID: 1539572478}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.5801475, y: 0.1930991, z: 1.4213352}
+  m_LocalPosition: {x: -1.2801476, y: 0.1930991, z: 1.4213352}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -25249,7 +25308,7 @@ Transform:
   m_GameObject: {fileID: 1710913885}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.2707074, y: 0.19309911, z: 1.9999828}
+  m_LocalPosition: {x: -0.9707074, y: 0.19309911, z: 1.9999828}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -26791,6 +26850,13 @@ MonoBehaviour:
   runShake: 1
   runShakeRoll: 1
   walkShake: 0.5
+  emoteDistance: 3.2
+  emotePivotLift: 0.25
+  emoteSideAngle: 20
+  emoteMinPitch: 4
+  emoteMaxPitch: 40
+  emoteEnterSeconds: 0.35
+  emoteReturnSeconds: 0.5
   carriedDistance: 3.2
   carriedPivotLift: 0.3
   carriedMinPitch: -15
@@ -27682,6 +27748,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1881430635}
   - component: {fileID: 1881430636}
+  - component: {fileID: 1278360787}
+  - component: {fileID: 1234973083}
+  - component: {fileID: 1485991062}
   m_Layer: 0
   m_Name: Leather_Couch collider
   m_TagString: Untagged
@@ -27723,8 +27792,71 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.3148396, y: 1.4142514, z: 0.8989659}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1.315, y: 1.414, z: 0.36}
+  m_Center: {x: 0, y: 0, z: -0.2695}
+--- !u!65 &1278360787
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1881430634}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.747, y: 0.501, z: 0.539}
+  m_Center: {x: -0.001, y: -0.4565, z: 0.18}
+--- !u!65 &1234973083
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1881430634}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.285, y: 0.711, z: 0.539}
+  m_Center: {x: 0.515, y: -0.3515, z: 0.18}
+--- !u!65 &1485991062
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1881430634}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.283, y: 0.711, z: 0.539}
+  m_Center: {x: -0.516, y: -0.3515, z: 0.18}
 --- !u!1 &1892761813
 GameObject:
   m_ObjectHideFlags: 0
@@ -30811,6 +30943,46 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.1867516
       objectReference: {fileID: 0}
+    - target: {fileID: -8046375127794273833, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 11.611
+      objectReference: {fileID: 0}
+    - target: {fileID: -7669961009989206715, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7669961009989206715, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7669961009989206715, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7669961009989206715, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.147
+      objectReference: {fileID: 0}
+    - target: {fileID: -7669961009989206715, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.19
+      objectReference: {fileID: 0}
+    - target: {fileID: -7669961009989206715, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 11.147
+      objectReference: {fileID: 0}
+    - target: {fileID: -6349048646129979919, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: -6349048646129979919, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: -6349048646129979919, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.2
+      objectReference: {fileID: 0}
     - target: {fileID: -2944892671050480958, guid: b60467a29f5084f76b3856bf82eafd43, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.38039
@@ -31170,7 +31342,7 @@ Transform:
   m_GameObject: {fileID: 2127527743}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.83, y: 2.43, z: -2.58}
+  m_LocalPosition: {x: -3.15, y: 2.43, z: 2.2999992}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -34303,7 +34475,7 @@ Transform:
   m_GameObject: {fileID: 8313565179173507295}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0.00024151802, z: -0.00024148822, w: -0.7071067}
-  m_LocalPosition: {x: 0.004775974, y: 0, z: 0.01318397}
+  m_LocalPosition: {x: -0.12, y: 0.06, z: 0.14}
   m_LocalScale: {x: 316.66672, y: 244.25952, z: 295.50247}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -7,6 +7,8 @@ using UnityEngine.SceneManagement;
 
 public enum HouseRoundEnd : byte { None, Escaped, TimeUp, Caught }
 
+public enum PigFate : byte { Escaped, Free, Captive, Dead, Left }
+
 [Serializable]
 public struct HouseRoundState
 {
@@ -19,6 +21,7 @@ public struct HouseRoundState
     public double LeavesAt;
     public byte AtBurrow;
     public byte Living;
+    public byte Dead;
 }
 
 public struct HouseEater
@@ -37,6 +40,7 @@ public sealed class HouseRound : NetworkBehaviour
     private readonly SyncList<HouseEater> eaters = new SyncList<HouseEater>();
     private readonly List<HouseEater> offlineEaters = new List<HouseEater>();
     private readonly List<PlayerAvatar> present = new List<PlayerAvatar>();
+    private readonly HashSet<PlayerAvatar> fallen = new HashSet<PlayerAvatar>();
     private HouseRoundState offlineState;
     private bool finished;
     private float nextReturnRequest, nextRoster;
@@ -52,9 +56,46 @@ public sealed class HouseRound : NetworkBehaviour
     public float Quota => State.Quota;
     public float Eaten => State.Eaten;
     public bool QuotaMet => State.Quota > 0f && State.Eaten >= State.Quota;
-    public bool Failed => State.End == HouseRoundEnd.Caught || State.End == HouseRoundEnd.TimeUp && !QuotaMet;
-    public bool Succeeded => State.End == HouseRoundEnd.Escaped || State.End == HouseRoundEnd.TimeUp && QuotaMet;
+    public bool Failed => Ended && State.End != HouseRoundEnd.Escaped;
+    public bool Succeeded => State.End == HouseRoundEnd.Escaped;
     public int Level => 1;
+    public int Dead => State.Dead;
+
+    public const float EscapedShare = 1f, LateShare = 0.7f, DeathPenaltyShare = 0.1f;
+    public float ScoreShare
+    {
+        get
+        {
+            float share = State.End == HouseRoundEnd.Escaped ? EscapedShare
+                : State.End == HouseRoundEnd.TimeUp && QuotaMet ? LateShare : 0f;
+            return Mathf.Max(0f, share - DeathPenaltyShare * State.Dead);
+        }
+    }
+    public int Score => Mathf.RoundToInt(Mathf.Floor(Eaten) * ScoreShare);
+
+    public static float FateShare(PigFate fate)
+    {
+        switch (fate)
+        {
+            case PigFate.Escaped:
+            case PigFate.Free: return 1f;
+            case PigFate.Captive: return 0.5f;
+            default: return 0f;
+        }
+    }
+
+    public PigFate Fate(PlayerAvatar pig)
+    {
+        if (pig == null) return PigFate.Left;
+        if (!pig.IsAlive) return PigFate.Dead;
+        var network = pig.GetComponent<NetworkPlayer>();
+        if (network != null && network.IsSpawned && !network.Owner.IsValid) return PigFate.Left;
+        if (pig.GetComponent<PigCapture>()?.IsHeld == true) return PigFate.Captive;
+        return State.End == HouseRoundEnd.Escaped ? PigFate.Escaped : PigFate.Free;
+    }
+
+    public int PersonalScore(HouseEater eater, PigFate fate) =>
+        Mathf.RoundToInt(Mathf.Floor(eater.Eaten) * ScoreShare * FateShare(fate));
     public int AtBurrow => State.AtBurrow;
     public int Living => State.Living;
     public bool Leaving => Running && State.LeavesAt > 0d;
@@ -137,6 +178,7 @@ public sealed class HouseRound : NetworkBehaviour
     private void Finish(HouseRoundEnd end)
     {
         if (!Driving || finished || !Running) return;
+        Bury();
         finished = true;
         float seconds = GrandpaTuning.Current.resultsSeconds;
         HouseRoundState next = State;
@@ -158,6 +200,7 @@ public sealed class HouseRound : NetworkBehaviour
         if (!Running && !finished && playing && pigs > 0) Begin(pigs);
         if (Running)
         {
+            Bury();
             if (pigs > mostPigs) Raise(pigs);
             if (Time.unscaledTime >= nextRoster)
             {
@@ -190,9 +233,27 @@ public sealed class HouseRound : NetworkBehaviour
         if (gathered && Clock >= next.LeavesAt) Finish(HouseRoundEnd.Escaped);
     }
 
+    private void Bury()
+    {
+        foreach (PlayerAvatar pig in PlayerRegistry.Players)
+        {
+            if (pig == null || pig.IsAlive || pig.gameObject.scene != gameObject.scene || !fallen.Add(pig)) continue;
+            int index = Entry(pig);
+            HouseEater eater = Eater(index);
+            HouseRoundState next = State;
+            next.Eaten = Mathf.Max(0f, next.Eaten - eater.Eaten);
+            next.Dead = (byte)Mathf.Min(next.Dead + 1, byte.MaxValue);
+            if (present.Count > 0) next.Quota = Mathf.Min(next.Quota, QuotaFor(present.Count));
+            Set(next);
+            eater.Eaten = 0f;
+            Store(index, eater);
+        }
+    }
+
     private void Begin(int pigs)
     {
         mostPigs = pigs;
+        fallen.Clear();
         HouseFood.ForScene(gameObject.scene)?.Admit(pigs, false);
         Set(new HouseRoundState { Running = true, EndsAt = Clock + GrandpaTuning.Current.levelSeconds, Quota = QuotaFor(pigs) });
         Roster();
