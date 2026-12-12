@@ -15,6 +15,7 @@ public class PlayerPickupInteractor : MonoBehaviour
     private ThrowableMannequin mannequinTarget;
     private RoundFinishStation finishTarget;
     private LobbyInteractable lobbyTarget;
+    private const float PlayingVideoReach = 1.1f;
     private ShoppingCart cartTarget;
     private MonkeyToy monkeyTarget;
     private PlayerBodyCarry bodyTarget;
@@ -429,6 +430,9 @@ public class PlayerPickupInteractor : MonoBehaviour
         monkeyTarget = hit.collider.GetComponentInParent<MonkeyToy>();
         lobbyTarget = hit.collider.GetComponentInParent<LobbyInteractable>();
         if (lobbyTarget is AirHockeyTable hockey && !hockey.IsTopHit(LocalAvatar, hit)) lobbyTarget = null;
+        // Пока экран показывает видео, подсказка E не закрывает картинку: появляется только вплотную.
+        if (lobbyTarget is LobbyMediaPlayer media && media.Kind == LobbyMediaKind.Video && media.State.Playing &&
+            hit.distance > PlayingVideoReach) lobbyTarget = null;
         var proxyOwner = hit.collider.GetComponentInParent<RagdollColliderOwner>();
         bodyTarget = hit.collider.GetComponentInParent<PlayerBodyCarry>();
         if (bodyTarget != null && (!bodyTarget.IsDead || bodyTarget.GetComponent<PigCapture>()?.IsHeld == true)) bodyTarget = null;
