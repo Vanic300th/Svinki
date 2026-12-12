@@ -17,6 +17,21 @@ public sealed partial class NetworkLobby
         : Snapshot.phase == SessionPhase.Round && SelectedGame == SessionGameMode.GrandpasFridge;
 
     public bool Offers(SessionGameMode mode) => SessionGameModes.IsValid(mode) && modes.Offers(mode);
+    public int OfferedGameCount => SessionGameModes.All.Count(Offers);
+    public bool NoGamesOffered => OfferedGameCount == 0;
+
+    // Единственный доступный режим выбирается сам: голосовать не за что.
+    private bool SoleOfferedGame(out SessionGameMode mode)
+    {
+        mode = SessionGameModes.All.FirstOrDefault(Offers);
+        return OfferedGameCount == 1;
+    }
+
+    private void SelectSoleGame()
+    {
+        gameSelected = SoleOfferedGame(out SessionGameMode only);
+        if (gameSelected) selectedGame = only;
+    }
 
     public int GameNumber(SessionGameMode mode)
     {
@@ -121,8 +136,8 @@ public sealed partial class NetworkLobby
     {
         if (phase != SessionPhase.Lobby) return;
         var counts = MemberVotes();
-        gameSelected = counts.Count > 0;
-        if (!gameSelected) return;
+        if (counts.Count == 0) { SelectSoleGame(); return; }
+        gameSelected = true;
         int most = counts.Values.Max();
         if (counts.TryGetValue((int)selectedGame, out int current) && current == most) return;
         selectedGame = (SessionGameMode)counts.First(pair => pair.Value == most).Key;
@@ -141,8 +156,9 @@ public sealed partial class NetworkLobby
 
     private void ClearGameVotes()
     {
-        gameSelected = false; offlineChoosingGame = false;
+        offlineChoosingGame = false;
         foreach (var member in members.Values) { member.GameVote = -1; member.ChoosingGame = false; }
+        SelectSoleGame();
     }
 
     public void ReturnFromGrandpaPrototype()

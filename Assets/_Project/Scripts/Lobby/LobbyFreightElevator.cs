@@ -73,6 +73,7 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
             bool selector = hasGameSelector && lobby != null;
             bool tied = selector && !lobby.Offline && lobby.GameVoteTied && !current.Closing;
             string title = selector ? (tied ? "TIE VOTE" : SessionGameModes.Title(lobby.SelectedGame).ToUpperInvariant()) : destinationTitle;
+            if (selector && lobby.NoGamesOffered) { sign.text = "NO GAMES AVAILABLE\nLIFT IS CLOSED"; return; }
             string instruction = selector && !lobby.GameSelected ? (lobby.Offline ? "CHOOSE GAME AT PANEL" : "VOTE AT PANEL") : "ENTER TOGETHER";
             sign.text = current.Closing ? title + "\nDEPARTING…" : title + "\n" + instruction + "  " + current.Inside + " / " + current.Required;
         }
