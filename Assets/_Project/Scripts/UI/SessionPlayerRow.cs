@@ -16,7 +16,7 @@ public sealed class SessionPlayerRow : MonoBehaviour
 
     [Header("Voice of another player")]
     [SerializeField] private GameObject voice;
-    [SerializeField, Tooltip("Whole numbers from 0 to 100.")] private Slider volume;
+    [SerializeField, Tooltip("Whole numbers from 0 to 200 percent.")] private Slider volume;
     [SerializeField] private TMP_Text volumeValue;
     [SerializeField, Tooltip("Dimmed while the player is muted.")] private CanvasGroup volumeGroup;
     [SerializeField, Range(0, 1)] private float mutedOpacity = .4f;
@@ -60,6 +60,7 @@ public sealed class SessionPlayerRow : MonoBehaviour
     {
         if (wired) return;
         wired = true;
+        volume.maxValue = PlayerVoiceVolume.Loudest * 100f;
         volume.onValueChanged.AddListener(SetVolume);
         mute.onClick.AddListener(ToggleMute);
     }

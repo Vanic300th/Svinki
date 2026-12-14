@@ -3,6 +3,8 @@ using UnityEngine;
 
 public static class PlayerVoiceVolume
 {
+    public const float Loudest = 2f;
+
     private static readonly Dictionary<string, float> levels = new Dictionary<string, float>();
     private static readonly HashSet<string> silenced = new HashSet<string>();
 
@@ -21,7 +23,7 @@ public static class PlayerVoiceVolume
 
     public static void SetLevel(string player, float level)
     {
-        if (!string.IsNullOrEmpty(player)) levels[player] = Mathf.Clamp01(level);
+        if (!string.IsNullOrEmpty(player)) levels[player] = Mathf.Clamp(level, 0f, Loudest);
     }
 
     public static void SetMuted(string player, bool muted)

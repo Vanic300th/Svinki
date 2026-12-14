@@ -148,7 +148,7 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     {
         float wanted = pigMotion != null ? allowed * pigMotion.StepAmount * Mathf.Lerp(walkShake, 1f, pigMotion.RunAmount) : 0f;
         shakeWeight = Mathf.MoveTowards(shakeWeight, wanted, Time.deltaTime * 4f);
-        float weight = shakeWeight * runShake;
+        float weight = shakeWeight * runShake * CameraShakeSettings.Strength;
         if (weight <= 0f || pigMotion == null)
         {
             offset = Vector3.zero;

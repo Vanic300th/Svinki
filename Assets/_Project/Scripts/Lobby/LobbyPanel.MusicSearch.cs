@@ -28,6 +28,7 @@ public sealed partial class LobbyPanel
         jukeboxScreen.SourceOpened += () => { if (target is LobbyJukebox box) OpenPage(box.LibraryTrack?.page); };
         jukeboxScreen.VolumeChanged += SetVolume;
         jukeboxScreen.Muted += ToggleMute;
+        jukeboxScreen.SpaceToggled += () => { if (target is LobbyJukebox box) jukeboxScreen.ShowSpace(box.Surround = !box.Surround); };
     }
 
     private static void OpenPage(string url) { if (!string.IsNullOrEmpty(url)) Application.OpenURL(url); }
@@ -93,6 +94,7 @@ public sealed partial class LobbyPanel
         jukeboxScreen.ShowQueueStatus(waiting);
         jukeboxScreen.ShowNotice(mediaInputError ?? box.LocalError);
         jukeboxScreen.ShowVolume(box.LocalVolume);
+        jukeboxScreen.ShowSpace(box.Surround);
         box.Ducked = musicPreview.Active;
     }
 

@@ -15,6 +15,7 @@ public sealed class VoicePlayback : MonoBehaviour
     private bool primed, received;
     private ushort lastSequence;
     private float lastPacket = -10, lastAudible = -10, lastSample;
+    private volatile float boost = 1f;
     public bool IsSpeaking => Time.unscaledTime - lastAudible < .25f && avatar != null && avatar.IsAlive;
     public int ReceivedFrames { get; private set; }
 
@@ -78,7 +79,7 @@ public sealed class VoicePlayback : MonoBehaviour
                     count--;
                 }
                 else lastSample *= .9f;
-                data[i] = lastSample;
+                data[i] = Mathf.Clamp(lastSample * boost, -1f, 1f);
             }
             if (count == 0) primed = false;
         }
@@ -88,7 +89,9 @@ public sealed class VoicePlayback : MonoBehaviour
     {
         if (source == null) return;
         source.transform.position = avatar != null ? avatar.EyePosition : transform.position + Vector3.up * 1.6f;
-        source.volume = PlayerVoiceVolume.Gain(player != null ? player.ParticipantId : null);
+        float gain = PlayerVoiceVolume.Gain(player != null ? player.ParticipantId : null);
+        source.volume = Mathf.Min(1f, gain);
+        boost = Mathf.Max(1f, gain);
         source.mute = avatar == null || !avatar.IsAlive || NetworkLobby.Instance == null || NetworkLobby.Instance.Results != null
             || (NetworkLobby.Instance.Snapshot.phase != SessionPhase.Round && NetworkLobby.Instance.Snapshot.phase != SessionPhase.Lobby);
         if (Time.unscaledTime - lastPacket > .5f && source.isPlaying)

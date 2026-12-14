@@ -766,7 +766,7 @@ public class PlayerPickupInteractor : MonoBehaviour
 
     private string AimPrompt()
     {
-        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) return "Space / Ctrl — leave ball form";
+        if (LocalAvatar?.GetComponent<PlayerBallForm>()?.IsBall == true) return "Press Space or Ctrl to get out of the ball";
         if (PlayerBodyCarry.ForHolder(LocalAvatar) != null) return cartTarget != null ? "E — place body in cart" : "E / RMB — put down body";
         if (PlayerBallForm.ForHolder(LocalAvatar) != null) return "LMB — throw player ball · E / RMB — put down";
         if (lockerPhotoTarget?.Image != null) return "E — enlarge photo";

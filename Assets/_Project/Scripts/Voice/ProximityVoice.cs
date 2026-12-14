@@ -10,8 +10,13 @@ public sealed class ProximityVoice : MonoBehaviour
 #if UNITY_EDITOR || DEBUG
     public bool TestCaptureSuppressed { get; set; }
 #endif
-    public bool IsTransmitting => microphone != null;
-    public string Status { get; private set; } = "HOLD B · VOICE · 25 m";
+    private const string PushIdle = "HOLD B · VOICE · 25 m", ActivationIdle = "VOICE ACTIVATION · 25 m";
+    private const float ActivationLevel = .015f, ActivationHold = .5f, RetrySeconds = 3f;
+    public bool IsTransmitting => microphone != null && live;
+    public string Status { get; private set; } = PushIdle;
+    private static string IdleStatus => VoiceSettings.Activation ? ActivationIdle : PushIdle;
+    private float openUntil, nextAttempt;
+    private bool live;
     private AudioClip microphone;
     private string device;
     private int cursor, stepIndex;
@@ -57,22 +62,27 @@ public sealed class ProximityVoice : MonoBehaviour
                 local = avatar.GetComponent<NetworkPlayer>();
                 break;
             }
-        bool held = Keyboard.current?.bKey.isPressed == true && CanTransmit(local) && Application.isFocused;
+        bool push = Keyboard.current?.bKey.isPressed == true;
+        bool wanted = (push || VoiceSettings.Activation) && CanTransmit(local) && Application.isFocused;
 #if UNITY_EDITOR || DEBUG
-        held &= !TestCaptureSuppressed;
+        wanted &= !TestCaptureSuppressed;
 #endif
         if (speaker != local)
         {
             StopCapture();
             speaker = local;
         }
-        if (!held)
+        if (!wanted)
         {
             StopCapture();
-            if (Keyboard.current?.bKey.wasReleasedThisFrame == true) Status = "HOLD B · VOICE · 25 m";
+            if (Keyboard.current?.bKey.wasReleasedThisFrame == true || Status == PushIdle || Status == ActivationIdle) Status = IdleStatus;
         }
-        else if (microphone == null && !requesting && Keyboard.current.bKey.wasPressedThisFrame) StartCoroutine(BeginCapture());
-        if (held && microphone != null) Pump();
+        else if (microphone == null && !requesting && (Time.unscaledTime >= nextAttempt || Keyboard.current?.bKey.wasPressedThisFrame == true))
+        {
+            nextAttempt = Time.unscaledTime + RetrySeconds;
+            StartCoroutine(BeginCapture());
+        }
+        if (wanted && microphone != null) Pump(push);
         if (label == null) return;
         bool visible = local != null && NetworkLobby.Instance != null && NetworkLobby.Instance.Results == null
             && !NetworkLobby.Instance.MenuVisible && !PlayerChat.IsOpen && !EmoteWheel.IsOpen;
@@ -98,7 +108,7 @@ public sealed class ProximityVoice : MonoBehaviour
         }
 #endif
         requesting = false;
-        if (!CanTransmit(speaker) || Keyboard.current?.bKey.isPressed != true || !Application.isFocused) yield break;
+        if (!CanTransmit(speaker) || !VoiceSettings.Activation && Keyboard.current?.bKey.isPressed != true || !Application.isFocused) yield break;
         if (Microphone.devices.Length == 0)
         {
             Status = "NO MICROPHONE FOUND";
@@ -129,7 +139,7 @@ public sealed class ProximityVoice : MonoBehaviour
         Status = "STARTING MICROPHONE…";
     }
 
-    private void Pump()
+    private void Pump(bool push)
     {
         int position = Microphone.GetPosition(device);
         if (position < 0)
@@ -171,21 +181,32 @@ public sealed class ProximityVoice : MonoBehaviour
                 return;
             }
             VoiceCodec.DownmixResample(captured, microphone.channels, frame);
-            speaker.SendVoice(sequence++, VoiceCodec.Encode(frame, ref stepIndex));
+            if (push || Loud(frame)) openUntil = Time.unscaledTime + ActivationHold;
+            live = Time.unscaledTime < openUntil;
+            if (live) speaker.SendVoice(sequence++, VoiceCodec.Encode(frame, ref stepIndex));
             cursor = (cursor + captureFrames) % microphone.samples;
             available -= captureFrames;
-            Status = "MIC LIVE · B TO TALK · 25 m";
+            Status = !live ? ActivationIdle : push ? "MIC LIVE · B TO TALK · 25 m" : "MIC LIVE · 25 m";
         }
+    }
+
+    private static bool Loud(float[] samples)
+    {
+        float sum = 0f;
+        foreach (float sample in samples) sum += sample * sample;
+        return sum > ActivationLevel * ActivationLevel * samples.Length;
     }
 
     private void StopCapture()
     {
+        live = false;
+        openUntil = 0f;
         if (microphone == null) return;
         Microphone.End(device);
         Destroy(microphone);
         microphone = null;
         cursor = stepIndex = 0;
-        if (Status.StartsWith("MIC LIVE") || Status.StartsWith("STARTING")) Status = "HOLD B · VOICE · 25 m";
+        if (Status.StartsWith("MIC LIVE") || Status.StartsWith("STARTING")) Status = IdleStatus;
     }
 
     private void OnApplicationFocus(bool focus) { if (!focus) StopCapture(); }

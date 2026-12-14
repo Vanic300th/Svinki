@@ -136,6 +136,7 @@ public sealed partial class NetworkLobby : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance != this) return;
+        RestoreFrameRate();
         Instance = null;
         intentionalStop = true;
         closing = true;
@@ -221,8 +222,38 @@ public sealed partial class NetworkLobby : MonoBehaviour
                 manager.ServerManager.Broadcast(connection, new SessionMessage { Snapshot = json });
     }
 
+    private int? frameRateBeforeLimit;
+
+    private void RestoreFrameRate()
+    {
+        if (!frameRateBeforeLimit.HasValue) return;
+        Application.targetFrameRate = frameRateBeforeLimit.Value;
+        frameRateBeforeLimit = null;
+    }
+
+    private void UpdateFrameRate()
+    {
+        if (Application.isBatchMode || QualitySettings.vSyncCount != 0)
+        {
+            RestoreFrameRate();
+            return;
+        }
+        int limit = FrameRateSettings.Selected;
+        bool mainMenu = !InSession && !Offline && MenuVisible;
+        int ceiling = !Application.isFocused && (!InSession || Offline) ? 30 : mainMenu ? 60 : 0;
+        if (ceiling > 0 && (limit == FrameRateSettings.Unlimited || limit > ceiling)) limit = ceiling;
+        if (limit == FrameRateSettings.Unlimited)
+        {
+            RestoreFrameRate();
+            return;
+        }
+        frameRateBeforeLimit ??= Application.targetFrameRate;
+        if (Application.targetFrameRate != limit) Application.targetFrameRate = limit;
+    }
+
     private void Update()
     {
+        UpdateFrameRate();
         TickRunwayClock();
         TickGrandpaSelection();
         if (Offline && !Busy && IsEliminated && Results == null && selectedGame == SessionGameMode.BecomeAModel) PresentOfflineOutfit();

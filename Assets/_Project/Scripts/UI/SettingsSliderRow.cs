@@ -24,6 +24,12 @@ public sealed class SettingsSliderRow : MonoBehaviour
         ShowValue(current);
     }
 
+    public void ShowLabel(string source)
+    {
+        foreach (GameLocalizedText label in GetComponentsInChildren<GameLocalizedText>(true))
+            if (label.gameObject != value.gameObject) label.Set(source);
+    }
+
     private void Changed(float amount)
     {
         changed?.Invoke(amount);

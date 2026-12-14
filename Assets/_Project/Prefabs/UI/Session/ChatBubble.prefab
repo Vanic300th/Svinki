@@ -144,8 +144,8 @@ MonoBehaviour:
   minimumHeight: 68
   visibleSeconds: 6
   visibleDistance: 30
-  heightAboveHead: 0.38
-  heightAboveFallenHead: 0.65
+  heightAboveHead: 0.68
+  heightAboveFallenHead: 0.95
 --- !u!1 &3187420456568496682
 GameObject:
   m_ObjectHideFlags: 0

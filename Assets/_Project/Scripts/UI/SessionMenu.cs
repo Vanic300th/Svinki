@@ -56,6 +56,7 @@ public sealed partial class SessionMenu : MonoBehaviour
     [SerializeField, Tooltip("Second way to close the settings, next to the cross.")] private Button settingsDone;
     [SerializeField] private SettingsSliderRow mouseSensitivity;
     [SerializeField] private Button mouseReset;
+    [SerializeField] private SettingsSliderRow cameraShake;
     [SerializeField] private SettingsSliderRow musicVolume;
     [SerializeField, Tooltip("Turns music for streamers on and off: the radio then finds and plays only music free for streams.")] private Button streamerMusic;
     [SerializeField, Tooltip("Selected while music for streamers is on.")] private ProjectSvinChoice streamerMusicSwitch;
@@ -98,6 +99,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         WireSession();
         WireSettings();
         WireGrandpaSelection();
+        CreatePigCard();
         resultsView.Bind(lobby);
         inventoryView.Bind(lobby);
         cargoView.Bind(lobby);
@@ -170,6 +172,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         bool sessionVisible = menuOpen && !home && !appearanceOpen && !underGuide && !loadingVisible;
         if (sessionRoot.activeSelf != sessionVisible) sessionRoot.SetActive(sessionVisible);
         if (menuOpen && (lobby.Offline || lobby.Snapshot.phase == SessionPhase.Round)) Refresh();
+        ShowPigPortrait();
     }
 
     private void Refresh()
@@ -194,7 +197,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         }
         if (editableMenu.homeOnly != null)
             foreach (GameObject part in editableMenu.homeOnly) if (part != null && part.activeSelf != home) part.SetActive(home);
-        Show(nickname, modes);
+        ShowPigCard(home && !appearanceOpen);
         Show(code, modes && (enteringJoinCode || editableMenu.joinCodeAlwaysShown));
         Show(status, modes);
 #if UNITY_WEBGL

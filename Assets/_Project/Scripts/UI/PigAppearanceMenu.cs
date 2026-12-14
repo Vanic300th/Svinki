@@ -13,6 +13,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
     [SerializeField] private Button reset;
     [SerializeField, Tooltip("Pig, camera and lights that draw the preview picture, far away from the game world.")] private GameObject studioPrefab;
     [SerializeField, Tooltip("Degrees for one press of a rotate button.")] private float rotateStep = 30f;
+    [SerializeField, Tooltip("Degrees the pig turns for one pixel of mouse drag over the preview.")] private float dragDegrees = .5f;
     [SerializeField, Tooltip("Layer only the preview camera and lights see.")] private int studioLayer = 31;
     [SerializeField, Tooltip("Preview pictures per second while the editor is open.")] private float renderRate = 15f;
 
@@ -33,12 +34,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         lobby = GetComponentInParent<NetworkLobby>();
         face = PigFace.Decode(PigFace.Selected);
         CreatePreview();
-        if (!Array.Exists(rows, row => row.Setting == PigLookSetting.TattooColour) &&
-            Array.Find(rows, row => row.Setting == PigLookSetting.TattooPlacement) is PigAppearanceRow tattooPlacement)
-        {
-            Array.Resize(ref rows, rows.Length + 1);
-            rows[rows.Length - 1] = tattooPlacement.CloneAfter(PigLookSetting.TattooColour, "Tattoo colour");
-        }
+        AddRow(PigLookSetting.TattooPlacement, PigLookSetting.TattooColour, "Tattoo colour");
         rotateLeft.onClick.AddListener(() => RotatePreview(-rotateStep));
         rotateRight.onClick.AddListener(() => RotatePreview(rotateStep));
         reset.onClick.AddListener(() => { if (lobby.CanCustomizeAppearance) SelectFace(0); });
@@ -70,6 +66,13 @@ public sealed class PigAppearanceMenu : MonoBehaviour
     }
 
     public void SelectFace(long code) { face = PigFace.Decode(PigFace.Sanitize(code)); Save(); FocusFor(PigLookSetting.SkinColour); }
+
+    private void AddRow(PigLookSetting after, PigLookSetting setting, string caption)
+    {
+        if (Array.Exists(rows, row => row.Setting == setting) || !(Array.Find(rows, row => row.Setting == after) is PigAppearanceRow source)) return;
+        Array.Resize(ref rows, rows.Length + 1);
+        rows[rows.Length - 1] = source.CloneAfter(setting, caption);
+    }
 
     private static int Step(int value, int delta, int count) => (value + delta + count) % count;
     private static string Yes(bool value) => value ? "yes" : "none";
@@ -156,6 +159,17 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         RenderPreviewView();
     }
 
+    public void ShowPortrait(RawImage image)
+    {
+        if (previewCamera == null || image == null) return;
+        if (image.texture != previewCamera.targetTexture) image.texture = previewCamera.targetTexture;
+        if (Time.unscaledTime < nextRender) return;
+        nextRender = Time.unscaledTime + 1f / renderRate;
+        Render(image, new Vector3(0f, .98f, 0f), 3.7f);
+    }
+
+    public void TurnPortrait(float pixels) => previewYaw = Mathf.Repeat(previewYaw + pixels * dragDegrees, 360);
+
     private void RotatePreview(float degrees)
     {
         if (previewCamera == null) return;
@@ -163,13 +177,13 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         RenderPreviewView();
     }
 
-    private void RenderPreviewView()
+    private void RenderPreviewView() => Render(previewImage, new Vector3(previewOffsetX, previewFocus, 0f), previewDistance);
+
+    private void Render(RawImage image, Vector3 focus, float distance)
     {
-        Vector3 focus = new Vector3(previewOffsetX, previewFocus, 0f);
-        float distance = previewDistance;
-        if (previewImage != null && previewCamera.targetTexture != null)
+        if (image != null && previewCamera.targetTexture != null)
         {
-            Rect display = previewImage.GetPixelAdjustedRect();
+            Rect display = image.GetPixelAdjustedRect();
             if (display.width > 0 && display.height > 0)
             {
                 float textureAspect = (float)previewCamera.targetTexture.width / previewCamera.targetTexture.height;
@@ -196,6 +210,11 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         preview = previewWorld.GetComponentInChildren<PigAppearance>(true);
         previewCamera = previewWorld.GetComponentInChildren<Camera>(true);
         previewImage = panel != null ? panel.GetComponentInChildren<RawImage>(true) : null;
+        if (previewImage != null)
+        {
+            previewImage.raycastTarget = true;
+            previewImage.gameObject.AddComponent<PigPreviewDrag>().Dragged += pixels => RotatePreview(pixels * dragDegrees);
+        }
         if (preview == null) return;
         foreach (Transform part in preview.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = studioLayer;
     }

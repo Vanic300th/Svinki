@@ -54,11 +54,36 @@ public sealed class JukeboxScreen : LobbyMediaScreen
     public event Action Skip;
     public event Action LicenseOpened;
     public event Action SourceOpened;
+    public event Action SpaceToggled;
 
     private string shownOwner;
+    private GameLocalizedText spaceLabel;
     private int shownElapsed = -2, shownLength = -2, shownVotes = -1, shownNeeded = -1, shownHidden = -2;
 
     public int RowCount => rows.Length;
+
+    public void ShowSpace(bool surround)
+    {
+        if (spaceLabel != null) spaceLabel.Set(surround ? "Sound: surround" : "Sound: mono");
+    }
+
+    private void CreateSpaceButton()
+    {
+        Transform panel = title.transform.parent != null ? title.transform.parent.parent : null;
+        if (panel == null) return;
+        Button space = Instantiate(license, panel, false);
+        space.name = "Sound Space";
+        space.gameObject.SetActive(true);
+        if (!space.TryGetComponent(out ContentSizeFitter fit)) fit = space.gameObject.AddComponent<ContentSizeFitter>();
+        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var rect = (RectTransform)space.transform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+        rect.anchoredPosition = new Vector2(-36f, -22f);
+        space.transform.Find("Icon")?.gameObject.SetActive(false);
+        spaceLabel = space.GetComponentInChildren<GameLocalizedText>(true);
+        space.onClick.AddListener(() => SpaceToggled?.Invoke());
+    }
+
     public int QueueCount => queue.Length;
 
     protected override void Wire()
@@ -78,6 +103,7 @@ public sealed class JukeboxScreen : LobbyMediaScreen
         skip.onClick.AddListener(() => Skip?.Invoke());
         license.onClick.AddListener(() => LicenseOpened?.Invoke());
         source.onClick.AddListener(() => SourceOpened?.Invoke());
+        CreateSpaceButton();
     }
 
     public void Open()

@@ -4750,6 +4750,50 @@ MonoBehaviour:
     m_Localized: "Голосуйте на панели"
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814360
+    m_Localized: "\u0422\u0440\u044F\u0441\u043A\u0430 \u043A\u0430\u043C\u0435\u0440\u044B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814395
+    m_Localized: "Нажми Пробел или Ctrl, чтобы выбраться из шарика"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814396
+    m_Localized: "Голосовая активация"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814397
+    m_Localized: "Микрофон включается сам, когда ты говоришь, B держать не нужно"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814398
+    m_Localized: "ГОЛОСОВАЯ АКТИВАЦИЯ · 25 м"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814399
+    m_Localized: "МИКРОФОН ВКЛ. · 25 м"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814414
+    m_Localized: "Звук: моно"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814415
+    m_Localized: "Звук: объёмный"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814416
+    m_Localized: "Размер интерфейса"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814418
+    m_Localized: "Ограничение FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814419
+    m_Localized: "Без ограничения"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

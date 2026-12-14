@@ -10,8 +10,8 @@ public sealed class PlayerChatBubble : MonoBehaviour
     [SerializeField] private float minimumHeight = 68f;
     [SerializeField] private float visibleSeconds = 6f;
     [SerializeField] private float visibleDistance = 30f;
-    [SerializeField, Tooltip("Height above the top of the pig's body, metres.")] private float heightAboveHead = .38f;
-    [SerializeField, Tooltip("Height above the head of a knocked down pig, metres.")] private float heightAboveFallenHead = .65f;
+    [SerializeField, Tooltip("Height above the top of the pig's body, metres.")] private float heightAboveHead = .68f;
+    [SerializeField, Tooltip("Height above the head of a knocked down pig, metres.")] private float heightAboveFallenHead = .95f;
 
     private Transform owner;
     private CharacterController body;

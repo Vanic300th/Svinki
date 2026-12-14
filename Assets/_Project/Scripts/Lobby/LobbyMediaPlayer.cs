@@ -42,7 +42,20 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
     public bool IsPreparing => !string.IsNullOrEmpty(State.Url) && (loading != null || Kind == LobbyMediaKind.Audio && !State.Ready);
     public double Position => State.Position + (State.Playing && (Kind != LobbyMediaKind.Audio || State.Ready) ? Math.Max(0, Clock - State.StartedAt) : 0);
     private string VolumeKey => "svinki.lobby." + Kind + ".volume";
+    private const string SurroundKey = "svinki.lobby.music.surround";
     private float localVolume;
+    private bool surround;
+
+    public bool Surround
+    {
+        get => surround;
+        set
+        {
+            surround = value;
+            PlayerPrefs.SetInt(SurroundKey, value ? 1 : 0);
+            ApplyMusicSpace();
+        }
+    }
 
     public float LocalVolume
     {
@@ -94,7 +107,6 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
 
     private void SetUpMusicSpeaker()
     {
-        speaker.spatialBlend = MusicSpatialBlend;
         speaker.spread = MusicSpread;
         speaker.dopplerLevel = 0f;
         speaker.minDistance = MusicFullVolumeDistance;
@@ -104,10 +116,18 @@ public abstract class LobbyMediaPlayer : LobbyInteractable
             new Keyframe(0f, 1f), new Keyframe(MusicFullVolumeDistance / MusicMaxDistance, 1f),
             new Keyframe(.5f, .55f), new Keyframe(1f, .2f));
         speaker.SetCustomCurve(AudioSourceCurveType.CustomRolloff, curve);
-        speaker.SetCustomCurve(AudioSourceCurveType.SpatialBlend, AnimationCurve.Constant(0f, 1f, MusicSpatialBlend));
+        surround = PlayerPrefs.GetInt(SurroundKey, 0) == 1;
+        ApplyMusicSpace();
         foreach (var filter in GetComponents<AudioLowPassFilter>()) filter.enabled = false;
         foreach (var filter in GetComponents<AudioReverbFilter>()) filter.enabled = false;
         foreach (var filter in GetComponents<AudioDistortionFilter>()) filter.enabled = false;
+    }
+
+    private void ApplyMusicSpace()
+    {
+        float blend = surround ? MusicSpatialBlend : 0f;
+        speaker.spatialBlend = blend;
+        speaker.SetCustomCurve(AudioSourceCurveType.SpatialBlend, AnimationCurve.Constant(0f, 1f, blend));
     }
 
     public override string Prompt(PlayerAvatar player) => "E — "

@@ -64,6 +64,7 @@ public sealed partial class SessionMenu
         if (editableMenu.projectTitle != null) GameLanguage.SetLiteral(editableMenu.projectTitle, theme.projectName);
         if (title != null) GameLanguage.SetLiteral(title, theme.gameName);
         if (editableMenu.appearanceTitle != null) GameLanguage.SetLiteral(editableMenu.appearanceTitle, theme.Label("YOUR PIG"));
+        if (pigCaption != null) GameLanguage.SetLiteral(pigCaption, theme.Label("YOUR PIG"));
         if (editableMenu.playButton != null) GameLanguage.SetLiteral(editableMenu.playButton.GetComponentInChildren<TMP_Text>(true), theme.Label("Play"));
         if (editableMenu.playBackButton != null) GameLanguage.SetLiteral(editableMenu.playBackButton.GetComponentInChildren<TMP_Text>(true), theme.Label("Back"));
         if (editableMenu.customizeButton != null) GameLanguage.SetLiteral(editableMenu.customizeButton.GetComponentInChildren<TMP_Text>(true), theme.Label("Customize"));

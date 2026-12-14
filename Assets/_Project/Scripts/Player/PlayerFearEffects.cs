@@ -56,7 +56,7 @@ public sealed class PlayerFearEffects : MonoBehaviour
         var tint = edgeColor; tint.a = Mathf.Clamp01(danger * .48f + scare * .8f); edge.color = tint;
         if (eye != null && (playing || scare > 0))
         {
-            float amount = danger * .18f + scare * 1.8f;
+            float amount = (danger * .18f + scare * 1.8f) * CameraShakeSettings.Strength;
             var view = eye.transform;
             view.rotation *= Quaternion.Euler(Mathf.Sin(Time.unscaledTime * 29) * amount, 0, Mathf.Sin(Time.unscaledTime * 37) * amount);
             if (scare > 0 && scareDirection.sqrMagnitude > .1f)

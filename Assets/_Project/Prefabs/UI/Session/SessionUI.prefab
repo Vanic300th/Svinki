@@ -2211,6 +2211,7 @@ MonoBehaviour:
   settingsDone: {fileID: 3715901042326596081}
   mouseSensitivity: {fileID: 2838529294040821900}
   mouseReset: {fileID: 5847641343033919280}
+  cameraShake: {fileID: 7753408115695866743}
   musicVolume: {fileID: 2092297888361100659}
   streamerMusic: {fileID: 5230363691274363733}
   streamerMusicSwitch: {fileID: 4047496864191546740}
@@ -12383,6 +12384,17 @@ MonoBehaviour:
 --- !u!114 &6066901747156940404 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 665071152122253777, guid: df23e51b287ff944aa9cf0b989358f6b, type: 3}
+  m_PrefabInstance: {fileID: 6704514380796995493}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c2d97991ce3ff846a1c252ff3fe3a31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingsSliderRow
+--- !u!114 &7753408115695866743 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3932376762642199762, guid: df23e51b287ff944aa9cf0b989358f6b, type: 3}
   m_PrefabInstance: {fileID: 6704514380796995493}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}

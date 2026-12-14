@@ -4815,6 +4815,50 @@ MonoBehaviour:
     m_Localized: "Vote at the panel"
     m_Metadata:
       m_Items: []
+  - m_Id: 22863306348814360
+    m_Localized: Camera shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814395
+    m_Localized: "Press Space or Ctrl to get out of the ball"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814396
+    m_Localized: "Voice activation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814397
+    m_Localized: "The microphone turns on by itself when you speak, no need to hold B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814398
+    m_Localized: "VOICE ACTIVATION · 25 m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814399
+    m_Localized: "MIC LIVE · 25 m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814414
+    m_Localized: "Sound: mono"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814415
+    m_Localized: "Sound: surround"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814416
+    m_Localized: "Interface size"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814418
+    m_Localized: "FPS limit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22863306348814419
+    m_Localized: "Unlimited"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
