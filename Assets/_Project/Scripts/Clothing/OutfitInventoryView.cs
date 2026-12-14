@@ -41,7 +41,7 @@ public sealed class OutfitInventoryView : MonoBehaviour
         bool playing = lobby.Results == null && !lobby.IsSpectator && Player != null && (lobby.Offline || lobby.Snapshot.phase == SessionPhase.Round);
         var keys = Keyboard.current;
         if (lobby.InventoryOpen && (!playing || lobby.MenuVisible)) SetOpen(false);
-        if (playing && !lobby.MenuVisible && !lobby.CargoOpen && !WindowInput.OverlayBlocksInput && (keys?.tabKey.wasPressedThisFrame == true || keys?.iKey.wasPressedThisFrame == true)) SetOpen(!lobby.InventoryOpen);
+        if (playing && !lobby.MenuVisible && !lobby.CargoOpen && !WindowInput.OverlayBlocksInput && keys?.iKey.wasPressedThisFrame == true) SetOpen(!lobby.InventoryOpen);
         if (lobby.InventoryOpen && keys?.escapeKey.wasPressedThisFrame == true) { WindowInput.ConsumeEscape(); SetOpen(false); }
         panel.SetActive(lobby.InventoryOpen && playing);
         if (panel.activeSelf)

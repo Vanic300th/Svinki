@@ -4020,7 +4020,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Tab / I \u2014 inventory \xB7 Esc \u2014 close"
+  m_text: "I \u2014 inventory \xB7 Esc \u2014 close"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e89b758f02f624833900d32a6d9be2e2, type: 2}
   m_sharedMaterial: {fileID: 8071878439693885340, guid: e89b758f02f624833900d32a6d9be2e2, type: 2}
@@ -4154,7 +4154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e98773a057a8749afabbd83023008367, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameLocalizedText
-  source: "Tab / I \u2014 inventory \xB7 Esc \u2014 close"
+  source: "I \u2014 inventory \xB7 Esc \u2014 close"
   literal: 0
 --- !u!1 &8046274980031804657
 GameObject:

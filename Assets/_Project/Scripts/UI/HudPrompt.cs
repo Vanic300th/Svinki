@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class HudPrompt : MonoBehaviour
@@ -18,12 +19,15 @@ public sealed class HudPrompt : MonoBehaviour
 
     private string shownSource, shownLanguage;
     private float[] keySizes;
+    private LayoutElement noteBox;
+    private float noteLine, noteHeight;
 
     public void Show(string source, bool pressed = false)
     {
         if (press != null) press.Hold(pressed);
         source ??= "";
-        if (source == shownSource && shownLanguage == GameLanguage.Code) return;
+        if (noteBox == null) note.TryGetComponent(out noteBox);
+        if (source == shownSource && shownLanguage == GameLanguage.Code && NoteFits) return;
         shownSource = source; shownLanguage = GameLanguage.Code;
         Split(GameLanguage.Text(source), out string cap, out string action, out string detail);
         if (key.activeSelf != cap.Length > 0) key.SetActive(cap.Length > 0);
@@ -37,6 +41,16 @@ public sealed class HudPrompt : MonoBehaviour
         title.text = action;
         note.text = detail;
         if (note.gameObject.activeSelf != detail.Length > 0) note.gameObject.SetActive(detail.Length > 0);
+        FitNote();
+    }
+
+    private bool NoteFits => noteBox == null || noteBox.preferredHeight == noteHeight;
+
+    private void FitNote()
+    {
+        if (noteBox == null) return;
+        if (noteBox.preferredHeight != noteHeight) noteLine = noteBox.preferredHeight;
+        noteHeight = HudView.FitLines(note, noteBox, noteLine);
     }
 
     private void Split(string text, out string cap, out string action, out string detail)

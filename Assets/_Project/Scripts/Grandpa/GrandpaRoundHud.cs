@@ -87,6 +87,9 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     private HouseRound round;
     private NetworkGrandpa grandpa;
     private float nextLookup;
+    private LayoutElement reasonBox;
+    private float reasonLine;
+    private string fittedReason;
 
     public static bool ClockShown { get; private set; }
     public static bool ResultsShown { get; private set; }
@@ -102,6 +105,7 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         ScreenView.Show(burrowRoot, false);
         ScreenView.Show(hiddenRoot, false);
         ScreenView.Show(resultsRoot, false);
+        if (resultsReason != null && resultsReason.TryGetComponent(out reasonBox)) reasonLine = reasonBox.preferredHeight;
     }
 
     private void OnDisable() => ClockShown = ResultsShown = false;
@@ -245,6 +249,11 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         reason += "\n" + "Team score: " + round.Score + " (" + Mathf.RoundToInt(round.ScoreShare * 100f) + "%)";
         if (round.Dead > 0) reason += "\n" + "Dead: " + round.Dead + " (−" + Mathf.RoundToInt(round.Dead * HouseRound.DeathPenaltyShare * 100f) + "%)";
         GameLanguage.Set(resultsReason, reason);
+        if (reasonBox != null && resultsReason.text != fittedReason)
+        {
+            fittedReason = resultsReason.text;
+            HudView.FitLines(resultsReason, reasonBox, reasonLine);
+        }
         GameLanguage.Set(resultsEaten, "Eaten");
         HudView.Write(resultsEatenCount, Whole(round.Eaten).ToString());
         HudView.Write(resultsEatenQuota, "/ " + Whole(round.Quota));
