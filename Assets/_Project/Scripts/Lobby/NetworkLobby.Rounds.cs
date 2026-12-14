@@ -150,10 +150,11 @@ public sealed partial class NetworkLobby
         int slot = members.Values.ToList().IndexOf(member);
         var role = phase == SessionPhase.Round && selectedGame == SessionGameMode.GrandpasFridge
             ? member.GrandpaRole : GrandpaRole.None;
-        Vector3 spawn = role == GrandpaRole.None
-            ? new Vector3((slot % 3 - 1) * 1.5f, .05f, (phase == SessionPhase.Lobby ? -22 : -3) + slot / 3 * 1.5f)
+        bool inLobby = role == GrandpaRole.None && phase == SessionPhase.Lobby;
+        Vector3 spawn = inLobby ? LobbySpawn(slot)
+            : role == GrandpaRole.None ? new Vector3((slot % 3 - 1) * 1.5f, .05f, -3 + slot / 3 * 1.5f)
             : GrandpaSpawnPosition(member);
-        Quaternion facing = role == GrandpaRole.Pig ? HouseLayout.PigFacing(roundScene, spawn) : Quaternion.identity;
+        Quaternion facing = role == GrandpaRole.Pig ? HouseLayout.PigFacing(roundScene, spawn) : inLobby ? LobbyFacing(spawn) : Quaternion.identity;
         NetworkObject player = Instantiate(playerPrefab, spawn, facing);
         string[] saved = resume?.players.FirstOrDefault(p => p.id == member.Id)?.outfit;
         if (saved != null) player.GetComponent<NetworkPlayer>().RestoreOutfit(saved);
@@ -163,6 +164,19 @@ public sealed partial class NetworkLobby
         manager.ServerManager.Spawn(player, connection, roundScene);
         member.Avatar = player;
         if (member.Eliminated) player.GetComponent<NetworkPlayer>().RestoreEliminated();
+    }
+
+    private static Vector3 LobbySpawn(int slot)
+    {
+        int column = slot % 3;
+        float side = column == 0 ? 0f : column == 1 ? -1.2f : 1.2f;
+        return new Vector3(1.2f + slot / 3 * 1.4f, .05f, -24.1f + side);
+    }
+
+    private static Quaternion LobbyFacing(Vector3 spawn)
+    {
+        Vector3 toward = new Vector3(-4.19f, spawn.y, -25.55f) - spawn;
+        return Quaternion.LookRotation(toward);
     }
 
     private void ReturnToLobby()

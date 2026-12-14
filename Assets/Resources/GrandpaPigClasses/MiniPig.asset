@@ -15,18 +15,19 @@ MonoBehaviour:
   id: mini
   englishName: Mini pig
   russianName: "\u041C\u0438\u043D\u0438-\u043F\u0438\u0433"
-  englishDescription: 'Fast and quiet.
+  englishDescription: 'Fast and quiet, tires quickly.
 
-    Eats slower, can''t lift heavy food.'
-  russianDescription: "\u0411\u044B\u0441\u0442\u0440\u044B\u0439 \u0438 \u0442\u0438\u0445\u0438\u0439.\n\u0415\u0441\u0442 \u0434\u043E\u043B\u044C\u0448\u0435, \u0442\u044F\u0436\u0451\u043B\u043E\u0435 \u043D\u0435 \u043F\u043E\u0434\u043D\u0438\u043C\u0430\u0435\u0442."
+    Eats slower, can''t lift heavy food. One at most.'
+  russianDescription: "\u0411\u044B\u0441\u0442\u0440\u044B\u0439 \u0438 \u0442\u0438\u0445\u0438\u0439, \u0431\u044B\u0441\u0442\u0440\u043E \u0443\u0441\u0442\u0430\u0451\u0442.\n\u0415\u0441\u0442 \u0434\u043E\u043B\u044C\u0448\u0435, \u0442\u044F\u0436\u0451\u043B\u043E\u0435 \u043D\u0435 \u043F\u043E\u0434\u043D\u0438\u043C\u0430\u0435\u0442. \u0422\u043E\u043B\u044C\u043A\u043E \u043E\u0434\u0438\u043D."
   rank: 0
-  movementMultiplier: 1.1
+  movementMultiplier: 1.05
   footstepLoudness: 0.6
   visibility: 0.7
   eatingSpeed: 0.75
   heavyCarrySpeed: 0
   liftMass: 8
-  jumpHeight: 1.7
+  jumpHeight: 1.5
   furnitureImpact: 0.6
-  maxPerTeam: 0
+  stamina: 0.7
+  maxPerTeam: 1
   size: 0.4

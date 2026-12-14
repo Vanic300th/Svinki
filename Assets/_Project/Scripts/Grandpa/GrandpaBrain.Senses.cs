@@ -86,6 +86,7 @@ public sealed partial class GrandpaBrain
 
     private void Remember(PlayerAvatar pig)
     {
+        HouseRound.Note(pig, PigFeat.Spotted);
         target = pig;
         lastKnown = pig.Position;
         lastSeen = Time.time;

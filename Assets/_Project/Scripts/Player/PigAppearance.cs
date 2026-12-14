@@ -7,9 +7,10 @@ public struct PigFace
 {
     public int eyes, brows, mustache, glassesStyle, skinColor, pattern, hairColor, patternColor, tattoo;
     public bool beard, earPiercing, browPiercing, nosePiercing;
-    public int hairStyle, hairAccentColor, hairTipColor, tattooPlacement, tattooColor;
+    public int hairStyle, hairTipColor, tattooPlacement, tattooColor;
     public const int EyesCount = 3, BrowsCount = 6, MustacheCount = 5, GlassesCount = 10, HairCount = 12;
-    public const int ColorCount = 12, SkinColorCount = 12, PatternCount = 6, TattooCount = 6, PlacementCount = 4;
+    public const int ColorCount = 12, SkinColorCount = 12, PatternCount = 6, TattooCount = 6, PlacementCount = 5;
+    public const int TipCount = ColorCount + 1;
     public const int TattooColorCount = 8;
     private const long AppearanceMask = (1L << 53) - 1;
     public bool glasses { get => glassesStyle != 0; set => glassesStyle = value ? Mathf.Max(1, glassesStyle) : 0; }
@@ -32,8 +33,8 @@ public struct PigFace
             | Bits(patternColor & 7, 7, 23) | Bits(tattoo, TattooCount - 1, 26) | Bits(skinColor >> 3, 1, 29)
             | Bits(frameBits >> 3, 1, 30) | Bits(eyes >> 1, 1, 31) | Bits(brows >> 2, 1, 32)
             | Bits(mustache >> 2, 1, 33) | Bits(hairStyle > 1 ? hairStyle : 0, HairCount - 1, 34)
-            | Bits(hairAccentColor & 7, 7, 38) | Bits(hairTipColor & 7, 7, 41) | Bits(tattooPlacement, PlacementCount - 1, 44)
-            | Bits(hairColor >> 3, 1, 46) | Bits(patternColor >> 3, 1, 47) | Bits(hairAccentColor >> 3, 1, 48) | Bits(hairTipColor >> 3, 1, 49)
+            | Bits(hairTipColor & 7, 7, 41) | Bits(tattooPlacement & 3, 3, 44)
+            | Bits(hairColor >> 3, 1, 46) | Bits(patternColor >> 3, 1, 47) | Bits(tattooPlacement >> 2, 1, 48) | Bits(hairTipColor >> 3, 1, 49)
             | Bits(tattooColor, TattooColorCount - 1, 50);
     }
 
@@ -57,9 +58,8 @@ public struct PigFace
             hairColor = Mathf.Min(Read(20, 7) | (Read(46, 1) << 3), ColorCount - 1),
             patternColor = Mathf.Min(Read(23, 7) | (Read(47, 1) << 3), ColorCount - 1),
             tattoo = Mathf.Min(Read(26, 7), TattooCount - 1),
-            hairAccentColor = Mathf.Min(Read(38, 7) | (Read(48, 1) << 3), ColorCount - 1),
-            hairTipColor = Mathf.Min(Read(41, 7) | (Read(49, 1) << 3), ColorCount - 1),
-            tattooPlacement = Read(44, 3),
+            hairTipColor = Mathf.Min(Read(41, 7) | (Read(49, 1) << 3), TipCount - 1),
+            tattooPlacement = Mathf.Min(Read(44, 3) | (Read(48, 1) << 2), PlacementCount - 1),
             tattooColor = Read(50, 7)
         };
     }
@@ -95,6 +95,7 @@ public sealed partial class PigAppearance : MonoBehaviour
     [SerializeField] private long faceCode = 42;
     private readonly List<(string name, GameObject part)> options = new List<(string, GameObject)>();
     private readonly List<Renderer> coloredParts = new List<Renderer>();
+    private readonly HashSet<Renderer> scalpHair = new HashSet<Renderer>();
     private readonly HashSet<Transform> headwear = new HashSet<Transform>();
     private bool hairCovered;
     private MaterialPropertyBlock colors;
@@ -163,7 +164,7 @@ public sealed partial class PigAppearance : MonoBehaviour
     };
 
     public static readonly string[] MustacheNames = { "none", "curled", "straight", "very bushy", "long curled" };
-    public static readonly string[] PlacementNames = { "arm", "shoulder blade", "leg", "back" };
+    public static readonly string[] PlacementNames = { "arm", "shoulder blade", "leg", "back", "belly" };
 
     public static readonly string[] ColorNames =
     {
@@ -200,6 +201,7 @@ public sealed partial class PigAppearance : MonoBehaviour
     public static readonly string[] PatternNames = { "solid", "spots", "stripes", "leopard", "checkered", "stars" };
     public static readonly string[] TattooNames = { "none", "heart", "star", "dog", "tree", "dagger" };
     public static readonly string[] TattooColorNames = { "black", "ivory", "navy", "red", "teal", "mint", "purple", "copper" };
+    public static string TipName(int tip) => tip == 0 ? "none" : HairColorNames[tip - 1];
 
     public static readonly Color[] SkinColors =
     {
@@ -277,6 +279,7 @@ public sealed partial class PigAppearance : MonoBehaviour
         modelRoot = model;
         options.Clear();
         coloredParts.Clear();
+        scalpHair.Clear();
         ReadClassRig();
         Apply(faceCode);
     }
@@ -321,7 +324,9 @@ public sealed partial class PigAppearance : MonoBehaviour
             foreach (Transform part in ModelRoot.GetComponentsInChildren<Transform>(true))
             {
                 string name = OptionName(part.name);
-                if (name != null) options.Add((name, part.gameObject));
+                if (name == null) continue;
+                options.Add((name, part.gameObject));
+                if (name.StartsWith("Hair__", StringComparison.Ordinal)) scalpHair.UnionWith(part.GetComponentsInChildren<Renderer>(true));
             }
             coloredParts.AddRange(ModelRoot.GetComponentsInChildren<Renderer>(true));
         }
@@ -345,6 +350,7 @@ public sealed partial class PigAppearance : MonoBehaviour
     {
         if (colors == null) colors = new MaterialPropertyBlock();
         bool charcoal = face.skinColor == CharcoalSkinColor;
+        Color tip = face.hairTipColor > 0 ? HairColors[face.hairTipColor - 1] : Color.clear;
         foreach (Renderer part in coloredParts)
         {
             Material[] materials = part.sharedMaterials;
@@ -370,6 +376,7 @@ public sealed partial class PigAppearance : MonoBehaviour
                 colors.SetFloat("_Tattoo", skin ? face.tattoo : 0);
                 colors.SetFloat("_TattooPlacement", face.tattooPlacement);
                 if (skin) colors.SetColor("_TattooInk", TattooColors[face.tattooColor]);
+                if (hair && scalpHair.Contains(part)) colors.SetColor("_HairTip", tip);
                 part.SetPropertyBlock(colors, i);
             }
         }

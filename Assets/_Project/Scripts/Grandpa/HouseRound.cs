@@ -22,6 +22,12 @@ public struct HouseRoundState
     public byte AtBurrow;
     public byte Living;
     public byte Dead;
+    public int Points;
+    public byte Day;
+    public byte Day2;
+    public byte Passed;
+    public int DaySeed;
+    public string DayRoom;
 }
 
 public struct HouseEater
@@ -29,9 +35,11 @@ public struct HouseEater
     public string Id;
     public string Name;
     public float Eaten;
+    public byte Title;
+    public int Points;
 }
 
-public sealed class HouseRound : NetworkBehaviour
+public sealed partial class HouseRound : NetworkBehaviour
 {
     private const string SoloEater = "solo";
     private const float RosterSeconds = 1f;
@@ -71,7 +79,7 @@ public sealed class HouseRound : NetworkBehaviour
             return Mathf.Max(0f, share - DeathPenaltyShare * State.Dead);
         }
     }
-    public int Score => Mathf.RoundToInt(Mathf.Floor(Eaten) * ScoreShare);
+    public int Score => State.Points;
 
     public static float FateShare(PigFate fate)
     {
@@ -94,8 +102,6 @@ public sealed class HouseRound : NetworkBehaviour
         return State.End == HouseRoundEnd.Escaped ? PigFate.Escaped : PigFate.Free;
     }
 
-    public int PersonalScore(HouseEater eater, PigFate fate) =>
-        Mathf.RoundToInt(Mathf.Floor(eater.Eaten) * ScoreShare * FateShare(fate));
     public int AtBurrow => State.AtBurrow;
     public int Living => State.Living;
     public bool Leaving => Running && State.LeavesAt > 0d;
@@ -113,7 +119,11 @@ public sealed class HouseRound : NetworkBehaviour
     }
 
     private void OnEnable() => SceneRegistry<HouseRound>.Add(this);
-    private void OnDisable() => SceneRegistry<HouseRound>.Remove(this);
+    private void OnDisable()
+    {
+        StopListening();
+        SceneRegistry<HouseRound>.Remove(this);
+    }
 
     private void Set(HouseRoundState next)
     {
@@ -137,6 +147,7 @@ public sealed class HouseRound : NetworkBehaviour
         HouseEater eater = Eater(index);
         eater.Eaten += fullness;
         Store(index, eater);
+        NoteSelfish(pig, fullness);
     }
 
     private int Entry(PlayerAvatar pig)
@@ -187,6 +198,8 @@ public sealed class HouseRound : NetworkBehaviour
         next.LeavesAt = 0d;
         next.ResultsUntil = Clock + seconds;
         Set(next);
+        Award(end);
+        if (end == HouseRoundEnd.Escaped) HouseDays.Survived();
         nextReturnRequest = Time.unscaledTime + seconds;
     }
 
@@ -201,6 +214,8 @@ public sealed class HouseRound : NetworkBehaviour
         if (Running)
         {
             Bury();
+            Watch(Time.deltaTime);
+            TickProps();
             if (pigs > mostPigs) Raise(pigs);
             if (Time.unscaledTime >= nextRoster)
             {
@@ -222,6 +237,7 @@ public sealed class HouseRound : NetworkBehaviour
         HouseBurrow burrow = QuotaMet ? HouseBurrow.ForScene(gameObject.scene) : null;
         int living = 0;
         int inside = burrow != null ? burrow.Gather(out living) : 0;
+        if (burrow != null) Arrivals(burrow);
         bool gathered = living > 0 && inside >= living;
         HouseRoundState current = State;
         HouseRoundState next = current;
@@ -243,7 +259,7 @@ public sealed class HouseRound : NetworkBehaviour
             HouseRoundState next = State;
             next.Eaten = Mathf.Max(0f, next.Eaten - eater.Eaten);
             next.Dead = (byte)Mathf.Min(next.Dead + 1, byte.MaxValue);
-            if (present.Count > 0) next.Quota = Mathf.Min(next.Quota, QuotaFor(present.Count));
+            if (present.Count > 0) next.Quota = Mathf.Min(next.Quota, QuotaFor(present.Count, Has(HouseDay.Invasion)));
             Set(next);
             eater.Eaten = 0f;
             Store(index, eater);
@@ -254,26 +270,39 @@ public sealed class HouseRound : NetworkBehaviour
     {
         mostPigs = pigs;
         fallen.Clear();
-        HouseFood.ForScene(gameObject.scene)?.Admit(pigs, false);
-        Set(new HouseRoundState { Running = true, EndsAt = Clock + GrandpaTuning.Current.levelSeconds, Quota = QuotaFor(pigs) });
+        ForgetFeats();
+        HouseDays.Pick(HouseDays.Passed, out HouseDay day, out HouseDay extra);
+        bool invasion = day == HouseDay.Invasion || extra == HouseDay.Invasion;
+        int crowd = invasion ? pigs + HouseDays.InvasionExtraPigs : pigs;
+        HouseFood food = HouseFood.ForScene(gameObject.scene);
+        food?.Admit(crowd, false);
+        string room = (day == HouseDay.Dinner || extra == HouseDay.Dinner) && food != null ? food.Feast(crowd) : null;
+        Set(new HouseRoundState
+        {
+            Running = true, EndsAt = Clock + GrandpaTuning.Current.levelSeconds, Quota = QuotaFor(pigs, invasion),
+            Day = (byte)day, Day2 = (byte)extra, Passed = (byte)HouseDays.Passed,
+            DaySeed = UnityEngine.Random.Range(1, int.MaxValue), DayRoom = room ?? ""
+        });
+        LayProps();
         Roster();
     }
 
     private void Raise(int pigs)
     {
         mostPigs = pigs;
-        HouseFood.ForScene(gameObject.scene)?.Admit(pigs, true);
+        HouseFood.ForScene(gameObject.scene)?.Admit(Crowd(pigs), true);
         HouseRoundState next = State;
-        next.Quota = Mathf.Max(next.Quota, QuotaFor(pigs));
+        next.Quota = Mathf.Max(next.Quota, QuotaFor(pigs, Has(HouseDay.Invasion)));
         Set(next);
     }
 
-    private float QuotaFor(int pigs)
+    private float QuotaFor(int pigs, bool invasion)
     {
         GrandpaTuning tuning = GrandpaTuning.Current;
         HouseFood food = HouseFood.ForScene(gameObject.scene);
         float laid = food != null ? food.LaidFullness : 0f;
-        float share = Mathf.Min(tuning.quotaShareMost, tuning.quotaShareSolo + tuning.quotaSharePerPig * Mathf.Max(0, pigs - 1));
+        float extra = invasion ? HouseDays.InvasionQuotaShare : 0f;
+        float share = Mathf.Min(tuning.quotaShareMost + extra, tuning.quotaShareSolo + tuning.quotaSharePerPig * Mathf.Max(0, pigs - 1) + extra);
         float step = Mathf.Max(1f, tuning.quotaStep);
         return Mathf.Max(step, Mathf.Round(laid * share / step) * step);
     }

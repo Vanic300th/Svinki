@@ -86,8 +86,7 @@ internal sealed class PigFaceMotion
         restingGaze.x = Mathf.Clamp(restingGaze.x + turning * .32f, -.8f, .8f);
         var restingLids = new Vector2(.022f + effort * .14f, .028f + effort * .12f);
         Expression expression = ForEmote(emote, age);
-        float strength = emote == PigEmote.None ? 0f : Mathf.SmoothStep(0f, 1f,
-            Mathf.Min(age / .23f, (PigMotion.Duration(emote) - age) / .37f));
+        float strength = emote == PigEmote.None ? 0f : Mathf.SmoothStep(0f, 1f, age / .23f);
         float blend = 1f - Mathf.Exp(-Mathf.Max(0f, dt) * 17f);
         float scared = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fear)) * (1f - strength);
         float dart = Mathf.Floor((time + seed) * 2.7f);

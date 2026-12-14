@@ -1,3 +1,4 @@
+using FishNet.Connection;
 using FishNet.Object;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ public sealed partial class NetworkPlayer
     {
         if (Time.unscaledTime < nextLobbyCommand || target == null || target.gameObject.scene != gameObject.scene ||
             text == null || text.Length > 2048 || points != null && points.Length > 32) return;
-        nextLobbyCommand = Time.unscaledTime + (action == LobbyAction.Stroke && target.GetComponent<AirHockeyTable>() != null ? .03f : .08f);
+        nextLobbyCommand = Time.unscaledTime + (action == LobbyAction.Stroke ? .03f : .08f);
         var item = target.GetComponent<LobbyInteractable>();
         var avatar = GetComponent<PlayerAvatar>();
         if (item != null && item.Validate(avatar)) item.Apply(avatar, action, text, index, points);
@@ -21,4 +22,10 @@ public sealed partial class NetworkPlayer
     public void RequestLobbyRelease(bool thrown) { if (IsOwner) LobbyReleaseServerRpc(thrown); }
     [ServerRpc(RequireOwnership = true)]
     private void LobbyReleaseServerRpc(bool thrown) => GetComponent<PlayerLobbyHands>()?.Held?.Release(thrown);
+    public void Nudge(Vector3 velocity)
+    {
+        if (IsServerInitialized && Owner.IsValid) NudgeTargetRpc(Owner, velocity);
+    }
+    [TargetRpc]
+    private void NudgeTargetRpc(NetworkConnection connection, Vector3 velocity) => motor?.Nudge(velocity);
 }

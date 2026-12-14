@@ -11,7 +11,7 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     [SerializeField] private float mouseSensitivity = 0.12f;
 
     [Header("Looking down")]
-    [SerializeField, Tooltip("Extra distance the eyes lean forward when looking straight down, metres.")] private float lookDownLean = 0.15f;
+    [SerializeField, Tooltip("Extra distance the eyes lean forward when looking straight down, metres.")] private float lookDownLean = 0.35f;
     [SerializeField, Tooltip("How far the eyes sink when looking straight down, metres.")] private float lookDownDrop = 0.06f;
     [SerializeField, Tooltip("Room kept between the eyes and a wall in front, metres.")] private float eyeWallMargin = 0.1f;
 
@@ -68,6 +68,8 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
     private readonly RaycastHit[] carriedHits = new RaycastHit[16];
     private float eyeReach = EyeForwardOffset;
     private float shakeWeight;
+    private Vector3 jolt;
+    private float joltAt = -1f;
 
     private void Awake()
     {
@@ -100,7 +102,7 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
 
         var capture = target.GetComponent<PigCapture>();
         bool held = capture != null && capture.IsHeld;
-        if (target.GetComponent<NetworkPlayer>() == null && !held)
+        if (target.GetComponent<NetworkPlayer>() == null && !held && (pigMotion == null || pigMotion.ActiveEmote == PigEmote.None))
             target.rotation = Quaternion.Euler(0f, yaw, 0f);
         float scale = playerController != null ? playerController.PigScale : 1f;
         float crouchAmount = playerController != null ? playerController.CrouchAmount : 0f;
@@ -112,7 +114,7 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
         var firstPerson = Quaternion.Euler(pitch, yaw, knockdown != null ? 28 * knockdown.VisualAmount : 0);
         bool steady = held || emoteView || knockdown != null && knockdown.VisualAmount > 0 || ballForm?.IsBall == true;
         RunShake(steady ? 0f : 1f - crouchAmount, scale, out Vector3 shake, out Quaternion tilt);
-        transform.SetPositionAndRotation(ActorEye + shake, firstPerson * tilt);
+        transform.SetPositionAndRotation(ActorEye + shake, firstPerson * tilt * JoltTilt());
         if (held)
         {
             emoteView = false;
@@ -160,6 +162,20 @@ public class GrayboxFirstPersonCamera : MonoBehaviour
         float swing = Mathf.Sin(phase);
         offset = Quaternion.Euler(0f, yaw, 0f) * new Vector3(-.027f * swing, -.054f * settle, 0f) * (scale * weight);
         tilt = Quaternion.Euler(1.6f * settle * weight, 0f, runShakeRoll * swing * weight);
+    }
+
+    public void Jolt(Vector3 push)
+    {
+        jolt = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * push;
+        joltAt = Time.time;
+    }
+
+    private Quaternion JoltTilt()
+    {
+        float age = Time.time - joltAt;
+        if (joltAt < 0f || age > .5f) return Quaternion.identity;
+        float wave = Mathf.Sin(age * 24f) * Mathf.Exp(-age * 8f) * CameraShakeSettings.Strength;
+        return Quaternion.Euler(jolt.z * 1.8f * wave, 0f, -jolt.x * 2.4f * wave);
     }
 
     private void PlaceEmoteView(Quaternion firstPerson, float scale, float standingEye, float crouchedEye)

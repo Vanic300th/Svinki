@@ -37,7 +37,7 @@ public sealed class FlashlightTuning : ScriptableObject
 
     [Header("First person")]
     [Tooltip("Where the torch is held, in camera space, metres.")]
-    public Vector3 firstPersonGrip = new Vector3(-0.26f, -0.28f, 0.32f);
+    public Vector3 firstPersonGrip = new Vector3(0.26f, -0.28f, 0.32f);
     [Tooltip("The beam aims at the point under the crosshair, but never closer than this, metres.")]
     [Min(0.5f)] public float aimMinimumDistance = 4f;
     [Tooltip("How quickly the aim follows the point under the crosshair.")]

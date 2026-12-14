@@ -8,8 +8,8 @@ public sealed class DrawingBoard : LobbyInteractable
 {
     [SerializeField] private Renderer surface;
     [SerializeField, Range(128, 1024)] private int resolution = 512;
-    [SerializeField, Range(64, 1024)] private int maxCommands = 512;
-    [SerializeField, Range(1024, 32768)] private int maxPoints = 8192;
+    [SerializeField, Range(64, 4096)] private int maxCommands = 2048;
+    [SerializeField, Range(1024, 65536)] private int maxPoints = 32768;
     private readonly SyncList<LobbyStroke> strokes = new SyncList<LobbyStroke>();
     private readonly List<LobbyStroke> offlineStrokes = new List<LobbyStroke>();
     private readonly Dictionary<string, float> nextStroke = new Dictionary<string, float>();
@@ -18,6 +18,7 @@ public sealed class DrawingBoard : LobbyInteractable
     private Material material;
     private int usedPoints;
     private uint sequence;
+    private bool repaint;
     public Texture2D Texture => texture;
     public int CommandCount => NetworkLobby.Instance?.Offline == true ? offlineStrokes.Count : strokes.Count;
     private void Awake()
@@ -28,7 +29,7 @@ public sealed class DrawingBoard : LobbyInteractable
         strokes.OnChange += Changed;
     }
     public override void OnStartClient() { base.OnStartClient(); Rebuild(); }
-    public override string Prompt(PlayerAvatar player) => "E — draw together · erase / clear";
+    public override string Prompt(PlayerAvatar player) => GameLanguage.Code == "ru" ? "E — рисовать вместе · стереть / очистить" : "E — draw together · erase / clear";
     public override void Interact(PlayerAvatar player) => LobbyPanel.Open(this, player);
     public override void Apply(PlayerAvatar player, LobbyAction action, string text, int index, Vector2[] points)
     {
@@ -39,21 +40,39 @@ public sealed class DrawingBoard : LobbyInteractable
             if (NetworkLobby.Instance?.Offline == true) offlineStrokes.Clear(); else strokes.Clear();
             usedPoints = 0; sequence++; Rebuild(); return;
         }
-        if (action != LobbyAction.Stroke || points == null || points.Length == 0 || points.Length > 32 ||
-            CommandCount >= maxCommands || usedPoints + points.Length > maxPoints || index < 1 || index > 16) return;
+        if (action != LobbyAction.Stroke || points == null || points.Length == 0 || points.Length > 32 || index < 1 || index > 16) return;
         if (nextStroke.TryGetValue(id, out float deadline) && Time.unscaledTime < deadline) return;
         foreach (var point in points)
             if (!float.IsFinite(point.x) || !float.IsFinite(point.y) || point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) return;
-        nextStroke[id] = Time.unscaledTime + .09f;
+        nextStroke[id] = Time.unscaledTime + .05f;
+        if (CommandCount >= maxCommands || usedPoints + points.Length > maxPoints) ForgetOldest();
         var command = new LobbyStroke { Id = ++sequence, Points = points, Brush = (byte)index, Erase = text == "erase" };
         usedPoints += points.Length;
         if (NetworkLobby.Instance?.Offline == true) { offlineStrokes.Add(command); Paint(command); }
         else strokes.Add(command);
     }
+    private void ForgetOldest()
+    {
+        bool offline = NetworkLobby.Instance?.Offline == true;
+        int count = Mathf.Max(1, CommandCount / 4);
+        for (int i = 0; i < count && CommandCount > 0; i++)
+            if (offline) offlineStrokes.RemoveAt(0); else strokes.RemoveAt(0);
+        usedPoints = 0;
+        if (offline) foreach (var stroke in offlineStrokes) usedPoints += stroke.Points.Length;
+        else foreach (var stroke in strokes) usedPoints += stroke.Points.Length;
+        if (offline) Rebuild();
+    }
     private void Changed(SyncListOperation operation, int index, LobbyStroke previous, LobbyStroke next, bool asServer)
     {
         if (operation == SyncListOperation.Add) Paint(next);
         else if (operation == SyncListOperation.Clear) ClearTexture();
+        else if (operation == SyncListOperation.RemoveAt) repaint = true;
+    }
+    private void LateUpdate()
+    {
+        if (!repaint) return;
+        repaint = false;
+        Rebuild();
     }
     private void ClearTexture() { for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(217, 217, 194, 255); Flush(); }
     private void Rebuild() { ClearTexture(); if (NetworkLobby.Instance?.Offline == true) foreach (var stroke in offlineStrokes) Paint(stroke); else foreach (var stroke in strokes) Paint(stroke); }

@@ -7,6 +7,7 @@ public sealed partial class GrandpaBrain
 
     private bool StepOnTrap()
     {
+        if (StepOnProps()) return true;
         if (traps == null || !Hurrying) return false;
         Vector3 velocity = agent.velocity;
         velocity.y = 0f;
@@ -21,6 +22,11 @@ public sealed partial class GrandpaBrain
     {
         bool tripped = traps.Kind(trap) == FoodSpill.Peas;
         traps.Spring(trap);
+        Tumble(tripped);
+    }
+
+    private void Tumble(bool tripped)
+    {
         if (carried != null && carried.InHands)
         {
             var pig = carried.GetComponent<PlayerAvatar>();

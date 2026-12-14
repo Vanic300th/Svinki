@@ -23,6 +23,8 @@ public sealed class HouseFood : NetworkBehaviour
     private const float NoticeDistance = 22f;
     private const float LooseReach = 0.2f;
     private const FoodPlace Tucked = FoodPlace.Stash | FoodPlace.Fridge;
+    private const double FeastPull = 60d;
+    private static readonly string[] FeastRooms = { "Kitchen", "Dining room", "Living room" };
 
     [SerializeField] private GrandpaFood[] items = new GrandpaFood[0];
     [Tooltip("Where dishes may be laid out. Each level the host spreads the dishes over these at random.")]
@@ -34,6 +36,8 @@ public sealed class HouseFood : NetworkBehaviour
     private readonly List<PlayerAvatar> pigs = new List<PlayerAvatar>();
     private readonly List<double> weights = new List<double>();
     private readonly System.Random random = new System.Random();
+    private readonly HashSet<int> starters = new HashSet<int>();
+    private string feast;
     private FoodState[] offline = new FoodState[0];
     private bool[] laid = new bool[0];
     private byte[] start = new byte[0];
@@ -138,6 +142,8 @@ public sealed class HouseFood : NetworkBehaviour
         var states = new FoodState[items.Length];
         laid = new bool[items.Length];
         start = new byte[items.Length];
+        starters.Clear();
+        feast = null;
         if (spots.Length == 0)
         {
             for (int i = 0; i < items.Length; i++) laid[i] = true;
@@ -175,6 +181,7 @@ public sealed class HouseFood : NetworkBehaviour
                 best = i;
         }
         if (best < 0) return;
+        starters.Add(best);
         int nearest = -1;
         float nearestDistance = StarterReach * StarterReach;
         for (int spot = 0; spot < spots.Length; spot++)
@@ -204,6 +211,50 @@ public sealed class HouseFood : NetworkBehaviour
             if (current[i].Spot != State(i).Spot) Set(i, current[i]);
     }
 
+    public string Feast(int pigCount)
+    {
+        if (!Driving || !LaidOut || laid.Length != items.Length || !OfflineMode && states.Count != items.Length) return null;
+        feast = FeastArea();
+        if (feast == null) return null;
+        var current = new FoodState[items.Length];
+        for (int i = 0; i < items.Length; i++) current[i] = State(i);
+        PlayerRegistry.GetPlayers(gameObject.scene, pigs);
+        var usable = new bool[spots.Length];
+        for (int spot = 0; spot < spots.Length; spot++) usable[spot] = spots[spot] != null && Unseen(spots[spot].transform.position);
+        for (int i = 0; i < items.Length; i++)
+        {
+            int spot = current[i].Spot - 1;
+            if (!laid[i] || starters.Contains(i) || start[i] > 0 || current[i].Moved || current[i].Stage > 0) continue;
+            if (spot < 0 || spot >= spots.Length || spots[spot] == null || spots[spot].Area == feast || !usable[spot]) continue;
+            laid[i] = false;
+            current[i].Spot = 0;
+        }
+        Spread(current, Occupants(current), pigCount, usable);
+        for (int i = 0; i < items.Length; i++)
+            if (current[i].Spot != State(i).Spot) Set(i, current[i]);
+        return feast;
+    }
+
+    private string FeastArea()
+    {
+        var counts = new Dictionary<string, int>();
+        foreach (FoodSpot spot in spots)
+            if (spot != null) counts[spot.Area] = counts.TryGetValue(spot.Area, out int seen) ? seen + 1 : 1;
+        var rooms = new List<string>();
+        foreach (string area in counts.Keys)
+            foreach (string room in FeastRooms)
+                if (area.EndsWith(room, System.StringComparison.OrdinalIgnoreCase)) rooms.Add(area);
+        if (rooms.Count > 0)
+        {
+            rooms.Sort(System.StringComparer.Ordinal);
+            return rooms[random.Next(rooms.Count)];
+        }
+        string most = null;
+        foreach (KeyValuePair<string, int> area in counts)
+            if (most == null || area.Value > counts[most]) most = area.Key;
+        return most;
+    }
+
     private void Spread(FoodState[] states, int[] taken, int pigCount, bool[] usable)
     {
         var order = new List<int>();
@@ -220,7 +271,7 @@ public sealed class HouseFood : NetworkBehaviour
         order.Sort((a, b) => choices[a] != choices[b] ? choices[a].CompareTo(choices[b]) : ties[a].CompareTo(ties[b]));
 
         Dictionary<string, int> filled = Filled(states);
-        Cover(states, taken, order, usable, filled);
+        if (feast == null) Cover(states, taken, order, usable, filled);
         var open = new List<int>();
         foreach (int i in order)
         {
@@ -300,7 +351,7 @@ public sealed class HouseFood : NetworkBehaviour
         foreach (int spot in open)
         {
             float lean = Exposed(spot) && spots[spot].Height <= tuning.lowSpotHeight ? tuning.lowSpotWeight : 1f;
-            double weight = lean / (1d + filled[spots[spot].Area]);
+            double weight = feast == null ? lean / (1d + filled[spots[spot].Area]) : spots[spot].Area == feast ? lean * FeastPull : lean;
             weights.Add(weight);
             total += weight;
         }

@@ -29,7 +29,7 @@ public sealed partial class NetworkPlayer
         voicePlayback.Receive(sequence,packet);
     }
     private const uint EmoteMask = 15u;
-    private float emoteUntil, nextEmoteAllowed;
+    private float nextEmoteAllowed;
     public void RequestEmote(PigEmote kind) { if (IsOwner) EmoteServerRpc((byte)kind); }
     private void OnEmoteChanged(uint previous, uint next, bool asServer)
     { if (asServer || !IsServerInitialized) pigMotion?.PlayEmote((PigEmote)(next & EmoteMask)); }
@@ -38,7 +38,7 @@ public sealed partial class NetworkPlayer
     {
         if (kind < 1 || kind > (byte)PigEmote.LieBack || Time.time < nextEmoteAllowed || NetworkLobby.Instance?.CanCommunicate(this) != true ||
             !PigMotion.CanEmote(GetComponent<PlayerAvatar>())) return;
-        nextEmoteAllowed = Time.time + .8f; emoteUntil = Time.time + PigMotion.Duration((PigEmote)kind);
+        nextEmoteAllowed = Time.time + .8f;
         if (kind == (byte)PigEmote.Ball) { if (ball.Enter()) ballPose.Value = ball.Capture(); return; }
         emote.Value = ((emote.Value & ~EmoteMask) + (EmoteMask + 1u)) | kind;
     }

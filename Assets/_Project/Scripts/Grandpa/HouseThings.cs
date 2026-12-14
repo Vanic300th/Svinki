@@ -481,6 +481,7 @@ public sealed partial class HouseThings : NetworkBehaviour
         if (broken == 0) return;
         breakAt[index] = Time.time + tuning.thingBreakCooldown;
         if (grandpaDid) return;
+        HouseRound.Note(source, PigFeat.Broke, broken);
         HouseNoise noise = HouseNoise.ForScene(gameObject.scene);
         if (noise != null) noise.Emit(point, tuning.thingBreakLoudness, NoiseKind.Other, source);
         if (shattered[index]) return;
@@ -599,6 +600,7 @@ public sealed partial class HouseThings : NetworkBehaviour
         if (traced[index] || distance < tuning.thingOutOfPlaceDistance && angle < tuning.thingTippedDegrees) return;
         if (byGrandpa[index] && Time.time - touchedAt[index] <= ToucherMemory) return;
         traced[index] = true;
+        if (!byGrandpa[index]) HouseRound.Note(toucher[index], PigFeat.Mess);
         Mess(body.position, TraceKind.Anomaly);
     }
 

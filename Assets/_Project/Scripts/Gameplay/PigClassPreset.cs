@@ -30,6 +30,8 @@ public sealed class PigClassPreset : ScriptableObject
     [SerializeField, Range(.5f, 2.5f)] private float jumpHeight = 1f;
     [Tooltip("How hard this pig hits furniture compared with the standard pig. Running into a breakable thing breaks it when speed times this reaches the break speed in the Grandpa tuning.")]
     [SerializeField, Range(0f, 2f)] private float furnitureImpact = 1f;
+    [Tooltip("How far this pig drags or carries a load before it must rest, compared with the standard pig.")]
+    [SerializeField, Range(.3f, 2f)] private float stamina = 1f;
     [Tooltip("Pigs of this class one team may have. 0: no limit.")]
     [SerializeField, Min(0)] private int maxPerTeam;
     [Header("For the pig's own setup")]
@@ -51,6 +53,7 @@ public sealed class PigClassPreset : ScriptableObject
     public float LiftMass => liftMass;
     public float JumpHeight => jumpHeight;
     public float FurnitureImpact => furnitureImpact;
+    public float Stamina => stamina;
     public int MaxPerTeam => maxPerTeam;
     public float Size => size;
 

@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public enum PigLookSetting { Eyes, Brows, HairStyle, HairColour, Moustache, Goatee, FacialHairColour, Glasses, EarPiercing, BrowPiercing, NoseRing, SkinColour, Pattern, PatternColour, Tattoo, TattooPlacement, TattooColour }
+public enum PigLookSetting { Eyes, Brows, HairStyle, HairColour, Moustache, Goatee, FacialHairColour, Glasses, EarPiercing, BrowPiercing, NoseRing, SkinColour, Pattern, PatternColour, Tattoo, TattooPlacement, TattooColour, HairTips }
 
 [DisallowMultipleComponent]
 public sealed class PigAppearanceRow : MonoBehaviour

@@ -100,7 +100,7 @@ public sealed class HouseExecutions : NetworkBehaviour
             if (selfRescue && capture.Game == EscapeGame.None)
                 capture.SetGame((EscapeGame)Random.Range((int)EscapeGame.Arrow, (int)EscapeGame.Rock + 1));
             else if (!selfRescue && capture.Game != EscapeGame.None) capture.SetGame(EscapeGame.None);
-            if (capture.Clock >= capture.State.EndsAt) capture.Advance(this);
+            if (capture.Clock >= capture.EndsAt) capture.Advance(this);
         }
         if (!anyAlive && round != null) round.Fail();
     }
@@ -184,7 +184,10 @@ public sealed class HouseExecutions : NetworkBehaviour
             nextRescueNoise[captive] = Time.time + tuning.rescueNoiseInterval;
             noise.Emit(captive.transform.position, tuning.rescueLoudness, NoiseKind.Other, rescuer);
         }
-        if (captive.RescueShare >= 1f) Free(captive);
+        if (captive.RescueShare < 1f) return;
+        HouseRound.Note(rescuer, PigFeat.Rescued);
+        HouseRound.Note(captive.GetComponent<PlayerAvatar>(), PigFeat.Saved);
+        Free(captive);
     }
 
     private void Free(PigCapture captive)
@@ -213,16 +216,24 @@ public sealed class HouseExecutions : NetworkBehaviour
         {
             if (!capture.IsCaptive || nextMiss.TryGetValue(capture, out float allowed) && Time.time < allowed) return;
             nextMiss[capture] = Time.time + MissInterval;
+            HouseRound.Note(pig, PigFeat.Missed);
             if (lastChance && lastChancers.Contains(capture))
                 lastChanceEndsAt = System.Math.Max(round != null ? round.Clock : Time.timeAsDouble, lastChanceEndsAt - tuning.escapeMissPenaltySeconds);
             else capture.Penalize(tuning.escapeMissPenaltySeconds);
             return;
         }
         if (capture.GameSeconds < tuning.escapeMinimumSeconds) return;
-        if (capture.IsCaptive) { Free(capture); return; }
+        if (capture.IsCaptive)
+        {
+            HouseRound.Note(pig, PigFeat.BrokeFree);
+            Free(capture);
+            return;
+        }
         if (!capture.InHands || capture.Holder == null) return;
         var brain = capture.Holder.GetComponent<GrandpaBrain>();
-        if (brain != null) brain.LoseCarried(false);
+        if (brain == null) return;
+        HouseRound.Note(pig, PigFeat.BrokeFree);
+        brain.LoseCarried(false);
     }
 
     public void TakePepper(PlayerAvatar pig, int index)
@@ -245,6 +256,7 @@ public sealed class HouseExecutions : NetworkBehaviour
         var brain = capture.Holder.GetComponent<GrandpaBrain>();
         if (brain == null) return;
         capture.SetPepper(false);
+        HouseRound.Note(pig, PigFeat.Peppered);
         brain.LoseCarried(true);
     }
 

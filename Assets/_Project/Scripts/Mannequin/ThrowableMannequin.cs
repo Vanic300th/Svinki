@@ -126,11 +126,15 @@ public sealed class ThrowableMannequin : MonoBehaviour
         if (!HasAuthority || holder == null) return false;
         PlayerAvatar previous = holder;
         SetHeldPose(true);
-        Vector3 direction = previous.TryGetView(out PlayerView view) ? view.Rotation * Vector3.forward : previous.transform.forward;
+        bool viewed = previous.TryGetView(out PlayerView view);
+        Vector3 direction = viewed ? view.Rotation * Vector3.forward : previous.transform.forward;
         ApplyHolder(null);
         body.isKinematic = false;
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-        body.linearVelocity = previous.Velocity * .5f + (thrown ? direction * 12 + Vector3.up * 2 : Vector3.zero);
+        Vector3 launch = !thrown ? Vector3.zero : viewed
+            ? ThrowAim.Velocity(gameObject.scene.GetPhysicsScene(), view, body.position, 12f, Vector3.up * 2, transform, previous.transform)
+            : direction * 12 + Vector3.up * 2;
+        body.linearVelocity = previous.Velocity * .5f + launch;
         body.angularVelocity = thrown ? Vector3.Cross(Vector3.up, direction) * 5 + direction * 2 : Vector3.zero;
         body.WakeUp();
         thrower = previous;

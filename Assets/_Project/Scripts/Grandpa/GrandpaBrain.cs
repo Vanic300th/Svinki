@@ -164,7 +164,7 @@ public sealed partial class GrandpaBrain : MonoBehaviour
 
         attention = Mathf.MoveTowards(attention, 0f, tuning.attentionDecayPerSecond * Time.deltaTime);
         if (State == GrandpaState.Patrol || State == GrandpaState.Doze)
-            anger = Mathf.MoveTowards(anger, 0f, tuning.angerDecayPerSecond * Time.deltaTime);
+            anger = Mathf.MoveTowards(anger, angerFloor, tuning.angerDecayPerSecond * Time.deltaTime);
 
         if (StepOnTrap()) return;
         switch (State)
@@ -192,6 +192,7 @@ public sealed partial class GrandpaBrain : MonoBehaviour
             case GrandpaState.Scold: TickScold(); break;
         }
         if (attack == AttackKind.Sweep) TickSweep();
+        if (target != null && (State == GrandpaState.Chase || State == GrandpaState.Attack)) HouseRound.Note(target, PigFeat.Chased, Time.deltaTime);
     }
 
     private void Enter(GrandpaState next)
@@ -216,7 +217,7 @@ public sealed partial class GrandpaBrain : MonoBehaviour
         anim.Play(GrandpaAction.None);
     }
 
-    private void AddAnger(float amount) => anger = Mathf.Clamp(anger + amount, 0f, 100f);
+    private void AddAnger(float amount) => anger = Mathf.Clamp(anger + amount * angerGain, 0f, 100f);
 
     private GrandpaAction AngerEmote() =>
         anger < 34f ? GrandpaAction.FistShake : anger < 67f ? GrandpaAction.Stomp : GrandpaAction.HairPull;

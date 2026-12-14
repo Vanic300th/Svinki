@@ -74,7 +74,9 @@ public sealed class PigCapture : MonoBehaviour
         }
     }
 
-    public float Remaining => IsCaptive ? Mathf.Max(0f, (float)(state.EndsAt - Clock)) : 0f;
+    public double EndsAt => BeingRescued && state.EndsAt > 0d ? state.EndsAt + (Clock - state.RescueSince) : state.EndsAt;
+
+    public float Remaining => IsCaptive ? Mathf.Max(0f, (float)(EndsAt - Clock)) : 0f;
 
     public float RescueShare => BeingRescued
         ? Mathf.Clamp01((float)(Clock - state.RescueSince) / Mathf.Max(0.01f, tuning.rescueHoldSeconds)) : 0f;
@@ -196,6 +198,7 @@ public sealed class PigCapture : MonoBehaviour
     {
         if (!Authority || !IsCaptive || BeingRescued == active) return;
         PigCaptureState next = state;
+        next.EndsAt = EndsAt;
         next.RescueSince = active ? Clock : 0d;
         Commit(next);
     }

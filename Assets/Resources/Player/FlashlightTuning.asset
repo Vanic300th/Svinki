@@ -28,7 +28,7 @@ MonoBehaviour:
   carriedBrightness: 0.55
   bulbGlow: {r: 4, g: 3.3, b: 2.3, a: 1}
   lensGlow: {r: 2.6, g: 2.2, b: 1.6, a: 1}
-  firstPersonGrip: {x: -0.26, y: -0.28, z: 0.32}
+  firstPersonGrip: {x: 0.26, y: -0.28, z: 0.32}
   aimMinimumDistance: 4
   aimSmoothing: 10
   limpBlendSeconds: 0.25

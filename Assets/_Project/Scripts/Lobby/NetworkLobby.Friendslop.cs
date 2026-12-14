@@ -109,7 +109,8 @@ public sealed partial class NetworkLobby
                 return;
             }
 
-            SpawnOfflineAvatar(scene, new Vector3(0, .05f, sceneName == FriendslopSceneName ? -22 : -3));
+            if (sceneName == FriendslopSceneName) SpawnOfflineAvatar(scene, LobbySpawn(0), LobbyFacing(LobbySpawn(0)));
+            else SpawnOfflineAvatar(scene, new Vector3(0, .05f, -3));
             if (SessionGameModes.IsModelScene(sceneName)) RoundMonkeySpawner.Begin(scene, 1);
             MenuVisible = false;
             if (sceneName == FriendslopSceneName) RestoreOfflineLockerPhotos();

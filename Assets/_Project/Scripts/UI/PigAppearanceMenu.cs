@@ -35,6 +35,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         face = PigFace.Decode(PigFace.Selected);
         CreatePreview();
         AddRow(PigLookSetting.TattooPlacement, PigLookSetting.TattooColour, "Tattoo colour");
+        AddRow(PigLookSetting.HairColour, PigLookSetting.HairTips, "Hair tips");
         rotateLeft.onClick.AddListener(() => RotatePreview(-rotateStep));
         rotateRight.onClick.AddListener(() => RotatePreview(rotateStep));
         reset.onClick.AddListener(() => { if (lobby.CanCustomizeAppearance) SelectFace(0); });
@@ -98,6 +99,7 @@ public sealed class PigAppearanceMenu : MonoBehaviour
             case PigLookSetting.Tattoo: face.tattoo = Step(face.tattoo, delta, PigFace.TattooCount); break;
             case PigLookSetting.TattooPlacement: face.tattooPlacement = Step(face.tattooPlacement, delta, PigFace.PlacementCount); break;
             case PigLookSetting.TattooColour: face.tattooColor = Step(face.tattooColor, delta, PigFace.TattooColorCount); break;
+            case PigLookSetting.HairTips: face.hairTipColor = Step(face.hairTipColor, delta, PigFace.TipCount); break;
         }
         Save();
         FocusFor(setting);
@@ -123,12 +125,13 @@ public sealed class PigAppearanceMenu : MonoBehaviour
             case PigLookSetting.PatternColour: return PigAppearance.HairColorNames[face.patternColor];
             case PigLookSetting.Tattoo: return PigAppearance.TattooNames[face.tattoo];
             case PigLookSetting.TattooColour: return PigAppearance.TattooColorNames[face.tattooColor];
+            case PigLookSetting.HairTips: return PigAppearance.TipName(face.hairTipColor);
             default: return PigAppearance.PlacementNames[face.tattooPlacement];
         }
     }
 
     private bool Visible(PigLookSetting setting) =>
-        setting == PigLookSetting.HairColour ? face.hairStyle > 0 :
+        setting == PigLookSetting.HairColour || setting == PigLookSetting.HairTips ? face.hairStyle > 0 :
         setting == PigLookSetting.TattooPlacement || setting == PigLookSetting.TattooColour ? face.tattoo > 0 : true;
 
     private void Refresh()
@@ -145,10 +148,10 @@ public sealed class PigAppearanceMenu : MonoBehaviour
         bool body = setting == PigLookSetting.SkinColour || setting == PigLookSetting.Pattern || setting == PigLookSetting.PatternColour || tattoo && face.tattoo == 0;
         if (tattoo && face.tattoo > 0)
         {
-            previewFocus = new[] { .96f, 1.08f, .18f, .96f }[face.tattooPlacement];
+            previewFocus = new[] { .96f, 1.08f, .18f, .96f, .62f }[face.tattooPlacement];
             previewDistance = face.tattooPlacement == 2 ? 1.4f : 1.9f;
-            previewYaw = new[] { 20, 155, 10, 180 }[face.tattooPlacement];
-            previewOffsetX = new[] { .48f, -.18f, .26f, 0f }[face.tattooPlacement];
+            previewYaw = new[] { 20, 155, 10, 180, 0 }[face.tattooPlacement];
+            previewOffsetX = new[] { .48f, -.18f, .26f, 0f, 0f }[face.tattooPlacement];
         }
         else
         {

@@ -171,7 +171,7 @@ public static class GrandpaHouseBuilder
                     if (cloth.name.Contains(GrandpaHouseKitColliders.ClothMark)) cloths.Add(new KeyValuePair<MeshFilter, string>(cloth, row[2]));
                 bool rustling = RustlingPieces.Any(row[2].StartsWith);
                 bool loose = rustling || LooseProps.Any(row[2].StartsWith) || IsLoose(row);
-                Settle(instance, TwoSidedShadowFolders.Any(assetPath.Contains), loose);
+                Settle(instance, TwoSidedShadowFolders.Any(assetPath.Contains), loose, assetPath.Contains("/Rooms/Room_"));
                 if (GrandpaNeverStepsIn.Contains(row[2])) KeepGrandpaOut(instance);
                 if (IsLoose(row)) Loosen(instance, row[2], row[BehaviourColumn], levels.Values.Any(height => Mathf.Abs(height - Number(row[4])) < FloorTolerance));
                 if (rustling) bushes.Add(instance.transform);
@@ -341,10 +341,10 @@ public static class GrandpaHouseBuilder
         }
     }
 
-    private static void Settle(GameObject instance, bool twoSidedShadows, bool loose)
+    private static void Settle(GameObject instance, bool twoSidedShadows, bool loose, bool roomShell)
     {
-        const StaticEditorFlags flags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic |
-            StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic;
+        var flags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic;
+        if (roomShell) flags |= StaticEditorFlags.OccluderStatic;
         foreach (Transform part in instance.GetComponentsInChildren<Transform>(true))
         {
             bool moving = loose;

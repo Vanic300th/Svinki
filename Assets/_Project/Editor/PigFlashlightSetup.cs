@@ -22,7 +22,7 @@ public static class PigFlashlightSetup
     private const string BeamName = "Flashlight_Beam";
     private const string GlassName = "Flashlight_Glass";
     private const string BulbName = "Flashlight_Bulb";
-    private const string HandBone = "Hand_L";
+    private const string HandBone = PigFlashlight.HoldingHand;
     private const float ModelScale = 1.35f;
     private const int CookieSize = 256;
     private static readonly Vector3 SocketPosition = new Vector3(0f, 0.012f, 0f);

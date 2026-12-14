@@ -93,7 +93,8 @@ public sealed class LobbyFreightElevator : NetworkBehaviour
         {
             var found = new System.Collections.Generic.List<TMPro.TMP_Text>();
             foreach (var label in GetComponentsInChildren<TMPro.TMP_Text>(true))
-                if (label != sign && label.text.StartsWith("CHOOSE GAME", StringComparison.OrdinalIgnoreCase)) found.Add(label);
+                if (label != null && label != sign && label.text != null &&
+                    label.text.StartsWith("CHOOSE GAME", StringComparison.OrdinalIgnoreCase)) found.Add(label);
             boards = found.ToArray();
         }
         if (boards.Length == 0) return;

@@ -24,6 +24,7 @@ Shader "Svinki/Pig Skin"
         [HideInInspector] _FirstPersonCutoff("First-person head cutoff", Float) = -1
         [HideInInspector] _TrouserHem("Trouser hem", Float) = 0
         [HideInInspector] _TrouserWaist("Trouser waist", Float) = 0
+        [HideInInspector] _HairTip("Hair tips", Color) = (0,0,0,0)
     }
     SubShader
     {
@@ -53,6 +54,7 @@ Shader "Svinki/Pig Skin"
             half _FirstPersonCutoff;
             half _TrouserHem;
             half _TrouserWaist;
+            half4 _HairTip;
         CBUFFER_END
         struct Attributes
         {
@@ -249,10 +251,15 @@ Shader "Svinki/Pig Skin"
                 q=_UsePaintedAtlas>.5 ? float2(p.x-.298,p.y-.151)/.050 : float2(p.x-.177,p.y-.29)/.085;
                 mask=(1-smoothstep(.43,.49,p.y))*smoothstep(.01,.055,p.z);
             }
-            else
+            else if(_TattooPlacement<3.5)
             {
                 q=float2(p.x,p.y-.96)/.20;
                 mask=1-smoothstep(-.14,-.05,p.z);
+            }
+            else
+            {
+                q=float2(-p.x,p.y-.62)/.17;
+                mask=smoothstep(.22,.34,p.z);
             }
             float d=1;
             if (_Tattoo < 1.5)
@@ -407,6 +414,7 @@ Shader "Svinki/Pig Skin"
                 surface.albedo *= lerp(1,.52,rootShade) * (1 + fiber * .073);
                 surface.smoothness = saturate(lerp(.13,.48,input.hair.z) + .085 * (input.hair.y-.46)
                     + .039 * fiber - .08 * rootShade);
+                surface.albedo = lerp(surface.albedo, _HairTip.rgb * (1 + fiber * .073), _HairTip.a * (1 - smoothstep(.2,.36,input.hair.x)));
             }
             else if (_HairInk > .5 && _HairDetail > .5)
             {

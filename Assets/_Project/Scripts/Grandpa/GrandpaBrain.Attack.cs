@@ -64,6 +64,7 @@ public sealed partial class GrandpaBrain
                 PigCapture capture = pig != null ? pig.GetComponent<PigCapture>() : null;
                 if (capture != null && capture.TryHold(anim))
                 {
+                    HouseRound.Note(pig, PigFeat.Caught);
                     grabbed = true; carried = capture;
                     anim.SetGait(GrandpaGait.Carry);
                 }

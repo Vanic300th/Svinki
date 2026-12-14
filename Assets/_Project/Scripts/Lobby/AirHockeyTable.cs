@@ -18,13 +18,16 @@ public sealed class AirHockeyTable : LobbyInteractable
     [SerializeField, Min(1), Tooltip("Fastest the puck may slide, in metres per second.")] private float puckTopSpeed = 8;
     [SerializeField, Min(1)] private float paddleSpeed = 8;
     [SerializeField, Min(4)] private float controlRange = 6;
-    private readonly SyncVar<AirHockeyState> state = new SyncVar<AirHockeyState>();
+    private readonly SyncVar<AirHockeyState> state = new SyncVar<AirHockeyState>(new SyncTypeSettings(1f / 30f));
     private AirHockeyState offlineState;
     private float lastA, lastB;
     private Rigidbody puckBody;
     private float puckBounce;
     private Vector2 stepVelocity, bounceVelocity;
     private bool bouncing;
+    private Vector2 aim;
+    private int aimSide = -1;
+    private float aimedAt;
     private AirHockeyState State => NetworkLobby.Instance?.Offline == true ? offlineState : state.Value;
     public float SurfaceHeight => surfaceHeight;
     public string Status => "AIR HOCKEY  " + State.ScoreA + " : " + State.ScoreB + "\nRed: " + PlayerName(State.A) + " · Blue: " + PlayerName(State.B);
@@ -76,13 +79,11 @@ public sealed class AirHockeyTable : LobbyInteractable
             float now = Time.unscaledTime;
             if (next.A == id)
             {
-                var wanted = new Vector2((point.x * 2 - 1) * HorizontalLimit, -CenterLimit - point.y * (EndLimit - CenterLimit));
-                next.PaddleA = Vector2.MoveTowards(next.PaddleA, wanted, paddleSpeed * Mathf.Min(.15f, now - lastA)); lastA = now;
+                next.PaddleA = Vector2.MoveTowards(next.PaddleA, Target(point, 0), paddleSpeed * Mathf.Min(.15f, now - lastA)); lastA = now;
             }
             else if (next.B == id)
             {
-                var wanted = new Vector2((point.x * 2 - 1) * HorizontalLimit, CenterLimit + point.y * (EndLimit - CenterLimit));
-                next.PaddleB = Vector2.MoveTowards(next.PaddleB, wanted, paddleSpeed * Mathf.Min(.15f, now - lastB)); lastB = now;
+                next.PaddleB = Vector2.MoveTowards(next.PaddleB, Target(point, 1), paddleSpeed * Mathf.Min(.15f, now - lastB)); lastB = now;
             }
         }
         Set(next);
@@ -106,15 +107,25 @@ public sealed class AirHockeyTable : LobbyInteractable
             (player.Position - transform.position).sqrMagnitude <= controlRange * controlRange &&
             (NetworkLobby.Instance?.Offline == true || NetworkLobby.Instance?.CanUseLobby(player.GetComponent<NetworkPlayer>()) == true));
     }
+    private Vector2 Target(Vector2 point, int side) => new Vector2((point.x * 2 - 1) * HorizontalLimit,
+        (side == 0 ? -1 : 1) * (CenterLimit + point.y * (EndLimit - CenterLimit)));
+    public void Aim(Vector2 point, int side)
+    {
+        aim = Target(point, side);
+        aimSide = side;
+        aimedAt = Time.unscaledTime;
+    }
     public void PhysicsFrame()
     {
-        Move(paddleA, State.PaddleA); Move(paddleB, State.PaddleB);
+        Move(paddleA, 0, State.PaddleA); Move(paddleB, 1, State.PaddleB);
         if (Authority) KeepPuckOnTable();
     }
-    private void Move(Rigidbody paddle, Vector2 point)
+    private void Move(Rigidbody paddle, int side, Vector2 point)
     {
-        var position = transform.TransformPoint(new Vector3(point.x, surfaceHeight, point.y));
+        bool predicted = !Authority && aimSide == side && Time.unscaledTime - aimedAt < .5f;
+        var position = transform.TransformPoint(predicted ? new Vector3(aim.x, surfaceHeight, aim.y) : new Vector3(point.x, surfaceHeight, point.y));
         if (Authority) paddle.MovePosition(Vector3.MoveTowards(paddle.position, position, paddleSpeed * Time.fixedDeltaTime));
+        else if (predicted) paddle.position = Vector3.MoveTowards(paddle.position, position, paddleSpeed * Time.fixedDeltaTime);
         else paddle.position = Vector3.Lerp(paddle.position, position, Time.fixedDeltaTime * 15);
     }
     private void KeepPuckOnTable()
@@ -157,7 +168,6 @@ public sealed class AirHockeyTable : LobbyInteractable
             velocity = stepVelocity;
         }
         puckBody.linearVelocity = transform.TransformDirection(new Vector3(velocity.x, 0, velocity.y));
-        puck.SyncMovement();
     }
     private bool InGoalMouth(Vector2 point) => Mathf.Abs(point.x) < goalHalfWidth && Mathf.Abs(point.y) > halfSize.y - cornerRadius;
     private Vector2 Reflect(Vector2 velocity, Vector2 normal)

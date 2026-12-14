@@ -20,6 +20,7 @@ public sealed partial class GrandpaBrain
 
     private void BeginLevel()
     {
+        ApplyDay();
         patrolsUntilDoze = NextDozeGap();
         EnterPatrol();
         HeadToDoze(Random.Range(tuning.dozeAtStartSeconds.x, tuning.dozeAtStartSeconds.y));

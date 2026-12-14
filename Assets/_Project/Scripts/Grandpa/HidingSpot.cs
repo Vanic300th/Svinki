@@ -24,6 +24,17 @@ public sealed class HidingSpot : MonoBehaviour
 
     public IReadOnlyList<HouseDoor> Doors => doors;
 
+    public Vector3 Size
+    {
+        get
+        {
+            if (zone == null) zone = GetComponent<BoxCollider>();
+            if (zone == null) return Vector3.zero;
+            Vector3 scale = transform.lossyScale;
+            return Vector3.Scale(zone.size, new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+        }
+    }
+
     public static IReadOnlyList<HidingSpot> All => spots;
 
     public static HidingSpot Hiding(PlayerAvatar pig)

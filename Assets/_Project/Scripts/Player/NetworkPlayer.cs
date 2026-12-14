@@ -197,7 +197,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
             TickHeldThing();
         }
         if (NetworkObject != null && IsServerInitialized && (emote.Value & EmoteMask) != 0 &&
-            (Time.time >= emoteUntil || MotionSpeed > .3f || !PigMotion.CanEmote(GetComponent<PlayerAvatar>())
+            (MotionSpeed > .3f || !PigMotion.CanEmote(GetComponent<PlayerAvatar>())
                 || NetworkLobby.Instance?.CanCommunicate(this) != true))
             emote.Value &= ~EmoteMask;
         if (IsOwner && view != null && Keyboard.current != null)
@@ -210,7 +210,7 @@ public sealed partial class NetworkPlayer : NetworkBehaviour, IPlayerViewSource
             sprint = allowed && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
             crouch = allowed && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed);
             if (!IsDead && !ball.IsBall)
-                motor.Simulate(move, yaw, allowed && Keyboard.current.spaceKey.wasPressedThisFrame, sprint, crouch, Time.deltaTime);
+                motor.Simulate(move, motor.Facing(move, yaw), allowed && Keyboard.current.spaceKey.wasPressedThisFrame, sprint, crouch, Time.deltaTime);
             if (ball.IsBall && !PlayerChat.BlocksInput && !EmoteWheel.BlocksInput && NetworkLobby.Instance?.MenuVisible != true &&
                 (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.leftCtrlKey.wasPressedThisFrame
                     || Keyboard.current.rightCtrlKey.wasPressedThisFrame))

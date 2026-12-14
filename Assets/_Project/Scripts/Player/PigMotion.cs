@@ -76,7 +76,7 @@ public sealed class PigMotion : MonoBehaviour
     public Quaternion RestRotation(Transform bone) => bone != null && rest.TryGetValue(bone, out var pose) ? pose.rotation : bone != null ? bone.localRotation : Quaternion.identity;
     public PigEmote ActiveEmote { get; private set; }
     public const float EmoteDuration = 3f;
-    private const float LieDownTime = 1.24f, SitUpTime = 1.02f;
+    private const float LieDownTime = 1.24f;
     public static float Duration(PigEmote emote) => emote == PigEmote.LieBack ? 4.4f : emote == PigEmote.Clap ? 3.35f : EmoteDuration;
     public float ReclineAmount => reclining;
     public float KneelAmount => kneeling;
@@ -204,7 +204,6 @@ public sealed class PigMotion : MonoBehaviour
         bool oneHand = beaming || monkey != null && monkey.Held != null;
         if (!grounded || crouch > .2f || speed > .3f || !free) ActiveEmote = PigEmote.None;
         float age = Time.time - emoteStarted;
-        if (age >= Duration(ActiveEmote)) ActiveEmote = PigEmote.None;
 
         Vector3 direction = Quaternion.Inverse(UprightRotation) * delta;
         if (delta.sqrMagnitude > 1f || delta.sqrMagnitude < .0000001f) direction = Vector3.zero;
@@ -284,14 +283,14 @@ public sealed class PigMotion : MonoBehaviour
 
         if (emote == PigEmote.Kneel)
         {
-            kneeling = Mathf.SmoothStep(0f, 1f, age / .55f) * Mathf.SmoothStep(0f, 1f, (EmoteDuration - age) / .55f);
+            kneeling = Mathf.SmoothStep(0f, 1f, age / .55f);
             kneelVelocity = 0f;
         }
         else
             Release(ref kneeling, ref kneelVelocity, 0f, 0f, 1.2f, dt);
         if (emote == PigEmote.LieBack)
         {
-            reclining = Mathf.Clamp01(Mathf.Min(age / LieDownTime, (Duration(emote) - age) / SitUpTime));
+            reclining = Mathf.Clamp01(age / LieDownTime);
             reclineVelocity = 0f;
         }
         else
@@ -614,7 +613,7 @@ public sealed class PigMotion : MonoBehaviour
 
     private void ClapGesture(float age, float weight)
     {
-        float clap = Mathf.Clamp01((age - .25f) / 2.65f);
+        float clap = Mathf.Repeat(Mathf.Max(0f, age - .25f) / 2.65f, 1f);
         float open = .5f + .5f * Mathf.Cos(clap * 6f * Mathf.PI);
         float closeness = 1f - open;
         ShiftStance(.011f * Mathf.Sin(age * 2.8f), .015f + .020f * closeness, 2f, weight);
@@ -674,7 +673,7 @@ public sealed class PigMotion : MonoBehaviour
     }
 
     private float GestureWeight(PigEmote emote, float age) =>
-        gestureFade * Mathf.SmoothStep(0f, 1f, Mathf.Min(age / .27f, (Duration(emote) - age) / .40f));
+        gestureFade * Mathf.SmoothStep(0f, 1f, age / .27f);
 
     private void ShiftStance(float sway, float dip, float twist, float weight)
     {

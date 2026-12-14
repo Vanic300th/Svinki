@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c641d4fa7638247489b6dba5cad4db90, type: 3}
   m_Name: Grandpa_SlipFree
   m_EditorClassIdentifier: Assembly-CSharp::SoundEffect
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: db2100ecf3cd4eceb3105d6a5301311b, type: 3}
+  - {fileID: 8300000, guid: 159a4d9788c84041b6df6e63da19d9ab, type: 3}
+  - {fileID: 8300000, guid: fa7708834d8f4a7e89797c9f4e62f295, type: 3}
   volume: {x: 0.95, y: 1}
   pitch: {x: 0.97, y: 1.03}
   avoidRepeat: 1

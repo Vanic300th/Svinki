@@ -27,6 +27,7 @@ public sealed class PlayerAvatar : MonoBehaviour
             controller.SetPigSize(preset);
             controller.PigClassSpeedMultiplier = preset != null ? preset.MovementMultiplier : 1f;
             controller.PigClassJumpMultiplier = preset != null ? preset.JumpHeight : 1f;
+            controller.PigClassStamina = preset != null ? preset.Stamina : 1f;
         }
     }
 

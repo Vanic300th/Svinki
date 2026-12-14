@@ -7,8 +7,11 @@ public static class HudView
     public static void Fill(RectTransform bar, float share)
     {
         if (bar == null) return;
+        var end = new Vector2(Mathf.Clamp01(share), 1f);
+        if (bar.anchorMin == Vector2.zero && bar.anchorMax == end &&
+            bar.offsetMin == Vector2.zero && bar.offsetMax == Vector2.zero) return;
         bar.anchorMin = Vector2.zero;
-        bar.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
+        bar.anchorMax = end;
         bar.offsetMin = bar.offsetMax = Vector2.zero;
     }
 

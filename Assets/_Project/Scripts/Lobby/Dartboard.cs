@@ -5,8 +5,11 @@ public sealed class Dartboard : LobbyScore
 {
     [SerializeField, Min(.1f)] private float radius = .55f;
     private static readonly int[] sectors = { 20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5 };
+    [SerializeField] private Vector3 tableOffset = new Vector3(-1.5f, -.45f, 0f);
     private readonly HashSet<LobbyProp> stuck = new HashSet<LobbyProp>();
-    public override string Prompt(PlayerAvatar player) => "E — return darts · throw toward the target";
+    protected override string Title => GameLanguage.Code == "ru" ? "ДАРТС" : "DARTS";
+    protected override Vector3 TableOffset => tableOffset;
+    public override string Prompt(PlayerAvatar player) => GameLanguage.Code == "ru" ? "E — вернуть дротики · бросай в мишень" : "E — return darts · throw toward the target";
     public static int ScoreAt(Vector2 point, float radius)
     {
         float normalized = point.magnitude / radius;
@@ -21,7 +24,7 @@ public sealed class Dartboard : LobbyScore
     {
         if (!Authority || dart == null || dart.Kind != LobbyPropKind.Dart || !dart.CanScore) return;
         Vector3 local = transform.InverseTransformPoint(point);
-        Record(dart.LastThrower, ScoreAt(new Vector2(local.x, local.y), radius));
+        Record(dart.LastThrowerId, dart.LastThrower, ScoreAt(new Vector2(local.x, local.y), radius));
         dart.Stick(point - dart.transform.forward * .08f); stuck.Add(dart);
     }
     public override void Apply(PlayerAvatar player, LobbyAction action, string text, int index, Vector2[] points)

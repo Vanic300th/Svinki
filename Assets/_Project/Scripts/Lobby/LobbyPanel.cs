@@ -16,7 +16,8 @@ public sealed partial class LobbyPanel : MonoBehaviour
     private GameObject window;
     private RectTransform drawingArea;
     private CursorLockMode oldLock;
-    private bool oldVisible, erase;
+    private bool oldVisible, erase, stroking;
+    private Vector2? lastSent;
     private float nextSend, unmutedVolume = .35f;
     private string mediaInputError;
     private readonly List<Vector2> pending = new List<Vector2>();
@@ -198,24 +199,40 @@ public sealed partial class LobbyPanel : MonoBehaviour
     private void ReadPointer()
     {
         if (Mouse.current == null || drawingArea == null) return;
-        if (Mouse.current.leftButton.isPressed
+        if (!Mouse.current.leftButton.isPressed) stroking = false;
+        else if ((stroking || pending.Count == 0)
             && RectTransformUtility.ScreenPointToLocalPointInRectangle(drawingArea, Mouse.current.position.ReadValue(), null, out var point))
         {
             var rect = drawingArea.rect;
             Vector2 normalized = new Vector2((point.x - rect.xMin) / rect.width, (point.y - rect.yMin) / rect.height);
-            if (normalized.x >= 0 && normalized.x <= 1 && normalized.y >= 0 && normalized.y <= 1 &&
-                (pending.Count == 0 || Vector2.Distance(pending[pending.Count - 1], normalized) > .004f)) pending.Add(normalized);
-            if (pending.Count >= 24 || Time.unscaledTime >= nextSend) FlushPoints();
+            if (normalized.x < 0 || normalized.x > 1 || normalized.y < 0 || normalized.y > 1) stroking = false;
+            else
+            {
+                if (!stroking)
+                {
+                    stroking = true;
+                    lastSent = null;
+                }
+                if (pending.Count == 0 && lastSent.HasValue) pending.Add(lastSent.Value);
+                if (pending.Count < 32 && (pending.Count == 0 || Vector2.Distance(pending[pending.Count - 1], normalized) > .004f))
+                    pending.Add(normalized);
+            }
         }
-        else if (Time.unscaledTime >= nextSend) FlushPoints();
+        if (Time.unscaledTime >= nextSend) FlushPoints();
     }
 
     private void FlushPoints()
     {
         if (pending.Count == 0) return;
+        if (pending.Count == 1 && lastSent.HasValue && pending[0] == lastSent.Value)
+        {
+            pending.Clear();
+            return;
+        }
         target.Request(player, LobbyAction.Stroke, erase ? "erase" : "draw", erase ? 10 : 3, pending.ToArray());
+        lastSent = pending[pending.Count - 1];
         pending.Clear();
-        nextSend = Time.unscaledTime + .12f;
+        nextSend = Time.unscaledTime + .1f;
     }
 
     private void Close()
@@ -233,6 +250,8 @@ public sealed partial class LobbyPanel : MonoBehaviour
         player = null;
         drawingArea = null;
         pending.Clear();
+        stroking = false;
+        lastSent = null;
         mediaInputError = null;
         if (NetworkLobby.Instance != null) NetworkLobby.Instance.CargoOpen = false;
         Cursor.lockState = oldLock;

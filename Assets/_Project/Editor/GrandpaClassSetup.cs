@@ -23,9 +23,9 @@ public static class GrandpaClassSetup
     private static readonly PigClass[] Classes =
     {
         new PigClass("MiniPig", PigClassPreset.MiniId, "Mini pig", "Мини-пиг",
-            "Fast and quiet.\nEats slower, can't lift heavy food.",
-            "Быстрый и тихий.\nЕст дольше, тяжёлое не поднимает.",
-            0, 1.1f, 0.6f, 0.7f, 0.75f, 0f, 0, 0.40f),
+            "Fast and quiet, tires quickly.\nEats slower, can't lift heavy food. One at most.",
+            "Быстрый и тихий, быстро устаёт.\nЕст дольше, тяжёлое не поднимает. Только один.",
+            0, 1.05f, 0.6f, 0.7f, 0.75f, 0f, 1, 0.40f),
         new PigClass("StandardPig", PigClassPreset.DefaultId, "Pig", "Свинья",
             "Balanced.\nCarries heavy food slowly.",
             "Середина во всём.\nТяжёлое несёт медленно.",

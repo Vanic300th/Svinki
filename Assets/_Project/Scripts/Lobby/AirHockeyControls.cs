@@ -84,6 +84,7 @@ public sealed class AirHockeyControls : MonoBehaviour
         if (!plane.Raycast(ray, out float distance)) return;
         Vector2 point = table.EncodePointer(table.transform.InverseTransformPoint(ray.GetPoint(distance)), side);
         table.Request(player, LobbyAction.Stroke, points: new[] { point });
+        table.Aim(point, side);
         nextSend = Time.unscaledTime + .04f;
     }
 

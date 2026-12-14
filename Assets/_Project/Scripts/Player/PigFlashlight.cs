@@ -3,7 +3,9 @@ using UnityEngine;
 [DisallowMultipleComponent, DefaultExecutionOrder(210)]
 public sealed class PigFlashlight : MonoBehaviour
 {
-    [SerializeField, Tooltip("The torch in the pig's left hoof.")] private Flashlight torch;
+    public const string HoldingHand = "Hand_R";
+
+    [SerializeField, Tooltip("The torch in the pig's hoof. It moves to the right hoof when the game starts.")] private Flashlight torch;
 
     private PlayerAvatar avatar;
     private NetworkPlayer network;
@@ -28,7 +30,21 @@ public sealed class PigFlashlight : MonoBehaviour
         capture = GetComponent<PigCapture>();
         knockdown = GetComponent<PlayerKnockdown>();
         aim = new FlashlightAim();
-        if (torch != null) handRest = torch.transform.localRotation;
+        if (torch == null) return;
+        handRest = torch.transform.localRotation;
+        MoveToHoldingHand();
+    }
+
+    private void MoveToHoldingHand()
+    {
+        Transform socket = torch.transform.parent;
+        if (socket == null || socket.parent == null || socket.parent.name == HoldingHand) return;
+        foreach (Transform bone in socket.parent.root.GetComponentsInChildren<Transform>(true))
+            if (bone.name == HoldingHand)
+            {
+                socket.SetParent(bone, false);
+                return;
+            }
     }
 
     private void LateUpdate()

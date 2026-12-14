@@ -275,6 +275,7 @@ GameObject:
   - component: {fileID: 892530149563697952}
   - component: {fileID: 6117781801115146353}
   - component: {fileID: 9057022951366386024}
+  - component: {fileID: 2544740024006684530}
   m_Layer: 0
   m_Name: Grandpa
   m_TagString: Untagged
@@ -493,6 +494,24 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 6968763253646248781}
   _networkObjectCache: {fileID: 0}
+--- !u!114 &2544740024006684530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8362023211621798882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd171afa1dcb4717b525fd9f6a718784, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrandpaSteps
+  steps: {fileID: 11400000, guid: bb5c8aee23ae434e97db58bdaa0001ce, type: 2}
+  stride: {x: 0.8, y: 1.6}
+  loudness: {x: 0.7, y: 1}
+  crouchLoudness: 0.4
+  nearDistance: 2
+  farDistance: 30
 --- !u!114 &9057022951366386024
 MonoBehaviour:
   m_ObjectHideFlags: 0

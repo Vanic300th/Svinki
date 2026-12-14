@@ -62,11 +62,11 @@ MonoBehaviour:
   carryTimeout: 40
   pigStruggleClip: {fileID: 7400000, guid: 44bf2005ae5244b498ed4b9846186f15, type: 2}
   executionSeconds:
+  - 25
   - 20
-  - 15
   executionMinimumSeconds:
+  - 25
   - 20
-  - 15
   lastChanceSeconds: 10
   executionLevelShare: 0.9
   releaseFireTime: 1.1

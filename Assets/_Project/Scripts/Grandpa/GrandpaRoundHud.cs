@@ -28,6 +28,8 @@ public sealed class GrandpaRoundHud : MonoBehaviour
 {
     private const float LookupSeconds = 0.5f;
     private const float WholeTolerance = 0.01f;
+    private const float TitleSmallest = 8f;
+    private const int ReasonSize = 62;
 
     [Header("Clock")]
     [SerializeField] private GameObject clockRoot;
@@ -90,6 +92,9 @@ public sealed class GrandpaRoundHud : MonoBehaviour
     private LayoutElement reasonBox;
     private float reasonLine;
     private string fittedReason;
+    private int shownSeconds = -1;
+    private int shownEaten = -1;
+    private int shownQuota = -1;
 
     public static bool ClockShown { get; private set; }
     public static bool ResultsShown { get; private set; }
@@ -135,7 +140,11 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         ScreenView.Show(clockRoot, shown);
         if (!shown) return;
         int left = Mathf.CeilToInt(round.Remaining);
-        HudView.Write(clockTime, left / 60 + ":" + (left % 60).ToString("00"));
+        if (shownSeconds != left)
+        {
+            shownSeconds = left;
+            HudView.Write(clockTime, left / 60 + ":" + (left % 60).ToString("00"));
+        }
         ClockDial.Point(clockHand, 1f - round.Remaining / Mathf.Max(1f, GrandpaTuning.Current.levelSeconds));
     }
 
@@ -201,8 +210,18 @@ public sealed class GrandpaRoundHud : MonoBehaviour
         ScreenView.Show(burrowRoot, open);
         if (!shown) return;
         GameLanguage.Set(quotaTitle, open ? "Quota met!" : "Eaten together");
-        HudView.Write(quotaCount, Whole(round.Eaten).ToString());
-        HudView.Write(quotaTotal, "/ " + Whole(round.Quota));
+        int eaten = Whole(round.Eaten);
+        int quota = Whole(round.Quota);
+        if (shownEaten != eaten)
+        {
+            shownEaten = eaten;
+            HudView.Write(quotaCount, eaten.ToString());
+        }
+        if (shownQuota != quota)
+        {
+            shownQuota = quota;
+            HudView.Write(quotaTotal, "/ " + quota);
+        }
         HudView.Fill(quotaFill, round.Quota > 0f ? round.Eaten / round.Quota : 0f);
         if (quotaFillImage != null) quotaFillImage.color = open ? metColor : fillingColor;
         if (!open) return;
@@ -273,18 +292,38 @@ public sealed class GrandpaRoundHud : MonoBehaviour
             HouseEater eater = ranking[i];
             HudView.Write(row.rank, (i + 1).ToString());
             HudView.Write(row.name, string.IsNullOrEmpty(eater.Name) ? "?" : eater.Name);
-            PigFate fate = round.Fate(Pig(eater.Id));
-            HudView.Write(row.eaten, Whole(eater.Eaten) + " (+" + round.PersonalScore(eater, fate) + ")");
+            HudView.Write(row.eaten, Whole(eater.Eaten) + " (+" + eater.Points + ")");
             HudView.Fill(row.bar, best > 0f ? eater.Eaten / best : 0f);
             bool top = i == 0 && ranking.Count > 1 && eater.Eaten > 0f;
-            ScreenView.Show(row.badge, top);
-            if (top) GameLanguage.Set(row.badgeText, "Top eater");
+            var award = (PigTitle)eater.Title;
+            ScreenView.Show(row.badge, top || award != PigTitle.None);
+            if (award != PigTitle.None) ShowTitle(row.badgeText, award);
+            else if (top) ShowTitle(row.badgeText, GameLanguage.Text("Top eater").ToUpperInvariant());
             ShowPlace(row, i, ranking.Count > 1);
             ShowPhoto(row, eater);
         }
         FitPhotos();
         int left = Mathf.CeilToInt(round.ResultsRemaining);
         GameLanguage.Set(resultsCountdown, "Back to the lobby in " + left);
+    }
+
+    private static void ShowTitle(TMP_Text label, PigTitle title) =>
+        ShowTitle(label, "<b>" + GameLanguage.Text(PigTitles.Name(title)).ToUpperInvariant() + "</b>\n<size=" + ReasonSize + "%><cspace=0>" +
+            GameLanguage.Text(PigTitles.Reason(title)) + "</cspace></size>");
+
+    private static void ShowTitle(TMP_Text label, string text)
+    {
+        if (label == null) return;
+        if (!label.richText || !label.enableAutoSizing || (label.fontStyle & FontStyles.UpperCase) != 0)
+        {
+            float size = label.enableAutoSizing ? label.fontSizeMax : label.fontSize;
+            label.richText = true;
+            label.fontStyle &= ~FontStyles.UpperCase;
+            label.enableAutoSizing = true;
+            label.fontSizeMax = size;
+            label.fontSizeMin = TitleSmallest;
+        }
+        HudView.Write(label, text);
     }
 
     private void ShowPlace(GrandpaResultsRow row, int index, bool ranked)

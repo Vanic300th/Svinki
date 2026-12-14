@@ -23,6 +23,24 @@ public sealed class GrandpaTuning : ScriptableObject
     [Tooltip("Seconds the level results stay on screen before everyone returns to the lobby.")]
     [Min(1f)] public float resultsSeconds = 9f;
 
+    [Header("Points (before the team share and the pig's fate)")]
+    [Tooltip("Points for each unit of fullness a pig ate.")]
+    [Min(0f)] public float pointsPerFullness = 10f;
+    [Tooltip("Points for every captive the pig freed.")]
+    [Min(0f)] public float pointsPerRescue = 40f;
+    [Tooltip("Points for every time the pig broke free on its own.")]
+    [Min(0f)] public float pointsPerBreakFree = 25f;
+    [Tooltip("Points for every time the pig's pepper made Grandpa sneeze.")]
+    [Min(0f)] public float pointsPerPepper = 20f;
+    [Tooltip("Points for every second Grandpa chased the pig.")]
+    [Min(0f)] public float pointsPerChaseSecond = 2f;
+    [Tooltip("Points for every second the pig hauled heavy food.")]
+    [Min(0f)] public float pointsPerHaulSecond = 1.5f;
+    [Tooltip("Points for a pig Grandpa never spotted.")]
+    [Min(0f)] public float pointsUnspotted = 30f;
+    [Tooltip("Random points added to each pig that scored anything (fewest, most).")]
+    public Vector2Int pointsJitter = new Vector2Int(1, 9);
+
     [Header("Movement (pigs: walk 7, sprint 10, crouch 2.5 m/s)")]
     [Min(0.1f)] public float patrolSpeed = 1.8f;
     [Min(0.1f)] public float investigateSpeed = 3.9f;
@@ -100,9 +118,9 @@ public sealed class GrandpaTuning : ScriptableObject
 
     [Header("Execution places")]
     [Tooltip("Execution timer per placement: first, second; the third placement kills at once. When it runs out the pig dies.")]
-    public float[] executionSeconds = { 20f, 15f };
+    public float[] executionSeconds = { 25f, 20f };
     [Tooltip("The shortest the two timers get on later levels.")]
-    public float[] executionMinimumSeconds = { 20f, 15f };
+    public float[] executionMinimumSeconds = { 25f, 20f };
     [Tooltip("When every living pig sits in a place and none is in Grandpa's hands, all captives play the escape game on one shared timer: this many seconds per captive. Each pig that gets out takes the same amount off.")]
     [Min(1f)] public float lastChanceSeconds = 10f;
     [Tooltip("Share of the timers kept on each next level.")]

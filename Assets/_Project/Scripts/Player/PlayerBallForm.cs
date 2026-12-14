@@ -182,7 +182,9 @@ public sealed class PlayerBallForm : MonoBehaviour
         Holder = null;
         body.isKinematic = false;
         shape.enabled = true;
-        body.linearVelocity = thrown ? player.EyeRotation() * Vector3.forward * 11 + Vector3.up * 1.5f : Vector3.zero;
+        body.linearVelocity = !thrown ? Vector3.zero : player.TryGetView(out PlayerView view)
+            ? ThrowAim.Velocity(gameObject.scene.GetPhysicsScene(), view, body.position, 11f, Vector3.up * 1.5f, visual.transform, player.transform)
+            : player.EyeRotation() * Vector3.forward * 11 + Vector3.up * 1.5f;
         body.angularVelocity = player.transform.right * 7;
         return true;
     }

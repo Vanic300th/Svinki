@@ -17,6 +17,8 @@ public class GrayboxPlayerController : MonoBehaviour
     private float verticalSpeed;
     internal float PigClassSpeedMultiplier { get; set; } = 1f;
     internal float PigClassJumpMultiplier { get; set; } = 1f;
+    internal float PigClassStamina { get; set; } = 1f;
+    private float LoadDistance => LoadCarryDistance * Mathf.Max(.1f, PigClassStamina);
     internal float SurroundingsSpeedMultiplier { get; set; } = 1f;
     internal float LoadSpeedMultiplier { get; set; } = 1f;
     internal float LoadEffort { get; set; } = 1f;
@@ -40,6 +42,8 @@ public class GrayboxPlayerController : MonoBehaviour
     private Vector3 standingCenter;
     private bool isCrouching;
     private PlayerKnockdown knockdown;
+    private PigMotion motion;
+    private Vector3 push;
     private readonly Collider[] standingOverlaps = new Collider[16];
     public bool Grounded => characterController != null && characterController.isGrounded;
     public float VerticalVelocity => verticalSpeed;
@@ -87,9 +91,15 @@ public class GrayboxPlayerController : MonoBehaviour
 
         bool wantsCrouch = Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed;
         Vector2 input = ReadMoveInput();
-        Simulate(input, ViewYaw, Keyboard.current.spaceKey.wasPressedThisFrame,
+        Simulate(input, Facing(input, ViewYaw), Keyboard.current.spaceKey.wasPressedThisFrame,
             Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed,
             wantsCrouch, Time.deltaTime);
+    }
+
+    public float Facing(Vector2 input, float viewYaw)
+    {
+        if (motion == null) motion = GetComponentInChildren<PigMotion>(true);
+        return input == Vector2.zero && motion != null && motion.ActiveEmote != PigEmote.None ? transform.eulerAngles.y : viewYaw;
     }
 
     public static Vector2 ReadMoveInput()
@@ -120,10 +130,11 @@ public class GrayboxPlayerController : MonoBehaviour
         bool carryingLoad = LoadSpeedMultiplier < 1f;
         if (loadRecoveryEnds > 0f && Time.time >= loadRecoveryEnds)
         {
-            loadDistanceLeft = LoadCarryDistance;
+            loadDistanceLeft = LoadDistance;
             loadRecoveryEnds = 0f;
         }
-        if (!carryingLoad && loadDistanceLeft < LoadCarryDistance && loadRecoveryEnds == 0f)
+        if (loadDistanceLeft > LoadDistance) loadDistanceLeft = LoadDistance;
+        if (!carryingLoad && loadDistanceLeft < LoadDistance && loadRecoveryEnds == 0f)
             loadRecoveryEnds = Time.time + LoadRecoverySeconds;
         else if (carryingLoad && loadDistanceLeft > 0f)
             loadRecoveryEnds = 0f;
@@ -154,7 +165,8 @@ public class GrayboxPlayerController : MonoBehaviour
         Vector3 step = movement * (speed * PigClassSpeedMultiplier * SurroundingsSpeedMultiplier * LoadSpeedMultiplier * deltaTime);
         if (carryingLoad) step = Vector3.ClampMagnitude(step, loadDistanceLeft / Mathf.Max(LeastLoadEffort, LoadEffort));
         Vector3 start = transform.position;
-        characterController.Move(step + Vector3.up * (verticalSpeed * deltaTime));
+        characterController.Move(step + push * deltaTime + Vector3.up * (verticalSpeed * deltaTime));
+        push *= Mathf.Exp(-7f * deltaTime);
         if (carryingLoad && step.sqrMagnitude > 0f)
         {
             Vector3 travel = transform.position - start;
@@ -165,6 +177,13 @@ public class GrayboxPlayerController : MonoBehaviour
                 loadRecoveryEnds = Time.time + LoadRecoverySeconds;
             }
         }
+    }
+
+    public void Nudge(Vector3 velocity)
+    {
+        velocity = Vector3.ProjectOnPlane(velocity, Vector3.up);
+        push = Vector3.ClampMagnitude(push + velocity, 5f);
+        if (cameraView != null) cameraView.Jolt(velocity);
     }
 
     public void SetRemoteStance(float amount)
